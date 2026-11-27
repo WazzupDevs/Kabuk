@@ -19,7 +19,7 @@ skall'ı Google Play'de **kapalı test** kanalına çıkarmak için Play Console
 ## 2. Uygulamayı oluştur
 
 - [ ] Console → **Uygulama oluştur**:
-  - Ad: "skall: Masadan Masaya Oyun" (Play başlığı, en fazla 30 karakter; `docs/store/listing-tr.md`). Uygulamanın kendi adı `APP_NAME` = "skall".
+  - Ad: "skall: Mekanın Oyun Masası" (Play başlığı, en fazla 30 karakter; `docs/store/listing-tr.md`). Uygulamanın kendi adı `APP_NAME` = "skall".
   - Varsayılan dil: Türkçe.
   - Tür: Uygulama. Ücretsiz.
 - [ ] Beyanlar: geliştirici program politikaları ve ABD ihracat yasaları.
@@ -46,7 +46,7 @@ Kullanıcı hesabı olan her uygulama için iki şey gerekir: uygulama içinden 
 
 **İnceleme hesabı:** üretim projesinde tek, kalıcı bir test numarası ve tahmin edilemez 6 haneli kod. Kod yalnızca Play Console → Uygulama erişimi alanına yazılır; repoda, CLAUDE.md'de ya da bir sohbette durmaz. Değiştirme adımları CLAUDE.md → "Üretim Supabase projesi" → "İnceleme hesabı".
 
-**Konum:** check-in kampüsün sınırı içinde olmayı ister (50 m tolerans; sınırı olmayan mekanda 300 m); inceleme ekibi kampüste değildir. Bugün açık yerler: Sakarya Üniversitesi Esentepe Kampüsü ve İstanbul Gelişim Üniversitesi (Tower); pilot kafeler kapalı (`content/venues-*.json`). Şimdilik giriş bilgisi, açıklama ve check-in'den sonraki akışı gösteren bir video verilir. Ret gelirse incelemeye özel istisna ayrı bir PR'da ele alınır.
+**Konum:** check-in kampüsün sınırı içinde olmayı ister (50 m tolerans; sınırı olmayan mekanda 300 m); inceleme ekibi kampüste değildir. Bugün açık yerler: Sakarya Üniversitesi Esentepe Kampüsü ve İstanbul Gelişim Üniversitesi (Tower); pilot kafeler kapalı (`content/venues-*.json`). Play konuma bağlı erişimde konumdan bağımsız çalışan giriş bilgisi ister: inceleme numarası üretimde `REVIEW_PHONE` sırrına yazılır, o hesabın check-in'i sınır kontrolünü atlar (`docs/SPEC_V4.md` §4.Z; kurulum `.claude/skills/supabase-ops` → "İnceleme hesabı"). İnceleyen kişi kampüse check-in yapıp masa açabilir, lobiyi, mekan sohbetini ve akışı görebilir; oyunlar en az 3 telefon istediği için oyun akışı talimatta anlatılır, istenirse video eklenir.
 
 - [ ] "Tüm işlevler ya da bazıları özel erişim gerektiriyor" seçilir, bir talimat eklenir:
   - Ad: `İnceleme hesabı / Review account`
@@ -162,7 +162,7 @@ Tanım: cihazdan çıkan her veri "toplanan" sayılır; hizmet sağlayıcıya (S
 | Fotoğraflar ve videolar → Fotoğraflar                             | Profil fotoğrafı ve kapağı (metadata silinir)              | Hayır                  | Hayır                     | Uygulama işlevi                                              |
 | Mesajlar → Diğer uygulama içi mesajlar                            | Masa sohbeti, mekan sohbeti (24 saat), arkadaşlar arası DM | Hayır                  | Hayır                     | Uygulama işlevi, güvenlik (şikayet kopyası)                  |
 | Uygulama etkinliği → Uygulama etkileşimleri                       | Analitik olayları (PostHog)                                | Evet                   | Hayır                     | Analitik                                                     |
-| Uygulama etkinliği → Diğer kullanıcı içeriği                      | Biyografi                                                  | Hayır                  | Hayır                     | Uygulama işlevi                                              |
+| Uygulama etkinliği → Diğer kullanıcı içeriği                      | Biyografi, mekan akışı gönderileri (24 saat)               | Hayır                  | Hayır                     | Uygulama işlevi                                              |
 | Uygulama etkinliği → Diğer işlemler                               | Oyun geçmişi, arkadaşlık, tanışma cevabı, masa daveti      | Evet                   | Hayır                     | Uygulama işlevi                                              |
 | Uygulama bilgileri ve performansı → Kilitlenme günlükleri, Teşhis | Sentry hata raporları (telefon, konum, metin silinir)      | Evet                   | Hayır                     | Analitik (hata giderme)                                      |
 | Cihaz ya da diğer kimlikler                                       | Push token                                                 | Hayır (bildirim izni)  | Hayır                     | Uygulama işlevi                                              |
