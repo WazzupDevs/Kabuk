@@ -44,8 +44,8 @@ export function testBotsAllowed(supabaseUrl: string | undefined): boolean {
 }
 
 // Endless packs (the owner's call, 7 Kasım: the test accounts try the pack opening): on the dev
-// project every pack is open (Gümüş, Altın and Elmas too) and a person with an accessory still to
-// get always has a pack to open. Not on the
+// project every pack is open (Gümüş, Altın and Elmas too), there is always a pack to open, and a
+// pack draws as if nothing were owned (27 Kasım), so it may give one owned already. Not on the
 // local stack, whose tests count packs exactly; never on the pilot.
 export function testPacksAllowed(supabaseUrl: string | undefined): boolean {
   return isDevProjectUrl(supabaseUrl ?? '');

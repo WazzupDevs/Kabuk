@@ -39,7 +39,7 @@ import { type Rect, type Stage, useStage } from '@/features/gifts/stage';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { GIFT_MOTION } from '@/theme/giftMotion';
-import { useTheme } from '@/theme/ThemeProvider';
+import { DarkScope, useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
 
 // Hediye paketleri (docs/SPEC_V4.md §4.U; Aura v134 Paketler, PaketSecimDonme, PaketlerHal,
@@ -273,51 +273,54 @@ function Packs({
         </Reanimated.View>
       </Screen>
       {opening ? (
-        <View style={{ position: 'absolute', inset: 0 }} pointerEvents="box-none">
-          {/* The result is mounted (and drawn) under the rip, hidden until the rip is done. */}
-          <OpenedCard
-            accessory={opening.accessory}
-            from={opening.card ?? rip}
-            stage={stage}
-            ready={opening.phase === 'card'}
-            onClose={close}
-          />
-          {opening.phase === 'rip' ? (
-            <Rip
-              pack={opening.pack}
+        // The card draws in the dark theme on its dark Geçit ground; the rip keeps the screen's.
+        <DarkScope on={opening.phase === 'card'}>
+          <View style={{ position: 'absolute', inset: 0 }} pointerEvents="box-none">
+            {/* The result is mounted (and drawn) under the rip, hidden until the rip is done. */}
+            <OpenedCard
               accessory={opening.accessory}
-              from={opening.from}
+              from={opening.card ?? rip}
               stage={stage}
-              onDone={(card) => setOpening((o) => (o ? { ...o, card, phase: 'card' } : o))}
+              ready={opening.phase === 'card'}
+              onClose={close}
             />
-          ) : null}
-          <Reanimated.View
-            pointerEvents="box-none"
-            style={[{ position: 'absolute', inset: 0 }, chromeStyle]}
-          >
-            <View
-              pointerEvents="none"
-              style={{ position: 'absolute', left: 0, right: 0, top: stage.top(RESULT_TITLE_AT) }}
-            >
-              <T v="fine" strong center>
-                {opening.phase === 'rip'
-                  ? tr.gifts.pack(packName(opening.pack))
-                  : tr.gifts.fromPack(packName(opening.pack))}
-              </T>
-            </View>
             {opening.phase === 'rip' ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  right: SPACING[5],
-                  top: insets.top + SPACING[1.5],
-                }}
-              >
-                <Round icon="close" label={tr.gifts.close} onPress={close} />
-              </View>
+              <Rip
+                pack={opening.pack}
+                accessory={opening.accessory}
+                from={opening.from}
+                stage={stage}
+                onDone={(card) => setOpening((o) => (o ? { ...o, card, phase: 'card' } : o))}
+              />
             ) : null}
-          </Reanimated.View>
-        </View>
+            <Reanimated.View
+              pointerEvents="box-none"
+              style={[{ position: 'absolute', inset: 0 }, chromeStyle]}
+            >
+              <View
+                pointerEvents="none"
+                style={{ position: 'absolute', left: 0, right: 0, top: stage.top(RESULT_TITLE_AT) }}
+              >
+                <T v="fine" strong center>
+                  {opening.phase === 'rip'
+                    ? tr.gifts.pack(packName(opening.pack))
+                    : tr.gifts.fromPack(packName(opening.pack))}
+                </T>
+              </View>
+              {opening.phase === 'rip' ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    right: SPACING[5],
+                    top: insets.top + SPACING[1.5],
+                  }}
+                >
+                  <Round icon="close" label={tr.gifts.close} onPress={close} />
+                </View>
+              ) : null}
+            </Reanimated.View>
+          </View>
+        </DarkScope>
       ) : null}
       {view ? (
         <OddsSheet

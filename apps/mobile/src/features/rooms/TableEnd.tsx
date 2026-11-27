@@ -157,6 +157,9 @@ export function TableEnd({
   );
 }
 
+// The row's action in the row's middle (the kit's button sits at the top outside a kit row).
+const MID = { alignSelf: 'center' } as const;
+
 // One person of the table: the face, the name and how things stand, the action at the right.
 function EndRow({
   record,
@@ -192,6 +195,7 @@ function EndRow({
     state === 'add' ? (
       <Btn
         sm
+        style={MID}
         icon="plus"
         testID={`table-end-add-${record.other_alias}`}
         label={tr.tableEnd.add}
@@ -202,6 +206,7 @@ function EndRow({
     ) : state === 'pressed' ? (
       <Btn
         sm
+        style={MID}
         variant="glassy"
         icon="check"
         testID={`table-end-pressed-${record.other_alias}`}
@@ -212,6 +217,7 @@ function EndRow({
     ) : state === 'friends' && friend?.threadId ? (
       <Btn
         sm
+        style={MID}
         variant="glassy"
         icon="chat"
         testID={`table-end-message-${record.other_alias}`}

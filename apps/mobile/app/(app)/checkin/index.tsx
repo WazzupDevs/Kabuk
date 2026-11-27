@@ -135,7 +135,6 @@ export default function LocationScreen() {
   return (
     <RouteSheet
       testID="checkin"
-      peek={denied ? 'locateDenied' : away ? 'locateAway' : 'locate'}
       // tuval MekanKonum: "Konumunu doğrula" with the venue's name under it, no close button; the
       // scrim, back and a pull down close it, and there is no "Vazgeç".
       title={tr.checkin.sheetTitle}

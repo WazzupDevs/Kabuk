@@ -15,7 +15,7 @@ import { useVenueSpots } from '@/features/checkin/spots';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import { useOwnPhoto } from '@/features/profile/useOwnPhoto';
 import { CreateTableSheet } from '@/features/rooms/CreateTableSheet';
-import { Lobby } from '@/features/rooms/Lobby';
+import { Lobby, LobbyHead } from '@/features/rooms/Lobby';
 import { OpenLobbySheet } from '@/features/rooms/OpenLobbySheet';
 import { useCurrentRoom, useRoom, useVenueTables } from '@/features/rooms/queries';
 import { TableCard } from '@/features/rooms/TableCard';
@@ -30,7 +30,7 @@ import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { confirm } from '@/lib/overlayStore';
 import { useNow } from '@/lib/useNow';
 import { useReduceMotion } from '@/lib/useReduceMotion';
-import { PinHide, PinLayer, PinMorph } from '@/motion';
+import { PinLayer, StripReveal } from '@/motion';
 import { AURA } from '@/theme/aura';
 import { gradientStyle } from '@/theme/gradient';
 import { KIT } from '@/theme/auraKit';
@@ -69,8 +69,6 @@ export default function VenueScreen() {
   const [lobbySheet, setLobbySheet] = useState<LobbySheet | null>(null);
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<ToastMessage | null>(null);
-  // Where the lobby starts in the content ("Açık masalar" on the card without a table goes there).
-  const [lobbyAt, setLobbyAt] = useState(0);
   const scroll = useRef<ScrollView>(null);
   const [view, setView] = useState<VenueView>('tables');
   // The feed is built the first time it is opened and both views stay built after it: a switch
@@ -80,7 +78,7 @@ export default function VenueScreen() {
   // Where the switch's top stands in the content: past it the pinned stack comes in.
   const [blockAt, setBlockAt] = useState(0);
   const [blockH, setBlockH] = useState(0);
-  // The page's two cards' heights: how long their fold is (the snap's second offset).
+  // The page's two cards' heights: where their strips come in (StripReveal).
   const [tableH, setTableH] = useState(0);
   const [chatH, setChatH] = useState(0);
   const reduceMotion = useReduceMotion();
@@ -197,12 +195,12 @@ export default function VenueScreen() {
     // the page ended before the cards had folded and always sprang back open (24 Kasım).
     windowHeight - (insets.top + pinnedHeight + gaps.lobby) - insets.bottom,
   );
-  // Down to the lobby, its heading just under the pinned strips.
-  const showLobby = () =>
-    scroll.current?.scrollTo({
-      y: Math.max(0, lobbyAt - (pinnedHeight + gaps.lobby)),
-      animated: !reduceMotion,
-    });
+  // Only a lobby with tables makes room to scroll the cards away; an empty one is no list (the
+  // owner's report, 27 Kasım: the page scrolled into blank room with no table open).
+  const lobbyListed =
+    [...(tables.data?.open ?? []), ...(tables.data?.running ?? [])].filter(
+      (t) => t.roomId !== room?.id,
+    ).length > 0;
   // "Masalar / Akış": in the page and in the pinned stack alike.
   const switchFor = (pinned: boolean) => (
     <Seg
@@ -241,36 +239,30 @@ export default function VenueScreen() {
   const pinAt = blockH > 0 ? blockAt + blockH : 0;
   const pinFrom = Math.max(1, pinAt - VENUE.pinned.padTop - switchHeight);
   const stackOn = pinAt > 0;
-  // Let go while the cards fold, the page settles fully open or fully folded (Twitter's header;
-  // the own profile's snap); let go while the head goes under the bar, it settles at the top or with
-  // the switch pinned (never the big title half under the bar's small one, the owner's report, 24
-  // Kasım). The fold is as long as all the two cards lose (PinMorph).
+  // The page follows the finger with no stop on the way (the owner's report, 27 Kasım: the first
+  // fling stopped where the switch pins); the cards' strips come in once both are under the stack
+  // (StripReveal).
   const strip = AURA.venueCollapse.tableStrip;
-  const foldLength =
+  // When the chat card's foot meets the second strip's: the lobby's heading then stands where the
+  // stack draws its own (gaps.lobby under the strips).
+  const stripsHeight = 2 * (VENUE.pinned.gap + strip);
+  const stripsFrom =
     tableH > 0 && chatH > 0
-      ? tableH -
-        strip +
-        (chatH - strip) +
-        (gaps.card - VENUE.pinned.gap) +
-        (gaps.chat - VENUE.pinned.gap)
-      : 0;
-  const snaps =
-    view === 'tables' && pinAt > 0 && foldLength > 0
-      ? [0, pinFrom, pinFrom + foldLength]
-      : undefined;
+      ? pinFrom + gaps.card + tableH + gaps.chat + chatH - stripsHeight
+      : Number.MAX_SAFE_INTEGER;
   return (
     <View style={{ flex: 1 }}>
       <Screen
         edges={['top']}
         scrollRef={scroll}
-        snapToOffsets={snaps}
         pinned={
           pinAt > 0 ? (
             <PinnedStack
-              from={pinFrom}
+              from={stripsFrom}
               // The feed keeps the same switch (its slide stays one motion, the owner's report,
               // 25 Kasım); only the cards are off.
               cardsOff={view !== 'tables'}
+              lobby={<LobbyHead venueId={checkIn.data.venue_id} roomId={room?.id ?? null} />}
               head={switchFor(true)}
               cards={[
                 <TableCard
@@ -280,7 +272,6 @@ export default function VenueScreen() {
                   state={state}
                   onCreate={() => setCreating(true)}
                   onOpenLobby={() => setLobbySheet({ intent: null, gameTag: null })}
-                  onShowLobby={showLobby}
                 />,
                 <VenueChatCard
                   key="chat"
@@ -345,9 +336,11 @@ export default function VenueScreen() {
         <View style={view === 'tables' ? null : HIDDEN}>
           <PinLayer>
             <View style={{ marginTop: gaps.card }}>
-              <PinHide
-                from={pinAt > 0 ? pinFrom : Number.MAX_SAFE_INTEGER}
-                onHeight={(h) => h > 0 && setTableH(h)}
+              <View
+                onLayout={(e) => {
+                  const h = e.nativeEvent.layout.height;
+                  if (h > 0) setTableH(h);
+                }}
               >
                 <TableCard
                   checkIn={checkIn.data}
@@ -355,16 +348,17 @@ export default function VenueScreen() {
                   state={state}
                   onCreate={() => setCreating(true)}
                   onOpenLobby={() => setLobbySheet({ intent: null, gameTag: null })}
-                  onShowLobby={showLobby}
                 />
-              </PinHide>
+              </View>
             </View>
           </PinLayer>
           <PinLayer>
             <View style={{ marginTop: gaps.chat }}>
-              <PinHide
-                from={pinAt > 0 ? pinFrom : Number.MAX_SAFE_INTEGER}
-                onHeight={(h) => h > 0 && setChatH(h)}
+              <View
+                onLayout={(e) => {
+                  const h = e.nativeEvent.layout.height;
+                  if (h > 0) setChatH(h);
+                }}
               >
                 <VenueChatCard
                   venueId={checkIn.data.venue_id}
@@ -372,18 +366,13 @@ export default function VenueScreen() {
                   identity={checkIn.data.identity.mode}
                   at={0}
                 />
-              </PinHide>
+              </View>
             </View>
           </PinLayer>
           {/* At least as tall as what is left under the two strips: with few open tables the page ran
           out of scroll before the table card had folded, and stopped half folded with its buttons
           cut at its foot (docs/denetim/pano-fark-2026-11.md → PF-78). */}
-          <View
-            style={{ marginTop: gaps.lobby, minHeight: lobbyRoom }}
-            onLayout={(e) => {
-              if (e.nativeEvent.layout.height > 0) setLobbyAt(e.nativeEvent.layout.y);
-            }}
-          >
+          <View style={{ marginTop: gaps.lobby, minHeight: lobbyListed ? lobbyRoom : undefined }}>
             <Lobby
               venueId={checkIn.data.venue_id}
               sessionId={checkIn.data.id}
@@ -432,45 +421,54 @@ export default function VenueScreen() {
 // A view kept built while the other shows.
 const HIDDEN = { display: 'none' } as const;
 
-// The pinned stack (the owner's design, 24 Kasım): the switch sticks under the bar the moment the
-// page's own switch reaches it, and the two cards shrink there into their strips, one height, their
-// foot following the finger (PinMorph); scrolled back, they grow into the open cards and hand back
-// to the page. Touches reach it only while it shows.
+// The pinned stack (the owner's design, 24 Kasım; no folding since 27 Kasım): the switch sticks
+// under the bar from the top; once the page's two cards have scrolled under it, their strips slide
+// in beneath it (StripReveal), on the page's ground, a short fade to the page under them.
 function PinnedStack({
   from,
   cardsOff,
   head,
   cards,
+  lobby,
 }: {
   from: number;
   cardsOff: boolean;
   head: ReactNode;
   cards: readonly [ReactNode, ReactNode];
+  // The lobby's heading (and its empty state), pinned under the strips.
+  lobby: ReactNode;
 }) {
   const { scheme } = useKit();
   const P = VENUE.pinned;
   const ground = AURA[scheme].ground;
   return (
     <View pointerEvents="box-none">
-      <PinMorph
-        from={from}
-        cardsOff={cardsOff}
-        ground={ground}
-        strip={AURA.venueCollapse.tableStrip}
-        head={<View style={{ paddingHorizontal: VENUE.side, paddingTop: P.padTop }}>{head}</View>}
-        gaps={[
-          { open: VENUE.gaps.card, folded: P.gap },
-          { open: VENUE.gaps.chat, folded: P.gap },
-        ]}
-        cards={[
-          <View key="table" style={{ paddingHorizontal: VENUE.side }}>
+      <View
+        style={{ backgroundColor: ground, paddingHorizontal: VENUE.side, paddingTop: P.padTop }}
+      >
+        {head}
+      </View>
+      {cardsOff ? null : (
+        <StripReveal from={from}>
+          <View
+            pointerEvents="box-none"
+            style={{
+              backgroundColor: ground,
+              paddingHorizontal: VENUE.side,
+              paddingTop: P.gap,
+              gap: P.gap,
+            }}
+          >
             {cards[0]}
-          </View>,
-          <View key="chat" style={{ paddingHorizontal: VENUE.side, paddingBottom: P.padBottom }}>
             {cards[1]}
-          </View>,
-        ]}
-        under={
+            {/* Words only: touches go through it to the page, which scrolls under it. */}
+            <View
+              pointerEvents="none"
+              style={{ marginTop: VENUE.gaps.lobby - P.gap, paddingBottom: P.padBottom }}
+            >
+              {lobby}
+            </View>
+          </View>
           <View
             pointerEvents="none"
             style={[
@@ -478,8 +476,8 @@ function PinnedStack({
               gradientStyle(`linear-gradient(180deg, ${ground}, ${ground}00)`),
             ]}
           />
-        }
-      />
+        </StripReveal>
+      )}
     </View>
   );
 }

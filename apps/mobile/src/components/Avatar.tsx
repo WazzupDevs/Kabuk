@@ -72,13 +72,16 @@ export function Avatar(props: Props) {
   const size = props.size ?? 'md';
   const side = AVATAR_SIZE[size];
   const shadowOff = useLabOff('golge');
-  const shadow = shadowParts(shadowOff, KIT[scheme].faceShadow || undefined, undefined, side / 2);
-  const ring =
-    side < AVATAR_SIZE.sm
-      ? KIT.size.avRingXs
-      : side >= AVATAR_SIZE.hero
-        ? KIT.size.avRingXl
-        : KIT.size.avRing;
+  // The outer ring and its shadow only on the large face (hero); a list's and a small face has none
+  // (the owner's call, 27 Kasım).
+  const big = side >= AVATAR_SIZE.hero;
+  const shadow = shadowParts(
+    shadowOff,
+    big ? KIT[scheme].faceShadow || undefined : undefined,
+    undefined,
+    side / 2,
+  );
+  const ring = big ? KIT.size.avRingXl : 0;
 
   let ground: ViewStyle;
   let inner: ReactNode;

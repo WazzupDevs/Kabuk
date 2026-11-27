@@ -62,6 +62,8 @@ type Props = {
 const EMPTY_RISO = {
   chats: require('../../assets/riso/empty-chats.webp'),
   requests: require('../../assets/riso/empty-requests.webp'),
+  // Mekan's lobby with no open table (27 Kasım): the opening scene's table, a kanki behind it.
+  openTables: require('../../assets/riso/venue-no-open-cut.webp'),
   // BildirimlerBos .emp img: the board's own cut-out, taken from the canvas 20 Kasım.
   notifications: require('../../assets/riso/empty-notifications-board.webp'),
   friends: require('../../assets/riso/empty-friends.webp'),
@@ -104,6 +106,7 @@ const RISO_BOARD: Partial<
   dm: { width: 120, height: 98, radius: 0, shadow: 'none' },
   // IsteklerBos: the board's buddy behind the empty envelope, its paper ground cut away.
   requests: { width: 120, height: 98, radius: 0, shadow: 'none' },
+  openTables: { width: 120, height: 98, radius: 0, shadow: 'none' },
   archive: { width: 120, height: 98, radius: 0, shadow: 'none' },
   // EngellenenlerBos, SessizAlinanlarBos: the boards' own 360 × 294 cut-outs.
   blocked: { width: 120, height: 98, radius: 0, shadow: 'none' },

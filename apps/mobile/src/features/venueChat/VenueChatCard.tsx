@@ -28,6 +28,8 @@ import { Arrive, ArriveLater, CollapsingCard, Fly, Tap, useInStrip } from '@/mot
 import { AURA, MOTION } from '@/theme/aura';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { LOADER_SHOW_AFTER_MS } from '@/theme/markMotion';
+import { gradientStyle } from '@/theme/gradient';
+import { sceneCss } from '@/theme/sceneGradient';
 import { VENUE } from '@/theme/venue';
 
 import { readVenueChatNewer, useVenueChatCard } from './queries';
@@ -92,6 +94,8 @@ export function VenueChatCard({
   const { scheme, c } = useKit();
   const look = VENUE[scheme];
   const C = VENUE.chat;
+  // The strip's square on the no-table card's ground (TableCard → NoTableThumb).
+  const tileGround = gradientStyle(sceneCss(VENUE.none.hero[scheme]));
   const empty = !loading && !card.failed && card.recent.length === 0;
   const head = (
     <View
@@ -165,13 +169,17 @@ export function VenueChatCard({
                 style={{
                   width: C.strip.tile,
                   height: C.strip.tile,
-                  borderRadius: C.strip.tileRadius,
-                  backgroundColor: look.chatTile,
+                  borderRadius: VENUE.strip.radius,
+                  ...tileGround,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <CapIcon name="chat" color={look.chevron} size={C.strip.icon} />
+                <CapIcon
+                  name="chatGroup"
+                  color={VENUE.none.hero.chatInk[scheme]}
+                  size={C.strip.icon}
+                />
               </View>
             </Fly>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -187,7 +195,12 @@ export function VenueChatCard({
               </Fly>
             ) : null}
             <Fly>
-              <Btn sm label={tr.venueChat.go} onPress={openChat} />
+              <Btn
+                sm
+                label={tr.venueChat.go}
+                onPress={openChat}
+                style={{ width: VENUE.strip.action }}
+              />
             </Fly>
           </View>
         </Tap>

@@ -1,33 +1,46 @@
 import type { VampirRole } from '@shared/vampir.ts';
 import type { ImageSourcePropType } from 'react-native';
 
-import type { ScenePhase } from '@/theme/vampirScene';
-
-// The role pictures (the owner's file: one scene a role, and the back every card shares).
+// The role cards (the owner's cartoon set, 27 Kasım: one capsule in costume a role, and the back
+// every card shares).
 export const ROLE_ART: Record<VampirRole | 'arka', ImageSourcePropType> = {
-  arka: require('../../../../assets/vampir/arka.webp'),
-  vampir: require('../../../../assets/vampir/vampir.webp'),
-  doktor: require('../../../../assets/vampir/doktor.webp'),
-  gozcu: require('../../../../assets/vampir/gozcu.webp'),
-  koylu: require('../../../../assets/vampir/koylu.webp'),
-  soytari: require('../../../../assets/vampir/soytari.webp'),
+  arka: require('../../../../assets/vampir/cizgi/kart-arka.webp'),
+  vampir: require('../../../../assets/vampir/cizgi/kart-vampir.webp'),
+  doktor: require('../../../../assets/vampir/cizgi/kart-doktor.webp'),
+  gozcu: require('../../../../assets/vampir/cizgi/kart-gozcu.webp'),
+  koylu: require('../../../../assets/vampir/cizgi/kart-koylu.webp'),
+  soytari: require('../../../../assets/vampir/cizgi/kart-soytari.webp'),
 };
 
-// The small poster on the pre-game page (84 × 56, as the other games' pages; the logo alone,
-// Aura VampirKucukPoster).
-export const VAMPIR_POSTER: ImageSourcePropType = require('../../../../assets/vampir/poster.webp');
+// The village's two lights (the owner's layers, 27 Kasım): the night (the role card and the night)
+// and the dawn (the morning, the day, the vote, the verdict). Each a stack drawn back to front.
+export type SceneLight = 'night' | 'dawn';
+export type SceneLayers = {
+  sky: ImageSourcePropType;
+  orb: ImageSourcePropType;
+  hills: ImageSourcePropType;
+  town: ImageSourcePropType;
+  fog: ImageSourcePropType;
+  frame: ImageSourcePropType;
+};
+export const SCENE_ART: Record<SceneLight, SceneLayers> = {
+  night: {
+    sky: require('../../../../assets/vampir/cizgi/gokyuzu.webp'),
+    orb: require('../../../../assets/vampir/cizgi/ay.webp'),
+    hills: require('../../../../assets/vampir/cizgi/tepeler.webp'),
+    town: require('../../../../assets/vampir/cizgi/koy.webp'),
+    fog: require('../../../../assets/vampir/cizgi/sis.webp'),
+    frame: require('../../../../assets/vampir/cizgi/on-plan.webp'),
+  },
+  dawn: {
+    sky: require('../../../../assets/vampir/cizgi/gokyuzu-safak.webp'),
+    orb: require('../../../../assets/vampir/cizgi/gunes.webp'),
+    hills: require('../../../../assets/vampir/cizgi/tepeler-safak.webp'),
+    town: require('../../../../assets/vampir/cizgi/koy-safak.webp'),
+    fog: require('../../../../assets/vampir/cizgi/sis-safak.webp'),
+    frame: require('../../../../assets/vampir/cizgi/on-plan-safak.webp'),
+  },
+};
 
-// The capsule table's room and table for each phase (theme/vampirScene.ts; scripts/art/
-// vampirScene.ts): pictures the phone only shows.
-export const ROOM_PICTURE: Record<ScenePhase, ImageSourcePropType> = {
-  night: require('../../../../assets/vampir/scene/room-night.webp'),
-  dawn: require('../../../../assets/vampir/scene/room-dawn.webp'),
-  day: require('../../../../assets/vampir/scene/room-day.webp'),
-  end: require('../../../../assets/vampir/scene/room-end.webp'),
-};
-export const TABLE_PICTURE: Record<ScenePhase, ImageSourcePropType> = {
-  night: require('../../../../assets/vampir/scene/table-night.webp'),
-  dawn: require('../../../../assets/vampir/scene/table-dawn.webp'),
-  day: require('../../../../assets/vampir/scene/table-day.webp'),
-  end: require('../../../../assets/vampir/scene/table-end.webp'),
-};
+// The timer's dial (its hole filled, so nothing shows between the dial and its middle).
+export const DIAL_ART: ImageSourcePropType = require('../../../../assets/vampir/cizgi/kadran.webp');

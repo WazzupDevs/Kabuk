@@ -177,20 +177,30 @@ describe('the cover (kapak, 5.2)', () => {
 
 describe("another person's profile (kapak, 5.6)", () => {
   const page = code('app/(app)/people/[publicId].tsx');
+  const cover = code('src/features/profile/CoverProfile.tsx');
+  const sender = code('src/features/profile/SenderProfileScreen.tsx');
   // The owner's call, 24 Kasım: the cover, the photo and the name move as on the own profile.
   it("the cover, the photo and the name move as the own profile's", () => {
-    expect(page).toMatch(/<RiseLayer\s+speed=\{OWN\.rise\}\s+fade=\{OWN\.riseFade\}/);
-    expect(page).toMatch(/<FlyingFace\s+flight=\{faceFlight\}/);
-    expect(page).toMatch(/<FlyingName\s+flight=\{nameFlight\}/);
-    expect(page).toMatch(/const coverHeight = OWN\.cover \+ dy;/);
+    expect(cover).toMatch(/<RiseLayer\s+speed=\{OWN\.rise\}\s+fade=\{OWN\.riseFade\}/);
+    expect(cover).toMatch(/<FlyingFace\s+flight=\{faceFlight\}/);
+    expect(cover).toMatch(/<FlyingName\s+flight=\{nameFlight\}/);
+    expect(cover).toMatch(/const coverHeight = OWN\.cover \+ dy;/);
+  });
+  // The owner's call, 27 Kasım: a friend's and a sender's profile are one page.
+  it("a friend's and a message sender's profile are the same page", () => {
+    expect(page).toMatch(/<CoverProfile\s/);
+    expect(sender).toMatch(/<CoverProfile\s/);
+    expect(sender).not.toMatch(/ProfileHead/);
   });
   it('"Arkadaşlıktan çıkar" in the menu only, the DM menu grown from the three dots', () => {
     expect(page).not.toMatch(/FriendActions/);
     // Opened in the app's layer from the three dots (CLAUDE.md → Çizim bütçesi).
-    expect(page).toMatch(/openMenu\(\s*moreRef\.current/);
+    expect(cover).toMatch(/openMenu\(\s*moreRef\.current/);
     expect(page).toMatch(/label=\{tr\.friends\.removeFriend\}/);
     // No capsule and no nick on another person's profile (rule 4).
-    expect(page).not.toMatch(/capsuleNick|capsuleLook|LivingLook/);
+    for (const text of [page, cover, sender]) {
+      expect(text).not.toMatch(/capsuleNick|capsuleLook|LivingLook/);
+    }
   });
 });
 

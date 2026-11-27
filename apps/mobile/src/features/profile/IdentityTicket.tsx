@@ -7,7 +7,6 @@ import Svg, { Circle, ClipPath, Defs, Line, Path, Pattern, Rect } from 'react-na
 
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, T } from '@/aura/kit';
-import { CapsuleHale } from '@/components/CapsuleHale';
 import { FxMoves } from '@/components/FxSvg';
 import { Loader } from '@/components/Loader';
 import { useTicketWhole } from '@/components/skiaInside';
@@ -161,10 +160,15 @@ export function IdentityTicket({
         }}
       >
         {look ? (
-          <View style={{ width: TICKET.capsule, height: TICKET.capsule }}>
-            <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
-              <CapsuleHale side={TICKET.capsule} />
-            </View>
+          // The capsule in its round, cut by it like an avatar (owner, 26 Nov).
+          <View
+            style={{
+              width: TICKET.capsule,
+              height: TICKET.capsule,
+              borderRadius: TICKET.capsule / 2,
+              overflow: 'hidden',
+            }}
+          >
             {/* While Skia is being read (read ahead after the launch: features/profile/ahead.ts)
                 the place stays blank: the picture way would make the views the canvas is for. */}
             {ticket.waiting ? null : (
@@ -172,8 +176,6 @@ export function IdentityTicket({
                 <LivingLook
                   look={look}
                   size={TICKET.capsule}
-                  figure={TICKET.figure}
-                  ground={false}
                   accessibilityLabel={tr.profile.ownCapsule}
                   whole={ticket.whole}
                 />

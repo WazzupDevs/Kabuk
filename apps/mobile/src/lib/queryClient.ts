@@ -19,12 +19,33 @@ const mutationCache = feelingMutationCache(haptic, stoppedTyping);
 // Every answer and every request that could not go tell the connection banner (lib/connection.ts).
 mutationCache.subscribe((event) => {
   if (event.type !== 'updated') return;
-  if (event.action.type === 'error') noteFailure(event.action.error);
+  if (event.action.type === 'error') {
+    noteFailure(event.action.error);
+    rereadProfileOn(event.action.error);
+  }
   if (event.action.type === 'success') noteSuccess();
 });
 
+// The server says the sign-up is not complete (new consents, a missing name, birth date or gender):
+// the own profile is read again, so that the root layout sends the person to the step it lacks
+// instead of a kept copy holding them in the app (the owner's report, 27 Kasım: check-in answered
+// "Önce kaydını tamamlaman gerekiyor" with no way on).
+const ONBOARDING_CODES = new Set(['onboarding_required', 'profile_required', 'gender_required']);
+function rereadProfileOn(error: unknown) {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (typeof code === 'string' && ONBOARDING_CODES.has(code)) {
+    void queryClient.invalidateQueries({ queryKey: ['profile'] });
+  }
+}
+
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: noteFailure, onSuccess: noteSuccess }),
+  queryCache: new QueryCache({
+    onError: (error) => {
+      noteFailure(error);
+      rereadProfileOn(error);
+    },
+    onSuccess: noteSuccess,
+  }),
   mutationCache,
   // A read stays fresh for a while: coming back to the foreground or online, mounting a screen
   // again, re-reads only what is older than this. Realtime and presses invalidate (which ignores

@@ -1396,14 +1396,22 @@ export function Av({
   const { scheme } = useTheme();
   const side = KIT.size.av[size];
   const shadowOff = useLabOff('golge');
+  // The outer ring only on the large faces (a profile's own page); a list's and a small face has
+  // none (the owner's call, 27 Kasım).
+  const big = size === 'xl' || size === 'big' || size === 'hero' || size === 'edit';
   if (board) {
     // The ring inside the face's size (ekran.css `.av`, border-box: a 48 face is 48 across, its
     // picture 44); `outside`, around it (`.fcs .av`: a 2 px shadow ring).
-    const out = board.outside ? board.ring : 0;
+    const ringPx = big ? board.ring : 0;
+    const out = board.outside ? ringPx : 0;
     const outer = side + 2 * out;
-    const inset = board.outside ? 0 : board.ring;
+    const inset = board.outside ? 0 : ringPx;
     const inner = side - 2 * inset;
-    const boardShadow = boxShadowParts(shadowOff, board.shadow || undefined, outer / 2);
+    const boardShadow = boxShadowParts(
+      shadowOff,
+      big ? board.shadow || undefined : undefined,
+      outer / 2,
+    );
     return (
       <View style={{ width: side, height: side }}>
         <View
@@ -1414,7 +1422,7 @@ export function Av({
             width: outer,
             height: outer,
             borderRadius: outer / 2,
-            backgroundColor: board.ringColor,
+            backgroundColor: big ? board.ringColor : 'transparent',
             boxShadow: boardShadow.boxShadow,
           }}
         >
@@ -1458,21 +1466,19 @@ export function Av({
       </View>
     );
   }
-  const ring =
-    size === 'xs'
-      ? KIT.size.avRingXs
-      : size === 'hero'
-        ? KIT.size.avRingHero
-        : size === 'xl' || size === 'big' || size === 'edit'
-          ? KIT.size.avRingXl
-          : KIT.size.avRing;
+  const ring = !big ? 0 : size === 'hero' ? KIT.size.avRingHero : KIT.size.avRingXl;
   // The ring in the surface's colour (yeni arayüz tuvali ekran.css `.av`: --surface, #151A18 in the
   // dark). U31: the profile's face in the dark sits in a ring of the dark card (#121614).
   const ringColor = size === 'hero' && scheme === 'dark' ? KIT.dark.raised : KIT[scheme].faceRing;
   const pick = avatarGround(name, scheme);
   // The face clips its photo, so its native shadow sits beside it in a box of the same size; none
   // in the dark (--shadow-raised).
-  const shadow = shadowParts(shadowOff, KIT[scheme].faceShadow || undefined, undefined, side / 2);
+  const shadow = shadowParts(
+    shadowOff,
+    big ? KIT[scheme].faceShadow || undefined : undefined,
+    undefined,
+    side / 2,
+  );
   const face = (
     <View
       style={[

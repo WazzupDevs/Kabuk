@@ -17,9 +17,7 @@ export const TABLE_SETUP = {
     // The name's pill at the bottom left (`.pnm`) and "Rastgele" at the top right (`.rnd`), 12 in.
     inset: 12,
     pill: { height: 32, padX: 14, ground: 'rgba(255, 255, 255, 0.94)', ink: '#031B0B' },
-    shuffle: { height: 36, padLeft: 10, padRight: 12, gap: 6, icon: 18 },
-    // "ÖNERİ" (`.ob`): 2 / 7 inside, 2 after "Rastgele".
-    badge: { padY: 2, padX: 7, gap: 2, light: '#E6F0E8', dark: '#1B211F' },
+    shuffle: { height: 36, padLeft: 12, padRight: 14, gap: 6, icon: 18 },
   },
   // "Masa görseli · Tümüne bak" (`.sch`): 20 above, 10 under; 16 above with the lobby open.
   head: { top: 20, topLobby: 16, bottom: 10, linkGap: 2, chevron: 16 },
@@ -73,6 +71,7 @@ export const TABLE_SETUP = {
   // (`.tkt`: 8 in, 24 high, 9 inside).
   grid: {
     top: 16,
+    columns: 3,
     colGap: 12,
     rowGap: 14,
     nameTop: 6,

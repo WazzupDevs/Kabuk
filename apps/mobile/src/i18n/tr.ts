@@ -821,6 +821,14 @@ export const tr = {
     wearSelected: 'Kapsülüne tak',
     wearSet: 'Takımı tak',
     setNote: 'Takımdaki bütün parçalar birlikte takılır.',
+    // Süsle's drawer (tuval "Kapsül süsle çekmece", Setler 2; 26 Kasım): the sets' row under the
+    // tabs, the sets' own view and taking a set off.
+    sets: 'Setler',
+    removeSet: 'Takımı çıkar',
+    drawerUp: 'Listeyi yukarı aç',
+    drawerDown: 'Listeyi aşağı indir',
+    setsNoneShort: 'Henüz yok',
+    setsNone: 'Henüz bir setin yok. Set parçaları hediye paketlerinden çıkar.',
   },
   profile: {
     photoOpen: 'Fotoğrafı büyüt',
@@ -841,6 +849,8 @@ export const tr = {
     nickWait: (days: number) => `${days} gün sonra yenileyebilirsin.`,
     // A friend's profile (skall tuvali, ProfilBaskasi): the status beside "Mesaj".
     friendsStatus: 'Arkadaşsınız',
+    // Another person's page after "Arkadaşlık isteği gönder" (27 Kasım).
+    requestSentStatus: 'İstek gönderildi',
     mutualTitle: (count: number) => `Ortak arkadaşlar · ${count}`,
     mutualOpen: (name: string) => `${name}, profilini aç`,
     // tuval ProfilBaskasi `.mut`: "2 ortak arkadaş" over "Fevve ve Kadir".
@@ -1552,6 +1562,13 @@ export const tr = {
     over: 'Oyun bitti',
     myRole: 'Rolüm',
     myRoleLabel: 'Rolüne bakmak için basılı tut',
+    // The top bar's pill with what follows it ("Gece 2 · Vampir", "Gündüz 2 · Oylama").
+    phaseOf: (phase: string, what: string) => `${phase} · ${what}`,
+    // Under the card in "Rolüm": the phase going on and its time.
+    sheetTime: (going: string, clock: string) => `${going} · kalan süre ${clock}`,
+    // Under a card: the person's own choice, the one voted out.
+    yourPick: 'Seçimin',
+    outTag: 'elendi',
     dead: 'Öldün',
     watching: 'İzliyorsun',
     exit: 'Oyundan çık',
@@ -2397,6 +2414,8 @@ export const tr = {
     lobbyOpen: 'Lobide açık',
     // No table yet (v46: .nomasa).
     noTable: 'Henüz masan yok',
+    // The table card's eyebrow over its name (27 Kasım).
+    yourTable: 'Masan',
     noTableHint: 'Masa kur, arkadaşlarını çağır. Ya da açık bir masaya katıl.',
     // The pinned stack's table strip without a table (the owner's design, 24 Kasım).
     noTableStrip: 'Masa kur ya da katıl',
@@ -2435,7 +2454,6 @@ export const tr = {
     // A game before its step (4.6): its poster is faded and not pressed.
     soon: 'Yakında',
     // skall tuvali (MasaBitir, MasaKisiSecenekler); approved 27 Ekim.
-    leaveNote: 'Ayrılırsan masa sürer; sahiplik masaya en erken katılana geçer.',
     blockOwnerNote: 'Masadan çıkarılır. Karşı tarafa bildirilmez.',
     // "Masadan çıkar" (§4.E, K-88): the owner's, without a block.
     remove: 'Masadan çıkar',
@@ -2474,6 +2492,7 @@ export const tr = {
       'Arkadaşlarını davet et ya da masanı lobiye aç. Oyunların çoğu en az 2 kişiyle başlar.',
     endTitle: 'Masayı bitir?',
     endBody: 'Masa herkes için kapanır. Oyun ve sohbet biter.',
+    endBodyOrLeave: 'Masa herkes için kapanır. Yalnız sen ayrılırsan masa diğerleriyle sürer.',
     endConfirm: 'Masayı bitir',
     leaveTitle: 'Masadan ayrıl?',
     leaveBody: 'Mekana dönersin. Masa diğerleri için sürer.',
@@ -2529,7 +2548,6 @@ export const tr = {
     picture: 'Masa görseli',
     seeAll: 'Tümüne bak',
     shuffle: 'Rastgele',
-    suggested: 'ÖNERİ',
     shuffleLabel: 'Rastgele başka bir görsel',
     pictureCount: (n: number) => `${n} görsel · soluk olanlar mekandaki başka bir masada`,
     taken: 'Başka masada',

@@ -94,7 +94,6 @@ export default function NotificationsScreen() {
     // One sheet title weight (700; the owner's call, 20 Kasım; the board's 600).
     titleType: 'pageBarTitle' as const,
     testID: 'notifications',
-    peek: 'notifications' as const,
     look: {
       base: KIT.layer[scheme].sheet,
       padX: KIT.layer.size.sheetPadX,

@@ -8599,9 +8599,7 @@
     "dosya": "project/VampirOylama.dc.html",
     "aile": "Panolar 138–150",
     "kod": [
-      "apps/mobile/src/features/games/vampir/RoundTable.tsx",
-      "apps/mobile/src/features/games/vampir/VampirPlay.tsx",
-      "apps/mobile/src/theme/vampirTableSize.ts"
+      "apps/mobile/src/features/games/vampir/VampirPlay.tsx"
     ],
     "acilis": "",
     "tema": "acik",
@@ -8620,9 +8618,7 @@
     "dosya": "project/VampirOylama.dc.html",
     "aile": "Panolar 138–150",
     "kod": [
-      "apps/mobile/src/features/games/vampir/RoundTable.tsx",
-      "apps/mobile/src/features/games/vampir/VampirPlay.tsx",
-      "apps/mobile/src/theme/vampirTableSize.ts"
+      "apps/mobile/src/features/games/vampir/VampirPlay.tsx"
     ],
     "acilis": "",
     "tema": "koyu",

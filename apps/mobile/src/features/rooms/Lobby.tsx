@@ -11,7 +11,6 @@ import { Btn, Li, RowList, T, Tag, useKit } from '@/aura/kit';
 import { Reveal } from '@/aura/Reveal';
 import { EmptyState } from '@/components/EmptyState';
 import type { ToastMessage } from '@/components/Toast';
-import { EmptyCard } from '@/features/explore/EmptyCard';
 import { Loader } from '@/components/Loader';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
@@ -343,6 +342,24 @@ export function Lobby({
 
 // The heading with the tables' count beside it (`.oh`: "6 masa", never a spot's count, rule 6).
 // No count while the section is empty: its empty card already says so.
+// The lobby's heading as Mekan's pinned stack draws it under the strips (the owner's call, 27
+// Kasım: the heading never scrolls under the cards, and with no open table neither does its empty
+// state): "Açık masalar" with its count and, with no open table, the empty state under it.
+export function LobbyHead({ venueId, roomId }: { venueId: string; roomId: string | null }) {
+  const tables = useVenueTables(venueId);
+  const read = !!tables.data;
+  const open = (tables.data?.open ?? []).filter((t) => t.roomId !== roomId);
+  return (
+    <View className="gap-3">
+      <SectionHead
+        title={tr.lobby.openTitle}
+        count={read && open.length > 0 ? open.length : null}
+      />
+      {read && open.length === 0 ? <NoOpenTables /> : null}
+    </View>
+  );
+}
+
 function SectionHead({ title, count }: { title: string; count: number | null }) {
   const { c } = useKit();
   return (
@@ -438,15 +455,14 @@ function LobbyRow({
 }
 const ROW_ACTION_TOP = 4;
 
-// U19: no open table. The riso 160 × 110, 22 round on the raised shadow; the title on one line, the
-// note at most 280 wide (Mekan).
-const NO_OPEN = require('../../../assets/riso/venue-no-open.webp');
-// No open table: the small empty card (iskelet.md → 3.4, 5.11).
+// U19: no open table, as the other empty states (the owner's call, 27 Kasım: like İstekler's): the
+// cut-out riso picture, the title and the sentence in the middle, no card.
 function NoOpenTables() {
   return (
-    <EmptyCard
+    <EmptyState
+      kind="empty"
       testID="lobby-empty"
-      picture={NO_OPEN}
+      riso="openTables"
       title={tr.lobby.emptyTitle}
       body={tr.lobby.emptyBody}
     />
