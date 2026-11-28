@@ -25,6 +25,7 @@ import {
   PrivacyFixture,
   SettingsFixture,
 } from './settingsFixture';
+import { SignumFixture } from './signumFixture';
 import { VampirFixture } from './vampirFixture';
 
 // `full`: the state draws the whole screen itself (a game's stage), one page, no side padding.
@@ -95,4 +96,12 @@ export const GATE_STATES: Record<string, GateEntry> = {
   'oyun/vampir/gunduz': { full: true, render: () => <VampirFixture phase="gunduz" /> },
   'oyun/vampir/eleme': { full: true, render: () => <VampirFixture phase="eleme" /> },
   'oyun/vampir/son': { full: true, render: () => <VampirFixture phase="son" /> },
+  'oyun/signum/lobi': { full: true, render: () => <SignumFixture phase="lobi" /> },
+  'oyun/signum/rol': { full: true, render: () => <SignumFixture phase="rol" /> },
+  'oyun/signum/ipucu': { full: true, render: () => <SignumFixture phase="ipucu" /> },
+  'oyun/signum/bekle': { full: true, render: () => <SignumFixture phase="bekle" /> },
+  'oyun/signum/tahmin': { full: true, render: () => <SignumFixture phase="tahmin" /> },
+  'oyun/signum/rakip': { full: true, render: () => <SignumFixture phase="rakip" /> },
+  'oyun/signum/kara': { full: true, render: () => <SignumFixture phase="kara" /> },
+  'oyun/signum/son': { full: true, render: () => <SignumFixture phase="son" /> },
 };

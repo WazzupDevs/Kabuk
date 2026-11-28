@@ -237,7 +237,6 @@ export const VAMPIR_STAGE = {
     hero: 58,
     card: { width: 270, height: 360, radius: 24 },
     peek: { width: 240, height: 320, radius: 20 },
-    fan: { width: 84, height: 112, radius: 12 },
     win: { width: 120, height: 160, radius: 16 },
     // The scene's layers on the 390 design: left, top, width, height.
     orb: { left: 236, top: 74, side: 136, inner: 114 },

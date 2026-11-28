@@ -26,8 +26,6 @@ export const MOTION_ALLOWED: readonly string[] = [
   'src/features/games/sahtekar/KrotParts.tsx',
   'src/features/games/sahtekar/Sahtekar.tsx',
   'src/features/games/say/Say.tsx',
-  'src/features/games/signum/SignumGame.tsx',
-  'src/features/games/signum/SignumParts.tsx',
   'src/features/games/vampir/VampirParts.tsx',
   'src/features/gifts/GiftCard.tsx',
   'src/features/gifts/OpenedCard.tsx',

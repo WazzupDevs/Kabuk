@@ -22,10 +22,11 @@ import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { roomsApi, vampirApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
+import { GameLogo } from '@/motion/GameLogo';
 import { Enter, Run, Sway } from '@/motion/VampirMotion';
 import { VAMPIR_STAGE as S, VAMPIR_TYPE as T } from '@/theme/vampir';
 
-import { ROLE_ART } from './roleArt';
+import { ROLE_ART, VAMPIR_LOGO } from './roleArt';
 import { Confetti, type Faces, Face, nameOf } from './VampirParts';
 import { GamePage, VampirPlay } from './VampirPlay';
 import {
@@ -152,9 +153,7 @@ export function VampirGame({
   );
 }
 
-const FAN: readonly VampirRole[] = ['doktor', 'gozcu', 'vampir', 'soytari', 'koylu'];
-
-// The pre-game page (the design's 1): the role cards fanned over the night sky, the name and its
+// The pre-game page (the design's 1): the game's moving logo over the night sky (GameLogo) and its
 // two chips; in the panel the players, the watchers with "Gözlemci ol" and how it plays; the owner's
 // "Oyunu başlat" once five play. The close at the left, the table's chat at the right.
 function Pregame({
@@ -203,11 +202,10 @@ function Pregame({
       : tr.games.hintGuest;
   const pad = S.size.footPad;
   const footH = pad * 2 + S.size.outline * 2 + 18 + (owner ? 10 + S.size.btn : 0);
-  const f = S.size.fan;
   return (
     <View testID="vampir-pregame" style={{ flex: 1, backgroundColor: S.light.night.ground }}>
       <StatusBar style="light" />
-      <Backdrop light="night" bare />
+      <Backdrop light="night" bare orb={false} />
       <Hud
         light="night"
         exitLabel={owner ? tr.vampir.closePage : tr.vampir.backToTable}
@@ -227,40 +225,10 @@ function Pregame({
           </RoundSticker>
         }
       />
-      <View pointerEvents="none" style={[styles.fanRow, { top: 100 * k, height: 140 * k }]}>
-        {FAN.map((role, i) => {
-          const off = i - 2;
-          return (
-            <View
-              key={role}
-              style={{
-                position: 'absolute',
-                top: Math.abs(off) * 8 * k,
-                zIndex: 5 - Math.abs(off),
-                transform: [{ translateX: off * 34 * k }, { rotate: `${off * 16}deg` }],
-              }}
-            >
-              <Enter delay={150 + Math.abs(off) * 120} from={{ y: 80, scale: 0.7 }}>
-                <View
-                  style={[
-                    styles.fanCard,
-                    { width: f.width * k, height: f.height * k, borderRadius: f.radius },
-                  ]}
-                >
-                  <Image source={ROLE_ART[role]} style={PICTURE_FILL} resizeMode="cover" />
-                </View>
-              </Enter>
-            </View>
-          );
-        })}
+      <View style={[styles.logo, { top: 80 * k }]}>
+        <GameLogo art={VAMPIR_LOGO} k={k} label={tr.vampir.name} />
       </View>
-      <Enter delay={500} style={[styles.name, { top: 258 * k }]}>
-        <Text
-          maxFontSizeMultiplier={MAX_FONT}
-          style={[T.logo, { color: S.white, textAlign: 'center' }]}
-        >
-          {tr.vampir.name}
-        </Text>
+      <Enter delay={1100} style={[styles.name, { top: 322 * k }]}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {tr.vampir.rules.map((c) => (
             <View key={c} style={styles.chip}>
@@ -273,7 +241,7 @@ function Pregame({
       </Enter>
       <BlurPanel
         light="night"
-        top={Math.round(350 * k)}
+        top={Math.round(358 * k)}
         bottom={footBottom + footH + 10}
         side={S.size.panelSide}
         radius={S.size.panelRadius}
@@ -597,13 +565,7 @@ function End({
 }
 
 const styles = StyleSheet.create({
-  fanRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  fanCard: {
-    overflow: 'hidden',
-    borderWidth: S.size.outline,
-    borderColor: S.ink,
-    boxShadow: `0 ${S.size.drop}px 0 ${S.ink}`,
-  },
+  logo: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   name: { position: 'absolute', left: 20, right: 20, alignItems: 'center', gap: 10 },
   chip: {
     height: 28,

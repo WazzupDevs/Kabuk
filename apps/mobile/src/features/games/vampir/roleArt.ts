@@ -1,6 +1,9 @@
 import type { VampirRole } from '@shared/vampir.ts';
 import type { ImageSourcePropType } from 'react-native';
 
+import type { GameLogoArt } from '@/motion/GameLogo';
+import { VAMPIR_STAGE } from '@/theme/vampir';
+
 // The role cards (the owner's cartoon set, 27 Kasım: one capsule in costume a role, and the back
 // every card shares).
 export const ROLE_ART: Record<VampirRole | 'arka', ImageSourcePropType> = {
@@ -44,3 +47,24 @@ export const SCENE_ART: Record<SceneLight, SceneLayers> = {
 
 // The timer's dial (its hole filled, so nothing shows between the dial and its middle).
 export const DIAL_ART: ImageSourcePropType = require('../../../../assets/vampir/cizgi/kadran.webp');
+
+// The pre-game page's moving logo (28 Kasım): the village emblem behind, the wordmark in front with
+// its moon (the İ's dot) glowing, two bats crossing. Places in the design's 390-wide box.
+export const VAMPIR_LOGO: GameLogoArt = {
+  emblem: require('../../../../assets/vampir/logo/amblem.webp'),
+  word: require('../../../../assets/vampir/logo/yazi.webp'),
+  height: 240,
+  emblemBox: { x: 107, y: 4, size: 176 },
+  wordBox: { x: 50, y: 86, width: 290, height: 147 },
+  rays: VAMPIR_STAGE.pinkSoft,
+  spark: VAMPIR_STAGE.gold,
+  outline: VAMPIR_STAGE.ink,
+  sparks: [
+    { x: 64, y: 30, size: 14 },
+    { x: 306, y: 22, size: 12 },
+    { x: 330, y: 104, size: 10 },
+    { x: 40, y: 112, size: 10 },
+  ],
+  glow: { x: 170, y: 18, color: VAMPIR_STAGE.pink, size: 50 },
+  bats: { color: VAMPIR_STAGE.bat, tops: [40, 120] },
+};

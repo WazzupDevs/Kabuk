@@ -1887,6 +1887,10 @@ export const tr = {
     chat: 'Sohbet',
     running: 'Signum sürüyor',
     runningPage: 'Signum açık',
+    pickedNote: 'Takımın işaretini görüyor. Açmak için bas.',
+    correctNote: 'Kalan tahminle bir kart daha açabilirsin.',
+    openedLegend: 'Açıldı',
+    closedLegend: 'Açılmadı',
   },
   // Krot (Sahtekar at a table of people; docs/SPEC_V4.md §4.F "Adım 4.6.3", Aura v86 "Krot (gizli
   // kart ve şüpheli sırası)"; the words are the old Krot canvas's).

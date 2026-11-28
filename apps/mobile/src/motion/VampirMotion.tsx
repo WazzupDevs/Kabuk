@@ -34,7 +34,7 @@ function transformOf(v: Animated.Value, m: Moves, swing = false): AnimatedTransf
   return t as unknown as AnimatedTransform;
 }
 
-function useLoop(make: (v: Animated.Value) => Animated.CompositeAnimation, run: boolean) {
+export function useLoop(make: (v: Animated.Value) => Animated.CompositeAnimation, run: boolean) {
   const v = useState(() => new Animated.Value(0))[0];
   const active = useLoopActive();
   const reduce = useReduceMotion();
