@@ -25,6 +25,7 @@ import {
   PrivacyFixture,
   SettingsFixture,
 } from './settingsFixture';
+import { KrotFixture } from './krotFixture';
 import { SignumFixture } from './signumFixture';
 import { VampirFixture } from './vampirFixture';
 
@@ -104,4 +105,13 @@ export const GATE_STATES: Record<string, GateEntry> = {
   'oyun/signum/rakip': { full: true, render: () => <SignumFixture phase="rakip" /> },
   'oyun/signum/kara': { full: true, render: () => <SignumFixture phase="kara" /> },
   'oyun/signum/son': { full: true, render: () => <SignumFixture phase="son" /> },
+  'oyun/krot/lobi': { full: true, render: () => <KrotFixture phase="lobi" /> },
+  'oyun/krot/rol': { full: true, render: () => <KrotFixture phase="rol" /> },
+  'oyun/krot/ipucu': { full: true, render: () => <KrotFixture phase="ipucu" /> },
+  'oyun/krot/sende': { full: true, render: () => <KrotFixture phase="sende" /> },
+  'oyun/krot/oylama': { full: true, render: () => <KrotFixture phase="oylama" /> },
+  'oyun/krot/sonuc': { full: true, render: () => <KrotFixture phase="sonuc" /> },
+  'oyun/krot/sonsans': { full: true, render: () => <KrotFixture phase="sonsans" /> },
+  'oyun/krot/bekle': { full: true, render: () => <KrotFixture phase="bekle" /> },
+  'oyun/krot/son': { full: true, render: () => <KrotFixture phase="son" /> },
 };

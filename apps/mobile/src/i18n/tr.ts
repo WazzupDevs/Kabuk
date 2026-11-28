@@ -1987,6 +1987,22 @@ export const tr = {
     // On the table while a game runs that the person does not see.
     running: 'Krot sürüyor',
     runningPage: 'Krot açık',
+    // The sunset garden (28 Kasım).
+    myRoleShort: 'Rolüm',
+    gone: 'Çıktı',
+    suspect: 'Şüpheli',
+    votes: 'Oylar',
+    guessingWho: (names: readonly string[]) =>
+      names.length > 1
+        ? `${names.join(' ve ')} tek bir ortak tahmin yapıyor. Bilirlerse sahtekar kazanır.`
+        : 'Şimdi kelimeyi tahmin ediyor. Bilirse sahtekar kazanır.',
+    bothCaught: 'İkisi de yakalandı',
+    impostorsGuessing: 'Sahtekarlar tahmin ediyor',
+    oneGuessing: (name: string) => `${name} tahmin ediyor`,
+    guessField: 'Tahminin',
+    playToo: 'Oyuncu ol',
+    endWord: (word: string) => `Kelime: ${word}`,
+    impostors: 'Sahtekarlar',
   },
   // Kibrit (Aura v90, "Kibrit (gizli soru, gizli oy)"; docs/SPEC_V4.md §4.F "Adım 4.6.9", K-86).
   kibrit: {

@@ -22,7 +22,6 @@ export const MOTION_ALLOWED: readonly string[] = [
   'src/features/games/kaupholl/KauphollParts.tsx',
   'src/features/games/kinshi/KinshiParts.tsx',
   'src/features/games/riso/RisoParts.tsx',
-  'src/features/games/sahtekar/KrotGame.tsx',
   'src/features/games/sahtekar/KrotParts.tsx',
   'src/features/games/sahtekar/Sahtekar.tsx',
   'src/features/games/say/Say.tsx',

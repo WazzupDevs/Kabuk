@@ -61,6 +61,7 @@ describe('the corner scale', () => {
     'kaupholl.ts',
     'kibrit.ts',
     'krot.ts',
+    'krotStage.ts',
     'vampir.ts',
     'kinshi.ts',
     'kinshiPlay.ts',

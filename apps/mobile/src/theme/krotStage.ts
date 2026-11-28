@@ -1,0 +1,118 @@
+import type { TextStyle } from 'react-native';
+
+// Krot's sunset garden (the owner's design, 28 Kasım; the Krot artifact's nine screens): a farm
+// garden at sunset where a mole (the impostor, "krot") hides; thick brown ink outlines, flat warm
+// fills, a hard ink drop under every sticker; forest panels over the scene; the timer a sunflower
+// whose ring runs round the speaker's face. Sizes on the 390-wide design, scaled by the width.
+
+const INK = '#2A1A12';
+
+export const KROT_STAGE = {
+  ink: INK,
+  white: '#FFFFFF',
+  cream: '#FFF4E1',
+  gold: '#FFC73D',
+  sun: '#FFD45C',
+  mint: '#9BE07A',
+  red: '#FF5C5C',
+  brick: '#B8553A',
+  soil: '#8A5A3B',
+  ground: '#16261C',
+  fade: [
+    'rgba(22, 38, 28, 0)',
+    'rgba(22, 38, 28, 0.62)',
+    'rgba(22, 38, 28, 0.88)',
+    'rgba(22, 38, 28, 0.95)',
+  ],
+  sticker: '#2E4A35',
+  tile: '#2E4A35',
+  tileDone: '#3E5A44',
+  tileMe: '#243B2C',
+  panel: 'rgba(30, 52, 38, 0.72)',
+  foot: 'rgba(30, 52, 38, 0.82)',
+  btnOff: '#3E5A44',
+  btnOffInk: '#8FAE94',
+  note: '#C9DDB8',
+  soft: '#DDE8D2',
+  pipOff: '#1E3326',
+  track: '#3E2A1E',
+  tagDark: 'rgba(0, 0, 0, 0.25)',
+  noteGround: 'rgba(42, 26, 18, 0.6)',
+  stamp: 'rgba(22, 38, 28, 0.9)',
+  firefly: '#FFF1A0',
+  rays: '#FFE896',
+  confetti: ['#FFC73D', '#FF8A3D', '#9BE07A', '#FFF4E1', '#FF9CB0'],
+  size: {
+    design: 390,
+    outline: 2.5,
+    drop: 4,
+    hud: 44,
+    pill: 38,
+    side: 14,
+    flower: 160,
+    flowerFace: 60,
+    dial: 116,
+    tileFace: 40,
+    tileRadius: 20,
+    rowFace: 46,
+    smallFace: 28,
+    bigFace: 78,
+    btn: 52,
+    btnSmall: 36,
+    chip: 26,
+    footPad: 14,
+    footRadius: 28,
+    panelRadius: 24,
+    card: { width: 212, height: 300, radius: 22 },
+    win: { width: 150, height: 213 },
+    sky: { width: 390, height: 891, top: -44 },
+    sun: { x: 286, y: 96, size: 74, cut: 152 },
+    hill: { x: 150, y: 246, width: 92, height: 38 },
+    mole: { x: 174, y: 222, width: 44, height: 35 },
+    clouds: { width: 560, height: 140 },
+    fadeTop: 280,
+  },
+  motion: { lowSeconds: 10 },
+} as const;
+
+const JAKARTA = {
+  600: 'PlusJakartaSans_600SemiBold',
+  700: 'PlusJakartaSans_700Bold',
+  800: 'PlusJakartaSans_800ExtraBold',
+} as const;
+const kt = (w: keyof typeof JAKARTA, size: number, line: number, em = 0): TextStyle => ({
+  fontFamily: JAKARTA[w],
+  fontSize: size,
+  lineHeight: line,
+  letterSpacing: em * size,
+});
+const drop = {
+  textShadowColor: INK,
+  textShadowOffset: { width: 0, height: 3 },
+  textShadowRadius: 0.01,
+};
+export const KROT_STAGE_TYPE = {
+  hud: kt(800, 14, 18),
+  title: { ...kt(800, 22, 28, -0.02), ...drop } as TextStyle,
+  titleBig: { ...kt(800, 24, 30, -0.02), ...drop } as TextStyle,
+  note: kt(600, 13, 18),
+  small: kt(600, 12, 16),
+  name: kt(800, 11, 14),
+  tag: kt(800, 10, 12),
+  eyebrow: kt(700, 11, 14),
+  label: kt(800, 13, 16),
+  word: kt(800, 20, 24, 0.02),
+  role: { ...kt(800, 24, 28), ...drop } as TextStyle,
+  roleNote: kt(700, 11, 15),
+  status: kt(800, 15, 18),
+  btn: kt(800, 16, 20),
+  btnSmall: kt(800, 13, 16),
+  chip: kt(800, 11, 14),
+  section: kt(800, 15, 18),
+  count: { ...kt(800, 16, 20), fontVariant: ['tabular-nums'] } as TextStyle,
+  dial: { ...kt(800, 20, 24, -0.02), fontVariant: ['tabular-nums'], ...drop } as TextStyle,
+  dialBig: { ...kt(800, 26, 30, -0.03), fontVariant: ['tabular-nums'], ...drop } as TextStyle,
+  secs: { ...kt(800, 13, 16), fontVariant: ['tabular-nums'] } as TextStyle,
+  field: kt(800, 18, 22),
+  ribbon: kt(800, 20, 24),
+};
