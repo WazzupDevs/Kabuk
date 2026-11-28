@@ -1,5 +1,12 @@
 # İlerleme
 
+## Devir notu (28 Kasım 2026): oyun yeniden tasarımları, sıra Krot'ta
+
+- Dal `ekran-revizeleri-26-kasim`, PR yok (topluca açılacak). Vampir Köylü çizgi köy (K-91, e1e2b6f6c) ve Signum fırtınalı liman + iki oyunun hareketli logosu (K-92, b91c26336) commit'li; Signum telefonda henüz "olmuş" almadı.
+- Yordam her oyunda aynı: yapıtta (Design tuvali) ekranlar → onay → ChatGPT katman istemleri (ortak stil paragrafı, şeffaf zemin) → görseller sharp ile temizlenip `assets/<oyun>/cizgi/` → `tuval-aktarim` → görsel kapı fikstürü (`oyun/<oyun>/<hâl>`) ve emülatör. Ortak parçalar: `motion/VampirMotion.tsx`, `motion/GameLogo.tsx`, `motion/StormMotion.tsx`. Her oyunun kendi teması olabilir (mor zorunlu değil).
+- Sıradaki oyun Krot (Sahtekar); proje sahibi seçti, henüz başlanmadı.
+- PR'dan önce: Süsle (`profile/capsule.tsx`) motionGuard hatası; vampir ve signum kapsam satırları görüntüyle doğrulanacak. Kökteki `store-screenshots*.zip` gizli içerik kapısını durduruyor (bu işin değil). `aksesuar-karti.html` ve `assets/riso/venue-peek.webp` commit'lenmez.
+
 ## Devir notu (26 Kasım 2026, sabah): ekran revizeleri tek PR'da
 
 - Bu PR: Yeni mesaj sayfası (Atölye `newMessageSheet` B), Mekana dön oku, Keşfet'in "Keşfet" başlığı ve Mekan | Semt sekmeleri (`docs/decisions/kesfet-sekmeler.md`, SPEC_V4 §4.V Giriş), şehir satırı tek satır, anahtarların kayması basınca başlar ve sekme sayfaları bir kez kurulup hazır bekler (`components/TabPane.tsx`), hediye paketlerinde ProgressPill (yalnız Bronz) ve ışın patlaması zemini (`features/gifts/PackBackdrop.tsx`).
