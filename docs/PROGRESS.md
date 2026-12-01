@@ -7,6 +7,13 @@
 - Sıradaki oyun Krot (Sahtekar); proje sahibi seçti, henüz başlanmadı.
 - PR'dan önce: Süsle (`profile/capsule.tsx`) motionGuard hatası; vampir ve signum kapsam satırları görüntüyle doğrulanacak. Kökteki `store-screenshots*.zip` gizli içerik kapısını durduruyor (bu işin değil). `aksesuar-karti.html` ve `assets/riso/venue-peek.webp` commit'lenmez.
 
+## Devir notu (27 Kasım 2026, akşam): Semte Git üretimde, sıradaki App Store
+
+- Geçit havuzu, Skall Semti ve Skall Üniversitesi main'de (#761 sunucu, #762 uygulama) ve üretimde (migration, fonksiyonlar, 131 soruluk havuz, OTA). Açık: haritada Skall Üniversitesi'nin iğnesi skall işareti değil (GL katmanına ayrı resim), ekranlar cihazda denetlenmedi.
+- Sentry MASA-G (ANR, 1 kez, OPPO CPH2727 Android 16): SVG yerleşim olayı çizim sırasında Reanimated'ın `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` yolunda hata atıp günlüğe yazarken ana iş parçacığı takıldı. Tekrarlarsa: bayrak ya da Reanimated sürümü, yeni build'de.
+- Kaupholl üretimde 0 soruyla açık (proje sahibine soruldu: kapatılsın mı). Yeni build (logo) ilk açılıştaki eski kod sorununu da çözer. CLI üretime bağlı; dev'e dönerken `supabase link --project-ref kphwbpqxhugrpoicmski`.
+- Sıradaki: App Store (`eas build --platform ios --profile production`, `docs/store/IOS_TESTFLIGHT.md`), kapalı testte 12 testçi / 14 gün, `pnpm ota:production`'ın Windows yol hatası.
+
 ## Devir notu (26 Kasım 2026, sabah): ekran revizeleri tek PR'da
 
 - Bu PR: Yeni mesaj sayfası (Atölye `newMessageSheet` B), Mekana dön oku, Keşfet'in "Keşfet" başlığı ve Mekan | Semt sekmeleri (`docs/decisions/kesfet-sekmeler.md`, SPEC_V4 §4.V Giriş), şehir satırı tek satır, anahtarların kayması basınca başlar ve sekme sayfaları bir kez kurulup hazır bekler (`components/TabPane.tsx`), hediye paketlerinde ProgressPill (yalnız Bronz) ve ışın patlaması zemini (`features/gifts/PackBackdrop.tsx`).
