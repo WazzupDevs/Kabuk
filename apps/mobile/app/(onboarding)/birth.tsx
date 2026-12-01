@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { useProfile } from '@/features/account/useProfile';
 import { ErrorLine } from '@/features/onboarding/ErrorLine';
 import { InfoRows } from '@/features/onboarding/InfoRows';
+import { CakeAge } from '@/features/onboarding/SceneLayers';
 import { SignupField } from '@/features/onboarding/SignupField';
 import { SignupStep } from '@/features/onboarding/SignupStep';
 import { useOnboardingStore } from '@/features/onboarding/store';
@@ -40,6 +41,10 @@ export default function BirthStep() {
   if (profile.data?.has_birth_date === true) return <Redirect href="/gender" />;
 
   const filled = day !== '' && month !== '' && year.length === 4;
+  // The cake shows the age as the date is typed (KayitProto); the server still decides.
+  const typed = filled ? composeBirthDate(day, month, year) : null;
+  const typedCheck = typed ? checkBirthDate(typed, istanbulToday(new Date())) : null;
+  const liveAge = typedCheck?.ok ? typedCheck.age : null;
   const onContinue = () => {
     const birthDate = composeBirthDate(day, month, year);
     // A day after today or more than MAX_AGE years ago is not a birth date either (the server
@@ -69,7 +74,9 @@ export default function BirthStep() {
   return (
     <SignupStep
       step="birth"
-      picture="birth"
+      scene={liveAge === null ? 'birth' : 'birthLit'}
+      layout="birth"
+      sceneLayer={<CakeAge age={liveAge} />}
       testID="signup-birth-step"
       title={tr.signup.birthTitle}
       onBack={() => router.back()}

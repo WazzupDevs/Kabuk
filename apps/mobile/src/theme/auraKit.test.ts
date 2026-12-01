@@ -69,6 +69,7 @@ describe('the corner scale', () => {
     'riso.ts',
     'gameMotion.ts',
     'signup.ts',
+    'signupScene.ts',
     'capsules.ts',
     'capsuleFx.ts',
     'capsuleSkia.ts',

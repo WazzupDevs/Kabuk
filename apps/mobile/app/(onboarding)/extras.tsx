@@ -6,6 +6,7 @@ import { BackHandler, View } from 'react-native';
 import { ProfilePhoto } from '@/components/ProfilePhoto';
 import { useProfile } from '@/features/account/useProfile';
 import { InfoRows } from '@/features/onboarding/InfoRows';
+import { Shutter } from '@/features/onboarding/Shutter';
 import { SignupStep } from '@/features/onboarding/SignupStep';
 import { resetOnboarding, useOnboardingStore } from '@/features/onboarding/store';
 import { PhotoSheet } from '@/features/profile/PhotoSheet';
@@ -57,12 +58,43 @@ export default function PhotoStep() {
       <Stack.Screen options={{ gestureEnabled: false }} />
       <SignupStep
         step="photo"
-        picture="photo"
+        scene={hasPhoto ? 'photoTaken' : 'photo'}
+        layout="photo"
         testID="signup-photo-step"
         title={tr.signup.photoTitle}
         body={tr.signup.photoBody}
-        // KayitFoto: "Fotoğraf ekle" is the main button and "Fotoğrafsız bitir" the quiet one under
-        // it; with a photo set, "Bitir" is the main one and the photo can be changed (K-29).
+        // KayitProto Fotoğraf: the camera's shutter is "Fotoğraf ekle" and "Fotoğrafsız bitir" the quiet
+        // choice beside it; with a photo set, the shutter is "Bitir" and the photo can be changed (K-29).
+        foot={
+          <Shutter
+            done={hasPhoto}
+            main={
+              hasPhoto
+                ? { testID: 'signup-finish', label: tr.signup.finish, onPress: finish }
+                : {
+                    testID: 'signup-photo-add',
+                    label: tr.profile.photoAdd,
+                    onPress: () => setSheet(true),
+                  }
+            }
+            side={
+              hasPhoto
+                ? {
+                    testID: 'signup-photo-add',
+                    label: tr.profile.photoChange,
+                    onPress: () => setSheet(true),
+                  }
+                : {
+                    testID: 'signup-finish',
+                    label: finishLabel(hasPhoto, {
+                      finish: tr.signup.finish,
+                      noPhoto: tr.signup.finishNoPhoto,
+                    }),
+                    onPress: finish,
+                  }
+            }
+          />
+        }
         action={
           hasPhoto
             ? { testID: 'signup-finish', label: tr.signup.finish, onPress: finish }

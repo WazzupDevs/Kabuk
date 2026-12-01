@@ -117,6 +117,8 @@ export const SIGNUP_TYPE = {
   // `.kh`: the line is the face's own height (ascent 1.038 + descent 0.222 of the size), as the
   // kit's large lines.
   title: type(800, 32, 41, -0.8),
+  // The title on a phone's screen in a scene (KayitProto: the phone, the code's lock screen).
+  titleSmall: type(800, 26, 32, -0.6),
   body: type(500, 15, 22),
   bodyLink: type(700, 15, 22),
   stepCount: type(600, 13, 18),

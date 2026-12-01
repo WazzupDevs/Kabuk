@@ -10,7 +10,8 @@ export function UnderAge() {
   return (
     <SignupStep
       testID="under-age"
-      picture="birth"
+      scene="under"
+      layout="under"
       title={tr.underAge.title}
       body={tr.underAge.body}
       action={{

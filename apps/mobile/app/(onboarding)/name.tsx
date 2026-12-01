@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useProfile } from '@/features/account/useProfile';
+import { NeonName } from '@/features/onboarding/SceneLayers';
 import { SignupField } from '@/features/onboarding/SignupField';
 import { SignupStep } from '@/features/onboarding/SignupStep';
 import { useOnboardingStore } from '@/features/onboarding/store';
@@ -36,7 +37,9 @@ export default function NameStep() {
   return (
     <SignupStep
       step="name"
-      picture="name"
+      scene="name"
+      layout="name"
+      sceneLayer={<NeonName name={name} placeholder={tr.signup.namePlaceholder} />}
       testID="signup-name-step"
       title={tr.signup.nameTitle}
       body={tr.signup.nameBody}

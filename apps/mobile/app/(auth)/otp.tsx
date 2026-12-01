@@ -58,7 +58,8 @@ export default function OtpStep() {
   return (
     <SignupStep
       step="code"
-      picture="code"
+      scene="code"
+      layout="code"
       testID="signup-code"
       title={tr.auth.otpTitle}
       body={

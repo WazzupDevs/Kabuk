@@ -13,6 +13,17 @@ import { tr } from '@/i18n/tr';
 import { supabase } from '@/lib/supabase';
 import { SIGNUP } from '@/theme/signup';
 
+// The scene's tower lights up as the number grows; the whole number reaches it (KayitProto).
+function phoneScene(input: string) {
+  if (toTrMobileE164(input)) return 'phone3' as const;
+  const digits = input.replace(/\D/g, '').length;
+  return digits === 0
+    ? ('phone0' as const)
+    : digits < 7
+      ? ('phone1' as const)
+      : ('phone2' as const);
+}
+
 // The phone, step 2/7 (v45 §1): after "Başlamadan önce" (K-33). The code goes by SMS.
 export default function PhoneStep() {
   const [input, setInput] = useState('');
@@ -44,7 +55,8 @@ export default function PhoneStep() {
   return (
     <SignupStep
       step="phone"
-      picture="phone"
+      scene={phoneScene(input)}
+      layout="phone"
       testID="signup-phone"
       title={tr.auth.phoneTitle}
       onBack={() => router.back()}
