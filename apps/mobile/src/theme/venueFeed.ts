@@ -16,9 +16,34 @@ export const VENUE_FEED_LOOK = {
   // Name, time and the ⋮ on one row 20 high, 6 apart; the ⋮ 28 across, its icon 18; the words 2
   // under it.
   head: { height: 20, gap: 6, more: 28, moreIcon: 18, textTop: 2 },
-  // Under the words (`.pa2`): 6 under, the two buttons 20 apart, 32 high, their icon 18 and 6 from
-  // the count.
-  actions: { top: 6, gap: 20, height: 32, icon: 18, iconGap: 6 },
+  // Under the words (ifade tuvali, C1 · D1, 30 Kasım): 6 under, one row: the reaction's name, the
+  // reply and the quote (icon and count) 14 apart, 32 high, their icon 18 (the reader's own face
+  // 20) and 6 from the words; at the right the three most given faces 22, 5 over each other in a
+  // 2 ring of the page, and the total 6 from them.
+  actions: { top: 6, gap: 14, height: 32, icon: 18, iconGap: 6, face: 20 },
+  stack: { face: 22, overlap: 5, ring: 2, gap: 6 },
+  // The long-press bar of the seven faces (Face panosu): 34 faces in 40 slots, 4 apart in 6 of padding, 10
+  // over the button, 8 from the screen's sides at least.
+  bar: { face: 34, gap: 4, pad: 6, above: 10, side: 8, radius: 24 },
+  // The quoted post (AkisAlinti): 8 under the words, a 1 edge, 16 round, 10 × 12 inside, its face
+  // 20 and 6 from the name; the words 4 under it.
+  quote: { top: 8, edge: 1, radius: 16, padY: 10, padX: 12, face: 20, gap: 6, textTop: 4 },
+  // The newest reply's box (AkisYeni 6A): 10 under the words, 16 round, 10 × 12 inside, its face 22
+  // and 8 from the words; "N yanıtın hepsini gör" 8 under it.
+  lastReply: { top: 10, radius: 16, padY: 10, padX: 12, face: 22, gap: 8, allTop: 8 },
+  // The new posts' pill (AkisYeni 1): 36 high, 18 round, 8 in at the left and 14 at the right, the
+  // writers' faces 22 (6 over each other, a 2 ring), the arrow 14; 8 under the list's top.
+  pill: {
+    height: 36,
+    padLeft: 8,
+    padRight: 14,
+    gap: 8,
+    face: 22,
+    overlap: 6,
+    ring: 2,
+    arrow: 14,
+    top: 8,
+  },
   // The older posts' foot.
   foot: { top: 12 },
   // The page to write (`.cz`): the bar 44 high with 8 in at the left and 16 at the right, "Paylaş"
@@ -37,5 +62,28 @@ export const VENUE_FEED_LOOK = {
     textMin: 120,
     footTop: 12,
     footPad: 12,
+  },
+} as const;
+
+// The feed's own colours (ifade tuvali): the quoted post's card and the newest reply's box over the
+// page, the pill's ink and its arrow. Everything else is the kit's.
+export const VENUE_FEED_COLORS = {
+  light: {
+    quoteBg: 'rgba(255, 255, 255, 0.55)',
+    quoteEdge: 'rgba(3, 27, 11, 0.10)',
+    replyBg: 'rgba(255, 255, 255, 0.70)',
+    pillBg: '#031B0B',
+    pillInk: '#FFFFFF',
+    pillArrow: '#3DDC84',
+    pillShadow: '0px 10px 24px rgba(3, 27, 11, 0.22)',
+  },
+  dark: {
+    quoteBg: 'rgba(255, 255, 255, 0.04)',
+    quoteEdge: 'rgba(255, 255, 255, 0.10)',
+    replyBg: 'rgba(255, 255, 255, 0.06)',
+    pillBg: '#EEF3F0',
+    pillInk: '#031B0B',
+    pillArrow: '#0B783D',
+    pillShadow: '0px 10px 24px rgba(0, 0, 0, 0.40)',
   },
 } as const;

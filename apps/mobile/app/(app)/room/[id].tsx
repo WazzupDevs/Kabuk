@@ -15,7 +15,7 @@ import { useMessages } from '@/features/chat/useMessages';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import { KinshiGame, kinshiMode } from '@/features/games/kinshi/KinshiGame';
 import { KauphollGame, kauphollMode } from '@/features/games/kaupholl/KauphollGame';
-import { AbandonedNotice } from '@/features/games/kaupholl/KauphollParts';
+import { AbandonedNotice } from '@/features/games/kaupholl/KauphollNotice';
 import { kauphollAbandoned } from '@/features/games/kaupholl/kauphollView';
 import { KibritGame, kibritMode } from '@/features/games/kibrit/KibritGame';
 import { KrotGame, krotMode } from '@/features/games/sahtekar/KrotGame';

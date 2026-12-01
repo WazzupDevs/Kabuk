@@ -14,7 +14,8 @@ import {
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
 
-import { Loader } from '../Loader';
+
+import { ButtonSweep, sweepColor } from '../ButtonWait';
 import { usePressScale } from '../motion';
 import { Text } from '../Text';
 
@@ -31,9 +32,11 @@ type Props = {
   kind?: GameButtonKind;
   ground: GameGround;
   disabled?: boolean;
-  // Busy: the label stays in place, invisible, and Buluş takes its place; a second press does
-  // nothing (CLAUDE.md → Ekran davranışı).
+  // Busy (the owner's pick, 1 Aralık; tuval BekHepsi 3B): a light passes over it, its words stay
+  // (or say `loadingLabel`); a second press does nothing
+  // (CLAUDE.md → Ekran davranışı).
   loading?: boolean;
+  loadingLabel?: string;
   // The grab button ("Kaptım", "Söylüyorum"): 64 high, a larger label, the whole row (v43: .bx-buzz).
   large?: boolean;
   accessibilityLabel?: string;
@@ -42,7 +45,6 @@ type Props = {
 
 const GAME_BUTTON_HEIGHT = SPACING[14];
 const LARGE_HEIGHT = SPACING[16];
-const BUSY_MARK = 24;
 // v43: .tbtn.tabu, at least 188 wide with 34 on each side.
 const FORBIDDEN_MIN_WIDTH = 188;
 const FORBIDDEN_PADDING = 34;
@@ -56,6 +58,7 @@ export function GameButton({
   ground,
   disabled,
   loading = false,
+  loadingLabel,
   large,
   accessibilityLabel,
   testID,
@@ -122,7 +125,8 @@ export function GameButton({
             pressScale(pressed && !inactive),
           ]}
         >
-          <View style={{ opacity: loading ? 0 : 1 }}>
+          {loading ? <ButtonSweep color={sweepColor(face.fg)} radius={shape.radius.pill} /> : null}
+          <View>
             <Text
               variant={large ? 'gameButtonLarge' : 'gameButton'}
               color={face.fg}
@@ -132,20 +136,9 @@ export function GameButton({
               adjustsFontSizeToFit
               minimumFontScale={0.5}
             >
-              {label}
+              {loading ? (loadingLabel ?? label) : label}
             </Text>
           </View>
-          {loading ? (
-            <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-              <Loader
-                kind="meet"
-                size={BUSY_MARK}
-                delay={0}
-                label={null}
-                mono={{ color: face.fg, ground: face.bg === ON_GAME ? ON_GAME : ground.top }}
-              />
-            </View>
-          ) : null}
         </View>
       )}
     </Pressable>

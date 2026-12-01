@@ -125,9 +125,8 @@ export const VENUE = {
     panel: { radius: 16, edge: 2, padX: 12, padY: 10, facesTop: 8, meterTop: 10, noteTop: 6 },
     status: { inset: 12, height: 28, padLeft: 12, padRight: 12, gap: 6, dot: 7 },
     rowGap: 8,
-    // The faces 32 in a 2.5 ring of the panel's ground, 25 apart; the empty chair 32, dashed 2, 28
-    // after the last face, its plus 14.
-    face: { side: 32, ring: 2.5, pitch: 25, seatPitch: 28, dash: 2, plus: 14 },
+    // The faces 32 in a 2.5 ring of the panel's ground, 25 apart; no empty chair (30 Kasım).
+    face: { side: 32, ring: 2.5, pitch: 25 },
     // The thin fill 6 high, 3 round.
     meter: 6,
     // The buttons under the picture (`.bt2`): 10 in and under, 10 under the picture, 8 apart, 10
@@ -274,7 +273,6 @@ export const VENUE = {
     dot: { off: '#9AA8A0', open: '#0E8745', full: '#FF4F8B' },
     faceRing: '#FFFFFF',
     faceShadow: '0px 2px 6px rgba(3, 27, 11, 0.16)',
-    seat: { edge: '#4A6550', fill: 'transparent', plus: '#4A6550' },
     meter: { track: '#E6F0E8', free: '#0E8745', full: '#FF4F8B' },
     sentence: '#4A6550',
     clearInk: '#0B5A2D',
@@ -320,7 +318,6 @@ export const VENUE = {
     dot: { off: '#9AA8A0', open: '#3DDC84', full: '#FF4F8B' },
     faceRing: '#121614',
     faceShadow: '',
-    seat: { edge: '#A6BFAB', fill: 'transparent', plus: '#A6BFAB' },
     meter: { track: '#1B211F', free: '#3DDC84', full: '#FF4F8B' },
     sentence: '#A6BFAB',
     clearInk: '#EEF3F0',

@@ -1,8 +1,9 @@
 import { REPORT_REASONS, type ReportReason } from '@shared/chat.ts';
-import type { VenuePost } from '@shared/venueFeed.ts';
+import type { VenuePost, VenuePostReaction } from '@shared/venueFeed.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import type { View } from 'react-native';
 
 import { ReportModal } from '@/features/chat/ReportModal';
 import { errorMessage } from '@/i18n/errors';
@@ -14,12 +15,14 @@ import { confirm } from '@/lib/overlayStore';
 import { useFlash } from '@/lib/useFlash';
 
 import { useFeedDelete, useFeedLike, venueFeedKeys } from './queries';
+import { openReactBar } from './ReactBar';
 
-// What the ⋮ and the heart do on a post or a reply, for the feed and for a post's replies: "Sil"
-// (own; asks first, a centred dialog), "Şikayet et" (the reasons' sheet), "Sessize al", the like
-// shown at once. `note` is the line to show over the list (a toast's words); `sheet` is the
-// report's sheet, drawn once by the screen.
-export function usePostActions() {
+// What the ⋮, "Beğen" and "Alıntıla" do on a post or a reply, for the feed and for a post's
+// replies: "Sil" (own; asks first, a centred dialog), "Şikayet et" (the reasons' sheet), "Sessize
+// al", the reaction shown at once (a long press opens the seven faces, ReactBar), the quote's page.
+// `note` is the line to show over the list (a toast's words); `sheet` is the report's sheet, drawn
+// once by the screen. `owner`: the screen's ReactBarHost.
+export function usePostActions(owner: string, venueId?: string) {
   const queryClient = useQueryClient();
   const [note, flash] = useFlash();
   const [reporting, setReporting] = useState<VenuePost | null>(null);
@@ -46,13 +49,24 @@ export function usePostActions() {
     },
   });
 
-  const onLike = (post: VenuePost) => {
+  const onReact = (post: VenuePost, kind: VenuePostReaction | null) => {
     haptic('selection');
     like.mutate(
-      { postId: post.id, liked: !post.liked },
+      { postId: post.id, reaction: kind, was: post.reaction },
       { onError: (err) => flash(errorMessage(err)) },
     );
   };
+  const onHold = (post: VenuePost, view: View | null) =>
+    openReactBar(owner, view, post.reaction, (kind) => onReact(post, kind));
+  // A post quoting this one (docs/SPEC_V4.md §4.Y): the page to write, the quoted post under it.
+  const onQuote = venueId
+    ? (post: VenuePost) =>
+        router.push({ pathname: '/venue-feed/compose', params: { venueId, quoteOf: post.id } })
+    : undefined;
+  const onOpenQuote = venueId
+    ? (postId: string) =>
+        router.push({ pathname: '/venue-feed/[postId]', params: { postId, venueId } })
+    : undefined;
   // A thrown error leaves the dialog open for another try (lib/overlayStore → confirm).
   const onDelete = (post: VenuePost) =>
     confirm({
@@ -80,7 +94,10 @@ export function usePostActions() {
     note,
     onProfile,
     flash,
-    onLike,
+    onReact,
+    onHold,
+    onQuote,
+    onOpenQuote,
     onDelete,
     onMute,
     onReport: setReporting,

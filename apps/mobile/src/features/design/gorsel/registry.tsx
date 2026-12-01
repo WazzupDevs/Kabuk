@@ -25,6 +25,7 @@ import {
   PrivacyFixture,
   SettingsFixture,
 } from './settingsFixture';
+import { KauphollFixture } from './kauphollFixture';
 import { KrotFixture } from './krotFixture';
 import { SignumFixture } from './signumFixture';
 import { VampirFixture } from './vampirFixture';
@@ -114,4 +115,13 @@ export const GATE_STATES: Record<string, GateEntry> = {
   'oyun/krot/sonsans': { full: true, render: () => <KrotFixture phase="sonsans" /> },
   'oyun/krot/bekle': { full: true, render: () => <KrotFixture phase="bekle" /> },
   'oyun/krot/son': { full: true, render: () => <KrotFixture phase="son" /> },
+  'oyun/kaupholl/lobi': { full: true, render: () => <KauphollFixture phase="lobi" /> },
+  'oyun/kaupholl/kart': { full: true, render: () => <KauphollFixture phase="kart" /> },
+  'oyun/kaupholl/soru': { full: true, render: () => <KauphollFixture phase="soru" /> },
+  'oyun/kaupholl/gonderildi': { full: true, render: () => <KauphollFixture phase="gonderildi" /> },
+  'oyun/kaupholl/kesin': { full: true, render: () => <KauphollFixture phase="kesin" /> },
+  'oyun/kaupholl/tahta': { full: true, render: () => <KauphollFixture phase="tahta" /> },
+  'oyun/kaupholl/cevap': { full: true, render: () => <KauphollFixture phase="cevap" /> },
+  'oyun/kaupholl/sonu': { full: true, render: () => <KauphollFixture phase="sonu" /> },
+  'oyun/kaupholl/son': { full: true, render: () => <KauphollFixture phase="son" /> },
 };

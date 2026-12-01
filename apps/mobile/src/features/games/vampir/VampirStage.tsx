@@ -52,16 +52,6 @@ const fadeOf = (light: SceneLight) => {
 const BAT =
   'M17 8c-2-4-6-6-11-6 1 2 1 5 0 7-2-1-4-1-6 0 4 1 7 3 8 6 2-2 6-3 9-3s7 1 9 3c1-3 4-5 8-6-2-1-4-1-6 0-1-2-1-5 0-7-5 0-9 2-11 6z';
 const STAR = 'M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0Z';
-const RAYS = [
-  'M84 2 L92 22 L76 22 Z',
-  'M84 166 L76 146 L92 146 Z',
-  'M2 84 L22 76 L22 92 Z',
-  'M166 84 L146 92 L146 76 Z',
-  'M26 26 L44 36 L36 44 Z',
-  'M142 142 L124 132 L132 124 Z',
-  'M142 26 L132 44 L124 36 Z',
-  'M26 142 L36 124 L44 132 Z',
-];
 const NIGHT_STARS = [
   { x: 30, y: 250, s: 14, c: S.creamSoft, d: 0 },
   { x: 170, y: 108, s: 12, c: S.pinkSoft, d: 800 },
@@ -123,19 +113,6 @@ export function Backdrop({
             height: z.orb.side * k,
           }}
         >
-          <View
-            style={{
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              right: 0,
-              bottom: 0,
-              borderRadius: (z.orb.side * k) / 2,
-              backgroundColor: S.pinkSoft,
-              borderWidth: z.outline,
-              borderColor: S.ink,
-            }}
-          />
           <Image
             source={art.orb}
             style={{
@@ -157,20 +134,6 @@ export function Backdrop({
             height: z.sun.side * k,
           }}
         >
-          <Run ms={28000} rotate={[0, 360]} style={StyleSheet.absoluteFill}>
-            <Svg width={z.sun.side * k} height={z.sun.side * k} viewBox="0 0 168 168">
-              {RAYS.map((d) => (
-                <Path
-                  key={d}
-                  d={d}
-                  fill={S.gold}
-                  stroke={S.ink}
-                  strokeWidth={2.5}
-                  strokeLinejoin="round"
-                />
-              ))}
-            </Svg>
-          </Run>
           <Sway
             ms={5000}
             y={[0, -6]}
@@ -543,13 +506,14 @@ export function Dial({
   const { k } = useStage();
   const low = left <= 10;
   const side = S.size.dial * k;
-  // The art is 136 with the dial's middle at (67, 73) and the hole's radius 39 in it.
+  // The art is 136 with the thorn ring's middle at (68, 68): a dark disc in it, the arc on the
+  // ring's inner edge (radius 45), the ring drawn over both.
   const art = side / 0.912;
   const g = art / 136;
   const clock =
     left >= 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : String(left);
-  const arc = 219.9;
-  const color = light === 'night' ? (low ? S.lowNight : S.pinkSoft) : low ? S.lowDawn : S.gold;
+  const arc = 282.7;
+  const color = low ? (light === 'night' ? S.lowNight : S.lowDawn) : S.coral;
   return (
     <Enter
       delay={200}
@@ -568,21 +532,23 @@ export function Dial({
           height: art,
         }}
       >
-        <Image source={DIAL_ART} style={{ position: 'absolute', width: art, height: art }} />
         <Svg width={art} height={art} viewBox="0 0 136 136" style={StyleSheet.absoluteFill}>
+          <Circle cx={68} cy={68} r={52} fill={S.light[light].dialFace} />
+          <Circle cx={68} cy={68} r={45} fill="none" stroke={S.dialTrack} strokeWidth={8} />
           <Circle
-            cx={67}
-            cy={73}
-            r={35}
+            cx={68}
+            cy={68}
+            r={45}
             fill="none"
             stroke={color}
-            strokeWidth={5.5}
+            strokeWidth={8}
             strokeLinecap="round"
             strokeDasharray={arc}
             strokeDashoffset={arc * (1 - Math.max(0, Math.min(1, left / total)))}
-            transform="rotate(-90 67 73)"
+            transform="rotate(-90 68 68)"
           />
         </Svg>
+        <Image source={DIAL_ART} style={{ position: 'absolute', width: art, height: art }} />
         <Text
           accessible
           accessibilityRole="timer"
@@ -592,8 +558,8 @@ export function Dial({
             left >= 60 ? T.dialSmall : T.dial,
             {
               position: 'absolute',
-              left: 31 * g,
-              top: 37 * g,
+              left: 32 * g,
+              top: 32 * g,
               width: 72 * g,
               height: 72 * g,
               textAlign: 'center',
@@ -870,7 +836,6 @@ export function StickerBtn({
   onPress,
   disabled,
   loading,
-  tone = 'coral',
   light,
   testID,
   small,
@@ -879,19 +844,12 @@ export function StickerBtn({
   onPress?: () => void;
   disabled?: boolean;
   loading?: boolean;
-  tone?: 'coral' | 'gold' | 'cream';
   light: SceneLight;
   testID?: string;
   small?: boolean;
 }) {
   const off = disabled && !loading;
-  const fill = off
-    ? S.light[light].btnOff
-    : tone === 'gold'
-      ? S.gold
-      : tone === 'cream'
-        ? S.cream
-        : S.coral;
+  const fill = off ? S.light[light].btnOff : S.cream;
   const ink = off ? S.light[light].btnOffInk : S.ink;
   const h = small ? 36 : S.size.btn;
   return (

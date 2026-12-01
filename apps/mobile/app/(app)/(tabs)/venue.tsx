@@ -21,6 +21,8 @@ import { useCurrentRoom, useRoom, useVenueTables } from '@/features/rooms/querie
 import { TableCard } from '@/features/rooms/TableCard';
 import { VenueHead, VenueNameRow } from '@/features/venue/VenueHead';
 import { VenueChatCard } from '@/features/venueChat/VenueChatCard';
+import { FeedPill } from '@/features/venueFeed/FeedPill';
+import { useScrollOffset } from '@/motion/ScrollScreen';
 import { FeedView } from '@/features/venueFeed/FeedView';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
@@ -70,6 +72,8 @@ export default function VenueScreen() {
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<ToastMessage | null>(null);
   const scroll = useRef<ScrollView>(null);
+  // The page's offset: the feed holds new posts back while the reader is down it.
+  const scrollY = useScrollOffset();
   const [view, setView] = useState<VenueView>('tables');
   // The feed is built the first time it is opened and both views stay built after it: a switch
   // only shows one and hides the other (the owner's report, 25 Kasım: each switch built its view
@@ -255,6 +259,7 @@ export default function VenueScreen() {
       <Screen
         edges={['top']}
         scrollRef={scroll}
+        scrollY={scrollY}
         pinned={
           pinAt > 0 ? (
             <PinnedStack
@@ -330,7 +335,11 @@ export default function VenueScreen() {
         </View>
         {feedSeen ? (
           <View style={view === 'feed' ? null : HIDDEN}>
-            <FeedView venueId={checkIn.data.venue_id} />
+            <FeedView
+              venueId={checkIn.data.venue_id}
+              scrollY={scrollY}
+              onToTop={() => scroll.current?.scrollTo({ y: 0, animated: true })}
+            />
           </View>
         ) : null}
         <View style={view === 'tables' ? null : HIDDEN}>
@@ -408,6 +417,7 @@ export default function VenueScreen() {
           </View>
         </View>
       </Screen>
+      {view === 'feed' ? <FeedPill top={insets.top + VENUE.pinned.padTop + switchHeight} /> : null}
       {/* The request's notice 16 over the tab bar (MasaIstekBekliyor `.snk`). */}
       <Toast
         message={notice}

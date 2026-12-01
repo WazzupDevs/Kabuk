@@ -217,7 +217,12 @@ export function SenderProfileScreen({
           <EmptyState kind="loading" body={tr.common.loading} />
         </View>
       ) : (
-        <EmptyState icon="eye-off-outline" body={tr.profile.notVisible} />
+        <EmptyState
+          kind="empty"
+          riso="hidden"
+          title={tr.profile.notVisibleTitle}
+          body={tr.profile.notVisible}
+        />
       )}
     </Screen>
   );

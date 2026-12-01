@@ -1162,7 +1162,14 @@ function SetGrid({
           gap: SPACING[3],
         }}
       >
-        {items.length === 0 ? <EmptyState kind="empty" body={tr.capsule.setsNone} /> : null}
+        {items.length === 0 ? (
+          <EmptyState
+            kind="empty"
+            riso="sets"
+            title={tr.capsule.setsNoneTitle}
+            body={tr.capsule.setsNone}
+          />
+        ) : null}
         {rows.map((row) => (
           <View key={row[0]?.key} style={{ flexDirection: 'row', gap: SPACING[3] }}>
             {row.map((item) => (

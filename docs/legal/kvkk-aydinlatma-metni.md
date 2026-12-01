@@ -47,7 +47,7 @@ Verileriniz satılmaz, reklam amacıyla kullanılmaz ve yukarıdakiler dışınd
 
 ## 5. Saklama süreleri
 
-- Masa sohbeti mesajları ile oyunların hamleleri ve gizli bilgileri masa kapandıktan 24 saat sonra, mekan sohbeti mesajları ve mekan akışı gönderileri 24 saat sonra, semt sohbeti mesajları her gece 00.00'da silinir.
+- Masa sohbeti mesajları ile oyunların hamleleri ve gizli bilgileri masa kapandıktan 24 saat sonra, mekan sohbeti mesajları 24 saat sonra, semt sohbeti mesajları her gece 00.00'da silinir. Mekan akışı gönderileri siz silene ya da hesap silinene kadar durur.
 - Şikayet kayıtları (ekli mesaj kopyaları dahil; arkadaşlar arası konuşma şikayetinde şikayet anındaki son 50 mesaj ile son 7 günde düzenlenmiş (en çok 200) mesaj ve bunların saklanan önceki hâlleri) şikayetten 30 gün sonra silinir.
 - Arkadaşlar arası mesajlar arkadaşlık bittiğinde ya da hesap silindiğinde silinir. "Sohbeti sil" mesajları silmez, yalnızca sizin görünümünüzden gizler.
 - Düzenlenen arkadaşlar arası mesajların önceki hâlleri, düzenlemeden 7 gün sonra silinir; mesaj, arkadaşlık ya da hesap silinince hemen silinir. Yalnızca konuşma şikayet edilirse incelenir: o zaman iki tarafın (şikayet edenin kendi mesajları dahil) düzenlenmiş mesajlarının önceki hâlleri şikayet kaydına kopyalanır. Karşı taraf ve diğer kullanıcılar görmez.

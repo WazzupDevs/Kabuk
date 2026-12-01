@@ -23,7 +23,6 @@ import { DM } from '@/theme/dm';
 // photo, an empty muted list).
 const NAME = 'Beylikdüzü';
 const PUBLIC_ID = 'gorsel';
-const BENCH_ART = require('../../../../assets/riso/semt/chat-bos.webp') as number;
 // The picture's own 419 x 320 (as the route's).
 const BENCH_RATIO = 320 / 419;
 
@@ -115,7 +114,7 @@ function FirstHere() {
         style={{ paddingHorizontal: CHAT_LOOK.empty.side - DM.side }}
       >
         <ChatEmptyCard
-          source={BENCH_ART}
+          scene="lamp"
           ratio={BENCH_RATIO}
           title={tr.district.room.emptyTitle}
           body={tr.district.room.emptyBody}

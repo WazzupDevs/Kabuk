@@ -1,5 +1,6 @@
 // Pull to refresh as numbers (v46's, kept when v46 was removed): how far the list follows the
-// finger, where the indicator sits and how its capsules come together into the mark. Every
+// finger, where the indicator sits and how far the buddy on its rope has come down (the owner's
+// pick, 1 Aralık: tuval BekHepsi 2A, "İpte kanki"; theme/waits.ts → PULL_KANKI). Every
 // function is a worklet: components/PullScroll.tsx runs them on the UI thread as the finger moves
 // (Reanimated), vitest runs them as plain functions.
 
@@ -10,9 +11,8 @@ export type PullScheme = {
   stretch: number;
   fadeOver: number;
   lift: number;
-  capsule: { w: number; h: number; dx: number; dy: number };
-  gap: number;
-  scaleFrom: number;
+  // How far above its place the buddy starts, at no pull.
+  drop: number;
   settle: { ms: number; ease: readonly [number, number, number, number]; offWhenReduced: boolean };
 };
 
@@ -23,9 +23,7 @@ export const PULL: PullScheme = {
   stretch: 0.35,
   fadeOver: 30,
   lift: 26,
-  capsule: { w: 96, h: 236, dx: 56, dy: 54 },
-  gap: 70,
-  scaleFrom: 0.55,
+  drop: 60,
   settle: { ms: 450, ease: [0.2, 0.8, 0.2, 1], offWhenReduced: true },
 };
 
@@ -42,17 +40,11 @@ export function pullOffset(d: number, p: PullScheme): number {
   return d < p.lockAt ? d : p.lockAt + (d - p.lockAt) * p.stretch;
 }
 
-// The capsules at pull `y`: the second capsule's offset from the first (window units) and the
-// pair's scale. Far apart and small at the start, the mark at the lock and past it.
-export function pullMark(y: number, p: PullScheme): { dx: number; dy: number; scale: number } {
+// The buddy at pull `y`: how far above its place it hangs. `drop` up at the start, in place at the
+// lock and past it, coming down on v46's cubic in and out.
+export function pullDrop(y: number, p: PullScheme): number {
   'worklet';
-  const e = pullEase(Math.max(0, Math.min(1, y / p.lockAt)));
-  const apart = p.capsule.w + p.gap;
-  return {
-    dx: apart + (p.capsule.dx - apart) * e,
-    dy: p.capsule.dy * e,
-    scale: p.scaleFrom + (1 - p.scaleFrom) * e,
-  };
+  return -p.drop * (1 - pullEase(Math.max(0, Math.min(1, y / p.lockAt))));
 }
 
 // The indicator at pull `y`: it fades in over the first `fadeOver` and rides at half the pull less

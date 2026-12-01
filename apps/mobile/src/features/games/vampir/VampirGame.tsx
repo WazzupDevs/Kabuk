@@ -297,7 +297,6 @@ function Pregame({
             <StickerBtn
               small
               light="night"
-              tone="cream"
               testID="vampir-watch"
               label={watching ? tr.games.play : tr.games.watch}
               loading={pick.isPending}
@@ -417,7 +416,7 @@ function End({
       {
         sid: s,
         name: nameOf(faces, s),
-        fill: win ? S.gold : dead.has(s) ? S.tileDead : S.light[light].tile,
+        fill: win ? S.cream : dead.has(s) ? S.light[light].dead : S.light[light].tile,
         ink: win ? S.ink : S.white,
         dead: dead.has(s),
         lift: win,
@@ -540,7 +539,6 @@ function End({
               <StickerBtn
                 testID="vampir-back"
                 light={light}
-                tone="cream"
                 label={tr.vampir.backToTable}
                 onPress={onBack}
               />

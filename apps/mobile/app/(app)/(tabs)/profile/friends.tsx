@@ -111,6 +111,7 @@ export default function FriendsScreen() {
           ) : list.length === 0 ? (
             <EmptyCard
               testID="friends-no-match"
+              scene="binoc"
               title={tr.friends.noMatch}
               body={tr.friends.noMatchHint}
             />

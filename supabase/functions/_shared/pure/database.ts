@@ -2562,16 +2562,19 @@ export type Database = {
       venue_post_likes: {
         Row: {
           created_at: string;
+          kind: string;
           post_id: string;
           user_id: string;
         };
         Insert: {
           created_at?: string;
+          kind?: string;
           post_id: string;
           user_id: string;
         };
         Update: {
           created_at?: string;
+          kind?: string;
           post_id?: string;
           user_id?: string;
         };
@@ -2642,6 +2645,8 @@ export type Database = {
           hidden_at: string | null;
           id: string;
           parent_id: string | null;
+          quote_id: string | null;
+          quoted: boolean;
           session_id: string;
           venue_id: string;
         };
@@ -2654,6 +2659,8 @@ export type Database = {
           hidden_at?: string | null;
           id?: string;
           parent_id?: string | null;
+          quote_id?: string | null;
+          quoted?: boolean;
           session_id: string;
           venue_id: string;
         };
@@ -2666,6 +2673,8 @@ export type Database = {
           hidden_at?: string | null;
           id?: string;
           parent_id?: string | null;
+          quote_id?: string | null;
+          quoted?: boolean;
           session_id?: string;
           venue_id?: string;
         };
@@ -2673,6 +2682,13 @@ export type Database = {
           {
             foreignKeyName: 'venue_posts_parent_id_fkey';
             columns: ['parent_id'];
+            isOneToOne: false;
+            referencedRelation: 'venue_posts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'venue_posts_quote_id_fkey';
+            columns: ['quote_id'];
             isOneToOne: false;
             referencedRelation: 'venue_posts';
             referencedColumns: ['id'];
@@ -5860,6 +5876,7 @@ export type Database = {
       venue_feed_like: {
         Args: {
           liked: boolean;
+          new_kind?: string;
           target_post_id: string;
           target_user_id: string;
           window_max: number;
@@ -5899,10 +5916,23 @@ export type Database = {
           display_name: string;
           from_me: boolean;
           id: string;
+          last_reply_body: string;
+          last_reply_created_at: string;
+          last_reply_name: string;
+          last_reply_photo_path: string;
           liked: boolean;
           likes: number;
+          my_reaction: string;
           photo_path: string;
+          quote_body: string;
+          quote_created_at: string;
+          quote_display_name: string;
+          quote_gone: boolean;
+          quote_id: string;
+          quote_photo_path: string;
+          quotes: number;
           replies: number;
+          top_reactions: string[];
         }[];
       };
       venue_feed_post_once: {
@@ -5910,6 +5940,7 @@ export type Database = {
           min_interval_ms: number;
           new_body: string;
           new_client_id?: string;
+          quote_of?: string;
           reply_to?: string;
           target_user_id: string;
           target_venue_id: string;
@@ -5936,7 +5967,9 @@ export type Database = {
           id: string;
           liked: boolean;
           likes: number;
+          my_reaction: string;
           photo_path: string;
+          top_reactions: string[];
         }[];
       };
       venue_post_profile_owner: {

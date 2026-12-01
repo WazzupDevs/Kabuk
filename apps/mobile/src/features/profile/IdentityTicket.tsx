@@ -5,10 +5,9 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 
-import { CapIcon } from '@/aura/CapIcon';
 import { Btn, T } from '@/aura/kit';
 import { FxMoves } from '@/components/FxSvg';
-import { Loader } from '@/components/Loader';
+import { CapsuleRefresh } from '@/components/CapsuleRefresh';
 import { useTicketWhole } from '@/components/skiaInside';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
@@ -258,11 +257,8 @@ function NickRefresh({
         hitSlop={SPACING[2]}
         style={{ flexDirection: 'row', alignItems: 'center', gap: SPACING[1], minHeight: ICON.md }}
       >
-        {refresh.isPending ? (
-          <Loader size={ICON.sm} delay={0} />
-        ) : (
-          <CapIcon name="refresh" color={tone.link} size={ICON.sm} />
-        )}
+        {/* The capsule arrow, turning while it waits (BekHepsi 7A). */}
+        <CapsuleRefresh size={ICON.sm} spinning={refresh.isPending} />
         <T v="ticketNote" color={tone.link}>
           {tr.profile.nickRenew}
         </T>

@@ -136,7 +136,12 @@ describe('venue feed: who reads and writes', () => {
         fromMe: false,
         likes: 0,
         liked: false,
+        reaction: null,
+        topReactions: [],
         replies: 0,
+        quotes: 0,
+        lastReply: null,
+        quote: null,
       },
     ]);
     expect((await page(a))[0]?.fromMe).toBe(true);
@@ -273,6 +278,111 @@ describe('venue feed: likes', () => {
 
     await sql`update public.venue_post_like_rate set count = ${VENUE_FEED.likeWindowMax}, window_started_at = now()`;
     expect((await feed(b, { action: 'like', postId: id })).body).toEqual(errorBody('rate_limited'));
+  });
+
+  it('keeps one reaction per person, replaced by another, with the three most given', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const id = await post(a, 'Selam');
+    expect(await feed(b, { action: 'like', postId: id, reaction: 'haha' })).toEqual(OK);
+    expect(await feed(b, { action: 'like', postId: id, reaction: 'haha' })).toEqual(OK);
+    expect(await feed(c, { action: 'like', postId: id, reaction: 'love' })).toEqual(OK);
+    expect(await feed(a, { action: 'like', postId: id })).toEqual(OK);
+    expect(await page(b)).toEqual([
+      expect.objectContaining({
+        likes: 3,
+        liked: true,
+        reaction: 'haha',
+        topReactions: ['like', 'love', 'haha'],
+      }),
+    ]);
+    // Another kind replaces the first; the count stays one per person.
+    expect(await feed(c, { action: 'like', postId: id, reaction: 'haha' })).toEqual(OK);
+    const seen = await page(a);
+    expect(seen).toEqual([
+      expect.objectContaining({ likes: 3, reaction: 'like', topReactions: ['haha', 'like'] }),
+    ]);
+    expect(JSON.stringify(seen)).not.toContain(await userIdOf(c));
+    expect((await feed(b, { action: 'like', postId: id, reaction: 'yuh' })).status).toBe(400);
+    expect(await feed(c, { action: 'unlike', postId: id })).toEqual(OK);
+    expect(await page(c)).toEqual([
+      expect.objectContaining({ likes: 2, liked: false, reaction: null }),
+    ]);
+  });
+});
+
+describe('venue feed: quotes and the last reply', () => {
+  it('quotes a visible post of the feed, never a reply, and says when it is gone', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const original = await post(a, 'Bu akşam kim var?');
+    const reply = await post(b, 'Ben', original);
+    await sql`update public.venue_post_rate set last_sent_at = '-infinity', count = 0`;
+    const quoting = await feed(c, {
+      action: 'post',
+      venueId: venue[V],
+      body: 'Ben de soruyorum',
+      quoteOf: original,
+      clientId: randomUUID(),
+    });
+    expect(quoting.status, JSON.stringify(quoting.body)).toBe(200);
+    const quoteId = (quoting.body as { postId: string }).postId;
+
+    const seen = await page(b);
+    expect(seen.map((p) => [p.body, p.quotes])).toEqual([
+      ['Ben de soruyorum', 0],
+      ['Bu akşam kim var?', 1],
+    ]);
+    expect(seen[0]?.quote).toEqual({
+      gone: false,
+      id: original,
+      displayName: 'Ayşe',
+      photoUrl: expect.stringContaining('token='),
+      body: 'Bu akşam kim var?',
+      createdAt: expect.any(String),
+    });
+    expect(JSON.stringify(seen)).not.toContain(await userIdOf(a));
+
+    // A reply is never quoted, an unknown post neither, and a reply never quotes.
+    for (const target of [reply, randomUUID()]) {
+      await sql`update public.venue_post_rate set last_sent_at = '-infinity', count = 0`;
+      expect(
+        await feed(c, { action: 'post', venueId: venue[V], body: 'x', quoteOf: target }),
+      ).toEqual({ status: 409, body: errorBody('quote_unavailable') });
+    }
+    const both = await feed(c, {
+      action: 'post',
+      venueId: venue[V],
+      body: 'x',
+      replyTo: original,
+      quoteOf: original,
+    });
+    expect(both.status).toBe(400);
+
+    // Deleted: the quote is gone for everyone, and no longer counted.
+    expect(await feed(a, { action: 'delete', postId: original })).toEqual(OK);
+    const after = await page(b);
+    expect(after.map((p) => p.id)).toEqual([quoteId]);
+    expect(after[0]?.quote).toEqual({ gone: true });
+  });
+
+  it('carries the newest reply the reader may see', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const id = await post(a, 'Selam');
+    await post(b, 'ilk yanıt', id);
+    await post(c, 'son yanıt', id);
+    expect((await page(a))[0]?.lastReply).toEqual({
+      displayName: 'Cem',
+      photoUrl: expect.stringContaining('token='),
+      body: 'son yanıt',
+      createdAt: expect.any(String),
+    });
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${await userIdOf(a)}, ${await userIdOf(c)}, 'x')
+    `;
+    expect((await page(a))[0]).toMatchObject({
+      replies: 1,
+      lastReply: { displayName: 'Burak', body: 'ilk yanıt' },
+    });
   });
 });
 

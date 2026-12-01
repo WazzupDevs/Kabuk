@@ -8,7 +8,7 @@ import {
   mapPost,
   nextBefore,
   throttleCalls,
-  withLike,
+  withReaction,
 } from './feedLogic';
 
 const NOW = Date.parse('2026-11-17T12:00:00Z');
@@ -22,7 +22,12 @@ const post = (over: Partial<VenuePost> = {}): VenuePost => ({
   fromMe: false,
   likes: 2,
   liked: false,
+  reaction: null,
+  topReactions: ['like'],
   replies: 0,
+  quotes: 0,
+  lastReply: null,
+  quote: null,
   ...over,
 });
 
@@ -51,23 +56,31 @@ describe('the counter', () => {
   });
 });
 
-describe('the optimistic like', () => {
+describe('the optimistic reaction', () => {
   it('adds one and marks it, and takes it back', () => {
-    const liked = withLike(post(), true);
-    expect(liked).toMatchObject({ liked: true, likes: 3 });
-    expect(withLike(liked, false)).toMatchObject({ liked: false, likes: 2 });
+    const liked = withReaction(post(), 'like');
+    expect(liked).toMatchObject({ liked: true, reaction: 'like', likes: 3 });
+    expect(withReaction(liked, null)).toMatchObject({ liked: false, reaction: null, likes: 2 });
+  });
+  it('replaces one kind by another without counting it twice', () => {
+    const changed = withReaction(post({ liked: true, reaction: 'like', likes: 3 }), 'haha');
+    expect(changed).toMatchObject({ reaction: 'haha', likes: 3, topReactions: ['like', 'haha'] });
+  });
+  it('keeps the three most given when they are full', () => {
+    const full = post({ topReactions: ['love', 'haha', 'sad'] });
+    expect(withReaction(full, 'angry').topReactions).toEqual(['love', 'haha', 'sad']);
   });
   it('changes nothing when the state is already there', () => {
-    const p = post({ liked: true });
-    expect(withLike(p, true)).toBe(p);
+    const p = post({ liked: true, reaction: 'love' });
+    expect(withReaction(p, 'love')).toBe(p);
   });
   it('never goes under zero', () => {
-    expect(withLike(post({ liked: true, likes: 0 }), false).likes).toBe(0);
+    expect(withReaction(post({ liked: true, reaction: 'like', likes: 0 }), null).likes).toBe(0);
   });
   it('changes only the post asked for', () => {
     const a = post({ id: 'a' });
     const b = post({ id: 'b' });
-    const out = mapPost([a, b], 'b', (p) => withLike(p, true));
+    const out = mapPost([a, b], 'b', (p) => withReaction(p, 'like'));
     expect(out[0]).toBe(a);
     expect(out[1]).toMatchObject({ id: 'b', liked: true });
   });

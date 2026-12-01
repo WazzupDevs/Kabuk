@@ -67,11 +67,12 @@ import {
   markVenueChatSeen,
 } from '@/features/venueChat/queries';
 import { errorMessage } from '@/i18n/errors';
-import { CapIcon } from '@/aura/CapIcon';
+import { EmptyScene } from '@/aura/EmptyScene';
 import { Av, Btn, Glass, T } from '@/aura/kit';
 import { tr } from '@/i18n/tr';
 import { KIT } from '@/theme/auraKit';
 import { CHAT_LOOK } from '@/theme/chatLook';
+import { SCENE_IN_CARD } from '@/theme/emptyScenes';
 import { track } from '@/lib/analytics';
 import { ApiError, safetyApi, venueChatApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
@@ -297,7 +298,7 @@ function VenueChatScreenBody() {
     return (
       <Screen>
         <ScreenHeader title={tr.venueChat.open} onBack={() => router.back()} />
-        <EmptyState icon="chatbubbles-outline" body={tr.venueChat.noTable} />
+        <EmptyState kind="empty" riso="venueChat" body={tr.venueChat.noTable} />
       </Screen>
     );
   }
@@ -392,7 +393,7 @@ function VenueChatScreenBody() {
           />
         ) : (
           <View className="flex-1 justify-end gap-2">
-            {/* U26 (MekanSohbetiBos): a glass card, the chat's disc, h3 and fine. */}
+            {/* U26 (MekanSohbetiBos): a glass card, the counter's scene (BosHepsi), h3 and fine. */}
             <Glass
               style={{
                 alignItems: 'center',
@@ -401,23 +402,11 @@ function VenueChatScreenBody() {
                 paddingVertical: KIT.venueChatEmpty.padY,
               }}
             >
-              <View
-                style={{
-                  width: KIT.venueChatEmpty.disc,
-                  height: KIT.venueChatEmpty.disc,
-                  borderRadius: KIT.venueChatEmpty.disc / 2,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: KIT.venueChatEmpty.discGround,
-                }}
-              >
-                <CapIcon
-                  name="chat"
-                  color={KIT.venueChatEmpty.ink[scheme]}
-                  second={KIT.venueChatEmpty.body}
-                  soft={KIT.venueChatEmpty.bodySoft}
-                />
-              </View>
+              <EmptyScene
+                scene="counter"
+                width={SCENE_IN_CARD.width}
+                height={SCENE_IN_CARD.height}
+              />
               <T v="h3" center>
                 {tr.venueChat.emptyTitle}
               </T>

@@ -1,4 +1,5 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Rect } from 'react-native-svg';
 
 import { Glass, T } from '@/aura/kit';
 import { Avatar } from '@/components/Avatar';
@@ -7,7 +8,7 @@ import { usePressScale } from '@/components/motion';
 import { tr } from '@/i18n/tr';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { PaletteKey } from '@/theme/tokens';
-import { SPACING } from '@/theme/tokens';
+import { DIAL, dialLit, dialTickOn, WAIT_COLORS } from '@/theme/waits';
 
 const START = 196;
 const WAIT = 152;
@@ -53,7 +54,6 @@ export function TurnReady({
 }: Props) {
   const { colors, shape } = useTheme();
   const pressScale = usePressScale();
-  const fraction = totalSeconds > 0 ? Math.max(0, Math.min(1, secondsLeft / totalSeconds)) : 0;
   return (
     <View className="justify-center gap-3" style={{ flexGrow: 1 }} testID={testID}>
       {summary ? (
@@ -141,19 +141,9 @@ export function TurnReady({
             accessibilityRole="timer"
             accessibilityLabel={tr.games.turnReadySeconds(secondsLeft)}
             className="items-center justify-center"
-            style={[
-              circle(WAIT),
-              {
-                borderRadius: shape.radius.pill,
-                borderWidth: SPACING[2.5],
-                borderColor: colors.surface2,
-                borderTopColor: colors.accent,
-                borderRightColor: fraction > 0.25 ? colors.accent : colors.surface2,
-                borderBottomColor: fraction > 0.5 ? colors.accent : colors.surface2,
-                borderLeftColor: fraction > 0.75 ? colors.accent : colors.surface2,
-              },
-            ]}
+            style={circle(WAIT)}
           >
+            <CapsuleDial lit={dialLit(secondsLeft, totalSeconds)} />
             <Text variant="hero" tabular numberOfLines={1} adjustsFontSizeToFit>
               {String(secondsLeft)}
             </Text>
@@ -169,6 +159,36 @@ export function TurnReady({
         </>
       )}
     </View>
+  );
+}
+
+// The seconds' dial (the owner's pick, 1 Aralık; tuval BekHepsi 8A, "Kapsül kadranı"): twelve
+// capsule ticks in the mark's colours round the number, going out one by one as the time runs, the
+// first at the top, clockwise. Drawn to the circle's size.
+function CapsuleDial({ lit }: { lit: number }) {
+  const t = DIAL.tick;
+  const mid = DIAL.box / 2;
+  return (
+    <Svg
+      width="100%"
+      height="100%"
+      viewBox={`0 0 ${DIAL.box} ${DIAL.box}`}
+      style={StyleSheet.absoluteFill}
+    >
+      {Array.from({ length: DIAL.ticks }, (_, i) => (
+        <Rect
+          key={i}
+          x={t.x}
+          y={t.y}
+          width={t.w}
+          height={t.h}
+          rx={t.r}
+          fill={WAIT_COLORS[i % WAIT_COLORS.length]}
+          opacity={dialTickOn(i, lit) ? 1 : DIAL.dim}
+          transform={`rotate(${(360 / DIAL.ticks) * i} ${mid} ${mid})`}
+        />
+      ))}
+    </Svg>
   );
 }
 

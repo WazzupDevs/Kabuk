@@ -1,5 +1,5 @@
 import { useIsFocused } from 'expo-router';
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { create } from 'zustand';
 
@@ -7,16 +7,11 @@ import { tr } from '@/i18n/tr';
 import { KIT } from '@/theme/auraKit';
 import { useLabOff } from '@/lib/drawLab';
 import { useReduceMotion } from '@/lib/useReduceMotion';
-import {
-  drawingFor,
-  LOADER_MIN_VISIBLE_MS,
-  LOADER_SHOW_AFTER_MS,
-  type LoaderKind,
-  loaderMotion,
-  STILL_MOTION,
-} from '@/theme/markMotion';
+import { BRAND } from '@/theme/brand';
+import { LOADER_MIN_VISIBLE_MS, LOADER_SHOW_AFTER_MS, type LoaderKind } from '@/theme/markMotion';
+import { WAIT_COLORS } from '@/theme/waits';
 
-import { type MarkColors, MotionMark } from './Mark';
+import { CapsuleWave } from './CapsuleWave';
 
 export type { LoaderKind };
 
@@ -46,13 +41,14 @@ export function useLoopActive(): boolean {
 }
 
 type Props = {
-  // `meet` Buluş (a screen's or a list's loading, Aura v65 §6, and buttons), `swap` Kesişme
-  // (waiting for an answer, "yazıyor"), `seesaw` Tahterevalli, `spin` Dönüş (refresh).
+  // The two-capsule loader a place once had (`meet` Buluş, `seesaw` Tahterevalli, `swap`
+  // Kesişme, `spin` Dönüş). Every loader is the capsule wave since 1 Aralık (the owner's pick,
+  // tuval BekHepsi 1C and 4A); it no longer changes the drawing.
   kind?: LoaderKind;
   size?: number;
-  // One colour, with a gap in the ground's colour around the second capsule: inside a filled button.
+  // One colour for the three capsules (inside a filled button); `ground` is no longer drawn.
   mono?: { color: string; ground: string };
-  // Each part's own colour.
+  // Each capsule's own colour, in order.
   fills?: { a: string; b: string; overlap: string };
   onInk?: boolean;
   // Read by screen readers; null when a label next to it already says it.
@@ -62,11 +58,10 @@ type Props = {
   delay?: number;
 };
 
-// The skall loaders (the design system → hareket.md): one mark, only the offset changes. Shows
-// after 300 ms; with reduce motion the mark stays put and breathes. Pair it with `useLoaderHold`
-// where it replaces content, so a shown loader stays at least 600 ms.
+// The skall loader: the capsule wave (components/CapsuleWave.tsx), a screen's, a game's and a
+// row's. Shows after 300 ms; with reduce motion the capsules stand and breathe. Pair it with
+// `useLoaderHold` where it replaces content, so a shown loader stays at least 600 ms.
 export function Loader({
-  kind = 'meet',
   size = KIT.size.stateLoader,
   mono,
   fills,
@@ -83,13 +78,13 @@ export function Loader({
     return () => clearTimeout(id);
   }, [delay]);
 
-  const m = drawingFor(size);
-  const motions = useMemo(() => [reduce ? STILL_MOTION : loaderMotion(kind, m)], [reduce, kind, m]);
-  const colors: MarkColors = mono
-    ? { mono: mono.color, ground: mono.ground }
+  const colors: readonly [string, string, string] = mono
+    ? [mono.color, mono.color, mono.color]
     : fills
-      ? { fills }
-      : { onInk };
+      ? [fills.a, fills.b, fills.overlap]
+      : onInk
+        ? [WAIT_COLORS[0], WAIT_COLORS[1], BRAND.white]
+        : WAIT_COLORS;
 
   return (
     <View
@@ -98,17 +93,7 @@ export function Loader({
       accessibilityLabel={label ?? undefined}
       style={{ width: size, height: size }}
     >
-      {shown ? (
-        <MotionMark
-          // A new kind or reduce motion is a new set of loops.
-          key={`${kind}:${reduce ? 'still' : 'move'}`}
-          size={size}
-          scene={{ m, dx: m.dx, dy: m.dy }}
-          motions={motions}
-          active={active}
-          colors={colors}
-        />
-      ) : null}
+      {shown ? <CapsuleWave size={size} colors={colors} active={active} reduce={reduce} /> : null}
     </View>
   );
 }

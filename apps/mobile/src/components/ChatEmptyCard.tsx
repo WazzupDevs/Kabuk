@@ -1,7 +1,6 @@
-import { Image } from 'expo-image';
-import type { ImageSourcePropType } from 'react-native';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { EmptyScene, type EmptySceneId } from '@/aura/EmptyScene';
 import { T, useKit } from '@/aura/kit';
 import { useSinglePress } from '@/lib/useSinglePress';
 import { CHAT_LOOK } from '@/theme/chatLook';
@@ -10,11 +9,11 @@ import { DM } from '@/theme/dm';
 import { OPACITY } from '@/theme/tokens';
 
 // The first message's card (yeni arayüz tuvali, MasaSohbet and SemtSohbet `.emp`): a plain card of
-// the surface with a riso standing out over its top edge, the title and the sentence under it.
-// `art` is the riso's width, `ratio` its height over its width, `lift` how far it stands above the
-// card.
+// the surface with its drawn scene (BosHepsi, 30 Kasım) standing out over its top edge, the title
+// and the sentence under it. `art` is the scene's box's width, `ratio` its height over its width,
+// `lift` how far it stands above the card.
 export function ChatEmptyCard({
-  source,
+  scene,
   ratio,
   art = CHAT_LOOK.empty.art,
   lift = CHAT_LOOK.empty.artUp,
@@ -23,13 +22,13 @@ export function ChatEmptyCard({
   label,
   testID,
 }: {
-  source: ImageSourcePropType;
+  scene: EmptySceneId;
   ratio: number;
   art?: number;
   lift?: number;
   title: string;
   body: string;
-  // The riso's description for a screen reader.
+  // The scene's description for a screen reader.
   label: string;
   testID?: string;
 }) {
@@ -51,12 +50,14 @@ export function ChatEmptyCard({
         borderColor: look.edge || undefined,
       }}
     >
-      <Image
-        source={source}
-        contentFit="contain"
+      <View
+        accessible
+        accessibilityRole="image"
         accessibilityLabel={label}
-        style={{ width: art, height: art * ratio, marginTop: -lift }}
-      />
+        style={{ marginTop: -lift }}
+      >
+        <EmptyScene scene={scene} width={art} height={art * ratio} />
+      </View>
       <View style={{ marginTop: E.titleTop, gap: E.bodyTop }}>
         <T v="chatEmptyTitle" center accessibilityRole="header">
           {title}

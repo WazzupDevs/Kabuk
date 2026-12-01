@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { type ImageSourcePropType, View } from 'react-native';
 
+import { EmptyScene, type EmptySceneId } from '@/aura/EmptyScene';
+
 import { LOADER_SHOW_AFTER_MS, type StateKind } from '@/theme/markMotion';
 import { SPACING } from '@/theme/tokens';
 
@@ -34,9 +36,9 @@ type Props = {
   action?: { label: string; onPress: () => void; loading?: boolean };
   // The lobby's smaller empty state (docs/design/aura → Mekan: 18 / 14, 18 above).
   small?: boolean;
-  // The empty state's riso picture in place of the still sign (Aura v65 §9.1).
+  // A picture in place of the still sign (Aura v65 §9.1).
   picture?: { source: ImageSourcePropType; width: number; height: number; radius: number };
-  // Every empty state's riso picture (the owner's call, 2 Kasım, 9.1; Aura v76 BosDurumlar).
+  // Every empty state's drawn scene, by the state's name (BosHepsi, 30 Kasım; EMPTY_RISO).
   riso?: EmptyRiso;
   // In a card or a sheet: the smaller picture (120 across rather than the screen's 150; both
   // unframed, yeni arayüz tuvali `.emp img`).
@@ -57,71 +59,56 @@ type Props = {
   testID?: string;
 };
 
-// Aura v76 BosDurumlar (640x440 exports; the DM's first message and the venue's week reuse the
-// history and events pictures).
+// Every empty state's drawn scene (the owner's approved board BosHepsi, 30 Kasım; the riso pictures'
+// place): the state's name (its wrapper's testID `empty-riso-<ad>`, E2E K14) and its scene.
 const EMPTY_RISO = {
-  chats: require('../../assets/riso/empty-chats.webp'),
-  requests: require('../../assets/riso/empty-requests.webp'),
-  // Mekan's lobby with no open table (27 Kasım): the opening scene's table, a kanki behind it.
-  openTables: require('../../assets/riso/venue-no-open-cut.webp'),
-  // BildirimlerBos .emp img: the board's own cut-out, taken from the canvas 20 Kasım.
-  notifications: require('../../assets/riso/empty-notifications-board.webp'),
-  friends: require('../../assets/riso/empty-friends.webp'),
-  history: require('../../assets/riso/empty-history.webp'),
-  blocked: require('../../assets/riso/empty-blocked.webp'),
-  muted: require('../../assets/riso/empty-muted.webp'),
-  venues: require('../../assets/riso/empty-venues.webp'),
-  chat: require('../../assets/riso/history-sohbet.webp'),
-  // AktivitelerBos .emp img: the board's own cut-out (150 × 100), taken from the canvas 19 Kasım.
-  events: require('../../assets/riso/empty-events-board.webp'),
-  // Yeni arayüz tuvali (ArsivBos): the buddy looking out of the archive box, 360 × 294.
-  archive: require('../../assets/riso/empty-archive.webp'),
-  // Yeni arayüz tuvali (MesajlarBos, MesajlarAraBos, DmBos): cut out, no frame.
-  messages: require('../../assets/riso/empty-messages.webp'),
-  search: require('../../assets/riso/empty-search.webp'),
-  dm: require('../../assets/riso/empty-dm.webp'),
-} as const satisfies Record<string, ImageSourcePropType>;
+  messages: 'mailbox',
+  search: 'search',
+  dm: 'dm',
+  archive: 'archive',
+  requests: 'door',
+  notifications: 'bell',
+  events: 'calendar',
+  friends: 'bench',
+  blocked: 'gate',
+  muted: 'radio',
+  catalogSearch: 'rack',
+  sets: 'shelf',
+  catalog: 'giftbox',
+  openTables: 'table',
+  venueChat: 'counter',
+  alone: 'alone',
+  // Mekan akışı: nothing posted yet, and the person's own posts none (venueFeed).
+  feed: 'board',
+  ownPosts: 'notebook',
+  hidden: 'hidden',
+  venueGone: 'sign',
+} as const satisfies Record<string, EmptySceneId>;
 export type EmptyRiso = keyof typeof EMPTY_RISO;
-// Yeni arayüz tuvali (AktivitelerBos, boş hâl panoları 109–112 `.emp img`): small and unframed,
-// no card, no shadow, no corner.
-const RISO_FULL = {
+// The scene's box: the riso pictures' boxes kept, so no state moves (the scene keeps its own shape
+// in the middle of it). Small and unframed; the boards' cut-outs 120 × 98 at any size of the state.
+type SceneBox = { width: number; height: number };
+const SCENE_FULL: SceneBox = {
   width: KIT.size.emptyRiso,
   height: Math.round(KIT.size.emptyRiso * KIT.size.emptyRisoAspect),
-  radius: 0,
-  shadow: 'none',
-} as const;
-const RISO_SMALL = {
+};
+const SCENE_SMALL: SceneBox = {
   width: KIT.size.emptyRisoSm,
   height: Math.round(KIT.size.emptyRisoSm * KIT.size.emptyRisoAspect),
-  radius: 0,
-  shadow: 'none',
-} as const;
-// The new board's cut-out pictures (`.emp img`): 120 × 98 (the search's drawn 3:2 in that box),
-// no corner, no shadow, at any size of the state.
-const RISO_BOARD: Partial<
-  Record<EmptyRiso, { width: number; height: number; radius: number; shadow: 'none' }>
-> = {
-  messages: { width: 120, height: 98, radius: 0, shadow: 'none' },
-  search: { width: 120, height: 80, radius: 0, shadow: 'none' },
-  dm: { width: 120, height: 98, radius: 0, shadow: 'none' },
-  // IsteklerBos: the board's buddy behind the empty envelope, its paper ground cut away.
-  requests: { width: 120, height: 98, radius: 0, shadow: 'none' },
-  openTables: { width: 120, height: 98, radius: 0, shadow: 'none' },
-  archive: { width: 120, height: 98, radius: 0, shadow: 'none' },
-  // EngellenenlerBos, SessizAlinanlarBos: the boards' own 360 × 294 cut-outs.
-  blocked: { width: 120, height: 98, radius: 0, shadow: 'none' },
-  muted: { width: 120, height: 98, radius: 0, shadow: 'none' },
-  events: { width: 150, height: 100, radius: 0, shadow: 'none' },
-  notifications: { width: 120, height: 98, radius: 0, shadow: 'none' },
 };
-
-// AktivitelerHata and AktivitelerBaglantiYok `.emp img` (210 × 172): the buddy at the broken cup,
-// the buddy with the unplugged cable. Offline is `kind="offline"`, or an `error` that is the
-// connection's (isOfflineError).
-const ERROR_RISO = {
-  error: require('../../assets/riso/error-generic.webp'),
-  offline: require('../../assets/riso/error-offline.webp'),
-} as const satisfies Record<string, ImageSourcePropType>;
+const BOARD_BOX: SceneBox = { width: 120, height: 98 };
+const SCENE_BOX: Partial<Record<EmptyRiso, SceneBox>> = {
+  messages: BOARD_BOX,
+  search: { width: 120, height: 80 },
+  dm: BOARD_BOX,
+  requests: BOARD_BOX,
+  openTables: BOARD_BOX,
+  archive: BOARD_BOX,
+  blocked: BOARD_BOX,
+  muted: BOARD_BOX,
+  events: { width: 150, height: 100 },
+  notifications: BOARD_BOX,
+};
 
 // GaleriKesfet, GaleriProfil `.disc`: 64 round, the soft fill and edge (`.btn.soft`), the icon 26
 // muted.
@@ -160,7 +147,7 @@ function StateDisc({ icon, iconSize }: { icon: IconName; iconSize: number }) {
 // the screen without a card: the disc (or the loader), the note under it and at most one action,
 // "Tekrar dene" btn sm soft. Yeni arayüz tuvali (AktivitelerHata, AktivitelerBaglantiYok): the
 // title 15/20 600 12 under the disc, the sentence 13/18 500 4 under it (at most 260 wide), the
-// soft button 16 under it. The error and offline states draw the boards' riso picture (210 × 172);
+// soft button 16 under it. The error and offline states draw their scenes (210 × 172; OrtHepsi);
 // an icon state (no kind) keeps the soft disc.
 export function EmptyState({ page, testID, ...rest }: Props) {
   if (!page) return <State {...rest} />;
@@ -196,14 +183,15 @@ function State({
         small={small || compact}
         inCard={inCard}
         risoId={riso}
-        picture={
+        scene={
           riso
             ? {
-                source: EMPTY_RISO[riso],
-                ...(RISO_BOARD[riso] ?? (compact ? RISO_SMALL : RISO_FULL)),
+                id: EMPTY_RISO[riso],
+                ...(SCENE_BOX[riso] ?? (compact ? SCENE_SMALL : SCENE_FULL)),
               }
-            : picture
+            : undefined
         }
+        picture={picture}
       />
     );
   if (kind === 'loading') return <Loading body={body} inPage={inPage} />;
@@ -230,12 +218,10 @@ function State({
     >
       {pictured ? (
         <View testID={offline ? 'error-riso-offline' : 'error-riso'} collapsable={false}>
-          <RisoPicture
-            source={offline ? ERROR_RISO.offline : ERROR_RISO.error}
+          <EmptyScene
+            scene={offline ? 'offline' : 'error'}
             width={KIT.size.stateRisoW}
             height={KIT.size.stateRisoH}
-            radius={0}
-            shadow="none"
           />
         </View>
       ) : (
@@ -321,7 +307,7 @@ function Loading({ body, inPage }: { body: string; inPage?: boolean }) {
   );
 }
 
-// The empty state (yeni arayüz tuvali AktivitelerBos `.emp`): the small unframed riso picture (or
+// The empty state (yeni arayüz tuvali AktivitelerBos `.emp`): the small unframed drawn scene (or
 // the still sign), the title and the note centred, on the screen without a card; at most one
 // action under them.
 function Empty({
@@ -330,12 +316,14 @@ function Empty({
   action,
   small,
   picture,
+  scene,
   risoId,
   inCard,
   settings,
 }: Pick<Props, 'title' | 'body' | 'action' | 'small' | 'inCard' | 'settings'> & {
-  // The riso picture's name: its wrapper's testID (`empty-riso-<ad>`, E2E K14).
+  // The state's name: its wrapper's testID (`empty-riso-<ad>`, E2E K14).
   risoId?: EmptyRiso;
+  scene?: SceneBox & { id: EmptySceneId };
   picture?: {
     source: ImageSourcePropType;
     width: number;
@@ -353,10 +341,12 @@ function Empty({
         paddingHorizontal: inCard ? 0 : KIT.size.emptyPad,
       }}
     >
-      {picture ? (
+      {scene ? (
         <View testID={risoId ? `empty-riso-${risoId}` : undefined} collapsable={false}>
-          <RisoPicture {...picture} />
+          <EmptyScene scene={scene.id} width={scene.width} height={scene.height} />
         </View>
+      ) : picture ? (
+        <RisoPicture {...picture} />
       ) : (
         <EmptyMark />
       )}

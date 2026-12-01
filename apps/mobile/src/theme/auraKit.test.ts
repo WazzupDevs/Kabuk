@@ -58,7 +58,7 @@ describe('the corner scale', () => {
   const OWN = new Set([
     'sprengja.ts',
     'signum.ts',
-    'kaupholl.ts',
+    'kauphollStage.ts',
     'kibrit.ts',
     'krot.ts',
     'krotStage.ts',

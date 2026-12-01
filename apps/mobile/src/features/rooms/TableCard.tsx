@@ -7,7 +7,6 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, type ImageSourcePropType, View } from 'react-native';
 
 import { Buddy } from '@/aura/Buddy';
-import { CapIcon } from '@/aura/CapIcon';
 import { Btn, type BtnLook, Round, T, Tag, useKit } from '@/aura/kit';
 import { PICTURE_FILL } from '@/aura/RisoPicture';
 import { useRoomMemberProfiles } from '@/features/profile/queries';
@@ -52,7 +51,7 @@ const V = VENUE;
 // table: the riso picture on the card's width, under it the words, "Masa kur" and "Açık masalar".
 // With one: the table's picture inside the card with the state at its corner and a panel at its
 // foot: the name and the count out of 12, the people in one row (a profiled one's photo, an
-// anonymous one's capsule; an empty chair while there is room), the thin fill and its sentence. The
+// anonymous one's capsule), the thin fill and its sentence. The
 // picture opens the table. Under it the owner gets "Lobiye aç" (or "Lobiden çek") and "Davet et",
 // both passive while the table is full (the server answers table_full, 6.2). docs/SPEC_V4.md §4.E.
 export function TableCard({ checkIn, room, state, onCreate, onOpenLobby, band }: Props) {
@@ -451,12 +450,9 @@ function Pills({ phones }: { phones: number }) {
 }
 
 // The people at the table in one row, in the order they sat: a profiled person's photo, an
-// anonymous one's capsule, each apart on the card's ground (2.4); an empty chair at the end while
-// there is room. The people's faces go to everyone at the table while it runs (rule 4); the list is
-// read again when the count changes.
+// anonymous one's capsule, each apart on the card's ground (2.4). The people's faces go to everyone
+// at the table while it runs (rule 4); the list is read again when the count changes.
 function Seats({ roomId, phones, me }: { roomId: string; phones: number; me: string }) {
-  const { scheme } = useKit();
-  const look = V[scheme];
   const people = useTablePeople(roomId);
   const ids = (people.data ?? []).map((p) => p.sessionId).join(',');
   const profiles = useRoomMemberProfiles(roomId, ids).data;
@@ -474,13 +470,11 @@ function Seats({ roomId, phones, me }: { roomId: string; phones: number; me: str
   const ring = 0;
   const side = f.side;
   const sorted = [...(people.data ?? [])].sort((a, b) => a.joinedAt.localeCompare(b.joinedAt));
-  const room = phones < MAX_TABLE_PHONES;
-  // One row whatever their number: they overlap more when they must.
-  const n = sorted.length + (room ? 1 : 0);
+  // One row whatever their number: they overlap more when they must. No empty chair after them
+  // (the owner's call, 30 Kasım).
+  const n = sorted.length;
   const least = side - f.pitch;
   const overlap = width > 0 && n > 1 ? Math.max(least, (n * side - width) / (n - 1)) : least;
-  // The empty chair (no ring) 28 after the last face's start.
-  const seatAfter = -(side - ring - f.seatPitch + (overlap - least));
   return (
     <View
       style={{ flexDirection: 'row', alignItems: 'center', minHeight: side }}
@@ -504,24 +498,6 @@ function Seats({ roomId, phones, me }: { roomId: string; phones: number; me: str
           />
         </View>
       ))}
-      {room ? (
-        <View
-          style={{
-            marginLeft: sorted.length === 0 ? 0 : seatAfter,
-            width: f.side,
-            height: f.side,
-            borderRadius: f.side / 2,
-            borderWidth: f.dash,
-            borderStyle: 'dashed',
-            borderColor: look.seat.edge,
-            backgroundColor: look.seat.fill,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <CapIcon name="plus" color={look.seat.plus} size={f.plus} />
-        </View>
-      ) : null}
     </View>
   );
 }

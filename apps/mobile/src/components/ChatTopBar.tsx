@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Animated, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { CapIcon } from '@/aura/CapIcon';
-import { Glass, PulseDot, Round, T, useKit, usePress } from '@/aura/kit';
+import { Glass, Round, T, useKit, usePress } from '@/aura/kit';
+import { LiveDot } from '@/motion/LiveDot';
 import { FxMoves } from '@/components/FxSvg';
 import { tr } from '@/i18n/tr';
 import { isNarrow } from '@/lib/narrow';
@@ -88,17 +89,17 @@ export function ChatTopBar({
           >
             {title}
           </T>
-          {live && !subtitle && !below ? <PulseDot ring={KIT.pinkRing} /> : null}
+          {live && !subtitle && !below ? <LiveDot /> : null}
         </View>
         {below && !subtitle ? (
           <View className="flex-row items-center" style={{ gap: SPACING[1.5] }}>
-            {live ? <PulseDot ring={KIT.pinkRing} /> : null}
+            {live ? <LiveDot /> : null}
             {below}
           </View>
         ) : null}
         {subtitle ? (
           <View className="flex-row items-center" style={{ gap: SPACING[1.5] }}>
-            {live ? <PulseDot ring={KIT.pinkRing} /> : null}
+            {live ? <LiveDot /> : null}
             <T v={dm ? 'dmSub' : 'fine'} style={{ flexShrink: 1 }}>
               {subtitle}
             </T>

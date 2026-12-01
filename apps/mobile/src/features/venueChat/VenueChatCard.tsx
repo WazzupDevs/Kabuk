@@ -23,7 +23,6 @@ import { ApiError, venueChatApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { requestKey } from '@/lib/requestKey';
 import { useNow } from '@/lib/useNow';
-import { useReduceMotion } from '@/lib/useReduceMotion';
 import { Arrive, ArriveLater, CollapsingCard, Fly, Tap, useInStrip } from '@/motion';
 import { AURA, MOTION } from '@/theme/aura';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
@@ -57,7 +56,6 @@ export function VenueChatCard({
   const queryClient = useQueryClient();
   const card = useVenueChatCard(venueId, sessionId, !useInStrip());
   const now = useNow(30_000);
-  const reduce = useReduceMotion();
   const loading = useLoaderHold(card.pending);
   const active = !loading && !card.failed && venueChatActive(card.lastAt, now);
   const unread = loading || card.failed ? 0 : card.unread;
@@ -134,7 +132,7 @@ export function VenueChatCard({
       {unread > 0 ? (
         <Fly>
           <Arrive kind="badge" accessible accessibilityLabel={tr.messages.unread(unread)}>
-            <Badge large swap={!reduce} count={unread} />
+            <Badge large count={unread} />
           </Arrive>
         </Fly>
       ) : null}
@@ -191,7 +189,7 @@ export function VenueChatCard({
             </View>
             {unread > 0 ? (
               <Fly>
-                <Badge large swap={!reduce} count={unread} />
+                <Badge large count={unread} />
               </Fly>
             ) : null}
             <Fly>

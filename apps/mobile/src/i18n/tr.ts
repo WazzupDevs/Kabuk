@@ -187,6 +187,8 @@ export const tr = {
     // The search field's clear button (components/Field.tsx → SearchField).
     clearSearch: 'Temizle',
     loading: 'Yükleniyor…',
+    // A pressed button's words while it waits (tuval BekHepsi 3B, "Parıltı ve yazı").
+    sending: 'Gönderiliyor',
     genericError: 'Bir şeyler ters gitti. Tekrar dener misin?',
     close: 'Kapat',
     back: 'Geri',
@@ -640,6 +642,8 @@ export const tr = {
     // The same line drawn as the board draws it (tuval Detay): the kind in its pill, then the
     // district and the city.
     venuePlace: (parts: readonly string[]) => parts.join(', '),
+    // Mekan bulunamadı (BosHepsi, 30 Kasım).
+    notFoundTitle: 'Mekan bulunamadı',
   },
   friends: {
     // Arkadaşlar, empty (yeni arayüz tuvali, ArkadaslarBos): a title and its sentence.
@@ -829,6 +833,9 @@ export const tr = {
     drawerDown: 'Listeyi aşağı indir',
     setsNoneShort: 'Henüz yok',
     setsNone: 'Henüz bir setin yok. Set parçaları hediye paketlerinden çıkar.',
+    // Aksesuar kataloğu boş, kapsülde set yok (BosHepsi, 30 Kasım).
+    catalogEmptyTitle: 'Katalog boş',
+    setsNoneTitle: 'Set yok',
   },
   profile: {
     photoOpen: 'Fotoğrafı büyüt',
@@ -929,6 +936,8 @@ export const tr = {
     more: 'Seçenekler',
     moreTitle: 'Bu profil',
     back: 'Geri dön',
+    // Profil görünmüyor (BosHepsi, 30 Kasım).
+    notVisibleTitle: 'Profil görünmüyor',
   },
   // Anonymous or with the profile, chosen for each table in the lobby (docs/SPEC_V3.md §5.4).
   participation: {
@@ -1117,14 +1126,39 @@ export const tr = {
     mute: 'Sessize al',
     mutedToast: (name: string) => `${name} sessize alındı. Mekan sohbetinde de görünmez.`,
     empty: 'Akışta henüz bir şey yok.',
-    emptyNote: 'İlk gönderiyi sen yaz. Mekandakiler görür; gönderiler 24 saat sonra silinir.',
+    emptyNote: 'İlk gönderiyi sen yaz. Mekandakiler görür.',
     older: 'Daha eskiler',
+    // İfadeler (beğeniye uzun basınca; §4.Y): the bar's order, the server's kinds.
+    reactions: {
+      like: 'Beğen',
+      love: 'Bayıldım',
+      haha: 'Kahkaha',
+      wow: 'Vay be',
+      cute: 'Çok tatlı',
+      sad: 'Üzüldüm',
+      angry: 'Kızdım',
+    },
+    reactWith: (name: string) => `${name} ifadesini ver`,
+    reactTakeBack: (name: string) => `${name} ifadeni geri al`,
+    reactionsLabel: 'İfade seç',
+    reactionCount: (n: number) => `${n} ifade`,
+    // Alıntı.
+    quote: 'Alıntıla',
+    quoteCount: (n: number) => (n > 0 ? `Alıntıla, ${n} alıntı` : 'Alıntıla'),
+    quoteGone: 'Bu gönderi artık yok.',
+    quoteOpen: (name: string) => `${name} gönderisini aç`,
+    composeQuoteTitle: 'Alıntıla',
+    composeQuotePlaceholder: 'Ne düşünüyorsun?',
+    // Gönderinin altındaki son yanıt (6A).
+    allReplies: (n: number) => `${n} yanıtın hepsini gör`,
+    // Akış okunurken gelen yeni gönderiler.
+    newPosts: (n: number) => `${n} yeni gönderi`,
     // Profil → Gönderiler (yalnız kendi profilinde; §4.Y).
     mineTab: 'Gönderiler',
     capsuleTab: 'Kapsülün',
     profileViewLabel: 'Profil görünümü',
-    mineEmpty: 'Son 24 saatte gönderin yok',
-    mineEmptyNote: 'Mekan akışına yazdıkların burada görünür; gönderiler 24 saat sonra silinir.',
+    mineEmpty: 'Henüz gönderin yok',
+    mineEmptyNote: 'Mekan akışına yazdıkların burada görünür.',
     mineError: 'Gönderilerin yüklenemedi.',
     mineReplies: (n: number) => (n > 0 ? `${n} yanıt` : 'Yanıt yok'),
     // Yazma sayfası.
@@ -2271,6 +2305,10 @@ export const tr = {
     guessTime: (s: number) => `Tahmin ${s} sn`,
     betTime: (s: number) => `Yatırma ${s} sn`,
     people: (n: number) => `${n} kişi`,
+    // The pre-game page's coins chip and the board's own-guess tag (K-94).
+    coinsChip: (n: number) => `${n} jeton`,
+    mine: 'Senin',
+    erase: 'Sil',
     how: `Her soru bir sayı ister. Herkes tahminini gizli yazar, tahminler küçükten büyüğe tahtaya dizilir. Sonra ${KAUPHOLL.coins} jetonunu cevaba en yakın olduğunu düşündüğün tahminlere yatırırsın; dilimdeki her jeton oranı kadar puan getirir. Cevabı geçmeyen en büyük tahmin kazanır. Bütün tahminler cevaptan büyükse 'Hepsinden küçük' kazanır.`,
     watchersNote: 'Oyunu izler, tahmin yazmaz, jeton yatırmaz.',
     needs: (n: number) => `En az ${n} oyuncu gerekir.`,
@@ -2443,7 +2481,7 @@ export const tr = {
     withdraw: 'Lobiden çek',
     // The top row (v45: .top): the own photo opens Profil.
     openProfile: 'Profilini aç',
-    chatEmpty: 'Henüz kimse yazmadı. İlk mesajı sen yaz.',
+    chatEmpty: 'İlk mesajı sen yaz…',
     chatActive: 'şu an aktif',
     tableHead: (alias: string, people: number, state: string) =>
       `${alias}, ${headcountLabel(people)} kişi, ${state}, Masanı aç`,
@@ -3032,6 +3070,9 @@ export const tr = {
   connection: {
     offlineTitle: 'Bağlantı yok',
     offlineBody: 'Bağlanınca ekran kendiliğinden yenilenir.',
+    // The band while it tries again, and when it is back (tuval OrtHepsi 3A, A2).
+    retrying: 'Yeniden deneniyor',
+    back: 'Bağlandı',
     // An error state or line while offline (audit M15-21): the connection, not "bir şeyler".
     offlineError: 'Bağlantı yok. Bağlanınca tekrar dene.',
     // A page's state with no connection, and any page's that failed (Ortak kurallar C4;
@@ -3091,6 +3132,7 @@ export const tr = {
     not_starter: 'Bu turu başka biri başlatıyor.',
     not_found: 'Bulunamadı.',
     reply_unavailable: 'Yanıtladığın mesaj artık yok.',
+    quote_unavailable: 'Alıntıladığın gönderi artık yok.',
     pin_limit: 'En çok 5 sohbet sabitleyebilirsin.',
     thread_archived: 'Arşivdeki sohbet sabitlenemez.',
     edit_expired: `Mesajı yalnızca gönderdikten sonraki ${DM_EDIT_WINDOW_MS / 60_000} dakika içinde düzenleyebilirsin.`,

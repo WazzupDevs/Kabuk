@@ -721,6 +721,9 @@ export const KIT = {
   // The bar's Kaydet keeps one width as its words change (iskelet.md → 2.1).
   saveMinWidth: 96,
   pink: '#FF4F8B',
+  // The live dot (motion/LiveDot.tsx, "Yörünge", 30 Kasım): its 12 box, the still core, the moon
+  // and the moon's path round the core's middle, one turn in `ms`.
+  live: { box: 12, core: 6, moon: 2.4, orbit: 7, ms: 2200 },
   // Profili düzenle: the camera's white round at the face's corner.
   cameraShadow: '0px 2px 8px rgba(3, 27, 11, 0.08)',
   pinkRing: 'rgba(255, 79, 139, 0.18)',

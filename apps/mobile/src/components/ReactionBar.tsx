@@ -1,5 +1,5 @@
 import { REACTIONS, type Reaction } from '@shared/reactions.ts';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing as RNEasing, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Reanimated, {
@@ -38,23 +38,39 @@ const BREATH = 1.06;
 // A finger this far over or under the bar lifts no face.
 const SLACK_Y = 40;
 
-export function ReactionFaces({
+// The chat's six faces, as the bar draws them by default.
+const CHAT_FACES = {
+  items: REACTIONS,
+  face: (emoji: Reaction) => <ReactionFace emoji={emoji} size="pick" />,
+  label: (emoji: Reaction) => tr.chat.reactWith(tr.chat.reactions[emoji]),
+};
+
+// `faces`: another set (the feed's seven), each drawn by `face` in the same slot.
+export function ReactionFaces<K extends string = Reaction>({
   current,
   onPick,
   reduce,
   look,
+  faces,
 }: {
   current: string | null | undefined;
-  onPick: (emoji: Reaction) => void;
+  onPick: (emoji: K) => void;
   reduce: boolean;
   look: { sel: string; selRing: string };
+  faces?: { items: readonly K[]; face: (key: K) => ReactNode; label: (key: K) => string };
 }) {
+  const set = (faces ?? CHAT_FACES) as unknown as {
+    items: readonly K[];
+    face: (key: K) => ReactNode;
+    label: (key: K) => string;
+  };
+  const count = set.items.length;
   const S = DM.pick;
   const step = S.slot + S.gap;
   // The face under the finger, -1 for none.
   const hot = useSharedValue(-1);
   const pick = (i: number) => {
-    const emoji = REACTIONS[i];
+    const emoji = set.items[i];
     if (emoji) onPick(emoji);
   };
   const feel = () => haptic('selection');
@@ -62,7 +78,7 @@ export function ReactionFaces({
     'worklet';
     if (y < -SLACK_Y || y > S.slot + 2 * S.pad + SLACK_Y) return -1;
     const i = Math.floor((x - S.pad) / step);
-    return i >= 0 && i < REACTIONS.length ? i : -1;
+    return i >= 0 && i < count ? i : -1;
   };
   const slide = Gesture.Pan()
     .minDistance(0)
@@ -83,13 +99,22 @@ export function ReactionFaces({
     .onFinalize(() => {
       hot.value = -1;
     });
+  // A quick tap with no move never starts the slide (its pan needs a move): the tap gives the
+  // face too.
+  const tap = Gesture.Tap().onEnd((e, success) => {
+    if (!success) return;
+    const i = at(e.x, e.y);
+    if (i >= 0) runOnJS(pick)(i);
+  });
+  const gesture = Gesture.Exclusive(slide, tap);
   return (
-    <GestureDetector gesture={slide}>
+    <GestureDetector gesture={gesture}>
       <View style={{ flexDirection: 'row', gap: S.gap }}>
-        {REACTIONS.map((emoji, i) => (
+        {set.items.map((emoji, i) => (
           <Face
             key={emoji}
-            emoji={emoji}
+            face={set.face(emoji)}
+            label={set.label(emoji)}
             index={i}
             hot={hot}
             reduce={reduce}
@@ -104,7 +129,8 @@ export function ReactionFaces({
 }
 
 function Face({
-  emoji,
+  face,
+  label,
   index,
   hot,
   reduce,
@@ -112,7 +138,8 @@ function Face({
   look,
   onPick,
 }: {
-  emoji: Reaction;
+  face: ReactNode;
+  label: string;
   index: number;
   hot: SharedValue<number>;
   reduce: boolean;
@@ -175,7 +202,7 @@ function Face({
       testID={`react-${index}`}
       accessible
       accessibilityRole="menuitem"
-      accessibilityLabel={tr.chat.reactWith(tr.chat.reactions[emoji])}
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       onAccessibilityTap={onPick}
       style={[
@@ -211,7 +238,7 @@ function Face({
           ],
         }}
       >
-        <ReactionFace emoji={emoji} size="pick" />
+        {face}
       </Animated.View>
     </Reanimated.View>
   );

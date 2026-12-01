@@ -269,7 +269,7 @@ function History({ now }: { now: number }) {
           testID="activities-no-history"
           title={tr.activities.noHistory}
           body={tr.friends.noHistory}
-          picture={NO_HISTORY_PICTURE}
+          scene="games"
         />
       </View>
     );
@@ -497,8 +497,6 @@ function Kanki({ index }: { index: number }) {
 // The riso pictures of the history row (Aura v65 §9.1): a chat and Vampir Köylü.
 const VAMPIR_THUMB = require('../../../assets/riso/history-vampir.webp');
 const CHAT_THUMB = require('../../../assets/riso/history-sohbet.webp');
-// The small empty cards' riso (3.4).
-const NO_HISTORY_PICTURE: number = require('../../../assets/riso/empty-history.webp');
 // The buddies of the table's people (assets/riso/buddies).
 const KANKI = [
   require('../../../assets/riso/buddies/riso_1a80a9.webp'),

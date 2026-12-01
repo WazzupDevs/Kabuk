@@ -56,7 +56,6 @@ export const OLD_AVATAR_ALLOWED: readonly string[] = [
 export const RAW_INPUT_ALLOWED: readonly string[] = [
   'src/components/CodeInput.tsx',
   'src/components/Composer.tsx',
-  'src/features/games/kaupholl/KauphollGame.tsx',
   'src/features/games/kibrit/KibritGame.tsx',
   'src/features/games/sahtekar/KrotGame.tsx',
   'src/features/games/signum/SignumParts.tsx',

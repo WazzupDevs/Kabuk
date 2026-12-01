@@ -29,6 +29,7 @@ import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { tr } from '@/i18n/tr';
 import { haptic } from '@/lib/haptics';
 import { useLoopActive } from './Loader';
+import { TypingKanki } from './TypingDots';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { withAlpha } from '@/theme/contrast';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -1737,6 +1738,8 @@ export function TypingBubble({
       testID={testID}
     >
       {avatar}
+      {/* In the DM a buddy types beside the bubble (the owner's pick, 1 Aralık; BekHepsi 5B). */}
+      {kind === 'dm' ? <TypingKanki /> : null}
       <View
         style={{
           flexDirection: 'row',

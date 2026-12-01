@@ -8990,9 +8990,7 @@
     "aile": "Panolar 138–150",
     "kod": [
       "apps/mobile/src/features/games/kaupholl/KauphollGame.tsx",
-      "apps/mobile/src/features/games/kaupholl/KauphollParts.tsx",
-      "apps/mobile/src/features/games/riso/RisoParts.tsx",
-      "apps/mobile/src/theme/kaupholl.ts"
+      "apps/mobile/src/features/games/riso/RisoParts.tsx"
     ],
     "acilis": "",
     "tema": "acik",
@@ -9006,9 +9004,7 @@
     "aile": "Panolar 138–150",
     "kod": [
       "apps/mobile/src/features/games/kaupholl/KauphollGame.tsx",
-      "apps/mobile/src/features/games/kaupholl/KauphollParts.tsx",
-      "apps/mobile/src/features/games/riso/RisoParts.tsx",
-      "apps/mobile/src/theme/kaupholl.ts"
+      "apps/mobile/src/features/games/riso/RisoParts.tsx"
     ],
     "acilis": "",
     "tema": "koyu",
@@ -9022,7 +9018,7 @@
     "aile": "Panolar 138–150",
     "kod": [
       "apps/mobile/src/features/games/kaupholl/KauphollGame.tsx",
-      "apps/mobile/src/features/games/kaupholl/KauphollParts.tsx"
+      "supabase/functions/_shared/pure/kaupholl.ts"
     ],
     "acilis": "",
     "tema": "acik",
@@ -9036,7 +9032,7 @@
     "aile": "Panolar 138–150",
     "kod": [
       "apps/mobile/src/features/games/kaupholl/KauphollGame.tsx",
-      "apps/mobile/src/features/games/kaupholl/KauphollParts.tsx"
+      "supabase/functions/_shared/pure/kaupholl.ts"
     ],
     "acilis": "",
     "tema": "koyu",

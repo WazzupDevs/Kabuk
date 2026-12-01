@@ -1,5 +1,5 @@
 import { venueChatChannel } from '@shared/venueChat.ts';
-import { VENUE_FEED_BROADCAST, type VenuePost } from '@shared/venueFeed.ts';
+import { VENUE_FEED_BROADCAST, type VenuePost, type VenuePostReaction } from '@shared/venueFeed.ts';
 import {
   type InfiniteData,
   type QueryClient,
@@ -15,7 +15,7 @@ import { profileApi, venueFeedApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { stablePhoto } from '@/lib/photoUrls';
 
-import { mapPost, nextBefore, throttleCalls, withLike } from './feedLogic';
+import { mapPost, nextBefore, throttleCalls, withReaction } from './feedLogic';
 
 export const venueFeedKeys = {
   all: ['venueFeed'] as const,
@@ -37,7 +37,7 @@ export function useVenueFeedProfile(postId: string | undefined) {
   });
 }
 
-// The caller's own posts younger than a day (the own profile's Gönderiler, §4.Y), newest first, a
+// The caller's own posts (the own profile's Gönderiler, §4.Y), newest first, a
 // page at a time; under `all`, so whatever refreshes the feed refreshes them too.
 export function useOwnVenuePosts(enabled: boolean) {
   const query = useInfiniteQuery({
@@ -53,9 +53,22 @@ export function useOwnVenuePosts(enabled: boolean) {
 
 type FeedPages = InfiniteData<VenuePost[], string | undefined>;
 
-// The photos of a page signed by the function keep the URL they were first shown with.
+// The photos of a page signed by the function keep the URL they were first shown with (the
+// author's, the quoted author's and the last reply's). A server from before the reactions and
+// quotes (docs/SPEC_V4.md §4.Y, 1 Aralık) sends none of their fields: they read as none.
 function shown(posts: VenuePost[]): VenuePost[] {
-  return posts.map((p) => ({ ...p, photoUrl: stablePhoto(p.photoUrl) }));
+  return posts.map((p) => ({
+    ...p,
+    photoUrl: stablePhoto(p.photoUrl),
+    reaction: p.reaction ?? (p.liked ? 'like' : null),
+    topReactions: p.topReactions ?? (p.likes > 0 ? ['like'] : []),
+    quotes: p.quotes ?? 0,
+    quote:
+      p.quote && !p.quote.gone
+        ? { ...p.quote, photoUrl: stablePhoto(p.quote.photoUrl) }
+        : (p.quote ?? null),
+    lastReply: p.lastReply ? { ...p.lastReply, photoUrl: stablePhoto(p.lastReply.photoUrl) } : null,
+  }));
 }
 
 // The venue's feed, newest first, a page at a time (older ones on `fetchNextPage`); empty without a
@@ -119,20 +132,27 @@ function patchEverywhere(
   queryClient.setQueriesData<FeedPages>({ queryKey: venueFeedKeys.repliesAll }, patch);
 }
 
-// "Beğen": shown at once, taken back when the server refuses (the limit: 10 changes in 10 seconds).
-// One call at a time, so a quick press and its takeback reach the server in order.
+// "Beğen" and the reactions: shown at once, put back when the server refuses (the limit: 10
+// changes in 10 seconds). One call at a time, so a quick press and its takeback reach the server
+// in order. `reaction` null takes the reader's one back; `was` is what to put back.
 export function useFeedLike() {
   const queryClient = useQueryClient();
   return useMutation({
     meta: FEEL_ERROR,
     scope: { id: 'venueFeedLike' },
-    mutationFn: ({ postId, liked }: { postId: string; liked: boolean }) =>
-      liked ? venueFeedApi.like(postId) : venueFeedApi.unlike(postId),
-    onMutate: ({ postId, liked }) => {
-      patchEverywhere(queryClient, postId, (p) => withLike(p, liked));
+    mutationFn: ({
+      postId,
+      reaction,
+    }: {
+      postId: string;
+      reaction: VenuePostReaction | null;
+      was: VenuePostReaction | null;
+    }) => (reaction ? venueFeedApi.like(postId, reaction) : venueFeedApi.unlike(postId)),
+    onMutate: ({ postId, reaction }) => {
+      patchEverywhere(queryClient, postId, (p) => withReaction(p, reaction));
     },
-    onError: (_err, { postId, liked }) => {
-      patchEverywhere(queryClient, postId, (p) => withLike(p, !liked));
+    onError: (_err, { postId, was }) => {
+      patchEverywhere(queryClient, postId, (p) => withReaction(p, was));
     },
   });
 }

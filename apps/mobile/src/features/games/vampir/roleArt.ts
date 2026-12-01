@@ -45,17 +45,17 @@ export const SCENE_ART: Record<SceneLight, SceneLayers> = {
   },
 };
 
-// The timer's dial (its hole filled, so nothing shows between the dial and its middle).
+// The timer's thorn ring, open in the middle: the dial draws its disc and arc under it.
 export const DIAL_ART: ImageSourcePropType = require('../../../../assets/vampir/cizgi/kadran.webp');
 
-// The pre-game page's moving logo (28 Kasım): the village emblem behind, the wordmark in front with
-// its moon (the İ's dot) glowing, two bats crossing. Places in the design's 390-wide box.
+// The pre-game page's moving logo (28 Kasım): the village emblem above, the crayon wordmark in
+// front, two bats crossing. Places in the design's 390-wide box.
 export const VAMPIR_LOGO: GameLogoArt = {
   emblem: require('../../../../assets/vampir/logo/amblem.webp'),
   word: require('../../../../assets/vampir/logo/yazi.webp'),
-  height: 240,
-  emblemBox: { x: 107, y: 4, size: 176 },
-  wordBox: { x: 50, y: 86, width: 290, height: 147 },
+  height: 270,
+  emblemBox: { x: 120, y: 0, size: 150 },
+  wordBox: { x: 70, y: 105, width: 250, height: 165 },
   rays: VAMPIR_STAGE.pinkSoft,
   spark: VAMPIR_STAGE.gold,
   outline: VAMPIR_STAGE.ink,
@@ -65,6 +65,5 @@ export const VAMPIR_LOGO: GameLogoArt = {
     { x: 330, y: 104, size: 10 },
     { x: 40, y: 112, size: 10 },
   ],
-  glow: { x: 170, y: 18, color: VAMPIR_STAGE.pink, size: 50 },
   bats: { color: VAMPIR_STAGE.bat, tops: [40, 120] },
 };

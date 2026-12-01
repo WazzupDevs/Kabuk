@@ -204,7 +204,7 @@ export function VampirPlay({
     return {
       sid,
       name: nameOf(faces, sid),
-      fill: dead ? S.tileDead : ally ? L.tileAlly : L.tile,
+      fill: dead ? L.dead : ally ? L.tileAlly : L.tile,
       ink: S.white,
       dead,
       sub: dead ? tr.vampir.gone : ally ? tr.vampir.roles.vampir.name : undefined,
@@ -306,7 +306,6 @@ export function VampirPlay({
                   <StickerBtn
                     testID="vampir-begin"
                     light="night"
-                    tone="cream"
                     label={tr.vampir.beginNight}
                     disabled={!allReady}
                     loading={begin.isPending}
@@ -339,7 +338,6 @@ export function VampirPlay({
   let foot: ReactNode = null;
   let pillLabel = '';
   let pillIcon: ReactNode = <SunDot />;
-  const btnTone = light === 'night' ? 'coral' : 'gold';
 
   if (state.phase === 'night') {
     pillIcon = <MoonDot />;
@@ -417,7 +415,6 @@ export function VampirPlay({
           <StickerBtn
             testID="vampir-pick"
             light={light}
-            tone={btnTone}
             label={tr.vampir.choose}
             disabled={!sel || !targets.includes(sel)}
             loading={pick.isPending}
@@ -449,7 +446,6 @@ export function VampirPlay({
         <StickerBtn
           testID="vampir-to-vote"
           light={light}
-          tone={btnTone}
           label={tr.vampir.toVote}
           loading={toVote.isPending}
           onPress={() => toVote.mutate()}
@@ -499,7 +495,6 @@ export function VampirPlay({
       <StickerBtn
         testID="vampir-vote"
         light={light}
-        tone={btnTone}
         label={tr.vampir.giveVote}
         disabled={!sel || sel === me}
         loading={vote.isPending}
@@ -601,7 +596,6 @@ function ViewError({ retrying, onRetry }: { retrying: boolean; onRetry: () => vo
         <StickerBtn
           testID="vampir-retry"
           light="night"
-          tone="cream"
           label={tr.common.retry}
           loading={retrying}
           onPress={onRetry}

@@ -1,4 +1,9 @@
-import { VENUE_FEED, type VenuePost } from '@shared/venueFeed.ts';
+import {
+  VENUE_FEED,
+  VENUE_POST_REACTIONS,
+  type VenuePost,
+  type VenuePostReaction,
+} from '@shared/venueFeed.ts';
 
 // How old a post is, as the unit and the number the screen words ("2 dk", "3 sa", "1 g").
 // Under a minute is "now"; a clock that is behind the post's (a post from a moment ahead) is "now".
@@ -26,11 +31,21 @@ export function feedOver(body: string): boolean {
   return feedLength(body) > VENUE_FEED.maxLength;
 }
 
-// The like pressed or taken back, shown before the server answers. The same state again changes
-// nothing; the count never goes under zero.
-export function withLike(post: VenuePost, liked: boolean): VenuePost {
-  if (post.liked === liked) return post;
-  return { ...post, liked, likes: Math.max(0, post.likes + (liked ? 1 : -1)) };
+// The reader's reaction given, changed or taken back (null), shown before the server answers. The
+// same state again changes nothing; the count never goes under zero. The three most given are
+// guessed until the page is read again: a new kind joins them while there is room, in the bar's
+// order; taking one back leaves them (others may have given it too).
+export function withReaction(post: VenuePost, reaction: VenuePostReaction | null): VenuePost {
+  if (post.reaction === reaction) return post;
+  const had = post.reaction !== null;
+  const likes = Math.max(0, post.likes + (reaction && !had ? 1 : !reaction && had ? -1 : 0));
+  const top =
+    reaction && !post.topReactions.includes(reaction) && post.topReactions.length < 3
+      ? [...post.topReactions, reaction].sort(
+          (x, y) => VENUE_POST_REACTIONS.indexOf(x) - VENUE_POST_REACTIONS.indexOf(y),
+        )
+      : post.topReactions;
+  return { ...post, reaction, liked: reaction !== null, likes, topReactions: top };
 }
 
 // One post of a list changed, the others as they were.

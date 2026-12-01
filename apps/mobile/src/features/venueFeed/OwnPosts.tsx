@@ -13,15 +13,8 @@ import { SPACING } from '@/theme/tokens';
 import { ageLabel } from './PostRow';
 import { useOwnVenuePosts } from './queries';
 
-const ERROR_PICTURE = {
-  source: require('../../../assets/riso/error-generic.webp'),
-  width: 120,
-  height: 98,
-  radius: 0,
-};
-
 // The own profile's Gönderiler (docs/SPEC_V4.md §4.Y; the owner's call, 21 Kasım): the person's own
-// feed posts of the last day, newest first, each under the venue it was written at and its age,
+// feed posts, newest first, each under the venue it was written at and its age,
 // its words, then its like and reply counts. Only the author sees this page (rule 4: the venue
 // goes to nobody else); a post goes from here when it goes from the feed.
 export function OwnPosts() {
@@ -31,13 +24,13 @@ export function OwnPosts() {
   if (loading) return <EmptyState kind="loading" body={tr.common.loading} compact />;
   if (query.isError && posts.length === 0)
     return (
-      // The error's riso picture at the size of the other pictures in a panel (owner, 21 Kasım:
-      // the page-size picture stood out here).
+      // The error's scene at the size of the other pictures in a panel (owner, 21 Kasım: the
+      // page-size picture stood out here).
       <EmptyState
-        kind="empty"
+        kind="error"
         title={tr.connection.errorTitle}
         body={tr.venueFeed.mineError}
-        picture={ERROR_PICTURE}
+        error={query.error}
         compact
         action={{
           label: tr.common.retry,
@@ -49,7 +42,8 @@ export function OwnPosts() {
   if (posts.length === 0)
     return (
       <EmptyState
-        icon="compose"
+        kind="empty"
+        riso="ownPosts"
         title={tr.venueFeed.mineEmpty}
         body={tr.venueFeed.mineEmptyNote}
         compact

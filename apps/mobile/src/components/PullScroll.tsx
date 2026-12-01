@@ -1,5 +1,11 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
-import { type ScrollViewProps, StyleSheet, View } from 'react-native';
+import {
+  Animated as RNAnimated,
+  Easing as RNEasing,
+  type ScrollViewProps,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   type AnimatedRef,
@@ -14,12 +20,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Loader } from '@/components/Loader';
+import { CachedSvg } from '@/components/CachedSvg';
+import { useLoopActive } from '@/components/Loader';
 import { useReduceMotion } from '@/lib/useReduceMotion';
-import { BRAND } from '@/theme/brand';
-import { capsules, LOADER_MIN_VISIBLE_MS, MARK_WINDOW } from '@/theme/markMotion';
-import { PULL, pullIndicator, pullMark, pullOffset } from '@/theme/pullRefresh';
+import { LOADER_MIN_VISIBLE_MS } from '@/theme/markMotion';
+import { PULL, pullDrop, pullIndicator, pullOffset } from '@/theme/pullRefresh';
 import { useTheme } from '@/theme/ThemeProvider';
+import { PULL_KANKI, pullKankiXml } from '@/theme/waits';
 
 type Props = Pick<
   ScrollViewProps,
@@ -28,8 +35,8 @@ type Props = Pick<
   | 'keyboardDismissMode'
   | 'onContentSizeChange'
 > & {
-  // Fetches the list again; the mark turns until it settles (and at least as long as a loader
-  // stays, LOADER_MIN_VISIBLE_MS).
+  // Fetches the list again; the buddy bounces on its rope until it settles (and at least as long
+  // as a loader stays, LOADER_MIN_VISIBLE_MS).
   onRefresh: () => Promise<unknown>;
   children: ReactNode;
   // The list's offset, for a part that pins once it reaches the top (Aktiviteler's tabs).
@@ -54,9 +61,10 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const START = 6;
 
 // v46's pull to refresh (`.ptr-ind` over `.dbody`; theme/pullRefresh.ts): at the top of the list a
-// finger pulled down takes the list with it and brings the indicator's capsules together; at
-// `lockAt` they are the mark, and a release there refreshes: the list rests `restAt` down and the
-// mark turns (Dönüş, the loader). Let go earlier and the list settles back. The list settles with
+// finger pulled down takes the list with it and brings a buddy down on its rope (the owner's pick,
+// 1 Aralık: tuval BekHepsi 2A, "İpte kanki"); at `lockAt` it is in place, and a release there
+// refreshes: the list rests `restAt` down and the buddy bounces like a yoyo. Let go earlier and the
+// list settles back. The list settles with
 // v46's transition (none with reduce motion); the indicator follows the finger and goes at once,
 // as in v46. Only the list view has it (v46: `vm === 'list'`).
 // The list held at its top, on the UI thread. In a hook of its own: read where the gesture is
@@ -208,96 +216,93 @@ export function PullScroll({
           </GestureDetector>
         </View>
       </GestureDetector>
-      <Animated.View
+      <View
         pointerEvents="none"
-        style={[
-          {
-            position: 'absolute',
-            top: head ? listTop(flat, headHeight) : indicatorTop,
-            left: 0,
-            right: 0,
-            alignItems: 'center',
-          },
-          indicator,
-        ]}
+        style={{
+          position: 'absolute',
+          top: head ? listTop(flat, headHeight) : indicatorTop,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          // The rope ends at the list's top edge: it never runs over the head (a chip, a field).
+          overflow: 'hidden',
+        }}
       >
-        {refreshing ? (
-          <Loader kind="spin" size={p.size} delay={0} />
-        ) : (
-          <PullMark finger={finger} busy={busy} />
-        )}
-      </Animated.View>
+        <Animated.View style={[{ alignItems: 'center' }, indicator]}>
+          <PullKanki finger={finger} busy={busy} refreshing={refreshing} />
+        </Animated.View>
+      </View>
     </View>
   );
 }
 
-// The indicator while it is pulled (v46's `geo`): the loaders' mark at this size (MARK_SMALL), its
-// capsules apart and the pair small, coming together as the finger pulls. Drawn as Mark.tsx draws
-// the mark (the overlap a copy of the second capsule inside the first), moved only by transforms.
-function PullMark({ finger, busy }: { finger: SharedValue<number>; busy: SharedValue<boolean> }) {
-  const { colors } = useTheme();
-  const k = p.size / MARK_WINDOW;
-  const [a, b] = capsules(p.capsule);
-  // Each capsule moves half the change of the offset from the mark (the lock), the pair staying
-  // centred; the overlap inside the first moves by the whole change.
-  const first = useAnimatedStyle(() => {
-    const m = pullMark(busy.get() ? p.lockAt : finger.get(), p);
-    return {
-      transform: [
-        { translateX: (-(m.dx - p.capsule.dx) / 2) * k },
-        { translateY: (-(m.dy - p.capsule.dy) / 2) * k },
-      ],
-    };
-  });
-  const second = useAnimatedStyle(() => {
-    const m = pullMark(busy.get() ? p.lockAt : finger.get(), p);
-    return {
-      transform: [
-        { translateX: ((m.dx - p.capsule.dx) / 2) * k },
-        { translateY: ((m.dy - p.capsule.dy) / 2) * k },
-      ],
-    };
-  });
-  const overlap = useAnimatedStyle(() => {
-    const m = pullMark(busy.get() ? p.lockAt : finger.get(), p);
-    return {
-      transform: [
-        { translateX: (m.dx - p.capsule.dx) * k },
-        { translateY: (m.dy - p.capsule.dy) * k },
-      ],
-    };
-  });
-  const pair = useAnimatedStyle(() => ({
-    transform: [{ scale: pullMark(busy.get() ? p.lockAt : finger.get(), p).scale }],
+// The indicator (tuval BekHepsi 2A): a buddy on a rope, `drop` up at no pull and coming down as
+// the finger pulls (on the UI thread), in place at the lock; while the list refreshes it bounces
+// like a yoyo on the native driver (loopGuard), still with reduce motion.
+function PullKanki({
+  finger,
+  busy,
+  refreshing,
+}: {
+  finger: SharedValue<number>;
+  busy: SharedValue<boolean>;
+  refreshing: boolean;
+}) {
+  const { scheme } = useTheme();
+  const reduce = useReduceMotion();
+  const active = useLoopActive();
+  const [bounce] = useState(() => new RNAnimated.Value(0));
+  const k = PULL_KANKI.height / PULL_KANKI.restHeight;
+  const v = PULL_KANKI.viewBox;
+  useEffect(() => {
+    bounce.setValue(0);
+    if (!refreshing || reduce || !active) return undefined;
+    const ease = RNEasing.inOut(RNEasing.quad);
+    const half = (to: number) =>
+      RNAnimated.timing(bounce, {
+        toValue: to,
+        duration: PULL_KANKI.bounceMs,
+        easing: ease,
+        useNativeDriver: true,
+      });
+    const loop = RNAnimated.loop(RNAnimated.sequence([half(1), half(-1)]));
+    loop.start();
+    return () => loop.stop();
+  }, [bounce, refreshing, reduce, active]);
+  const down = useAnimatedStyle(() => ({
+    transform: [{ translateY: pullDrop(busy.get() ? p.lockAt : finger.get(), p) }],
   }));
-  const box = (r: { x: number; y: number; w: number; h: number }) =>
-    ({
-      position: 'absolute',
-      left: r.x * k,
-      top: r.y * k,
-      width: r.w * k,
-      height: r.h * k,
-      borderRadius: (r.w * k) / 2,
-    }) as const;
   return (
-    <Animated.View style={[{ width: p.size, height: p.size }, pair]}>
-      <Animated.View style={[box(b), { backgroundColor: BRAND.pink }, second]} />
-      <Animated.View style={[box(a), { backgroundColor: BRAND.purple, overflow: 'hidden' }, first]}>
-        <Animated.View
-          style={[
-            {
-              position: 'absolute',
-              left: (b.x - a.x) * k,
-              top: (b.y - a.y) * k,
-              width: b.w * k,
-              height: b.h * k,
-              borderRadius: (b.w * k) / 2,
-              backgroundColor: colors.overlap,
-            },
-            overlap,
-          ]}
-        />
+    <View style={{ width: v.w * k, height: p.size }}>
+      <Animated.View
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            // The buddy's own part of the drawing stands in the indicator's box; the rope goes up
+            // out of it.
+            top: (v.y - PULL_KANKI.restTop) * k + (p.size - PULL_KANKI.height),
+            width: v.w * k,
+            height: v.h * k,
+          },
+          down,
+        ]}
+      >
+        <RNAnimated.View
+          style={{
+            transform: [
+              {
+                translateY: bounce.interpolate({
+                  inputRange: [-1, 0, 1],
+                  outputRange: [PULL_KANKI.down, 0, PULL_KANKI.up],
+                }),
+              },
+            ],
+          }}
+        >
+          <CachedSvg xml={pullKankiXml(scheme)} width={v.w * k} height={v.h * k} />
+        </RNAnimated.View>
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 }
