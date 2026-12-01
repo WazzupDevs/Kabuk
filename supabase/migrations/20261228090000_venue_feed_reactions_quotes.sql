@@ -11,7 +11,7 @@
 --   visible posts quote it.
 -- - The page carries a post's newest visible reply (name and text) for the row's preview.
 -- - Posts no longer expire: they stay until their author deletes them (or the account goes). The
---   hourly job keeps only the rate rows' clean-up.
+--   hourly job clears idle rate rows and removes deleted posts for good a day after their delete.
 --
 -- Lock order (rule 10) is unchanged: table_sessions → venue_post_rate → venue_post_like_rate →
 -- venue_posts → venue_post_likes → venue_post_reports → reports. A quote takes the quoted row's
@@ -483,11 +483,15 @@ as $$
   limit least(greatest(page_size, 1), 100);
 $$;
 
--- 5. The hourly job: rate rows only ---------------------------------------------------------------
+-- 5. The hourly job: idle rate rows, and deleted posts gone for good --------------------------------
+-- A post its author deleted (deleted_at) is gone for every reader at once; the job then removes the
+-- row itself after keep_hours, with its replies and reactions (cascade), so its words, author and
+-- venue are not kept (docs/legal/hesap-silme.md). The report copies keep their own (30 days). A
+-- quote of it reads as gone (quote_id set null, quoted kept). Live posts are never deleted.
 select cron.unschedule('delete-old-venue-posts');
 drop function private.delete_old_venue_posts(integer);
 
-create function private.delete_old_venue_post_rates(keep_hours integer)
+create function private.delete_old_venue_feed(keep_hours integer)
 returns integer
 language plpgsql
 security definer
@@ -495,31 +499,36 @@ set search_path = ''
 as $$
 declare
   deleted integer;
-  more integer;
 begin
+  -- The rate rows first (rule 10: they come before the posts), and only the ones nobody holds.
   delete from public.venue_post_rate
   where user_id in (
     select r.user_id from public.venue_post_rate r
     where r.last_sent_at < now() - make_interval(hours => keep_hours)
     for update skip locked
   );
-  get diagnostics deleted = row_count;
   delete from public.venue_post_like_rate
   where user_id in (
     select r.user_id from public.venue_post_like_rate r
     where r.window_started_at < now() - make_interval(hours => keep_hours)
     for update skip locked
   );
-  get diagnostics more = row_count;
-  return deleted + more;
+  -- No reader's call reaches a deleted post (visible_venue_post), so nothing waits on these rows.
+  delete from public.venue_posts
+  where id in (
+    select x.id from public.venue_posts x
+    where x.deleted_at < now() - make_interval(hours => keep_hours)
+    for update skip locked
+  );
+  get diagnostics deleted = row_count;
+  return deleted;
 end;
 $$;
 
-revoke all on function private.delete_old_venue_post_rates(integer)
-  from public, anon, authenticated;
+revoke all on function private.delete_old_venue_feed(integer) from public, anon, authenticated;
 
 select cron.schedule(
-  'delete-old-venue-post-rates', '19 * * * *', 'select private.delete_old_venue_post_rates(24)'
+  'delete-old-venue-feed', '19 * * * *', 'select private.delete_old_venue_feed(24)'
 );
 
 -- 6. Grants: service role only ---------------------------------------------------------------------

@@ -13,8 +13,8 @@ export const VENUE_FEED = {
   likeWindowMax: 10,
   // A post reported by this many different accounts is hidden from everyone but its author.
   hideAfterReports: 3,
-  // The rate rows of an account idle this long are deleted (hourly job). Posts themselves no
-  // longer expire: they stay until their author deletes them (1 Aralık).
+  // The hourly job deletes the rate rows of an account idle this long, and a deleted post's row
+  // this long after its delete. Live posts no longer expire (1 Aralık).
   keepHours: 24,
   // One page of posts or replies.
   pageSize: 30,
