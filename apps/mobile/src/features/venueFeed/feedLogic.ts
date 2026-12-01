@@ -39,12 +39,18 @@ export function withReaction(post: VenuePost, reaction: VenuePostReaction | null
   if (post.reaction === reaction) return post;
   const had = post.reaction !== null;
   const likes = Math.max(0, post.likes + (reaction && !had ? 1 : !reaction && had ? -1 : 0));
+  // Each shown kind has at least one reaction; when the total is no more than the kinds shown,
+  // every kind has exactly one, so the reader's previous kind leaves with the reader.
+  const kept =
+    post.reaction !== null && post.likes <= post.topReactions.length
+      ? post.topReactions.filter((k) => k !== post.reaction)
+      : post.topReactions;
   const top =
-    reaction && !post.topReactions.includes(reaction) && post.topReactions.length < 3
-      ? [...post.topReactions, reaction].sort(
+    reaction && !kept.includes(reaction) && kept.length < 3
+      ? [...kept, reaction].sort(
           (x, y) => VENUE_POST_REACTIONS.indexOf(x) - VENUE_POST_REACTIONS.indexOf(y),
         )
-      : post.topReactions;
+      : kept;
   return { ...post, reaction, liked: reaction !== null, likes, topReactions: top };
 }
 
