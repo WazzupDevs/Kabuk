@@ -4,6 +4,8 @@ import { PREVIEW_SETS } from '../previews';
 
 import { DmFixture } from './dmFixture';
 import { KesfetFixture } from './kesfetFixture';
+import { MasaFixture } from './masaFixture';
+import { MekanFixture } from './mekanFixture';
 import { ArchiveFixture, MesajlarFixture } from './mesajlarFixture';
 import { PersonFixture } from './personFixture';
 import {
@@ -23,6 +25,10 @@ import {
   PrivacyFixture,
   SettingsFixture,
 } from './settingsFixture';
+import { KauphollFixture } from './kauphollFixture';
+import { KrotFixture } from './krotFixture';
+import { SignumFixture } from './signumFixture';
+import { VampirFixture } from './vampirFixture';
 
 // `full`: the state draws the whole screen itself (a game's stage), one page, no side padding.
 export type GateEntry = { render: () => ReactNode; full?: boolean };
@@ -79,4 +85,43 @@ export const GATE_STATES: Record<string, GateEntry> = {
   'ekran/kesfet/ara': { full: true, render: () => <KesfetFixture variant="search" /> },
   'ekran/kesfet/ara-bos': { full: true, render: () => <KesfetFixture variant="search-empty" /> },
   'ekran/kesfet/kaydir': { full: true, render: () => <KesfetFixture variant="scrolled" /> },
+  // Mekan and the table: the routes themselves over a Saturday evening's sample (mekanFixture.tsx,
+  // masaFixture.tsx); Vampir Köylü's pre-game page and its day vote (vampirFixture.tsx).
+  'ekran/mekan': { full: true, render: () => <MekanFixture /> },
+  'ekran/mekan/masali': { full: true, render: () => <MekanFixture withTable /> },
+  'ekran/masa': { full: true, render: () => <MasaFixture /> },
+  'oyun/vampir/lobi': { full: true, render: () => <VampirFixture phase="lobi" /> },
+  'oyun/vampir/oylama': { full: true, render: () => <VampirFixture phase="oylama" /> },
+  'oyun/vampir/rol': { full: true, render: () => <VampirFixture phase="rol" /> },
+  'oyun/vampir/gece': { full: true, render: () => <VampirFixture phase="gece" /> },
+  'oyun/vampir/sabah': { full: true, render: () => <VampirFixture phase="sabah" /> },
+  'oyun/vampir/gunduz': { full: true, render: () => <VampirFixture phase="gunduz" /> },
+  'oyun/vampir/eleme': { full: true, render: () => <VampirFixture phase="eleme" /> },
+  'oyun/vampir/son': { full: true, render: () => <VampirFixture phase="son" /> },
+  'oyun/signum/lobi': { full: true, render: () => <SignumFixture phase="lobi" /> },
+  'oyun/signum/rol': { full: true, render: () => <SignumFixture phase="rol" /> },
+  'oyun/signum/ipucu': { full: true, render: () => <SignumFixture phase="ipucu" /> },
+  'oyun/signum/bekle': { full: true, render: () => <SignumFixture phase="bekle" /> },
+  'oyun/signum/tahmin': { full: true, render: () => <SignumFixture phase="tahmin" /> },
+  'oyun/signum/rakip': { full: true, render: () => <SignumFixture phase="rakip" /> },
+  'oyun/signum/kara': { full: true, render: () => <SignumFixture phase="kara" /> },
+  'oyun/signum/son': { full: true, render: () => <SignumFixture phase="son" /> },
+  'oyun/krot/lobi': { full: true, render: () => <KrotFixture phase="lobi" /> },
+  'oyun/krot/rol': { full: true, render: () => <KrotFixture phase="rol" /> },
+  'oyun/krot/ipucu': { full: true, render: () => <KrotFixture phase="ipucu" /> },
+  'oyun/krot/sende': { full: true, render: () => <KrotFixture phase="sende" /> },
+  'oyun/krot/oylama': { full: true, render: () => <KrotFixture phase="oylama" /> },
+  'oyun/krot/sonuc': { full: true, render: () => <KrotFixture phase="sonuc" /> },
+  'oyun/krot/sonsans': { full: true, render: () => <KrotFixture phase="sonsans" /> },
+  'oyun/krot/bekle': { full: true, render: () => <KrotFixture phase="bekle" /> },
+  'oyun/krot/son': { full: true, render: () => <KrotFixture phase="son" /> },
+  'oyun/kaupholl/lobi': { full: true, render: () => <KauphollFixture phase="lobi" /> },
+  'oyun/kaupholl/kart': { full: true, render: () => <KauphollFixture phase="kart" /> },
+  'oyun/kaupholl/soru': { full: true, render: () => <KauphollFixture phase="soru" /> },
+  'oyun/kaupholl/gonderildi': { full: true, render: () => <KauphollFixture phase="gonderildi" /> },
+  'oyun/kaupholl/kesin': { full: true, render: () => <KauphollFixture phase="kesin" /> },
+  'oyun/kaupholl/tahta': { full: true, render: () => <KauphollFixture phase="tahta" /> },
+  'oyun/kaupholl/cevap': { full: true, render: () => <KauphollFixture phase="cevap" /> },
+  'oyun/kaupholl/sonu': { full: true, render: () => <KauphollFixture phase="sonu" /> },
+  'oyun/kaupholl/son': { full: true, render: () => <KauphollFixture phase="son" /> },
 };

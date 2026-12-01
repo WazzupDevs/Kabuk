@@ -12,51 +12,44 @@ import {
 } from '@shared/sahtekarGame.ts';
 import { upperTr } from '@shared/trText.ts';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardStickyView } from 'react-native-keyboard-controller';
 
-import { AuraBackground } from '@/aura/AuraBackground';
-import { Btn, Glass, Round, T, Tag, useKit } from '@/aura/kit';
 import { confirmGameExit } from '@/features/games/gameExit';
-import { StageFit } from '@/features/games/GameStage';
+import { useAdvanceClock } from '@/features/games/useAdvanceClock';
 import { roomKeys, type TablePerson } from '@/features/rooms/queries';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { roomsApi, sahtekarApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { haptic } from '@/lib/haptics';
-import { KIT } from '@/theme/auraKit';
-import { KROT as KR, KROT_BOARD, KROT_BOARD_TYPE, KROT_TYPE as KTY } from '@/theme/krot';
-import { RISO as R, risoDeck } from '@/theme/riso';
-import { LOBBY } from '@/theme/lobby';
-import { DarkGameScope, useTheme } from '@/theme/ThemeProvider';
-import { SPACING } from '@/theme/tokens';
-import { useAdvanceClock } from '@/features/games/useAdvanceClock';
+import { GameLogo } from '@/motion/GameLogo';
+import { Tap } from '@/motion/Tap';
+import { Burst, Enter, FlipCard, Run, Sway } from '@/motion/VampirMotion';
+import { KROT_STAGE as S, KROT_STAGE_TYPE as T } from '@/theme/krotStage';
+import { DarkGameScope } from '@/theme/ThemeProvider';
 
+import { Face, type Faces, nameOf } from '../riso/RisoParts';
+import { KROT_LOGO, krotCizgi } from './krotCizgi';
+import { announceRole } from './KrotParts';
 import {
-  Deck,
-  Face,
-  type Faces,
-  GameTopBar,
-  nameOf,
-  PeekPair,
-  type StageClock,
-  TimeStrip,
-  useStageClock,
-} from '../riso/RisoParts';
-import type { RisoBuddy } from '../riso/risoArt';
-import {
-  GameLobby,
-  LobbyCard,
-  type LobbyPerson,
-  LobbyPeople,
-  LobbyRules,
-  LobbyWatchers,
-} from '../GameLobby';
-import { KrotBar, KrotCard, KrotHold, KrotRow, type KrotRowKind, KrotSection } from './KrotBoard';
-import { krotArt } from './krotArt';
+  Backdrop,
+  CHAT_ICON,
+  FlowerDial,
+  Foot,
+  Hud,
+  MAX_FONT,
+  Panel,
+  PillSticker,
+  RoundSticker,
+  Stamp,
+  StickerBtn,
+  Sunflower,
+  useStage,
+  WordBox,
+} from './KrotStage';
 import {
   krotGuessLine,
   krotRoleShown,
@@ -64,17 +57,6 @@ import {
   krotViewsOf,
   krotVisibleView,
 } from './krotView';
-import {
-  announceRole,
-  Eyebrow,
-  ImpostorCard,
-  Lineup,
-  type LineupSeat,
-  PhasePill,
-  ReadyChip,
-  RoleFace,
-  WordRow,
-} from './KrotParts';
 
 type Room = {
   id: string;
@@ -94,13 +76,7 @@ export function krotMode(room: Room): KrotMode {
   return null;
 }
 
-// Which buddies peek on which screen (the panels as drawn).
-const NEAR: readonly [RisoBuddy, RisoBuddy] = ['1a80a9', '9c96bd'];
-const FAR: readonly [RisoBuddy, RisoBuddy] = ['d2fbb5', 'f280a5'];
-const RESULT: readonly [RisoBuddy, RisoBuddy] = ['1a80a9', 'f280a5'];
-const GUESS: readonly [RisoBuddy, RisoBuddy] = ['d2fbb5', '9c96bd'];
-
-// Each phase's whole time (the capsule's stage).
+// Each phase's whole time (the sunflower's ring).
 const PHASE_SECONDS: Record<SahtekarGamePhase, number> = {
   role: SAHTEKAR_GAME.roleSeconds,
   clue: SAHTEKAR_GAME.clueSeconds,
@@ -109,9 +85,8 @@ const PHASE_SECONDS: Record<SahtekarGamePhase, number> = {
   guess: SAHTEKAR_GAME.guessSeconds,
 };
 
-// Krot at the table (Aura v86, "Krot (gizli kart ve şüpheli sırası)"; docs/SPEC_V4.md §4.F "Adım
-// 4.6.3"): Kimler oynuyor, the role card, the clues, the vote, Sonuç, Son şans and the end. It opens
-// in the dark (the canvas's pure black, flat #121614 glass), the light when the person chose it. A
+// Krot at the table (docs/SPEC_V4.md §4.F "Adım 4.6.3"; the sunset garden, the owner's design, 28
+// Kasım): Kimler oynuyor, the role card, the clues, the vote, Sonuç, Son şans and the end. A
 // watcher or someone out of it may go back to the table (`onHide`).
 export function KrotGame({
   room,
@@ -128,6 +103,7 @@ export function KrotGame({
 }) {
   return (
     <DarkGameScope>
+      <StatusBar style="light" />
       <KrotScreens room={room} me={me} people={people} profiles={profiles} onHide={onHide} />
     </DarkGameScope>
   );
@@ -221,30 +197,15 @@ function KrotScreens({
       testID: 'krot-exit-confirm',
       run: () => (owner ? endGame.mutateAsync() : playing ? leaveGame.mutateAsync() : onHide()),
     });
-  return (
-    <View style={{ flex: 1 }}>
-      <Play roomId={room.id} state={state} faces={faces} owner={owner} onExit={exitGame} />
-    </View>
-  );
+  return <Play roomId={room.id} state={state} faces={faces} owner={owner} onExit={exitGame} />;
 }
 
-// The page of every screen: the canvas's 20 sides, the top bar under the status bar, the foot
-// over the navigation bar (34 from the panel's bottom).
-function Page({ children, testID }: { children: ReactNode; testID: string }) {
-  const insets = useSafeAreaInsets();
+// The page under every screen: the night's ground, the garden, then the screen's parts.
+function Page({ testID, children }: { testID: string; children: ReactNode }) {
   return (
-    <View testID={testID} style={{ flex: 1 }}>
-      <AuraBackground />
-      <View
-        style={{
-          flex: 1,
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom + R.footBottom,
-          paddingHorizontal: KIT.size.side,
-        }}
-      >
-        {children}
-      </View>
+    <View testID={testID} style={{ flex: 1, backgroundColor: S.ground }}>
+      <Backdrop />
+      {children}
     </View>
   );
 }
@@ -281,15 +242,12 @@ type Shared = {
   roomId: string;
   state: SahtekarGameState;
   faces: Faces;
-  top: ReactNode;
   close: { label: string; onPress: () => void; testID: string };
   view: SahtekarView | undefined;
   viewError: string | null;
-  // The phase's time: the capsule's stage, the number and what screen readers hear.
-  clock: StageClock;
-  // "Rolüm" held: the role card in place of the line-up.
+  endsAt: number;
+  // "Rolüm" held: the role card over the screen.
   peeking: boolean;
-  // The finger on "Rolüm" (down / up).
   onPeek: (on: boolean) => void;
 };
 
@@ -315,7 +273,7 @@ function Play({
     if (wasVote.current && state.phase === 'result') haptic('timeUp');
     wasVote.current = state.phase === 'vote';
   }, [state.phase]);
-  // A new phase draws a new bar: "Rolüm" held over the change may never hear its finger lift, so
+  // A new phase draws a new screen: "Rolüm" held over the change may never hear its finger lift, so
   // the card closes with every step (it shows only while held).
   const [peeking, setPeeking] = useState(false);
   const [peekStep, setPeekStep] = useState(state.step);
@@ -330,39 +288,15 @@ function Play({
       announceRole(view.data);
     }
   };
-
   const guessing = state.phase === 'guess' && state.caught.includes(me);
-  const label =
-    state.phase === 'role'
-      ? tr.krot.phase.role
-      : state.phase === 'clue'
-        ? tr.krot.phase.clue(state.round, SAHTEKAR_GAME.clueRounds)
-        : tr.krot.phase[state.phase];
-  // Rolüm at the right, held to see the card; none on the role card's own screen and Son şans.
-  const right =
-    state.phase === 'role' || guessing ? null : (
-      <Round icon="eye" label={tr.krot.myRole} onHold={peek} testID="krot-my-role" />
-    );
-  const closeBar = {
-    label: owner ? tr.krot.endGame : tr.krot.exit,
-    onPress: onExit,
-    testID: 'krot-exit',
-  };
-  const top = <GameTopBar close={closeBar} middle={<PhasePill label={label} />} right={right} />;
-  const clock: StageClock = {
-    endsAt: Date.parse(state.endsAt),
-    total: PHASE_SECONDS[state.phase],
-    bare: state.phase === 'role' || state.phase === 'result',
-  };
   const shared: Shared = {
     roomId,
     state,
     faces,
-    top,
-    close: closeBar,
+    close: { label: owner ? tr.krot.endGame : tr.krot.exit, onPress: onExit, testID: 'krot-exit' },
     view: view.data,
     viewError: view.error ? errorMessage(view.error) : null,
-    clock,
+    endsAt: Date.parse(state.endsAt),
     peeking,
     onPeek: peek,
   };
@@ -370,87 +304,159 @@ function Play({
   if (state.phase === 'clue') return <ClueScreen {...shared} />;
   if (state.phase === 'vote') return <VoteScreen key={state.step} {...shared} />;
   if (guessing) return <GuessScreen key={state.step} {...shared} />;
+  if (state.phase === 'guess') return <WaitGuessScreen {...shared} />;
   return <ResultScreen {...shared} />;
 }
 
-function Strip({
-  clock: phase,
-  title,
-  line,
-}: {
-  clock: StageClock;
-  title?: string;
-  line: ReactNode;
-}) {
-  const clock = useStageClock(phase);
+// "Rolüm" at the top right, held to see one's role (none for whoever left).
+function MyRole({ shared }: { shared: Shared }) {
   return (
-    <TimeStrip
-      stage={clock.stage}
-      clock={clock.text}
-      clockLabel={clock.label}
-      late={clock.late}
-      title={title}
-      line={line}
+    <PillSticker
+      cream
+      label={tr.krot.myRoleShort}
+      a11y={tr.krot.myRole}
+      testID="krot-my-role"
+      onHold={shared.onPeek}
     />
   );
 }
 
-// The deck with the role card on top: held, it turns to its face. Over the line-up while "Rolüm"
-// is held, without its "Basılı tut".
-function RoleDeck({
-  open,
-  shared,
-  pill,
-  onHold,
+// The role card's face for this phone's view: the role's picture, the word or "Sahtekarsın", the
+// category, its note; while it is on its way or failed, those words.
+function RoleFace({
+  view,
+  failed,
+  faces,
 }: {
-  open: boolean;
-  shared: Shared;
-  pill: boolean;
-  onHold?: (on: boolean) => void;
+  view: SahtekarView | undefined;
+  failed: string | null;
+  faces: Faces;
 }) {
-  const impostor = shared.view?.role === 'impostor';
-  const deck = (
-    <Deck
-      back={krotArt.back}
-      peek={open && impostor ? FAR : NEAR}
-      top={
-        <RoleFace
-          open={open}
-          view={shared.view}
-          failed={shared.viewError}
-          pill={pill}
-          faces={shared.faces}
-        />
-      }
-    />
-  );
-  return onHold ? (
-    <Pressable
-      testID="krot-card"
-      accessibilityRole="button"
-      accessibilityLabel={tr.krot.holdLabel}
-      onPressIn={() => onHold(true)}
-      onPressOut={() => onHold(false)}
-      style={{ alignSelf: 'center' }}
-    >
-      {deck}
-    </Pressable>
-  ) : (
-    deck
+  const c = S.size.card;
+  const role = view?.role ?? null;
+  const art =
+    role === 'impostor'
+      ? krotCizgi.impostor
+      : role === 'watcher'
+        ? krotCizgi.watcher
+        : krotCizgi.player;
+  const kick =
+    role === 'impostor'
+      ? tr.krot.kickImpostor
+      : role === 'watcher'
+        ? tr.krot.kickWatcher
+        : tr.krot.kickWord;
+  const big =
+    role === 'impostor'
+      ? tr.krot.youAreImpostor
+      : view && (view.role === 'player' || view.role === 'watcher')
+        ? upperTr(view.word)
+        : (failed ?? tr.krot.loading);
+  const note =
+    view?.role === 'impostor'
+      ? tr.krot.impostorNote
+      : view?.role === 'watcher'
+        ? tr.krot.watcherNote(view.impostorSeats.map((s) => nameOf(faces, s)))
+        : view?.role === 'player'
+          ? tr.krot.wordNote
+          : null;
+  return (
+    <View style={[styles.card, { width: c.width, height: c.height }]}>
+      <Image source={art} style={{ width: c.width, height: c.height }} />
+      <View style={styles.faceWords}>
+        {role ? (
+          <View style={styles.kick}>
+            <Text maxFontSizeMultiplier={1} style={[T.tag, { color: S.cream }]}>
+              {kick}
+            </Text>
+          </View>
+        ) : null}
+        <Text
+          maxFontSizeMultiplier={1}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[T.role, { color: S.cream }]}
+        >
+          {big}
+        </Text>
+        {view && view.role !== null ? (
+          <View style={styles.catChip}>
+            <Text maxFontSizeMultiplier={1} style={[T.tag, { color: S.ink }]}>
+              {tr.krot.category(view.category)}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {note ? (
+        <View style={styles.faceNote}>
+          <Text
+            maxFontSizeMultiplier={1}
+            style={[T.roleNote, { color: S.cream, textAlign: 'center' }]}
+          >
+            {note}
+          </Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
-// Rolünü gör (KrotRolKapali, KrotKelime, KrotSahtekar, KrotGozlemci): the card held to see one's
-// role, then Hazırım beside who is ready. The role is shown before Hazırım (the old Krot's "Gördüm").
-// A watcher has no Hazırım.
+function CardBack({ hold }: { hold: boolean }) {
+  const c = S.size.card;
+  return (
+    <View style={[styles.card, { width: c.width, height: c.height }]}>
+      <Image source={krotCizgi.back} style={{ width: c.width, height: c.height }} />
+      {hold ? (
+        <View style={styles.holdRow}>
+          <Sway ms={1600} scale={[1, 1.08]}>
+            <View style={styles.holdChip}>
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.btnSmall, { color: S.ink }]}>
+                {tr.krot.hold}
+              </Text>
+            </View>
+          </Sway>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// "Rolüm" held: the role card over the screen, the scene dimmed under it.
+function Peek({ shared }: { shared: Shared }) {
+  if (!shared.peeking) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: S.noteGround }]}
+    >
+      <RoleFace view={shared.view} failed={shared.viewError} faces={shared.faces} />
+    </View>
+  );
+}
+
+function ErrorLine({ error }: { error: unknown }) {
+  return (
+    <Text
+      maxFontSizeMultiplier={MAX_FONT}
+      style={[T.small, { color: S.cream, textAlign: 'center' }]}
+    >
+      {errorMessage(error)}
+    </Text>
+  );
+}
+
+// Rolünü gör (the design's 2): the card held to turn it, then Hazırım beside who is ready. The
+// role is shown before Hazırım. A watcher has no Hazırım.
 function RoleScreen(shared: Shared) {
-  const { roomId, state, faces, top, clock, view } = shared;
+  const { roomId, state, faces, close, view } = shared;
+  const { k } = useStage();
   const queryClient = useQueryClient();
   const me = faces.me;
   const open = state.seats.filter((s) => !state.gone.includes(s));
   const playing = open.includes(me);
   const [holding, setHolding] = useState(false);
   const [seen, setSeen] = useState(false);
+  const [bursts, setBursts] = useState(0);
   const ready = useMutation({
     meta: FEEL_ERROR,
     mutationFn: () => sahtekarApi.ready(roomId, state.step),
@@ -463,100 +469,199 @@ function RoleScreen(shared: Shared) {
   const hold = (on: boolean) => {
     setHolding(on);
     if (on) {
+      setBursts((n) => n + 1);
       haptic('selection');
       announceRole(view);
     }
   };
+  const c = S.size.card;
   return (
     <Page testID="krot-role">
-      <StageFit
-        status={
-          <>
-            {top}
-            <Strip clock={clock} line={<T v="fine">{tr.krot.holdNote}</T>} />
-          </>
-        }
-        actions={
-          playing ? (
-            <>
-              {ready.error ? (
-                <T v="fine" color={KIT.danger} center>
-                  {errorMessage(ready.error)}
-                </T>
-              ) : null}
-              <View style={{ flexDirection: 'row', gap: R.footGap }}>
-                <ReadyChip label={tr.krot.readyCount(state.ready.length, open.length)} />
-                <Btn
-                  testID="krot-ready"
-                  label={tr.krot.ready}
-                  disabled={!seen || mine}
-                  loading={ready.isPending}
-                  onPress={() => ready.mutate()}
-                  style={{ flex: 1 }}
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitTestID={close.testID}
+        middle={<PillSticker label={tr.krot.phase.role} />}
+      />
+      <FlowerDial endsAt={shared.endsAt} total={PHASE_SECONDS.role} />
+      <Enter delay={100} style={[styles.titleBlock, { top: 272 * k }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.titleBig, { color: S.white, textAlign: 'center' }]}
+        >
+          {tr.krot.phase.role}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.note, { color: S.note, textAlign: 'center' }]}
+        >
+          {tr.krot.holdNote}
+        </Text>
+      </Enter>
+      <View style={[styles.cardSpot, { top: 344 * k }]}>
+        <Enter delay={200} from={{ y: 120, scale: 0.7, rotate: -14 }}>
+          <Sway ms={3200} run={!holding} y={[0, -8]} rotate={[-1.5, 1.5]}>
+            <View style={styles.center}>
+              <Burst at={bursts} size={c.width * 1.3} color={S.gold} />
+              <Tap
+                testID="krot-card"
+                accessibilityLabel={tr.krot.holdLabel}
+                sink={false}
+                onHold={hold}
+              >
+                <FlipCard
+                  open={holding}
+                  width={c.width}
+                  height={c.height}
+                  back={<CardBack hold />}
+                  face={<RoleFace view={view} failed={shared.viewError} faces={faces} />}
                 />
-              </View>
-            </>
-          ) : undefined
-        }
-      >
-        <RoleDeck open={holding} shared={shared} pill onHold={hold} />
-      </StageFit>
+              </Tap>
+            </View>
+          </Sway>
+        </Enter>
+      </View>
+      {playing ? (
+        <Foot>
+          <View style={styles.readyRow}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.status, { color: S.white }]}>
+              {tr.krot.readyCount(state.ready.length, open.length)}
+            </Text>
+            <View style={styles.dots}>
+              {open.map((s) => (
+                <View
+                  key={s}
+                  style={[
+                    styles.dot,
+                    { backgroundColor: state.ready.includes(s) ? S.mint : S.pipOff },
+                  ]}
+                />
+              ))}
+            </View>
+          </View>
+          {ready.error ? <ErrorLine error={ready.error} /> : null}
+          <StickerBtn
+            testID="krot-ready"
+            label={tr.krot.ready}
+            disabled={!seen || mine}
+            loading={ready.isPending}
+            onPress={() => ready.mutate()}
+          />
+        </Foot>
+      ) : null}
     </Page>
   );
 }
 
-// The line-up's seats in the clue order with their numbers.
-function seatsOf(
-  state: SahtekarGameState,
-  faces: Faces,
-  seat: (sid: string, i: number) => Partial<LineupSeat>,
-): LineupSeat[] {
-  return state.seats.map((sid, i) => ({
-    sid,
-    mark: 'normal',
-    dim: false,
-    self: false,
-    voted: false,
-    plate: String(i + 1),
-    label: nameOf(faces, sid),
-    ...seat(sid, i),
-  }));
-}
-
-// The line-up, or the role card while "Rolüm" is held; the rows go under it.
-function Middle({
-  shared,
-  seats,
-  peek,
-  children,
+// A person's tile in the grids (the clues, the vote): the face, the name, a tag under it.
+function SeatTile({
+  faces,
+  sid,
+  name,
+  fill,
+  ink,
+  tag,
+  lift,
+  dim,
+  badge,
+  stamp,
+  onPress,
+  label,
+  selected,
 }: {
-  shared: Shared;
-  seats: LineupSeat[];
-  peek: readonly [RisoBuddy, RisoBuddy];
-  children?: ReactNode;
+  faces: Faces;
+  sid: string;
+  name: string;
+  fill: string;
+  ink: string;
+  tag?: { label: string; fill: string; ink: string };
+  lift?: boolean;
+  dim?: boolean;
+  badge?: string;
+  stamp?: string;
+  onPress?: () => void;
+  label?: string;
+  selected?: boolean;
 }) {
-  if (shared.peeking) return <RoleDeck open shared={shared} pill={false} />;
-  return (
-    <>
-      <Lineup faces={shared.faces} seats={seats} peek={peek} />
-      {children ? (
-        <View style={{ marginTop: KR.row.below - SPACING[2], gap: KR.countBelow - SPACING[2] }}>
-          {children}
+  const body = (
+    <View
+      style={[
+        styles.tile,
+        {
+          backgroundColor: fill,
+          opacity: dim ? 0.6 : 1,
+          boxShadow: `0 ${lift ? 8 : 5}px 0 ${S.ink}`,
+        },
+      ]}
+    >
+      {badge ? (
+        <View style={styles.badge}>
+          <Text maxFontSizeMultiplier={1} style={[T.tag, { color: S.ink }]}>
+            {badge}
+          </Text>
         </View>
       ) : null}
-    </>
+      <View style={styles.tileFace}>
+        <Face faces={faces} sid={sid} size={S.size.tileFace} />
+      </View>
+      <Text
+        maxFontSizeMultiplier={1}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[T.name, { color: ink }]}
+      >
+        {name}
+      </Text>
+      {tag ? (
+        <View style={[styles.tag, { backgroundColor: tag.fill }]}>
+          <Text maxFontSizeMultiplier={1} style={[T.tag, { color: tag.ink }]}>
+            {tag.label}
+          </Text>
+        </View>
+      ) : null}
+      {stamp ? (
+        <View style={styles.tileStamp}>
+          <Text maxFontSizeMultiplier={1} style={[T.tag, { color: S.cream }]}>
+            {stamp}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+  const box = lift ? (
+    <Sway ms={1600} y={[-4, -8]} rotate={[-1.5, 1.5]}>
+      {body}
+    </Sway>
+  ) : (
+    body
+  );
+  return (
+    <View style={styles.cell}>
+      {onPress ? (
+        <Tap
+          testID={`krot-seat-${sid}`}
+          accessibilityLabel={label ?? name}
+          accessibilityState={{ selected: !!selected }}
+          onPress={onPress}
+        >
+          {box}
+        </Tap>
+      ) : (
+        <View accessible accessibilityLabel={label ?? name}>
+          {box}
+        </View>
+      )}
+    </View>
   );
 }
 
-// İpucu turu (KrotIpucu, 145 of the new interface boards): the bar with the phase and the time, the
-// card with whose turn it is, the people in the clue order with who has spoken, who is next and
-// who waits, "Rolüm, basılı tut" held to see one's role, and the speaker's Söyledim. Held, the role
-// card takes the list's place (not drawn on the board, as before).
+// İpucu turu (the design's 3 and 4): the speaker's face in the sunflower with their seconds, whose
+// turn and who is next, everyone in the clue order with who spoke, speaks, is next or waits; the
+// word and the category in the foot, the speaker's Söyledim; "Rolüm" held to see one's role.
 function ClueScreen(shared: Shared) {
-  const { roomId, state, faces, close, clock } = shared;
-  const { colors } = useTheme();
+  const { roomId, state, faces, close, view } = shared;
+  const { k } = useStage();
   const queryClient = useQueryClient();
-  const insets = useSafeAreaInsets();
   const me = faces.me;
   const speaker = state.speaker;
   const mine = speaker === me;
@@ -566,96 +671,109 @@ function ClueScreen(shared: Shared) {
     onSettled: () => void queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) }),
   });
   const turn = speaker ? state.seats.indexOf(speaker) : -1;
-  const row = (sid: string, i: number, first: boolean) => {
-    const out = state.gone.includes(sid);
-    const kind: KrotRowKind = out ? 'gone' : sid === speaker ? 'speaker' : 'plain';
-    const line = out
-      ? undefined
-      : sid === speaker
-        ? mine
-          ? tr.krot.yourTurn
-          : tr.krot.speakingNow
-        : turn >= 0 && i < turn
-          ? tr.krot.spoke
-          : sid === state.next
-            ? tr.krot.upNext
-            : tr.krot.waiting;
-    return <KrotRow key={sid} faces={faces} sid={sid} kind={kind} line={line} first={first} />;
-  };
+  const gridTop = 362 * k;
   return (
-    <View testID={mine ? 'krot-clue-mine' : 'krot-clue'} style={{ flex: 1 }}>
-      <AuraBackground />
-      <View
-        style={{
-          flex: 1,
-          paddingTop: insets.top + KROT_BOARD.bar.top,
-          paddingBottom: insets.bottom + SPACING[4],
-          paddingHorizontal: KIT.size.side,
-        }}
-      >
-        <StageFit
-          status={
-            <>
-              <KrotBar
-                close={close}
-                title={tr.krot.phase.clue(state.round, SAHTEKAR_GAME.clueRounds)}
-                clock={clock}
-              />
-              {mine ? (
-                <KrotCard
-                  kick={upperTr(tr.krot.yourTurn)}
-                  title={tr.krot.sayShort}
-                  note={tr.krot.sayOne}
-                />
-              ) : (
-                <KrotCard
-                  title={speaker ? tr.krot.speaking(nameOf(faces, speaker)) : ''}
-                  note={tr.krot.listen}
-                />
-              )}
-            </>
-          }
-          actions={
-            <>
-              {said.error ? (
-                <T v="fine" color={KIT.danger} center>
-                  {errorMessage(said.error)}
-                </T>
-              ) : null}
-              <KrotHold onHold={shared.onPeek} />
-              {mine ? (
-                <Btn
-                  block
-
-                  icon="check"
-                  testID="krot-said"
-                  label={tr.krot.said}
-                  fill={colors.signal}
-                  tint={colors.onSignal}
-                  loading={said.isPending}
-                  onPress={() => said.mutate()}
-                />
-              ) : null}
-            </>
-          }
+    <Page testID={mine ? 'krot-clue-mine' : 'krot-clue'}>
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitTestID={close.testID}
+        middle={<PillSticker label={tr.krot.phase.clue(state.round, SAHTEKAR_GAME.clueRounds)} />}
+        right={<MyRole shared={shared} />}
+      />
+      <Sunflower faces={faces} sid={speaker} endsAt={shared.endsAt} total={PHASE_SECONDS.clue} />
+      <Enter delay={200} style={[styles.titleBlock, { top: 276 * k }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[T.title, { color: S.white, textAlign: 'center' }]}
         >
-          {shared.peeking ? (
-            <RoleDeck open shared={shared} pill={false} />
-          ) : (
-            <View style={{ gap: KROT_BOARD.rowsGap }}>
-              {state.seats.map((sid, i) => row(sid, i, i === 0))}
-            </View>
-          )}
-        </StageFit>
+          {mine ? tr.krot.yourTurn : speaker ? tr.krot.speaking(nameOf(faces, speaker)) : ''}
+        </Text>
+        {state.next ? (
+          <View style={styles.nextChip}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.chip, { color: S.white }]}>
+              {tr.krot.next}
+              <Text style={{ color: S.gold }}>{nameOf(faces, state.next)}</Text>
+            </Text>
+          </View>
+        ) : null}
+      </Enter>
+      <View style={[styles.grid, { top: gridTop }]}>
+        {state.seats.map((sid, i) => {
+          const out = state.gone.includes(sid);
+          const on = sid === speaker;
+          const done = turn >= 0 && i < turn;
+          const tag = out
+            ? { label: tr.krot.gone, fill: S.tagDark, ink: S.note }
+            : on
+              ? { label: mine ? tr.krot.yourTurn : tr.krot.speakingNow, fill: S.ink, ink: S.gold }
+              : done
+                ? { label: tr.krot.spoke, fill: S.mint, ink: S.ink }
+                : sid === state.next
+                  ? { label: tr.krot.upNext, fill: S.tagDark, ink: S.gold }
+                  : { label: tr.krot.waiting, fill: S.tagDark, ink: S.note };
+          return (
+            <SeatTile
+              key={sid}
+              faces={faces}
+              sid={sid}
+              name={nameOf(faces, sid)}
+              fill={on ? S.gold : done ? S.tileDone : S.tile}
+              ink={on ? S.ink : S.white}
+              tag={tag}
+              lift={on}
+              dim={out}
+            />
+          );
+        })}
       </View>
+      <Foot>
+        <WordBoxes view={view} />
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.small, { color: S.note, textAlign: 'center' }]}
+        >
+          {mine ? tr.krot.sayOne : tr.krot.listen}
+        </Text>
+        {said.error ? <ErrorLine error={said.error} /> : null}
+        {mine ? (
+          <StickerBtn
+            testID="krot-said"
+            label={tr.krot.said}
+            loading={said.isPending}
+            onPress={() => said.mutate()}
+          />
+        ) : null}
+      </Foot>
+      <Peek shared={shared} />
+    </Page>
+  );
+}
+
+// The word (a player's, a watcher's) and the category; an impostor has only the category.
+function WordBoxes({ view }: { view: SahtekarView | undefined }) {
+  if (!view || view.role === null) return null;
+  return (
+    <View style={{ flexDirection: 'row', gap: 10 }}>
+      {view.role === 'player' || view.role === 'watcher' ? (
+        <WordBox
+          cream
+          label={view.role === 'player' ? tr.krot.yourWord : tr.krot.word}
+          word={upperTr(view.word)}
+        />
+      ) : null}
+      <WordBox label={tr.krot.categoryLabel} word={view.category} />
     </View>
   );
 }
 
-// Oylama (Krot, KrotOylamaAcik): the secret vote; the chosen ringed in --buzz, who voted ticked,
-// the caller's own seat dashed and off; the category and one's word under the line-up.
+// Oylama (the design's 5): the secret vote; the chosen lifted and stamped "Şüpheli", who voted
+// badged, one's own tile off; how many voted and the vote.
 function VoteScreen(shared: Shared) {
-  const { roomId, state, faces, top, clock, view } = shared;
+  const { roomId, state, faces, close } = shared;
+  const { k } = useStage();
   const queryClient = useQueryClient();
   const me = faces.me;
   const open = state.seats.filter((s) => !state.gone.includes(s));
@@ -678,119 +796,264 @@ function VoteScreen(shared: Shared) {
     haptic('selection');
   };
   const canChoose = playing && !voted && !vote.isPending;
-  const seats = seatsOf(state, faces, (sid) => {
-    const gone = state.gone.includes(sid);
-    return {
-      mark: sel.includes(sid) ? 'sel' : 'normal',
-      dim: gone,
-      self: sid === me,
-      voted: state.voted.includes(sid),
-      label: sid === me ? tr.krot.selfSeat : nameOf(faces, sid),
-      onPress: canChoose && sid !== me && !gone ? () => choose(sid) : undefined,
-    };
-  });
   const full = sel.length === state.impostors;
-  const word =
-    view?.role === 'player' || view?.role === 'watcher' ? (
-      <View style={{ alignItems: 'flex-end', flexShrink: 1 }}>
-        <Eyebrow>{view.role === 'player' ? tr.krot.yourWord : tr.krot.word}</Eyebrow>
-        <T v="h3">{upperTr(view.word)}</T>
-      </View>
-    ) : null;
   return (
     <Page testID="krot-vote">
-      <StageFit
-        status={
-          <>
-            {top}
-            <Strip
-              clock={clock}
-              title={tr.krot.whoIs}
-              line={<T v="fine">{tr.krot.secretVote}</T>}
-            />
-          </>
-        }
-        actions={
-          playing ? (
-            <>
-              {vote.error ? (
-                <T v="fine" color={KIT.danger} center>
-                  {errorMessage(vote.error)}
-                </T>
-              ) : null}
-              <Btn
-                block
-                icon={full ? 'check' : undefined}
-                testID="krot-vote-submit"
-                label={
-                  full
-                    ? tr.krot.voteFor(sel.map((s) => nameOf(faces, s)))
-                    : tr.krot.pickSuspects(state.impostors)
-                }
-                disabled={!full || voted}
-                loading={vote.isPending}
-                onPress={() => vote.mutate(sel)}
-              />
-            </>
-          ) : undefined
-        }
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitTestID={close.testID}
+        middle={<PillSticker label={tr.krot.phase.vote} />}
+        right={<MyRole shared={shared} />}
+      />
+      <FlowerDial endsAt={shared.endsAt} total={PHASE_SECONDS.vote} />
+      <Enter
+        delay={150}
+        style={{ position: 'absolute', left: S.size.side, right: S.size.side, top: 300 * k }}
       >
-        <Middle shared={shared} seats={seats} peek={NEAR}>
-          <WordRow category={state.category} word={word} />
-          <T v="fine" center>
+        <Panel style={styles.headPanel}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.title, { color: S.white }]}>
+              {tr.krot.whoIs}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.note }]}>
+              {tr.krot.secretVote}
+            </Text>
+          </View>
+          <View style={styles.goldChip}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.chip, { color: S.ink }]}>
+              {tr.krot.pickSuspects(state.impostors)}
+            </Text>
+          </View>
+        </Panel>
+      </Enter>
+      <View style={[styles.grid, { top: 384 * k }]}>
+        {state.seats.map((sid) => {
+          const gone = state.gone.includes(sid);
+          const self = sid === me;
+          const on = sel.includes(sid);
+          return (
+            <SeatTile
+              key={sid}
+              faces={faces}
+              sid={sid}
+              name={nameOf(faces, sid)}
+              label={self ? tr.krot.selfSeat : nameOf(faces, sid)}
+              fill={on ? S.gold : self ? S.tileMe : S.tile}
+              ink={on ? S.ink : S.white}
+              lift={on}
+              dim={gone || self}
+              badge={state.voted.includes(sid) ? tr.krot.votedMark : undefined}
+              stamp={on ? tr.krot.suspect : undefined}
+              selected={on}
+              onPress={canChoose && !self && !gone ? () => choose(sid) : undefined}
+            />
+          );
+        })}
+      </View>
+      <Foot>
+        <View style={styles.readyRow}>
+          <Text maxFontSizeMultiplier={MAX_FONT} style={[T.status, { color: S.white }]}>
             {tr.krot.votedCount(state.voted.length, open.length)}
-          </T>
-        </Middle>
-      </StageFit>
+          </Text>
+          <View style={styles.dots}>
+            {open.map((s) => (
+              <View
+                key={s}
+                style={[
+                  styles.dot,
+                  { backgroundColor: state.voted.includes(s) ? S.mint : S.pipOff },
+                ]}
+              />
+            ))}
+          </View>
+        </View>
+        {vote.error ? <ErrorLine error={vote.error} /> : null}
+        {playing ? (
+          <StickerBtn
+            testID="krot-vote-submit"
+            label={
+              full
+                ? tr.krot.voteFor(sel.map((s) => nameOf(faces, s)))
+                : tr.krot.pickSuspects(state.impostors)
+            }
+            disabled={!full || voted}
+            loading={vote.isPending}
+            onPress={() => vote.mutate(sel)}
+          />
+        ) : null}
+      </Foot>
+      <Peek shared={shared} />
     </Page>
   );
 }
 
-// Sonuç (KrotSonuc), and Son şans for everyone but the caught: the votes each got on the plates,
-// "Yakalandı" over the caught, the impostors under the line-up.
+// Sonuç (the design's 6): the votes as bars, most first; "Yakalandı" over the caught impostors,
+// "Kaçtı" over those who got away; who guesses now, or that the impostor won.
 function ResultScreen(shared: Shared) {
-  const { state, faces, top, clock } = shared;
+  const { state, faces, close } = shared;
+  const { k } = useStage();
   const caught = state.caught.length > 0;
-  const seats = seatsOf(state, faces, (sid) => {
-    const isCaught = state.caught.includes(sid);
-    return {
-      mark: isCaught ? 'caught' : 'normal',
-      dim: !isCaught,
-      plate: String(state.tally[sid] ?? 0),
-      stamp: isCaught ? tr.krot.caught : undefined,
-    };
-  });
+  const voted = state.seats.filter((s) => (state.tally[s] ?? 0) > 0 || state.escaped.includes(s));
+  const rows = [...voted].sort((a, b) => (state.tally[b] ?? 0) - (state.tally[a] ?? 0));
+  const most = Math.max(1, ...rows.map((s) => state.tally[s] ?? 0));
+  const names = state.caught.map((s) => nameOf(faces, s));
   return (
     <Page testID="krot-result">
-      <StageFit
-        status={
-          <>
-            {top}
-            <Strip
-              clock={clock}
-              title={caught ? tr.krot.lastChance : tr.krot.impostorWon}
-              line={caught ? <T v="fine">{tr.krot.guessingNow}</T> : null}
-            />
-          </>
-        }
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitTestID={close.testID}
+        middle={<PillSticker label={tr.krot.phase.result} />}
+        right={<MyRole shared={shared} />}
+      />
+      <Enter
+        delay={150}
+        style={{ position: 'absolute', left: S.size.side, right: S.size.side, top: 296 * k }}
       >
-        <Middle shared={shared} seats={seats} peek={RESULT}>
-          <ImpostorCard faces={faces} caught={state.caught} escaped={state.escaped} />
-        </Middle>
-      </StageFit>
+        <Panel tint={S.foot} style={{ padding: 14, gap: 12 }}>
+          <Text maxFontSizeMultiplier={MAX_FONT} style={[T.title, { color: S.white }]}>
+            {tr.krot.votes}
+          </Text>
+          {rows.map((sid, i) => {
+            const n = state.tally[sid] ?? 0;
+            const isCaught = state.caught.includes(sid);
+            const escaped = state.escaped.includes(sid);
+            return (
+              <Enter
+                key={sid}
+                delay={200 + i * 100}
+                from={{ y: 0, scale: 0.9 }}
+                style={styles.barRow}
+              >
+                <View style={styles.rowFace}>
+                  <Face faces={faces} sid={sid} size={S.size.smallFace + 10} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT}
+                    numberOfLines={1}
+                    style={[T.label, { color: S.white }]}
+                  >
+                    {nameOf(faces, sid)}
+                  </Text>
+                  <View style={styles.barTrack}>
+                    <View
+                      style={{
+                        width: `${(n / most) * 100}%`,
+                        height: '100%',
+                        backgroundColor: state.accused.includes(sid) ? S.gold : S.btnOffInk,
+                      }}
+                    />
+                  </View>
+                </View>
+                <Text
+                  maxFontSizeMultiplier={1}
+                  style={[T.count, { color: S.white, width: 26, textAlign: 'right' }]}
+                >
+                  {String(n)}
+                </Text>
+                {isCaught || escaped ? (
+                  <View style={styles.rowStamp}>
+                    <Stamp
+                      label={isCaught ? tr.krot.caught : tr.krot.escaped}
+                      color={isCaught ? S.mint : S.gold}
+                    />
+                  </View>
+                ) : null}
+              </Enter>
+            );
+          })}
+        </Panel>
+      </Enter>
+      <Foot>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Sway ms={1400} rotate={[-6, 6]} y={[0, -6]}>
+            <View style={styles.moleBadge}>
+              <Image source={krotCizgi.mole} style={{ width: 36, height: 28 }} />
+            </View>
+          </Sway>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.status, { color: S.white }]}>
+              {caught ? tr.krot.lastChance : tr.krot.impostorWon}
+            </Text>
+            {caught ? (
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.note }]}>
+                {tr.krot.guessingWho(names)}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+      </Foot>
+      <Peek shared={shared} />
     </Page>
   );
 }
 
-// Son şans (KrotSonSans): the caught impostor writes the word; the category in a chip, the field
-// and Tahmini gönder in a glass panel over the keyboard.
+// Son şans for everyone but the caught (the design's 8): the caught impostors' faces over the
+// mole's hill, that they guess together now; one's word and the category in the foot.
+function WaitGuessScreen(shared: Shared) {
+  const { state, faces, close, view } = shared;
+  const { k } = useStage();
+  const names = state.caught.map((s) => nameOf(faces, s));
+  return (
+    <Page testID="krot-guess-wait">
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitTestID={close.testID}
+        middle={<PillSticker label={tr.krot.lastChance} tint={S.gold} />}
+        right={<MyRole shared={shared} />}
+      />
+      <FlowerDial endsAt={shared.endsAt} total={PHASE_SECONDS.guess} low={5} />
+      <View style={[styles.cardSpot, { top: 300 * k }]}>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {state.caught.map((sid, i) => (
+            <Enter key={sid} delay={300 + i * 150} from={{ y: 60, scale: 0.8 }}>
+              <View style={styles.bigFace}>
+                <Face faces={faces} sid={sid} size={S.size.bigFace} />
+              </View>
+            </Enter>
+          ))}
+        </View>
+        <Image source={krotCizgi.hill} style={{ width: 180, height: 74, marginTop: -26 }} />
+        <View style={{ marginTop: -20 }}>
+          <Stamp
+            label={state.caught.length > 1 ? tr.krot.bothCaught : tr.krot.caught}
+            color={S.mint}
+          />
+        </View>
+      </View>
+      <Enter delay={400} style={[styles.titleBlock, { top: 486 * k }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.titleBig, { color: S.white, textAlign: 'center' }]}
+        >
+          {state.caught.length > 1
+            ? tr.krot.impostorsGuessing
+            : tr.krot.oneGuessing(names[0] ?? '')}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.note, { color: S.note, textAlign: 'center' }]}
+        >
+          {tr.krot.guessingWho(names)}
+        </Text>
+      </Enter>
+      <Foot>
+        <WordBoxes view={view} />
+      </Foot>
+      <Peek shared={shared} />
+    </Page>
+  );
+}
+
+// Son şans (the design's 7): the caught impostors write the word; the mole peeking over its hill,
+// the category; the field and Tahmini gönder in the foot, rising with the keyboard.
 function GuessScreen(shared: Shared) {
-  const { roomId, state, top, clock } = shared;
-  const { colors } = useTheme();
-  const { c } = useKit();
+  const { roomId, state, close } = shared;
+  const { k, footBottom } = useStage();
   const queryClient = useQueryClient();
-  const { width } = useWindowDimensions();
-  const d = risoDeck(width);
   const [text, setText] = useState('');
   const guess = useMutation({
     meta: FEEL_ERROR,
@@ -800,105 +1063,83 @@ function GuessScreen(shared: Shared) {
   const send = () => {
     if (text.trim() && !guess.isPending) guess.mutate();
   };
-  const G = KR.guess;
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-      <Page testID="krot-guess">
-        <StageFit
-          status={
-            <>
-              {top}
-              <Strip
-                clock={clock}
-                title={tr.krot.guessTitle}
-                line={<SmallChip label={tr.krot.category(state.category)} />}
-              />
-            </>
-          }
+    <Page testID="krot-guess">
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitTestID={close.testID}
+        middle={<PillSticker label={tr.krot.lastChance} tint={S.gold} />}
+      />
+      <FlowerDial endsAt={shared.endsAt} total={PHASE_SECONDS.guess} low={5} />
+      <View style={[styles.cardSpot, { top: 290 * k }]}>
+        <View style={{ width: 112, height: 90, overflow: 'hidden', alignItems: 'center' }}>
+          <Enter delay={300} from={{ y: 70, scale: 1 }}>
+            <Image source={krotCizgi.mole} style={{ width: 100, height: 79 }} />
+          </Enter>
+        </View>
+        <Image source={krotCizgi.hill} style={{ width: 180, height: 74, marginTop: -30 }} />
+      </View>
+      <Enter delay={400} style={[styles.titleBlock, { top: 470 * k }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.titleBig, { color: S.white, textAlign: 'center' }]}
         >
-          <View style={{ paddingTop: G.panelTop - G.peekTop }}>
-            <PeekPair
-              peek={GUESS}
-              height={d.peek.height}
-              inset={(G.peekInset - KIT.size.side) * d.scale}
-              rightDrop={d.peek.rightDrop}
+          {tr.krot.guessTitle}
+        </Text>
+        <View style={styles.catPill}>
+          <Text maxFontSizeMultiplier={MAX_FONT} style={[T.chip, { color: S.white }]}>
+            {tr.krot.category(state.category)}
+          </Text>
+        </View>
+      </Enter>
+      <KeyboardStickyView
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
+        offset={{ opened: footBottom - 8 }}
+      >
+        <View style={{ paddingBottom: footBottom, paddingHorizontal: S.size.side }}>
+          <Panel
+            tint={S.foot}
+            radius={S.size.footRadius}
+            style={{ padding: S.size.footPad, gap: 10 }}
+          >
+            <TextInput
+              testID="krot-guess-field"
+              accessibilityLabel={tr.krot.word}
+              placeholder={tr.krot.guessField}
+              placeholderTextColor={S.btnOffInk}
+              value={text}
+              onChangeText={setText}
+              autoFocus
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={GUESS_MAX}
+              returnKeyType="send"
+              onSubmitEditing={send}
+              maxFontSizeMultiplier={MAX_FONT}
+              selectionColor={S.gold}
+              cursorColor={S.ink}
+              style={[T.field, styles.field]}
             />
-            <Glass radius={G.radius} style={{ padding: G.pad, gap: G.gap }}>
-              <Eyebrow>{tr.krot.word}</Eyebrow>
-              <TextInput
-                testID="krot-guess-field"
-                accessibilityLabel={tr.krot.word}
-                value={text}
-                onChangeText={setText}
-                autoFocus
-                autoCapitalize="characters"
-                autoCorrect={false}
-                maxLength={GUESS_MAX}
-                returnKeyType="send"
-                onSubmitEditing={send}
-                maxFontSizeMultiplier={1.3}
-                selectionColor={colors.accent}
-                style={[
-                  KTY.field,
-                  {
-                    height: G.field.height,
-                    borderRadius: G.field.radius,
-                    borderWidth: G.field.edge,
-                    borderColor: colors.accent,
-                    backgroundColor: colors.surface2,
-                    paddingHorizontal: G.field.padX,
-                    paddingVertical: 0,
-                    color: c.ink,
-                  },
-                ]}
-              />
-              {guess.error ? (
-                <T v="fine" color={KIT.danger} center>
-                  {errorMessage(guess.error)}
-                </T>
-              ) : null}
-              <Btn
-                block
-                testID="krot-guess-send"
-                label={tr.krot.guessSend}
-                disabled={!text.trim()}
-                loading={guess.isPending}
-                onPress={send}
-              />
-            </Glass>
-          </View>
-        </StageFit>
-      </Page>
-    </KeyboardAvoidingView>
+            {guess.error ? <ErrorLine error={guess.error} /> : null}
+            <StickerBtn
+              testID="krot-guess-send"
+              label={tr.krot.guessSend}
+              disabled={!text.trim()}
+              loading={guess.isPending}
+              onPress={send}
+            />
+          </Panel>
+        </View>
+      </KeyboardStickyView>
+    </Page>
   );
 }
 // The server takes at most this many characters (functions/sahtekar → guess).
 const GUESS_MAX = 60;
 
-// A small chip in the strip's line (`.chip.sm`: 28 high, 13).
-function SmallChip({ label }: { label: string }) {
-  const { c } = useKit();
-  return (
-    <View
-      style={{
-        height: SMALL_CHIP,
-        paddingHorizontal: KIT.size.chipPadX,
-        borderRadius: SMALL_CHIP / 2,
-        backgroundColor: c.raisedChip,
-        borderWidth: KIT.size.edge,
-        borderColor: c.raisedEdge,
-        justifyContent: 'center',
-      }}
-    >
-      <T v="chip" ink>
-        {label}
-      </T>
-    </View>
-  );
-}
-const SMALL_CHIP = 28;
-
-// Kimler oynuyor (KrotKimler): GameLobby's frame; the owner's Oyunu başlat once three play.
+// Kimler oynuyor (the design's 1): the game's moving logo, the rules; the players, the watchers
+// with "Gözlemci ol", how it plays; the owner's Oyunu başlat once three play.
 function Pregame({
   roomId,
   state,
@@ -918,7 +1159,9 @@ function Pregame({
   closeError: unknown;
   onChat: () => void;
 }) {
+  const { k, footBottom } = useStage();
   const queryClient = useQueryClient();
+  const [footH, setFootH] = useState(120);
   const picks = readPregame(state)?.picks ?? {};
   const everyone = [...faces.people.keys()];
   const watchers = everyone.filter((s) => picks[s] === 'obs');
@@ -936,60 +1179,145 @@ function Pregame({
     mutationFn: () => sahtekarApi.start(roomId),
     onSettled: reread,
   });
-  const person = (s: string): LobbyPerson => ({
-    key: s,
-    face: <Face faces={faces} sid={s} size={LOBBY.people.face} />,
-    name: nameOf(faces, s),
-    me: s === faces.me,
-    owner: faces.people.get(s)?.owner,
-  });
+  const failed = pick.error ?? start.error ?? closeError;
+  const chips = tr.krot.rules(impostorCount(Math.max(players.length, SAHTEKAR_GAME.minPlayers)));
+  const person = (s: string, i: number) => (
+    <Enter key={s} delay={300 + i * 50} from={{ y: 0, scale: 0.8 }} style={styles.person}>
+      <View style={styles.personFace}>
+        <Face faces={faces} sid={s} size={S.size.rowFace} />
+      </View>
+      <Text
+        maxFontSizeMultiplier={1}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[T.name, { color: S.white }]}
+      >
+        {nameOf(faces, s)}
+      </Text>
+    </Enter>
+  );
   return (
-    <GameLobby
-      testID="krot-pregame"
-      game="sahtekar"
-      poster={krotArt.poster}
-      name={tr.krot.name}
-      close={{
-        label: owner ? tr.krot.endGame : tr.krot.backToTable,
-        onPress: onClose,
-        loading: closing,
-        testID: 'krot-pregame-close',
-      }}
-      onChat={onChat}
-      chips={tr.krot.rules(impostorCount(Math.max(players.length, SAHTEKAR_GAME.minPlayers)))}
-      foot={{
-        owner,
-        warning: enough ? null : tr.krot.needs(SAHTEKAR_GAME.minPlayers),
-        error: pick.error ?? start.error ?? closeError,
-        start: {
-          label: tr.krot.start,
-          testID: 'krot-start',
-          loading: start.isPending,
-          onPress: () => start.mutate(),
-        },
-      }}
-    >
-      <LobbyCard title={tr.games.players} count={tr.games.count(players.length)}>
-        <LobbyPeople people={players.map(person)} />
-      </LobbyCard>
-      <LobbyWatchers
-        note={tr.krot.watchersNote}
-        watching={watching}
-        loading={pick.isPending}
-        onPress={() => pick.mutate()}
-        testID="krot-watch"
-        people={watchers.map(person)}
+    <Page testID="krot-pregame">
+      <Hud
+        exitLabel={owner ? tr.krot.endGame : tr.krot.backToTable}
+        onExit={closing ? undefined : onClose}
+        exitTestID="krot-pregame-close"
+        right={
+          <RoundSticker label={tr.games.chat} onPress={onChat}>
+            {CHAT_ICON}
+          </RoundSticker>
+        }
       />
-      <LobbyRules text={tr.krot.how} note={tr.krot.twoImpostors} />
-    </GameLobby>
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 80 * k }}>
+        <GameLogo art={KROT_LOGO} k={k} label={tr.krot.name} />
+      </View>
+      <Enter delay={1100} style={[styles.chips, { top: 300 * k }]}>
+        {chips.map((c, i) => (
+          <View
+            key={c}
+            style={[styles.ruleChip, i === chips.length - 1 ? { backgroundColor: S.brick } : null]}
+          >
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.chip, { color: S.white }]}>
+              {c}
+            </Text>
+          </View>
+        ))}
+      </Enter>
+      <View
+        style={{
+          position: 'absolute',
+          left: S.size.side,
+          right: S.size.side,
+          top: 342 * k,
+          bottom: footBottom + footH + 10,
+        }}
+      >
+        <Panel style={{ flex: 1, overflow: 'hidden' }}>
+          <ScrollView
+            contentContainerStyle={{ padding: 14, gap: 12 }}
+            showsVerticalScrollIndicator={false}
+            showsHorizontalScrollIndicator={false}
+            overScrollMode="never"
+          >
+            <View style={styles.head}>
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+                {tr.games.players}
+              </Text>
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.eyebrow, { color: S.note }]}>
+                {tr.games.count(players.length)}
+              </Text>
+            </View>
+            <View style={styles.people}>{players.map(person)}</View>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.cream }]}>
+              {tr.krot.twoImpostors}
+            </Text>
+            <View style={styles.watchBox}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+                  {tr.games.watchers}
+                </Text>
+                <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.note }]}>
+                  {tr.krot.watchersNote}
+                </Text>
+              </View>
+              <StickerBtn
+                small
+                tone="cream"
+                testID="krot-watch"
+                label={watching ? tr.krot.playToo : tr.games.watch}
+                loading={pick.isPending}
+                onPress={() => pick.mutate()}
+              />
+            </View>
+            {watchers.length > 0 ? <View style={styles.people}>{watchers.map(person)}</View> : null}
+            <View style={{ gap: 6 }}>
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+                {tr.games.how}
+              </Text>
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.soft }]}>
+                {tr.krot.how}
+              </Text>
+            </View>
+          </ScrollView>
+        </Panel>
+      </View>
+      <Foot onLayout={(e) => setFootH(Math.round(e.nativeEvent.layout.height))}>
+        {failed ? <ErrorLine error={failed} /> : null}
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.small, { color: enough ? S.soft : S.cream, textAlign: 'center' }]}
+        >
+          {!enough
+            ? tr.krot.needs(SAHTEKAR_GAME.minPlayers)
+            : owner
+              ? tr.games.hintOwner
+              : tr.games.hintGuest}
+        </Text>
+        {owner ? (
+          <StickerBtn
+            testID="krot-start"
+            label={tr.krot.start}
+            disabled={!enough}
+            loading={start.isPending}
+            onPress={() => start.mutate()}
+          />
+        ) : null}
+      </Foot>
+    </Page>
   );
 }
 
-// Oyun sonu (KrotSonuc, 146 of the new interface boards): "Oyun bitti" and the chat in the bar, who
-// won and why, the word with its category, the impostor (tagged "Yakalandı" when caught), "Doğru oy
-// verenler", Masaya dön and the owner's Yeniden oyna. An impostor who left keeps their role hidden
-// (impostorSeats has them not): "Sahtekar oyundan çıktı". The board's "tahmin" is not drawn: the
-// guess is never kept (§4.F).
+const CONFETTI = Array.from({ length: 14 }, (_, i) => ({
+  x: (i * 29 + 8) % 384,
+  ms: 4000 + (i % 4) * 900,
+  delay: i * 470,
+  color: S.confetti[i % S.confetti.length],
+}));
+
+// Oyun sonu (the design's 9): the winning side's card with its ribbon, why, the word with its
+// category, the impostors (tagged Yakalandı or Kaçtı), "Doğru oy verenler"; Masaya dön and the
+// owner's Yeniden oyna. An impostor who left keeps their role hidden: "Sahtekar oyundan çıktı".
+// The guess is never kept (§4.F).
 function End({
   roomId,
   result,
@@ -1005,15 +1333,13 @@ function End({
   onBack: () => void;
   onChat: () => void;
 }) {
+  const { k, height, footBottom } = useStage();
   const queryClient = useQueryClient();
-  const insets = useSafeAreaInsets();
-  const { c } = useKit();
   const again = useMutation({
     meta: FEEL_ERROR,
     mutationFn: () => roomsApi.openGame(roomId, 'sahtekar', true),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) }),
   });
-  const E = KROT_BOARD.end;
   const impostors = result.impostorSeats;
   const won =
     result.winner === 'table'
@@ -1023,107 +1349,441 @@ function End({
         : tr.krot.impostorLeft;
   const guess = krotGuessLine(result.guessedRight);
   const guessLine = guess ? tr.krot[guess] : null;
+  const w = S.size.win;
+  const card =
+    result.winner === 'table'
+      ? krotCizgi.tableWon
+      : result.winner === 'impostors'
+        ? krotCizgi.impostorWon
+        : null;
   return (
-    <View testID="krot-end" style={{ flex: 1 }}>
-      <AuraBackground />
-      <View
+    <Page testID="krot-end">
+      {CONFETTI.map((c) => (
+        <Run
+          key={c.x}
+          ms={c.ms}
+          delay={c.delay}
+          y={[-40, height]}
+          rotate={[0, 540]}
+          style={{ position: 'absolute', left: c.x * k, top: 0 }}
+        >
+          <View style={[styles.confetti, { backgroundColor: c.color }]} />
+        </Run>
+      ))}
+      <Hud
+        exitLabel={tr.krot.exit}
+        onExit={onBack}
+        exitTestID="krot-end-close"
+        middle={<PillSticker label={tr.krot.over} />}
+        right={
+          <RoundSticker label={tr.games.chat} onPress={onChat}>
+            {CHAT_ICON}
+          </RoundSticker>
+        }
+      />
+      {card ? (
+        <View style={[styles.cardSpot, { top: 100 * k }]}>
+          <Enter delay={200} from={{ y: -60, scale: 0.6, rotate: -14 }}>
+            <View style={{ transform: [{ rotate: '-4deg' }], alignItems: 'center' }}>
+              <Image source={card} style={{ width: w.width, height: w.height }} />
+              <Enter delay={800} from={{ y: 0, scale: 0.2 }} style={[styles.ribbon, { top: 152 }]}>
+                <Text
+                  accessibilityRole="header"
+                  maxFontSizeMultiplier={1}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[T.ribbon, { color: S.ink }]}
+                >
+                  {won}
+                </Text>
+              </Enter>
+            </View>
+          </Enter>
+        </View>
+      ) : (
+        <Enter delay={200} style={[styles.titleBlock, { top: 180 * k }]}>
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={MAX_FONT}
+            style={[T.titleBig, { color: S.cream, textAlign: 'center' }]}
+          >
+            {won}
+          </Text>
+        </Enter>
+      )}
+      <ScrollView
         style={{
-          flex: 1,
-          paddingTop: insets.top + KROT_BOARD.bar.top,
-          paddingHorizontal: KIT.size.side,
+          position: 'absolute',
+          left: S.size.side,
+          right: S.size.side,
+          top: 340 * k,
+          bottom: footBottom + S.size.btn + 12,
+        }}
+        contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
+      >
+        <Enter delay={1000} style={{ alignItems: 'center', gap: 8 }}>
+          {guessLine ? (
+            <Text
+              maxFontSizeMultiplier={MAX_FONT}
+              style={[T.status, { color: S.soft, textAlign: 'center' }]}
+            >
+              {guessLine}
+            </Text>
+          ) : null}
+          <View style={styles.wordChip}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.label, { color: S.ink }]}>
+              {tr.krot.endWord(upperTr(result.word))}
+              <Text style={{ color: S.soil }}>{` · ${result.category}`}</Text>
+            </Text>
+          </View>
+        </Enter>
+        <Enter delay={1100}>
+          <Panel tint={S.foot} style={{ padding: 14, gap: 14 }}>
+            {impostors.length > 0 ? (
+              <>
+                <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+                  {impostors.length > 1 ? tr.krot.impostors : tr.krot.impostor}
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  {impostors.map((sid) => {
+                    const isCaught = result.caught.includes(sid);
+                    return (
+                      <View key={sid} style={styles.impostor}>
+                        <View style={styles.rowFace}>
+                          <Face faces={faces} sid={sid} size={S.size.tileFace} />
+                        </View>
+                        <Text
+                          maxFontSizeMultiplier={1}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          style={[T.label, { color: S.white, flex: 1 }]}
+                        >
+                          {nameOf(faces, sid)}
+                        </Text>
+                        <View style={styles.impStamp}>
+                          <Stamp
+                            label={isCaught ? tr.krot.caught : tr.krot.escaped}
+                            color={isCaught ? S.mint : S.gold}
+                          />
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              </>
+            ) : null}
+            {result.rightVoters.length > 0 ? (
+              <View style={styles.head}>
+                <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+                  {tr.krot.rightVoters}
+                </Text>
+                <View style={{ flexDirection: 'row' }}>
+                  {result.rightVoters.map((sid, i) => (
+                    <View key={sid} style={[styles.miniFace, { marginLeft: i === 0 ? 0 : -6 }]}>
+                      <Face faces={faces} sid={sid} size={S.size.smallFace} />
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+          </Panel>
+        </Enter>
+      </ScrollView>
+      <Enter
+        delay={1300}
+        style={{
+          position: 'absolute',
+          left: S.size.side,
+          right: S.size.side,
+          bottom: footBottom,
+          gap: 8,
         }}
       >
-        <KrotBar
-          close={{ label: tr.krot.exit, onPress: onBack, testID: 'krot-end-close' }}
-          title={tr.krot.over}
-          onChat={onChat}
-        />
-        <ScrollView
-          bounces={false}
-          overScrollMode="never"
-          showsVerticalScrollIndicator={false}
-          showsHorizontalScrollIndicator={false}
-          style={{ flex: 1 }}
-          contentContainerStyle={{
-            flexGrow: 1,
-            paddingTop: E.gap,
-            paddingBottom: E.gap,
-            gap: E.gap,
-          }}
-        >
-          <View style={{ alignItems: 'center', gap: E.headGap }}>
-            <Text
-              accessibilityRole="header"
-              maxFontSizeMultiplier={1.3}
-              style={[KROT_BOARD_TYPE.winner, { color: c.ink, textAlign: 'center' }]}
-            >
-              {won}
-            </Text>
-            {guessLine ? (
-              <T v="fine" center>
-                {guessLine}
-              </T>
-            ) : null}
-          </View>
-          <KrotCard
-            tight
-            kick={upperTr(tr.krot.word)}
-            title={result.word}
-            titleType={KROT_BOARD_TYPE.word}
-            note={tr.krot.category(result.category)}
+        {again.error ? <ErrorLine error={again.error} /> : null}
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <StickerBtn
+            tone="forest"
+            flex={1}
+            testID="krot-back"
+            label={tr.krot.backToTable}
+            onPress={onBack}
           />
-          {impostors.length > 0 ? (
-            <View>
-              {impostors.map((sid, i) => (
-                <KrotRow
-                  key={sid}
-                  faces={faces}
-                  sid={sid}
-                  first={i === 0}
-                  line={tr.krot.impostor}
-                  tag={result.caught.includes(sid) ? <Tag label={tr.krot.caught} /> : undefined}
-                />
-              ))}
-            </View>
-          ) : null}
-          {result.rightVoters.length > 0 ? (
-            <View style={{ gap: E.hold }}>
-              <KrotSection>{upperTr(tr.krot.rightVoters)}</KrotSection>
-              <View>
-                {result.rightVoters.map((sid, i) => (
-                  <KrotRow key={sid} faces={faces} sid={sid} first={i === 0} />
-                ))}
-              </View>
-            </View>
-          ) : null}
-        </ScrollView>
-        <View style={{ gap: SPACING[2], paddingBottom: insets.bottom + SPACING[4] }}>
-          {again.error ? (
-            <T v="fine" color={KIT.danger} center>
-              {errorMessage(again.error)}
-            </T>
-          ) : null}
-          <View style={{ flexDirection: 'row', gap: SPACING[2] }}>
-            <Btn
-              variant="glassy"
-
-              testID="krot-back"
-              label={tr.krot.backToTable}
-              onPress={onBack}
-              style={{ flex: 1 }}
+          {owner ? (
+            <StickerBtn
+              flex={1}
+              testID="krot-again"
+              label={tr.krot.again}
+              loading={again.isPending}
+              onPress={() => again.mutate()}
             />
-            {owner ? (
-              <Btn
-                testID="krot-again"
-                label={tr.krot.again}
-                loading={again.isPending}
-                onPress={() => again.mutate()}
-                style={{ flex: 1 }}
-              />
-            ) : null}
-          </View>
+          ) : null}
         </View>
-      </View>
-    </View>
+      </Enter>
+    </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  center: { alignItems: 'center', justifyContent: 'center' },
+  titleBlock: { position: 'absolute', left: 20, right: 20, alignItems: 'center', gap: 6 },
+  cardSpot: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  card: { borderRadius: S.size.card.radius, overflow: 'hidden', boxShadow: `0 8px 0 ${S.ink}` },
+  faceWords: { position: 'absolute', left: 0, right: 0, top: 150, alignItems: 'center', gap: 3 },
+  kick: {
+    paddingHorizontal: 8,
+    paddingVertical: 1,
+    borderRadius: 8,
+    backgroundColor: S.noteGround,
+  },
+  catChip: {
+    height: 26,
+    paddingHorizontal: 12,
+    borderRadius: 13,
+    backgroundColor: S.cream,
+    borderWidth: 2,
+    borderColor: S.ink,
+    justifyContent: 'center',
+  },
+  faceNote: {
+    position: 'absolute',
+    left: 14,
+    right: 14,
+    bottom: 12,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    backgroundColor: S.noteGround,
+  },
+  holdRow: { position: 'absolute', left: 0, right: 0, bottom: 22, alignItems: 'center' },
+  holdChip: {
+    height: 34,
+    paddingHorizontal: 16,
+    borderRadius: 17,
+    backgroundColor: S.gold,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    justifyContent: 'center',
+  },
+  readyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  dots: {
+    flexDirection: 'row',
+    gap: 4,
+    flexShrink: 1,
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+  },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: S.ink },
+  nextChip: {
+    height: 28,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: S.sticker,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    boxShadow: `0 ${S.size.drop}px 0 ${S.ink}`,
+    justifyContent: 'center',
+  },
+  grid: {
+    position: 'absolute',
+    left: S.size.side,
+    right: S.size.side,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 12,
+    columnGap: 8,
+  },
+  cell: { width: '23%', flexGrow: 1 },
+  tile: {
+    height: 96,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderBottomLeftRadius: 18,
+    borderBottomRightRadius: 18,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    paddingHorizontal: 4,
+  },
+  tileFace: {
+    width: S.size.tileFace,
+    height: S.size.tileFace,
+    borderRadius: S.size.tileFace / 2,
+    overflow: 'hidden',
+  },
+  tag: { height: 16, paddingHorizontal: 7, borderRadius: 8, justifyContent: 'center' },
+  badge: {
+    position: 'absolute',
+    top: -9,
+    right: -5,
+    height: 20,
+    paddingHorizontal: 6,
+    borderRadius: 10,
+    backgroundColor: S.mint,
+    borderWidth: 2,
+    borderColor: S.ink,
+    justifyContent: 'center',
+    zIndex: 2,
+  },
+  tileStamp: {
+    position: 'absolute',
+    bottom: -12,
+    alignSelf: 'center',
+    height: 22,
+    paddingHorizontal: 8,
+    borderRadius: 11,
+    backgroundColor: S.soil,
+    borderWidth: 2,
+    borderColor: S.ink,
+    justifyContent: 'center',
+  },
+  headPanel: {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  goldChip: {
+    height: 30,
+    paddingHorizontal: 12,
+    borderRadius: 15,
+    backgroundColor: S.gold,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    justifyContent: 'center',
+  },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  rowFace: { width: 38, height: 38, borderRadius: 19, overflow: 'hidden' },
+  barTrack: {
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: S.pipOff,
+    borderWidth: 2,
+    borderColor: S.ink,
+    overflow: 'hidden',
+  },
+  rowStamp: { position: 'absolute', right: 34, top: -6 },
+  moleBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: S.soil,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  bigFace: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    overflow: 'hidden',
+    borderWidth: 3,
+    borderColor: S.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  catPill: {
+    height: 30,
+    paddingHorizontal: 12,
+    borderRadius: 15,
+    backgroundColor: S.tileDone,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    justifyContent: 'center',
+  },
+  field: {
+    height: 50,
+    borderRadius: 25,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    backgroundColor: S.cream,
+    paddingHorizontal: 16,
+    paddingVertical: 0,
+    color: S.ink,
+  },
+  chips: {
+    position: 'absolute',
+    left: 10,
+    right: 10,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  ruleChip: {
+    height: S.size.chip,
+    paddingHorizontal: 6,
+    borderRadius: S.size.chip / 2,
+    backgroundColor: S.sticker,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    boxShadow: `0 ${S.size.drop}px 0 ${S.ink}`,
+    justifyContent: 'center',
+  },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  people: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
+  person: { width: '25%', alignItems: 'center', gap: 4, paddingHorizontal: 2 },
+  personFace: {
+    width: S.size.rowFace,
+    height: S.size.rowFace,
+    borderRadius: S.size.rowFace / 2,
+    overflow: 'hidden',
+  },
+  watchBox: {
+    padding: 12,
+    borderRadius: 18,
+    backgroundColor: S.noteGround,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  confetti: { width: 10, height: 14, borderRadius: 3, borderWidth: 2, borderColor: S.ink },
+  ribbon: {
+    position: 'absolute',
+    left: -46,
+    right: -46,
+    height: 42,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: S.gold,
+    borderWidth: 3,
+    borderColor: S.ink,
+    boxShadow: `0 5px 0 ${S.ink}`,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  wordChip: {
+    height: 32,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    backgroundColor: S.cream,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    justifyContent: 'center',
+  },
+  impostor: {
+    flex: 1,
+    padding: 10,
+    borderRadius: 18,
+    backgroundColor: S.brick,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  impStamp: { position: 'absolute', right: -6, top: -14 },
+  miniFace: {
+    width: S.size.smallFace,
+    height: S.size.smallFace,
+    borderRadius: S.size.smallFace / 2,
+    overflow: 'hidden',
+  },
+});

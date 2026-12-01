@@ -8,6 +8,8 @@ import {
   View,
 } from 'react-native';
 import Animated, {
+  Easing,
+  Keyframe,
   runOnJS,
   type SharedValue,
   useAnimatedReaction,
@@ -25,6 +27,7 @@ import { useReduceTransparency } from '@/lib/useReduceTransparency';
 import { AURA, barEdgeCss, MOTION } from '@/theme/aura';
 import { gradientStyle } from '@/theme/gradient';
 import { useTheme } from '@/theme/ThemeProvider';
+import { DOT_POP } from '@/theme/waits';
 
 import { tabRowShift } from './scrollMath';
 import { usePress } from './Tap';
@@ -247,7 +250,10 @@ function Tab({
           <View>
             <TabIcon tab={item.key} color={active ? a.iconOn : ink} size={s.icon} />
             {item.unread ? (
-              <View
+              // It pops in (the owner's pick, 1 Aralık; tuval OrtHepsi 6B); at once with reduce
+              // motion (Reanimated follows the system's setting).
+              <Animated.View
+                entering={DOT_POP_IN}
                 style={{
                   position: 'absolute',
                   top: -s.dot / 3,
@@ -269,6 +275,12 @@ function Tab({
     </Animated.View>
   );
 }
+
+// The unread dot's coming (OrtHepsi 6B): from nothing, a little past its size and back.
+const DOT_POP_IN = new Keyframe({
+  0: { transform: [{ scale: 0 }] },
+  100: { transform: [{ scale: 1 }], easing: Easing.bezier(...DOT_POP.ease) },
+}).duration(DOT_POP.ms);
 
 // The tab bar's bottom edge (iskelet.md → 3.3): 160 high from the screen's foot, from clear to the
 // ground at 92 %, so what scrolls goes under the bar without a hard cut. Drawn, not blurred.

@@ -4,6 +4,8 @@ import Reanimated, {
   cancelAnimation,
   Easing,
   interpolate,
+  type SharedValue,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -27,6 +29,7 @@ export function FloatStage({
   drop,
   dropPx,
   shadow,
+  lift,
   children,
 }: {
   // Each new value drops it (0: none yet).
@@ -34,6 +37,9 @@ export function FloatStage({
   dropPx: number;
   // The breathing shadow under it; none when not given (Süsle, the owner's call, 22 Kasım).
   shadow?: { width: number; height: number; color: string; gap: number };
+  // Told how far it is lifted now (the float and the drop), for what is drawn in step with it
+  // (Süsle's aura rings follow the capsule).
+  lift?: SharedValue<number>;
   children: ReactNode;
 }) {
   const reduce = useReduceMotion();
@@ -64,6 +70,10 @@ export function FloatStage({
   }, [drop, reduce, fall]);
 
   const rise = MOTION.idle.floatPx;
+  useAnimatedReaction(
+    () => -rise * float.get() - dropPx * (1 - fall.get()),
+    (v) => lift?.set(v),
+  );
   const holdStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: -rise * float.get() - dropPx * (1 - fall.get()) }],
   }));

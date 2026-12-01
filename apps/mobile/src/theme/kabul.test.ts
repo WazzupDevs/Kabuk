@@ -237,11 +237,12 @@ describe('K17: a full table', () => {
   it('Davet et is off when the table is full, and the note shows under it', () => {
     const card = code('src/features/rooms/TableCard.tsx');
     expect(card).toMatch(/const full = room\.phones >= MAX_TABLE_PHONES;/);
-    expect(card).toMatch(/testID="invite-open"[\s\S]*?disabled=\{full\}/);
+    // Off, faded in their colours on the table card (the owner's call, 27 Kasım).
+    expect(card).toMatch(/testID="invite-open"[\s\S]*?onPress=\{full \? undefined : openInvite\}/);
     // iskelet.md → 5.11 and 6.2: "Lobiye aç" is off too, and the sentence under the faces says so.
-    expect(card).toMatch(/testID="lobby-open"[\s\S]*?disabled=\{full\}/);
+    expect(card).toMatch(/testID="lobby-open"[\s\S]*?onPress=\{full \? undefined : onOpenLobby\}/);
     expect(card).toMatch(
-      /testID=\{full \? 'table-full' : undefined\}>\s*\{full\s*\? tr\.venue\.seatsFull/,
+      /testID=\{full \? 'table-full' : undefined\}\s*>\s*\{full\s*\? tr\.venue\.seatsFull/,
     );
     const sheet = code('src/features/rooms/InvitePage.tsx');
     expect(sheet).toMatch(/const full = phones >= MAX_TABLE_PHONES;/);

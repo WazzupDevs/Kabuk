@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
 import Reanimated, {
   Easing as ReEasing,
@@ -122,6 +122,7 @@ export function CapsuleStage({
   testID,
   ring: ringWidth,
   ringColor,
+  behind,
   warm = false,
   tiles = null,
 }: {
@@ -140,6 +141,8 @@ export function CapsuleStage({
   testID?: string;
   // The surface ring around the circle (6 unless given), and its colour.
   ring?: number;
+  // Drawn behind the disc, centred on it (Süsle's aura rings: they move and scale with it).
+  behind?: ReactNode;
   ringColor?: string;
   // Skia's drawing context made ahead while Skia draws (FxSkia.tsx → SkiaWarm): after the screen's
   // slide in, before the first motion inside a clip needs it.
@@ -290,6 +293,22 @@ export function CapsuleStage({
     <View style={{ paddingTop: STAGE.top * unit, alignItems: 'center' }}>
       {Warm ? <Warm /> : null}
       <View style={{ width: size + ring * 2 }}>
+        {behind ? (
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: ring + size / 2,
+              height: 0,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {behind}
+          </View>
+        ) : null}
         <Pressable
           testID={testID}
           accessibilityRole="button"

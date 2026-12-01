@@ -136,7 +136,12 @@ describe('venue feed: who reads and writes', () => {
         fromMe: false,
         likes: 0,
         liked: false,
+        reaction: null,
+        topReactions: [],
         replies: 0,
+        quotes: 0,
+        lastReply: null,
+        quote: null,
       },
     ]);
     expect((await page(a))[0]?.fromMe).toBe(true);
@@ -274,6 +279,111 @@ describe('venue feed: likes', () => {
     await sql`update public.venue_post_like_rate set count = ${VENUE_FEED.likeWindowMax}, window_started_at = now()`;
     expect((await feed(b, { action: 'like', postId: id })).body).toEqual(errorBody('rate_limited'));
   });
+
+  it('keeps one reaction per person, replaced by another, with the three most given', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const id = await post(a, 'Selam');
+    expect(await feed(b, { action: 'like', postId: id, reaction: 'haha' })).toEqual(OK);
+    expect(await feed(b, { action: 'like', postId: id, reaction: 'haha' })).toEqual(OK);
+    expect(await feed(c, { action: 'like', postId: id, reaction: 'love' })).toEqual(OK);
+    expect(await feed(a, { action: 'like', postId: id })).toEqual(OK);
+    expect(await page(b)).toEqual([
+      expect.objectContaining({
+        likes: 3,
+        liked: true,
+        reaction: 'haha',
+        topReactions: ['like', 'love', 'haha'],
+      }),
+    ]);
+    // Another kind replaces the first; the count stays one per person.
+    expect(await feed(c, { action: 'like', postId: id, reaction: 'haha' })).toEqual(OK);
+    const seen = await page(a);
+    expect(seen).toEqual([
+      expect.objectContaining({ likes: 3, reaction: 'like', topReactions: ['haha', 'like'] }),
+    ]);
+    expect(JSON.stringify(seen)).not.toContain(await userIdOf(c));
+    expect((await feed(b, { action: 'like', postId: id, reaction: 'yuh' })).status).toBe(400);
+    expect(await feed(c, { action: 'unlike', postId: id })).toEqual(OK);
+    expect(await page(c)).toEqual([
+      expect.objectContaining({ likes: 2, liked: false, reaction: null }),
+    ]);
+  });
+});
+
+describe('venue feed: quotes and the last reply', () => {
+  it('quotes a visible post of the feed, never a reply, and says when it is gone', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const original = await post(a, 'Bu akşam kim var?');
+    const reply = await post(b, 'Ben', original);
+    await sql`update public.venue_post_rate set last_sent_at = '-infinity', count = 0`;
+    const quoting = await feed(c, {
+      action: 'post',
+      venueId: venue[V],
+      body: 'Ben de soruyorum',
+      quoteOf: original,
+      clientId: randomUUID(),
+    });
+    expect(quoting.status, JSON.stringify(quoting.body)).toBe(200);
+    const quoteId = (quoting.body as { postId: string }).postId;
+
+    const seen = await page(b);
+    expect(seen.map((p) => [p.body, p.quotes])).toEqual([
+      ['Ben de soruyorum', 0],
+      ['Bu akşam kim var?', 1],
+    ]);
+    expect(seen[0]?.quote).toEqual({
+      gone: false,
+      id: original,
+      displayName: 'Ayşe',
+      photoUrl: expect.stringContaining('token='),
+      body: 'Bu akşam kim var?',
+      createdAt: expect.any(String),
+    });
+    expect(JSON.stringify(seen)).not.toContain(await userIdOf(a));
+
+    // A reply is never quoted, an unknown post neither, and a reply never quotes.
+    for (const target of [reply, randomUUID()]) {
+      await sql`update public.venue_post_rate set last_sent_at = '-infinity', count = 0`;
+      expect(
+        await feed(c, { action: 'post', venueId: venue[V], body: 'x', quoteOf: target }),
+      ).toEqual({ status: 409, body: errorBody('quote_unavailable') });
+    }
+    const both = await feed(c, {
+      action: 'post',
+      venueId: venue[V],
+      body: 'x',
+      replyTo: original,
+      quoteOf: original,
+    });
+    expect(both.status).toBe(400);
+
+    // Deleted: the quote is gone for everyone, and no longer counted.
+    expect(await feed(a, { action: 'delete', postId: original })).toEqual(OK);
+    const after = await page(b);
+    expect(after.map((p) => p.id)).toEqual([quoteId]);
+    expect(after[0]?.quote).toEqual({ gone: true });
+  });
+
+  it('carries the newest reply the reader may see', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const id = await post(a, 'Selam');
+    await post(b, 'ilk yanıt', id);
+    await post(c, 'son yanıt', id);
+    expect((await page(a))[0]?.lastReply).toEqual({
+      displayName: 'Cem',
+      photoUrl: expect.stringContaining('token='),
+      body: 'son yanıt',
+      createdAt: expect.any(String),
+    });
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${await userIdOf(a)}, ${await userIdOf(c)}, 'x')
+    `;
+    expect((await page(a))[0]).toMatchObject({
+      replies: 1,
+      lastReply: { displayName: 'Burak', body: 'ilk yanıt' },
+    });
+  });
 });
 
 describe('venue feed: delete, report, mute and block', () => {
@@ -391,18 +501,14 @@ describe('venue feed: the profile and a friend request from a post', () => {
     expect(await profile(c, id)).toEqual(NOT_FOUND);
   });
 
-  it('answers the same for a hidden post, one past its day and a reply whose post is gone', async () => {
+  it('answers the same for a hidden post and a reply whose post is gone', async () => {
     const { a, b } = await threeAtVenue();
     const hidden = await post(a, 'Gizli');
-    const old = await post(a, 'Eski');
     const parent = await post(a, 'Üst');
     const reply = await post(a, 'Yanıt', parent);
     await sql`update public.venue_posts set hidden_at = now() where id = ${hidden}`;
-    await sql`
-      update public.venue_posts set created_at = now() - interval '25 hours' where id = ${old}
-    `;
     await sql`update public.venue_posts set deleted_at = now() where id = ${parent}`;
-    for (const postId of [hidden, old, reply]) {
+    for (const postId of [hidden, reply]) {
       expect(await profile(b, postId)).toEqual(NOT_FOUND);
       expect(await request(b, postId)).toEqual(OK);
     }
@@ -448,23 +554,49 @@ describe('venue feed: the profile and a friend request from a post', () => {
   });
 });
 
-describe('venue feed: a post lives a day', () => {
-  it('deletes old posts with their replies and likes', async () => {
+describe('venue feed: posts do not expire, deleted ones go for good', () => {
+  it('keeps an old post with its replies and likes', async () => {
     const { a, b } = await threeAtVenue();
     const old = await post(a, 'eski');
     await post(b, 'eskiye yanıt', old);
     expect(await feed(b, { action: 'like', postId: old })).toEqual(OK);
-    const fresh = await post(a, 'yeni');
+    await post(a, 'yeni');
+    await sql`update public.venue_posts set created_at = now() - interval '3 days' where id = ${old}`;
+    await sql`select private.delete_old_venue_feed(${VENUE_FEED.keepHours})`;
+    expect((await page(b)).map((p) => p.body)).toEqual(['yeni', 'eski']);
+    expect(await replies(b, old)).toHaveLength(1);
+    expect(await sql`select 1 from public.venue_post_likes`).toHaveLength(1);
+  });
+
+  it('removes a deleted post with its replies and likes a day on; a quote of it reads as gone', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const gone = await post(a, 'silinecek');
+    await post(b, 'yanıt', gone);
+    expect(await feed(b, { action: 'like', postId: gone })).toEqual(OK);
+    await sql`update public.venue_post_rate set last_sent_at = '-infinity', count = 0`;
+    const quoting = await feed(c, {
+      action: 'post',
+      venueId: venue[V],
+      body: 'alıntı',
+      quoteOf: gone,
+    });
+    expect(quoting.status, JSON.stringify(quoting.body)).toBe(200);
+    expect(await feed(a, { action: 'delete', postId: gone })).toEqual(OK);
+    // Not yet a day: the row waits (the report copies and a quote still point at it).
+    await sql`select private.delete_old_venue_feed(${VENUE_FEED.keepHours})`;
+    expect(await sql`select 1 from public.venue_posts where id = ${gone}`).toHaveLength(1);
     await sql`update public.venue_posts
-              set created_at = now() - make_interval(hours => ${VENUE_FEED.keepHours + 1})
-              where id = ${old}`;
-    // Past its day it is gone for every reader at once, before the job runs.
-    expect((await page(b)).map((p) => p.body)).toEqual(['yeni']);
-    expect(await replies(b, old)).toEqual([]);
-    expect(await feed(b, { action: 'unlike', postId: old })).toEqual(NOT_FOUND);
-    await sql`select private.delete_old_venue_posts(${VENUE_FEED.keepHours})`;
-    expect(await sql`select id from public.venue_posts`).toEqual([{ id: fresh }]);
+              set deleted_at = now() - make_interval(hours => ${VENUE_FEED.keepHours + 1})
+              where id = ${gone}`;
+    await sql`update public.venue_post_rate
+              set last_sent_at = now() - make_interval(hours => ${VENUE_FEED.keepHours + 1})`;
+    await sql`select private.delete_old_venue_feed(${VENUE_FEED.keepHours})`;
+    expect(await sql`select body from public.venue_posts order by body`).toEqual([
+      { body: 'alıntı' },
+    ]);
     expect(await sql`select 1 from public.venue_post_likes`).toHaveLength(0);
+    expect(await sql`select 1 from public.venue_post_rate`).toHaveLength(0);
+    expect((await page(b))[0]?.quote).toEqual({ gone: true });
   });
 });
 
@@ -505,17 +637,15 @@ describe('venue feed: the own posts', () => {
     expect((await mine(b)).map((p) => p.body)).toEqual(['Burak yazdı']);
   });
 
-  it('drops a deleted post and one past its day, and needs no check-in', async () => {
+  it('drops a deleted post, keeps an old one, and needs no check-in', async () => {
     const { a } = await threeAtVenue();
     const gone = await post(a, 'silinecek');
     const old = await post(a, 'eski');
     await post(a, 'kalan');
     expect(await feed(a, { action: 'delete', postId: gone })).toEqual(OK);
-    await sql`update public.venue_posts
-              set created_at = now() - make_interval(hours => ${VENUE_FEED.keepHours + 1})
-              where id = ${old}`;
+    await sql`update public.venue_posts set created_at = now() - interval '3 days' where id = ${old}`;
     await sql`update public.table_sessions set status = 'ended', ended_at = now() where ended_at is null`;
-    expect((await mine(a)).map((p) => p.body)).toEqual(['kalan']);
+    expect((await mine(a)).map((p) => p.body)).toEqual(['kalan', 'eski']);
   });
 });
 

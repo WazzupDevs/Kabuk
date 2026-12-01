@@ -17,8 +17,9 @@ import { FxMoves } from '@/components/FxSvg';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { useReduceMotion } from '@/lib/useReduceMotion';
+import { GecitGround } from '@/motion/GecitGround';
 import { gradientStyle } from '@/theme/gradient';
-import { CARD_LIGHT, TIER_COLOR, TIER_GLOW, TIER_SPARKLES } from '@/theme/gifts';
+import { CARD_LIGHT } from '@/theme/gifts';
 import { GIFT_MOTION } from '@/theme/giftMotion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
@@ -26,49 +27,20 @@ import { SPACING } from '@/theme/tokens';
 import { CARD_FRAME_CORNER, CARD_RATIO, CARD_SIDE } from './art';
 import { accessoryById, tierName } from './model';
 import { CardFace, TierTag } from './parts';
-import { StarBursts } from './StarBurst';
 import { useEquip } from './queries';
-import { Glow, type Rect, type Stage, Sparkle, centerOf } from './stage';
+import { type Rect, type Stage, centerOf } from './stage';
 
 // The opened card (Aura v134 PaketAcilisNadirlik, PaketKartEgme): the accessory's card in its
 // tier's light, sparkles by tier (Efsanevi with the buddies too), its name and tier under it. A
 // sideways drag turns it (0.3° a pixel, ±22° about Y and a twelfth of that about Z) and the holo
 // and the band of light move with it; let go, it turns back. "Aksesuarı tak" wears it.
-// The card 250 wide, 136 from the board's top (HediyeSonuc `.kart`); the lights round it were drawn
-// for the old card (79, 180, 232) and move up with it.
+// The card 250 wide, 136 from the board's top (HediyeSonuc `.kart`). Its ground is the Geçit
+// (GecitGround, 27 Kasım), dark in both schemes, round the card's resting middle.
 const CARD = { left: 70, top: 136, w: 250 };
-const LIGHT_SHIFT = -44;
 // The card's width on this phone (Paketler draws its picture ahead, RipWarm).
 export function openedCardWidth(s: number): number {
   return CARD.w * s;
 }
-const GLOWS = {
-  normal: [
-    { left: 35, top: 220, size: 320, opacity: 0.45 },
-    { left: 135, top: 230, size: 220, opacity: 0.36 },
-  ],
-  efsanevi: [
-    { left: -21, top: 164, size: 432, opacity: 0.45 },
-    { left: 114, top: 209, size: 297, opacity: 0.36 },
-  ],
-} as const;
-// left, top, size on the board; the first N for the tier.
-const SPARKLES = [
-  [16, 325, 12],
-  [354, 415, 16],
-  [76, 204, 12],
-  [354, 451, 20],
-  [60, 283, 20],
-  [31, 569, 16],
-  [84, 304, 16],
-  [43, 594, 20],
-  [29, 269, 16],
-  [48, 318, 20],
-  [74, 602, 20],
-  [354, 429, 16],
-  [16, 296, 26],
-  [173, 215, 20],
-] as const;
 const HINT_AT = 584;
 const BUTTONS_FOOT = 46;
 // Each button as wide as its words, the room left shared; when the two do not fit side by side the
@@ -97,7 +69,7 @@ export function OpenedCard({
   ready?: boolean;
 }) {
   const reduce = useReduceMotion();
-  const { scheme, colors } = useTheme();
+  const { colors } = useTheme();
   const equip = useEquip();
   const [worn, setWorn] = useState(false);
   const { s } = stage;
@@ -166,8 +138,6 @@ export function OpenedCard({
   }));
   const shownStyle = useAnimatedStyle(() => ({ opacity: shown.get() }));
 
-  const glows = tier === 'efsanevi' ? GLOWS.efsanevi : GLOWS.normal;
-  const sparkColor = TIER_COLOR[scheme][tier];
   const wear = () =>
     equip.mutate(accessory.id, {
       onSuccess: () => setWorn(true),
@@ -184,26 +154,7 @@ export function OpenedCard({
         pointerEvents="none"
         style={[{ position: 'absolute', inset: 0 }, shownStyle]}
       >
-        {glows.map((g, i) => (
-          <Glow
-            key={i}
-            x={g.left * s}
-            y={stage.top(g.top + LIGHT_SHIFT)}
-            size={g.size * s}
-            color={TIER_GLOW[tier][i] ?? TIER_GLOW[tier][0]}
-            opacity={g.opacity}
-          />
-        ))}
-        {SPARKLES.slice(0, TIER_SPARKLES[tier]).map(([x, y, size], i) => (
-          <Sparkle
-            key={i}
-            x={x * s}
-            y={stage.top(y + LIGHT_SHIFT)}
-            size={size * s}
-            color={sparkColor}
-          />
-        ))}
-        {tier === 'efsanevi' ? <StarBursts stage={stage} /> : null}
+        <GecitGround tier={tier} cx={toC.cx} cy={toC.cy} s={s} />
       </Reanimated.View>
       <View
         pointerEvents="box-none"

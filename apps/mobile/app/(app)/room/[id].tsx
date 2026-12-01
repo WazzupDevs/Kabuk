@@ -15,7 +15,7 @@ import { useMessages } from '@/features/chat/useMessages';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import { KinshiGame, kinshiMode } from '@/features/games/kinshi/KinshiGame';
 import { KauphollGame, kauphollMode } from '@/features/games/kaupholl/KauphollGame';
-import { AbandonedNotice } from '@/features/games/kaupholl/KauphollParts';
+import { AbandonedNotice } from '@/features/games/kaupholl/KauphollNotice';
 import { kauphollAbandoned } from '@/features/games/kaupholl/kauphollView';
 import { KibritGame, kibritMode } from '@/features/games/kibrit/KibritGame';
 import { KrotGame, krotMode } from '@/features/games/sahtekar/KrotGame';
@@ -48,7 +48,7 @@ import { tr } from '@/i18n/tr';
 import { roomsApi } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
-import { confirm, runDialogAction, useDialogRun, useOverlayOpenId } from '@/lib/overlayStore';
+import { confirm } from '@/lib/overlayStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { AURA } from '@/theme/aura';
 import { KIT } from '@/theme/auraKit';
@@ -346,17 +346,26 @@ function TableScreenBody() {
   const openEnd = () => {
     confirm({
       title: tr.table.endTitle,
-      note: tr.table.endBody,
-      icon: 'close',
+      // With others at the table the owner may only go: one sentence says both, the second way is
+      // the dialog's own button (the owner's report, 27 Kasım: no disc, no third line).
+      note: r.phones > 1 ? tr.table.endBodyOrLeave : tr.table.endBody,
       tone: 'danger',
       confirmLabel: tr.table.endConfirm,
-      confirmIcon: 'close',
       cancelLabel: tr.common.cancel,
       testID: 'table-end-confirm',
       onConfirm: async () => {
         await end.mutateAsync();
       },
-      children: r.phones > 1 ? <OwnerLeave leave={() => leave.mutateAsync()} /> : undefined,
+      other:
+        r.phones > 1
+          ? {
+              label: tr.table.leave,
+              testID: 'table-owner-leave',
+              onPress: async () => {
+                await leave.mutateAsync();
+              },
+            }
+          : undefined,
     });
   };
   const openLeave = () => {
@@ -676,30 +685,3 @@ function TableScreenBody() {
 const SOLO_GAP = 6;
 // The owner's two buttons share the card's row equally.
 const EQUAL = { flex: 1 };
-
-// The owner's other way out in "Masayı bitir"'s dialog: the table goes on for the others. It runs
-// as one of the dialog's ways (`runDialogAction`): neither runs while the other is on its way, and
-// a failed try is written in the dialog's own error line.
-function OwnerLeave({ leave }: { leave: () => Promise<unknown> }) {
-  const id = useOverlayOpenId();
-  const pending = useDialogRun((s) => s.id === id && s.running === 'other');
-  const press = () => {
-    if (id) void runDialogAction(id, 'other', leave);
-  };
-  return (
-    <View className="gap-2.5">
-      <Btn
-        block
-        variant="glassy"
-        icon="logout"
-        testID="table-owner-leave"
-        label={tr.table.leave}
-        loading={pending}
-        onPress={press}
-      />
-      <T v="fine" center>
-        {tr.table.leaveNote}
-      </T>
-    </View>
-  );
-}

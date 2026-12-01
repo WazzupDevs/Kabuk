@@ -40,3 +40,4 @@ export { type Flight, FlyingFace, FlyingName, RiseLayer, ScrollFade } from './Pr
 export { BarArrive, BarBack, BarBand, LargeTitle, TopBarRow, type TopBarKind } from './TopBar';
 export { TabBar, TabBarEdge, TabBarMotion, type TabItem, useTabShrink } from './TabBar';
 export { Fly, PinHide, PinMorph } from './PinReveal';
+export { StripReveal } from './StripReveal';

@@ -77,6 +77,7 @@ import type {
   VenueChatResponse,
 } from '@shared/api/venueChat.ts';
 import type { VenueChatMode } from '@shared/venueChat.ts';
+import type { VenuePostReaction } from '@shared/venueFeed.ts';
 import type {
   VenueFeedMineResponse,
   VenueFeedMuteResponse,
@@ -492,12 +493,14 @@ export const venueChatApi = {
 // Mekan akışı (docs/SPEC_V4.md §4.Y): posts of the people checked in at the venue, always with the
 // author's profile. clientId: the same press again is the same post (nothing written twice).
 export const venueFeedApi = {
-  post: (venueId: string, body: string, clientId: string, replyTo?: string) =>
+  // `replyTo`: a reply to a post; `quoteOf`: a post quoting another (never both).
+  post: (venueId: string, body: string, clientId: string, replyTo?: string, quoteOf?: string) =>
     invoke<VenueFeedPostResponse>('venue-feed', {
       action: 'post',
       venueId,
       body,
       ...(replyTo ? { replyTo } : {}),
+      ...(quoteOf ? { quoteOf } : {}),
       clientId,
     }),
   // `before`: an older page, the posts before that moment.
@@ -507,7 +510,7 @@ export const venueFeedApi = {
       venueId,
       ...(before ? { before } : {}),
     }),
-  // The caller's own posts younger than a day, with their venues (the own profile only, §4.Y).
+  // The caller's own posts, with their venues (the own profile only, §4.Y).
   mine: (before?: string) =>
     invoke<VenueFeedMineResponse>('venue-feed', {
       action: 'mine',
@@ -519,7 +522,8 @@ export const venueFeedApi = {
       postId,
       ...(before ? { before } : {}),
     }),
-  like: (postId: string) => invoke<{ ok: true }>('venue-feed', { action: 'like', postId }),
+  like: (postId: string, reaction: VenuePostReaction = 'like') =>
+    invoke<{ ok: true }>('venue-feed', { action: 'like', postId, reaction }),
   unlike: (postId: string) => invoke<{ ok: true }>('venue-feed', { action: 'unlike', postId }),
   remove: (postId: string) => invoke<{ ok: true }>('venue-feed', { action: 'delete', postId }),
   report: (postId: string, reason: ReportReason) =>

@@ -3,35 +3,45 @@ import { readPregame } from '@shared/gameFrame.ts';
 import {
   readVampirResult,
   readVampirState,
+  sideOf,
   VAMPIR,
   type VampirResult,
+  type VampirRole,
   wonGame,
 } from '@shared/vampir.ts';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
-import { View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
 
-import { Btn } from '@/aura/kit';
+import { PICTURE_FILL } from '@/aura/RisoPicture';
 import { confirmGameExit } from '@/features/games/gameExit';
 import { roomKeys, type TablePerson } from '@/features/rooms/queries';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { roomsApi, vampirApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
-import { TABLE, TABLE_INK as INK, TABLE_SHADOW } from '@/theme/vampirTable';
+import { GameLogo } from '@/motion/GameLogo';
+import { Enter, Run, Sway } from '@/motion/VampirMotion';
+import { VAMPIR_STAGE as S, VAMPIR_TYPE as T } from '@/theme/vampir';
 
-import {
-  GameLobby,
-  LobbyCard,
-  type LobbyPerson,
-  LobbyPeople,
-  LobbyRules,
-  LobbyWatchers,
-} from '../GameLobby';
-import { GlassBtn, RingedFace, type SeatMark } from './RoundTable';
-import { VAMPIR_POSTER } from './roleArt';
+import { ROLE_ART, VAMPIR_LOGO } from './roleArt';
 import { Confetti, type Faces, Face, nameOf } from './VampirParts';
-import { GamePage, Pill, Stage, StageWords, VampirPlay } from './VampirPlay';
+import { GamePage, VampirPlay } from './VampirPlay';
+import {
+  Backdrop,
+  BlurPanel,
+  CLOSE_ICON,
+  Hud,
+  PillSticker,
+  RoundSticker,
+  StickerBtn,
+  type TileLook,
+  useStage,
+} from './VampirStage';
+
+const MAX_FONT = 1.15;
 
 type Room = {
   id: string;
@@ -143,8 +153,9 @@ export function VampirGame({
   );
 }
 
-// The pre-game page (the file's "Kimler oynuyor"): the rules in short, the players and the
-// watchers, "Gözlemci ol", how it plays; the owner's "Oyunu başlat" once five play.
+// The pre-game page (the design's 1): the game's moving logo over the night sky (GameLogo) and its
+// two chips; in the panel the players, the watchers with "Gözlemci ol" and how it plays; the owner's
+// "Oyunu başlat" once five play. The close at the left, the table's chat at the right.
 function Pregame({
   roomId,
   state,
@@ -165,6 +176,7 @@ function Pregame({
   onChat: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { k, footBottom } = useStage();
   const picks = readPregame(state)?.picks ?? {};
   const everyone = [...faces.people.keys()];
   const watchers = everyone.filter((s) => picks[s] === 'obs');
@@ -182,59 +194,181 @@ function Pregame({
     mutationFn: () => vampirApi.start(roomId),
     onSettled: reread,
   });
-  const person = (s: string): LobbyPerson => ({
-    key: s,
-    face: <Face faces={faces} sid={s} size="sm" />,
-    name: nameOf(faces, s),
-    me: s === faces.me,
-    owner: faces.people.get(s)?.owner,
-  });
+  const failed = pick.error ?? start.error ?? closeError;
+  const hint = !enough
+    ? tr.vampir.needs(VAMPIR.minPlayers)
+    : owner
+      ? tr.games.hintOwner
+      : tr.games.hintGuest;
+  const pad = S.size.footPad;
+  const footH = pad * 2 + S.size.outline * 2 + 18 + (owner ? 10 + S.size.btn : 0);
   return (
-    <GameLobby
-      testID="vampir-pregame"
-      game="vampir"
-      poster={VAMPIR_POSTER}
-      name={tr.vampir.name}
-      close={{
-        label: owner ? tr.vampir.closePage : tr.vampir.backToTable,
-        onPress: onClose,
-        loading: closing,
-        testID: 'vampir-pregame-close',
-      }}
-      onChat={onChat}
-      chips={tr.vampir.rules}
-      foot={{
-        owner,
-        warning: enough ? null : tr.vampir.needs(VAMPIR.minPlayers),
-        error: pick.error ?? start.error ?? closeError,
-        start: {
-          label: tr.vampir.start,
-          testID: 'vampir-start',
-          loading: start.isPending,
-          onPress: () => start.mutate(),
-        },
-      }}
-    >
-      <LobbyCard title={tr.games.players} count={tr.games.count(players.length)}>
-        <LobbyPeople people={players.map(person)} />
-      </LobbyCard>
-      <LobbyWatchers
-        note={tr.vampir.watchersNote}
-        watching={watching}
-        loading={pick.isPending}
-        onPress={() => pick.mutate()}
-        testID="vampir-watch"
-        people={watchers.map(person)}
+    <View testID="vampir-pregame" style={{ flex: 1, backgroundColor: S.light.night.ground }}>
+      <StatusBar style="light" />
+      <Backdrop light="night" bare orb={false} />
+      <Hud
+        light="night"
+        exitLabel={owner ? tr.vampir.closePage : tr.vampir.backToTable}
+        onExit={closing ? undefined : onClose}
+        exitIcon={CLOSE_ICON}
+        right={
+          <RoundSticker label={tr.games.chat} light="night" onPress={onChat}>
+            <Svg width={20} height={20} viewBox="0 0 24 24">
+              <Path
+                d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-5 4v-4a2 2 0 0 1-2-2z"
+                fill="none"
+                stroke={S.white}
+                strokeWidth={2.6}
+                strokeLinejoin="round"
+              />
+            </Svg>
+          </RoundSticker>
+        }
       />
-      <LobbyRules text={tr.vampir.how} />
-    </GameLobby>
+      <View style={[styles.logo, { top: 80 * k }]}>
+        <GameLogo art={VAMPIR_LOGO} k={k} label={tr.vampir.name} />
+      </View>
+      <Enter delay={1100} style={[styles.name, { top: 322 * k }]}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {tr.vampir.rules.map((c) => (
+            <View key={c} style={styles.chip}>
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.chip, { color: S.ink }]}>
+                {c}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </Enter>
+      <BlurPanel
+        light="night"
+        top={Math.round(358 * k)}
+        bottom={footBottom + footH + 10}
+        side={S.size.panelSide}
+        radius={S.size.panelRadius}
+        tint={S.light.night.panel}
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
+          overScrollMode="never"
+          contentContainerStyle={styles.list}
+        >
+          <View style={styles.sectionHead}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+              {tr.games.players}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.note, { color: S.light.night.note }]}>
+              {tr.games.count(players.length)}
+            </Text>
+          </View>
+          <View style={styles.people}>
+            {players.map((sid, i) => (
+              <Enter
+                key={sid}
+                delay={300 + i * 50}
+                from={{ y: 10, scale: 0.6 }}
+                style={styles.person}
+              >
+                <Face faces={faces} sid={sid} size="md" />
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                  style={[T.sub, { color: S.white }]}
+                >
+                  {nameOf(faces, sid)}
+                </Text>
+              </Enter>
+            ))}
+          </View>
+          <View style={styles.watchRow}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.hud, { color: S.white }]}>
+                {tr.games.watchers}
+              </Text>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT}
+                style={[T.body, { color: S.light.night.note }]}
+              >
+                {tr.vampir.watchersNote}
+              </Text>
+            </View>
+            <StickerBtn
+              small
+              light="night"
+              testID="vampir-watch"
+              label={watching ? tr.games.play : tr.games.watch}
+              loading={pick.isPending}
+              onPress={() => pick.mutate()}
+            />
+          </View>
+          {watchers.length > 0 ? (
+            <View style={styles.people}>
+              {watchers.map((sid) => (
+                <View key={sid} style={styles.person}>
+                  <Face faces={faces} sid={sid} size="sm" dim />
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                    style={[T.sub, { color: S.light.night.note }]}
+                  >
+                    {nameOf(faces, sid)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+          <View style={{ gap: 6 }}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.hud, { color: S.white }]}>
+              {tr.games.how}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.note, { color: S.light.night.note }]}>
+              {tr.vampir.how}
+            </Text>
+          </View>
+        </ScrollView>
+      </BlurPanel>
+      <BlurPanel
+        light="night"
+        bottom={footBottom}
+        side={S.size.footSide}
+        radius={S.size.footRadius}
+        tint={S.light.night.foot}
+      >
+        <View style={{ padding: pad, gap: 10 }}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT}
+            numberOfLines={2}
+            style={[
+              T.note,
+              { color: failed || !enough ? S.pinkSoft : S.light.night.note, textAlign: 'center' },
+            ]}
+          >
+            {failed ? errorMessage(failed) : hint}
+          </Text>
+          {owner ? (
+            <StickerBtn
+              testID="vampir-start"
+              light="night"
+              label={tr.vampir.start}
+              disabled={!enough}
+              loading={start.isPending}
+              onPress={() => start.mutate()}
+            />
+          ) : null}
+        </View>
+      </BlurPanel>
+    </View>
   );
 }
 
-// The end at the capsule table (Aura v83, VampirSonuc): every card open on its role (the
-// vampires' glowing; those who left are not at the table), the winners' faces and who won at the
-// middle, the person's own line; confetti for the winners; "Yeniden oyna" for the owner and "Masaya
-// dön".
+// The end (the design's 9): the winning side's own card spinning in over its light (a red night for
+// the vampires, the dawn otherwise) with its ribbon; in the panel who won, the person's own line and
+// every card turned to its role, the winners' in gold; confetti for the winners; "Masaya dön", and
+// the owner's "Yeniden oyna".
 function End({
   roomId,
   result,
@@ -249,6 +383,7 @@ function End({
   onBack: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { k, insets } = useStage();
   const myRole = result.roles[faces.me];
   const won = myRole ? wonGame(myRole, result.winner) : false;
   const again = useMutation({
@@ -258,90 +393,167 @@ function End({
   });
   const dead = new Set(result.dead.map((d) => d.sid));
   const line = !myRole
-    ? null
-    : result.winner === 'j'
-      ? myRole === 'soytari'
-        ? tr.vampir.lineFooledAll
-        : tr.vampir.lineJesterWon
-      : myRole === 'soytari'
-        ? tr.vampir.lineJesterLost
-        : won
-          ? tr.vampir.lineWon
-          : tr.vampir.lineLost;
-  const seats: SeatMark[] = result.seats.flatMap((s) => {
+    ? undefined
+    : tr.vampir.mine(
+        tr.vampir.roles[myRole].name,
+        result.winner === 'j'
+          ? myRole === 'soytari'
+            ? tr.vampir.lineFooledAll
+            : tr.vampir.lineJesterWon
+          : myRole === 'soytari'
+            ? tr.vampir.lineJesterLost
+            : won
+              ? tr.vampir.lineWon
+              : tr.vampir.lineLost,
+      );
+  const light = result.winner === 'v' ? 'night' : 'dawn';
+  // Those who left are not at the table (K-78: their role stays closed).
+  const looks: TileLook[] = result.seats.flatMap((s) => {
     const role = result.roles[s];
-    return role ? [{ sid: s, role, dead: dead.has(s), win: wonGame(role, result.winner) }] : [];
+    if (!role) return [];
+    const win = wonGame(role, result.winner);
+    return [
+      {
+        sid: s,
+        name: nameOf(faces, s),
+        fill: win ? S.cream : dead.has(s) ? S.light[light].dead : S.light[light].tile,
+        ink: win ? S.ink : S.white,
+        dead: dead.has(s),
+        lift: win,
+        tag: { label: tr.vampir.roles[role].name, fill: S.role[role] },
+      },
+    ];
   });
-  const winners = seats.filter((s) => s.win).map((s) => s.sid);
-  const big = winners.length <= 2;
-  const face = big ? TABLE.winners : TABLE.candidates.small;
+  const winRole: VampirRole =
+    result.winner === 'v' ? 'vampir' : result.winner === 'j' ? 'soytari' : 'koylu';
+  const side =
+    result.winner === 'j' ? tr.vampir.roles.soytari.name : tr.vampir.teams[sideOf(winRole)];
+  const ribbon = result.winner === 'v' ? S.pink : result.winner === 'j' ? S.amber : S.gold;
+  const w = S.size.win;
   return (
     <View testID="vampir-end" style={{ flex: 1 }}>
       <GamePage
-        testID="vampir-end-table"
-        faces={faces}
-        seats={seats}
-        phase="end"
-        dial={null}
+        light={light}
+        pill={<PillSticker light={light} label={tr.vampir.over} />}
         onExit={onBack}
-        error={again.error ? errorMessage(again.error) : null}
-        stage={
-          <Stage top={TABLE.stageTop.end}>
-            <Pill label={tr.vampir.over} tone="end" />
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: WINNER_GAP,
-                marginTop: 12,
-              }}
+        faces={faces}
+        looks={looks}
+        words={{
+          title: tr.vampir.won[result.winner],
+          note: line,
+          titleInk: result.winner === 'v' ? S.pinkSoft : S.gold,
+        }}
+        hero={
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: 50 * k,
+              top: insets.top + 64,
+              width: w.width * k,
+              height: w.height * k,
+            }}
+          >
+            <Run
+              ms={18000}
+              rotate={[0, 360]}
+              style={{ position: 'absolute', left: -70 * k, top: -50 * k }}
             >
-              {winners.map((s) => (
-                <RingedFace
-                  key={s}
-                  faces={faces}
-                  sid={s}
-                  size={face}
-                  ring={{ color: INK.pink, inner: 2.5, outer: 2.5 }}
-                  shadow={TABLE_SHADOW.winner}
-                />
-              ))}
-            </View>
-            <StageWords
-              words={{
-                title: tr.vampir.won[result.winner],
-                note:
-                  myRole && line ? tr.vampir.mine(tr.vampir.roles[myRole].name, line) : undefined,
-                big: true,
-              }}
-            />
-          </Stage>
-        }
-        foot={
-          <View style={{ flexDirection: 'row', gap: TABLE.footGap }}>
-            {owner ? (
-              <>
-                <GlassBtn
-                  testID="vampir-back"
-                  label={tr.vampir.backToTable}
-                  width={TABLE.secondary}
-                  onPress={onBack}
-                />
-                <View style={{ flex: 1 }}>
-                  <Btn
-                    testID="vampir-again"
-                    label={tr.vampir.again}
-                    loading={again.isPending}
-                    onPress={() => again.mutate()}
+              <Svg width={260 * k} height={260 * k} viewBox="0 0 168 168">
+                {Array.from({ length: 16 }, (_, i) => (
+                  <Path
+                    key={i}
+                    d="M84 84 L80 4 L88 4 Z"
+                    fill={result.winner === 'v' ? S.burst.vampir : S.burst.village}
+                    transform={`rotate(${i * 22.5} 84 84)`}
                   />
-                </View>
-              </>
-            ) : (
-              <View style={{ flex: 1 }}>
-                <Btn testID="vampir-back" label={tr.vampir.backToTable} onPress={onBack} />
+                ))}
+              </Svg>
+            </Run>
+            <Enter delay={200} from={{ y: 60, scale: 0.6, rotate: -60 }}>
+              <View style={{ transform: [{ rotate: '-4deg' }] }}>
+                <Sway ms={4000} y={[0, -6]}>
+                  <View
+                    style={[
+                      styles.winCard,
+                      { width: w.width * k, height: w.height * k, borderRadius: w.radius },
+                    ]}
+                  >
+                    <Image source={ROLE_ART[winRole]} style={PICTURE_FILL} resizeMode="cover" />
+                  </View>
+                  <Enter
+                    delay={900}
+                    from={{ y: 0, scale: 0.2 }}
+                    style={[styles.ribbon, { top: (w.height - 42) * k }]}
+                  >
+                    <Svg
+                      width="100%"
+                      height={34}
+                      viewBox="0 0 164 34"
+                      preserveAspectRatio="none"
+                      style={StyleSheet.absoluteFill}
+                    >
+                      <Path
+                        d="M0 8h16v22H0l6-11z"
+                        fill={S.deep}
+                        stroke={S.ink}
+                        strokeWidth={2.5}
+                        strokeLinejoin="round"
+                      />
+                      <Path
+                        d="M164 8h-16v22h16l-6-11z"
+                        fill={S.deep}
+                        stroke={S.ink}
+                        strokeWidth={2.5}
+                        strokeLinejoin="round"
+                      />
+                      <Rect
+                        x={12}
+                        y={2}
+                        width={140}
+                        height={26}
+                        rx={6}
+                        fill={ribbon}
+                        stroke={S.ink}
+                        strokeWidth={2.5}
+                      />
+                    </Svg>
+                    <Text
+                      maxFontSizeMultiplier={1}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      style={[T.btnSmall, { color: S.ink, marginTop: -6, paddingHorizontal: 18 }]}
+                    >
+                      {side}
+                    </Text>
+                  </Enter>
+                </Sway>
               </View>
-            )}
+            </Enter>
+          </View>
+        }
+        error={again.error ? errorMessage(again.error) : null}
+        foot={
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <StickerBtn
+                testID="vampir-back"
+                light={light}
+                label={tr.vampir.backToTable}
+                onPress={onBack}
+              />
+            </View>
+            {owner ? (
+              <View style={{ flex: 1 }}>
+                <StickerBtn
+                  testID="vampir-again"
+                  light={light}
+                  label={tr.vampir.again}
+                  loading={again.isPending}
+                  onPress={() => again.mutate()}
+                />
+              </View>
+            ) : null}
           </View>
         }
       />
@@ -349,4 +561,45 @@ function End({
     </View>
   );
 }
-const WINNER_GAP = 6;
+
+const styles = StyleSheet.create({
+  logo: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  name: { position: 'absolute', left: 20, right: 20, alignItems: 'center', gap: 10 },
+  chip: {
+    height: 28,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: S.cream,
+    borderWidth: 2,
+    borderColor: S.ink,
+    justifyContent: 'center',
+  },
+  list: { padding: 14, paddingBottom: 24, gap: 14 },
+  sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  people: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
+  person: { width: '20%', alignItems: 'center', gap: 4 },
+  watchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+    borderRadius: 18,
+    backgroundColor: S.edge,
+    borderWidth: 2,
+    borderColor: S.edge,
+  },
+  winCard: {
+    overflow: 'hidden',
+    borderWidth: 3,
+    borderColor: S.ink,
+    boxShadow: `0 7px 0 ${S.ink}`,
+  },
+  ribbon: {
+    position: 'absolute',
+    left: -22,
+    right: -22,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

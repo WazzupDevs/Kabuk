@@ -21,7 +21,15 @@ import type {
 import { REPORT_REASONS } from '../_shared/pure/chat.ts';
 import { AppError } from '../_shared/pure/errors.ts';
 import { containsProfanity } from '../_shared/pure/profanity.ts';
-import { prepareVenuePost, VENUE_FEED, VENUE_FEED_BROADCAST } from '../_shared/pure/venueFeed.ts';
+import {
+  isVenuePostReaction,
+  prepareVenuePost,
+  VENUE_FEED,
+  VENUE_FEED_BROADCAST,
+  VENUE_POST_REACTIONS,
+  type VenuePost,
+  type VenuePostReaction,
+} from '../_shared/pure/venueFeed.ts';
 import { broadcastVenueChat } from '../_shared/venueChatBroadcast.ts';
 
 const before = z.iso.datetime({ offset: true }).optional();
@@ -32,12 +40,17 @@ const Body: z.ZodType<VenueFeedRequest> = z.discriminatedUnion('action', [
     venueId: z.uuid(),
     body: z.string().max(2000),
     replyTo: z.uuid().optional(),
+    quoteOf: z.uuid().optional(),
     clientId: z.uuid().optional(),
   }),
   z.object({ action: z.literal('page'), venueId: z.uuid(), before }),
   z.object({ action: z.literal('mine'), before }),
   z.object({ action: z.literal('replies'), postId: z.uuid(), before }),
-  z.object({ action: z.literal('like'), postId: z.uuid() }),
+  z.object({
+    action: z.literal('like'),
+    postId: z.uuid(),
+    reaction: z.enum(VENUE_POST_REACTIONS).optional(),
+  }),
   z.object({ action: z.literal('unlike'), postId: z.uuid() }),
   z.object({ action: z.literal('delete'), postId: z.uuid() }),
   z.object({ action: z.literal('report'), postId: z.uuid(), reason: z.enum(REPORT_REASONS) }),
@@ -60,13 +73,47 @@ type Row = {
   from_me: boolean;
   likes: number;
   liked: boolean;
+  my_reaction: string | null;
+  top_reactions: string[];
   replies?: number;
+  quotes?: number;
+  last_reply_name?: string | null;
+  last_reply_photo_path?: string | null;
+  last_reply_body?: string | null;
+  last_reply_created_at?: string | null;
+  quote_id?: string | null;
+  quote_display_name?: string | null;
+  quote_photo_path?: string | null;
+  quote_body?: string | null;
+  quote_created_at?: string | null;
+  quote_gone?: boolean;
 };
+
+function reaction(kind: string | null): VenuePostReaction | null {
+  return kind && isVenuePostReaction(kind) ? kind : null;
+}
+
+function quoteOf(r: Row, urls: Map<string, string>): VenuePost['quote'] {
+  if (r.quote_gone) return { gone: true };
+  if (!r.quote_id || r.quote_body == null || !r.quote_created_at) return null;
+  return {
+    gone: false,
+    id: r.quote_id,
+    displayName: r.quote_display_name ?? null,
+    photoUrl: r.quote_photo_path ? (urls.get(r.quote_photo_path) ?? null) : null,
+    body: r.quote_body,
+    createdAt: r.quote_created_at,
+  };
+}
 
 // Each distinct photo path is signed once.
 async function posts(rows: Row[]): Promise<VenueFeedPageResponse> {
   const urls = await signPhotos(db, [
-    ...new Set(rows.map((r) => r.photo_path).filter((p): p is string => !!p)),
+    ...new Set(
+      rows
+        .flatMap((r) => [r.photo_path, r.quote_photo_path, r.last_reply_photo_path])
+        .filter((p): p is string => !!p),
+    ),
   ]);
   return {
     posts: rows.map((r) => ({
@@ -78,7 +125,22 @@ async function posts(rows: Row[]): Promise<VenueFeedPageResponse> {
       fromMe: r.from_me,
       likes: r.likes,
       liked: r.liked,
+      reaction: reaction(r.my_reaction),
+      topReactions: r.top_reactions.map(reaction).filter((k) => k !== null),
       replies: r.replies ?? 0,
+      quotes: r.quotes ?? 0,
+      lastReply:
+        r.last_reply_body != null && r.last_reply_created_at
+          ? {
+              displayName: r.last_reply_name ?? null,
+              photoUrl: r.last_reply_photo_path
+                ? (urls.get(r.last_reply_photo_path) ?? null)
+                : null,
+              body: r.last_reply_body,
+              createdAt: r.last_reply_created_at,
+            }
+          : null,
+      quote: quoteOf(r, urls),
     })),
   };
 }
@@ -145,6 +207,7 @@ Deno.serve(
           liked: body.action === 'like',
           window_seconds: VENUE_FEED.likeWindowSeconds,
           window_max: VENUE_FEED.likeWindowMax,
+          ...(body.action === 'like' && body.reaction ? { new_kind: body.reaction } : {}),
         });
         if (error) throw dbError('venue_feed_like', error);
         const row = data[0];
@@ -203,6 +266,7 @@ Deno.serve(
         window_seconds: VENUE_FEED.windowSeconds,
         window_max: VENUE_FEED.windowMax,
         ...(body.replyTo ? { reply_to: body.replyTo } : {}),
+        ...(body.quoteOf ? { quote_of: body.quoteOf } : {}),
         ...(body.clientId ? { new_client_id: body.clientId } : {}),
       });
       if (error) throw dbError('venue_feed_post_once', error);

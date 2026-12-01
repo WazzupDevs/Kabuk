@@ -52,3 +52,6 @@ apps/mobile/GoogleService-Info.plist
 # Maestro's diff beside a baseline after a failed assertScreenshot (scripts/visual/run-on-emulator.sh
 # moves it out in CI).
 e2e/visual/baz/*_diff.png
+
+# Mağaza görüntüsü arşivleri (yerelde üretilir)
+store-screenshots*.zip

@@ -156,11 +156,6 @@ export const SEMT = {
     light: { fill: '#0E8745', track: '#E0EDE2' },
     dark: { fill: '#3DDC84', track: '#1B211F' },
   },
-  // The skeleton's ground (`.sk`).
-  skeleton: {
-    light: { ground: 'rgba(255, 255, 255, 0.74)', edge: '#FFFFFF' },
-    dark: { ground: '#1B211F', edge: 'rgba(255, 255, 255, 0)' },
-  },
   // The empty room (SemtOdaBos): the title `title`, the words `body`.
   empty: { gap: 8 },
   // The dev project's hand pick of a district.

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable, Text, View } from 'react-native';
 
 import { T } from '@/aura/kit';
+import { CachedSvg } from '@/components/CachedSvg';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { EASE_BACK, TOAST } from '@/theme/gameMotion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
+import { TOAST_PEEK, TOAST_PEEK_XML } from '@/theme/waits';
 
 // A notice: a new `id` shows it again, even with the same words.
 export type ToastMessage = {
@@ -22,6 +24,9 @@ export type ToastMessage = {
   // Stays without a button too, until the caller clears or replaces it (a request waiting for its
   // answer, MasaIstekBekliyor).
   stay?: boolean;
+  // The buddy over its edge: surprised on a failure, smiling otherwise. A notice with a button is a
+  // failure unless it says otherwise.
+  tone?: 'error' | 'ok';
 };
 
 type Props = {
@@ -84,6 +89,7 @@ export function Toast({ message, top = TOAST_TOP, bottom, pill, testID }: Props)
 
   if (!shown) return null;
   const { action, lead } = shown;
+  const tone = shown.tone ?? (action ? 'error' : 'ok');
   return (
     <Animated.View
       pointerEvents={action ? 'box-none' : 'none'}
@@ -137,6 +143,11 @@ export function Toast({ message, top = TOAST_TOP, bottom, pill, testID }: Props)
               }
         }
       >
+        <PeekBuddy
+          key={shown.id}
+          tone={tone}
+          right={pill ? TOAST_PEEK.pillRight : TOAST_PEEK.right}
+        />
         {lead}
         <View style={pill ? { flexShrink: 1 } : { flex: 1 }}>
           <T v={pill ? 'toastPill' : 'toastTitle'} color={layer.onToast}>
@@ -179,5 +190,53 @@ export function Toast({ message, top = TOAST_TOP, bottom, pill, testID }: Props)
         ) : null}
       </View>
     </Animated.View>
+  );
+}
+
+// A buddy putting its head over the notice's top edge, its hands on it (the owner's pick, 1 Aralık;
+// tuval OrtHepsi 4C, "Kenardan kanki"): it rises from behind the edge once the notice is in. Clipped
+// at the edge, so it never lies over the words; on the native driver, in place with reduce motion.
+function PeekBuddy({ tone, right }: { tone: 'error' | 'ok'; right: number }) {
+  const reduce = useReduceMotion();
+  const P = TOAST_PEEK;
+  const [rise] = useState(() => new Animated.Value(reduce ? 1 : 0));
+  useEffect(() => {
+    if (reduce) {
+      rise.setValue(1);
+      return undefined;
+    }
+    const e = P.ease;
+    const anim = Animated.timing(rise, {
+      toValue: 1,
+      duration: P.inMs,
+      delay: TOAST.inMs + P.delayMs,
+      easing: Easing.bezier(e[0], e[1], e[2], e[3]),
+      useNativeDriver: true,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [rise, reduce, P]);
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: P.top,
+        right,
+        width: P.width,
+        height: -P.top,
+        overflow: 'hidden',
+      }}
+    >
+      <Animated.View
+        style={{
+          transform: [
+            { translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [P.rise, 0] }) },
+          ],
+        }}
+      >
+        <CachedSvg xml={TOAST_PEEK_XML[tone]} width={P.width} height={P.height} />
+      </Animated.View>
+    </View>
   );
 }

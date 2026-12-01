@@ -8,6 +8,7 @@ import { useLoaderHold } from '@/components/Loader';
 import { SettingsPage } from '@/features/settings/SettingsParts';
 import { PostRow } from '@/features/venueFeed/PostRow';
 import { useVenueFeed, useVenueFeedLive, useVenueFeedReplies } from '@/features/venueFeed/queries';
+import { ReactBarHost } from '@/features/venueFeed/ReactBar';
 import { usePostActions } from '@/features/venueFeed/usePostActions';
 import { WriteField } from '@/features/venueFeed/WriteField';
 import { errorMessage } from '@/i18n/errors';
@@ -25,7 +26,7 @@ export default function VenueFeedRepliesScreen() {
   const replies = useVenueFeedReplies(postId);
   useVenueFeedLive(venueId, postId);
   const now = useNow(30_000);
-  const actions = usePostActions();
+  const actions = usePostActions('replies', venueId);
   const L = VENUE_FEED_LOOK;
   const parent = feed.posts.find((p) => p.id === postId);
   const loading = useLoaderHold(feed.query.isPending || replies.query.isPending);
@@ -58,7 +59,10 @@ export default function VenueFeedRepliesScreen() {
             now={now}
             first
             onProfile={actions.onProfile}
-            onLike={actions.onLike}
+            onReact={actions.onReact}
+            onHold={actions.onHold}
+            onQuote={actions.onQuote}
+            onOpenQuote={actions.onOpenQuote}
             onDelete={actions.onDelete}
             onReport={actions.onReport}
             onMute={actions.onMute}
@@ -96,7 +100,8 @@ export default function VenueFeedRepliesScreen() {
                   now={now}
                   first={i === 0}
                   onProfile={actions.onProfile}
-                  onLike={actions.onLike}
+                  onReact={actions.onReact}
+                  onHold={actions.onHold}
                   onDelete={actions.onDelete}
                   onReport={actions.onReport}
                   onMute={actions.onMute}
@@ -119,6 +124,7 @@ export default function VenueFeedRepliesScreen() {
         </View>
       )}
       {actions.sheet}
+      <ReactBarHost owner="replies" />
     </SettingsPage>
   );
 }

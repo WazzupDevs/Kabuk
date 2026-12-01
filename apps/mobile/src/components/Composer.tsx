@@ -596,8 +596,7 @@ function SendIn({
   confirm,
   onPress,
 }: {
-  // The DM's (tuval Dm): its green shadow, the arrow 18. Otherwise Mekan's card's (tuval Mekan):
-  // the prominent green with its shadow, the arrow 16.
+  // The DM's (tuval Dm): the paper plane 22. Otherwise Mekan's card's (tuval Mekan): the arrow 16.
   dm: boolean;
   side: number;
   shown: boolean;
@@ -640,15 +639,14 @@ function SendIn({
   }));
   const pressScale = usePressScale();
   const { scheme, c } = useKit();
-  const prominent = KIT.button[scheme].green;
   const labOff = useLabOff('golge');
-  const sendShadow = dm
-    ? boxShadowParts(labOff, DM[scheme].sendShadow || undefined, side / 2)
-    : shadowParts(labOff, prominent.shadow || undefined, prominent.inset || undefined, side / 2);
+  // Both sends are the ink round of the app's primary buttons: Mekan's card's was the prominent
+  // green until the owner's report (30 Kasım: "diğer butonlarla alakasız").
+  const sendShadow = boxShadowParts(labOff, DM[scheme].sendShadow || undefined, side / 2);
   const arrow = dm ? DM.composer.arrow : VENUE.chat.field.arrow;
   // Yeni arayüz tuvali (DmKlavye, DmDuzenle `.snd`): the DM's send the ink round, its paper plane
   // (22) and the edit's tick in the ground's colour.
-  const ink = off ? c.onDisabled : dm ? DM[scheme].sendInk : KIT.onPrimary;
+  const ink = off ? c.onDisabled : DM[scheme].sendInk;
   return (
     <Pressable
       testID={testID}
@@ -670,11 +668,7 @@ function SendIn({
                 borderRadius: side / 2,
                 alignItems: 'center',
                 justifyContent: 'center',
-                ...(off
-                  ? { backgroundColor: c.disabled }
-                  : dm
-                    ? { backgroundColor: DM[scheme].send }
-                    : gradientStyle(prominent.fill)),
+                backgroundColor: off ? c.disabled : DM[scheme].send,
                 boxShadow: off ? undefined : sendShadow.boxShadow,
               },
               pressScale(pressed),

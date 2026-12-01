@@ -1,177 +1,27 @@
 import type { SignumKind, SignumState, SignumTeam } from '@shared/signum.ts';
-import { upperTr } from '@shared/trText.ts';
-import { Image } from 'expo-image';
-import type { ReactNode } from 'react';
-import {
-  type ImageSourcePropType,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  useWindowDimensions,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { Text, TextInput, View, type ViewStyle } from 'react-native';
 
-import { CapIcon } from '@/aura/CapIcon';
-import { Glass, Round, T, Tag, useKit } from '@/aura/kit';
-import { shadowParts } from '@/components/NativeShadow';
-import {
-  Buddy,
-  Face,
-  type Faces,
-  nameOf,
-  TeamBar,
-  useKinshiDeck,
-  useTeamTone,
-} from '@/features/games/kinshi/KinshiParts';
+import { Face, type Faces, nameOf } from '@/features/games/kinshi/KinshiParts';
 import { tr } from '@/i18n/tr';
-import { useLabOff } from '@/lib/drawLab';
 import { haptic } from '@/lib/haptics';
 import { closedByKind } from '@/lib/signumGame';
-import { KIT } from '@/theme/auraKit';
-import { KINSHI as K, KINSHI_TYPE as KT } from '@/theme/kinshi';
-import {
-  captainLine,
-  selShadow,
-  SIGNUM as S,
-  SIGNUM_PEEK as PEEK,
-  SIGNUM_TYPE as ST,
-  signumBoard,
-  tileLook,
-} from '@/theme/signum';
-import { gradientStyle } from '@/theme/gradient';
-import { useTheme } from '@/theme/ThemeProvider';
+import { Tap } from '@/motion/Tap';
+import { Enter, Sway } from '@/motion/VampirMotion';
+import { SIGNUM_STAGE as S, SIGNUM_TYPE as T, signumBoard, tileLook } from '@/theme/signum';
 
-import { signumArt } from './signumArt';
-
-const MAX_FONT = 1.3;
-
-// The board's art for a kind (`.tl.r.m`, `.p`, `.n`, `.x`).
-const OPEN_ART: Record<SignumKind, ImageSourcePropType> = {
-  a: signumArt.tile.mor,
-  b: signumArt.tile.pembe,
-  n: signumArt.tile.neutral,
-  x: signumArt.tile.black,
-};
-
-// The top bar (`.top`): the close at the left; in the middle the glass score pill (each team's bar
-// and its tiles left) or, on the role cards, the phase pill; at the right the chat, or the
-// captain's key held to look (`aria-label="Anahtar kartı, basılı tut"`), or nothing.
-export function TopBar({
-  close,
-  middle,
-  right,
-}: {
-  close: { label: string; onPress: () => void; loading?: boolean; testID?: string };
-  middle: { score: { a: number; b: number } } | { phase: string } | null;
-  right: { chat: () => void } | { key: (held: boolean) => void } | null;
-}) {
-  const { c } = useKit();
-  return (
-    <View
-      style={{
-        marginTop: K.barTop,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: SIDE_GAP,
-      }}
-    >
-      <Round
-        icon="close"
-        label={close.label}
-        onPress={close.onPress}
-        loading={close.loading}
-        testID={close.testID}
-      />
-      {middle && 'score' in middle ? (
-        <View
-          accessible
-          accessibilityLabel={tr.signum.scoreLabel(middle.score.a, middle.score.b)}
-          style={{ flexShrink: 1 }}
-        >
-          <Glass
-            radius={K.score.height / 2}
-            style={{
-              height: K.score.height,
-              paddingLeft: K.score.padLeft,
-              paddingRight: K.score.padRight,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: K.score.gap,
-            }}
-          >
-            <TeamBar team="a" />
-            <Text maxFontSizeMultiplier={1} style={[KT.score, { color: c.ink }]}>
-              {middle.score.a}
-            </Text>
-            <View style={{ width: 1, height: K.score.rule, backgroundColor: c.hair }} />
-            <TeamBar team="b" />
-            <Text maxFontSizeMultiplier={1} style={[KT.score, { color: c.ink }]}>
-              {middle.score.b}
-            </Text>
-          </Glass>
-        </View>
-      ) : middle && 'phase' in middle ? (
-        <View style={{ flexShrink: 1 }}>
-          <Glass
-            radius={S.phase.height / 2}
-            style={{
-              height: S.phase.height,
-              paddingHorizontal: S.phase.padX,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text maxFontSizeMultiplier={MAX_FONT} style={[ST.phase, { color: c.ink }]}>
-              {middle.phase}
-            </Text>
-          </Glass>
-        </View>
-      ) : (
-        <View />
-      )}
-      {right && 'chat' in right ? (
-        <Round icon="chat" label={tr.signum.chat} onPress={right.chat} />
-      ) : right && 'key' in right ? (
-        <KeyHold onHold={right.key} />
-      ) : (
-        <View style={{ width: KIT.size.round }} />
-      )}
-    </View>
-  );
-}
-const SIDE_GAP = 4;
-
-// The captain's key button: held, the key shows (the screen lays it over the board).
-function KeyHold({ onHold }: { onHold: (held: boolean) => void }) {
-  return (
-    <Pressable
-      testID="signum-key-hold"
-      accessibilityRole="button"
-      accessibilityLabel={tr.signum.keyHold}
-      onPressIn={() => {
-        onHold(true);
-        haptic('selection');
-      }}
-      onPressOut={() => onHold(false)}
-    >
-      <View pointerEvents="none">
-        <Round icon="grid2x2" label={tr.signum.keyHold} />
-      </View>
-    </Pressable>
-  );
-}
+import { MAX_FONT, Panel, useStage } from './SignumStage';
 
 // The board's geometry on this screen.
 export function useSignumBoard() {
-  return signumBoard(useWindowDimensions().width, KIT.size.side);
+  const { width } = useStage();
+  return signumBoard(width, S.size.side);
 }
 
-// The word board (`.board`): the cloth, 5 × 5 tiles. `keyMap` is the captain's own map (their view)
-// or the over state's open key; nobody else has one (rule 3). `pointers` are the caller's team's
-// marks (tile → who), `mine` the caller's own; `onTile` makes the closed tiles pressable.
+// The word board: 5 × 5 sticker cards. `keyMap` is the captain's own map (their view) or the over
+// state's open key; nobody else has one (rule 3): a captain's closed card shows its kind's pale
+// colour, an opened one its kind's dark, struck through. `pointers` are the caller's team's marks
+// (tile → who), `mine` the caller's own, lifted and swaying; `fresh` the card that just opened
+// turns in; `onTile` makes the closed cards pressable.
 export function Board({
   state,
   keyMap,
@@ -180,7 +30,8 @@ export function Board({
   faces,
   onTile,
   busy,
-  testID,
+  fresh,
+  tileHeight,
 }: {
   state: SignumState;
   keyMap: readonly SignumKind[] | null;
@@ -189,51 +40,35 @@ export function Board({
   faces: Faces;
   onTile?: (tile: number) => void;
   busy?: boolean;
-  testID?: string;
+  fresh?: number | null;
+  tileHeight: number;
 }) {
   const b = useSignumBoard();
-  const shadow = shadowParts(useLabOff('golge'), S.boardShadow, undefined, S.board.radius);
   const rows = [0, 1, 2, 3, 4].map((r) => state.board.slice(r * 5, r * 5 + 5));
   return (
-    <View
-      testID={testID}
-      style={{
-        width: b.width,
-        height: b.height,
-        alignSelf: 'center',
-        borderRadius: S.board.radius,
-        boxShadow: shadow.boxShadow,
-      }}
-    >
-      {shadow.node}
-      <Image
-        source={signumArt.board}
-        style={[StyleSheet.absoluteFill, { borderRadius: S.board.radius }]}
-        contentFit="fill"
-        accessibilityIgnoresInvertColors
-      />
-      <View style={{ padding: S.board.pad, gap: S.board.gap }}>
-        {rows.map((row, r) => (
-          <View key={r} style={{ flexDirection: 'row', gap: S.board.gap, height: S.board.row }}>
-            {row.map((tile, c) => {
-              const i = r * 5 + c;
-              return (
-                <Tile
-                  key={i}
-                  index={i}
-                  word={tile.word}
-                  open={tile.open}
-                  keyMap={keyMap}
-                  pointers={pointers.get(i) ?? []}
-                  mine={mine === i}
-                  faces={faces}
-                  onPress={tile.open === null && onTile && !busy ? () => onTile(i) : undefined}
-                />
-              );
-            })}
-          </View>
-        ))}
-      </View>
+    <View style={{ width: b.width, alignSelf: 'center', gap: S.size.rowGap }}>
+      {rows.map((row, r) => (
+        <View key={r} style={{ flexDirection: 'row', gap: S.size.gap, height: tileHeight }}>
+          {row.map((tile, c) => {
+            const i = r * 5 + c;
+            return (
+              <Tile
+                key={i}
+                index={i}
+                word={tile.word}
+                open={tile.open}
+                keyMap={keyMap}
+                pointers={pointers.get(i) ?? []}
+                mine={mine === i}
+                fresh={fresh === i}
+                height={tileHeight}
+                faces={faces}
+                onPress={tile.open === null && onTile && !busy ? () => onTile(i) : undefined}
+              />
+            );
+          })}
+        </View>
+      ))}
     </View>
   );
 }
@@ -245,198 +80,156 @@ function Tile({
   keyMap,
   pointers,
   mine,
+  fresh,
+  height,
   faces,
   onPress,
 }: {
+  height: number;
   index: number;
   word: string;
   open: SignumKind | null;
   keyMap: readonly SignumKind[] | null;
   pointers: readonly string[];
   mine: boolean;
+  fresh: boolean;
   faces: Faces;
   onPress?: () => void;
 }) {
-  const { colors } = useTheme();
   const look = tileLook(open, keyMap, index);
-  // As written, never in capitals: the word list is measured as written (SIGNUM.tileTextPx).
-  const shown = word;
-  const black = look.kind === 'captain' && look.key === 'x';
+  const paint =
+    look.kind === 'open'
+      ? keyMap
+        ? S.tile.gone[look.key]
+        : S.tile.open[look.key]
+      : look.kind === 'captain'
+        ? S.tile.shut[look.key]
+        : mine
+          ? S.tile.pointed
+          : S.tile.closed;
+  const struck = look.kind === 'open' && !!keyMap;
+  const sunk = look.kind === 'open';
   const kindName = look.kind === 'closed' ? null : tr.signum.tileKinds[look.key];
+  const label = kindName
+    ? tr.signum.tileLabel(word, kindName)
+    : mine
+      ? tr.signum.tilePointed(word)
+      : word;
   const box: ViewStyle = {
-    flex: 1,
-    borderRadius: S.tile.radius,
+    height,
+    borderRadius: S.size.tileRadius,
+    backgroundColor: paint.fill,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    boxShadow: `0 ${sunk ? 1 : mine ? 7 : S.size.drop}px 0 ${S.ink}`,
+    transform: sunk ? [{ translateY: 3 }] : undefined,
     alignItems: 'center',
-    justifyContent: look.kind === 'open' ? 'flex-end' : 'center',
-    paddingBottom: look.kind === 'open' ? S.tile.labelBottom : 0,
-    boxShadow: mine ? selShadow(colors.buzz) : S.tileShadow,
-    zIndex: mine || pointers.length > 0 ? 2 : 0,
-    backgroundColor: black ? S.captain.x.ground : undefined,
+    justifyContent: 'center',
+    paddingHorizontal: 2,
   };
   const body = (
     <>
-      {black ? null : (
-        <Image
-          source={look.kind === 'open' ? OPEN_ART[look.key] : signumArt.tile.closed}
-          style={[StyleSheet.absoluteFill, { borderRadius: S.tile.radius }]}
-          contentFit="fill"
-          accessibilityIgnoresInvertColors
-        />
-      )}
-      {look.kind === 'captain' ? (
-        <View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              borderRadius: S.tile.radius,
-              backgroundColor: look.key === 'x' ? undefined : S.captain[look.key].fill,
-              boxShadow: captainLine(look.key),
-            },
-          ]}
-        />
-      ) : null}
-      {look.kind === 'open' ? (
-        <View
-          style={{
-            backgroundColor: S.label.ground,
-            paddingVertical: S.label.padY,
-            paddingHorizontal: S.label.padX,
-            borderRadius: S.label.radius,
-          }}
-        >
-          <Text maxFontSizeMultiplier={1} style={[ST.label, { color: S.label.ink }]}>
-            {shown}
-          </Text>
-        </View>
-      ) : (
-        <Text
-          maxFontSizeMultiplier={1}
-          style={[ST.tile, { color: black ? S.captain.x.ink : S.tileInk }]}
-        >
-          {shown}
-        </Text>
-      )}
+      {/* As written, never in capitals: the word list is measured as written (SIGNUM.tileTextPx). */}
+      <Text
+        maxFontSizeMultiplier={1}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[
+          T.tile,
+          {
+            color: paint.ink,
+            opacity: struck ? 0.7 : look.kind === 'open' && look.key === 'n' ? 0.75 : 1,
+            textDecorationLine: struck ? 'line-through' : 'none',
+          },
+        ]}
+      >
+        {word}
+      </Text>
       {pointers.length > 0 ? <Pointers faces={faces} sids={pointers} /> : null}
     </>
   );
-  const label = kindName
-    ? tr.signum.tileLabel(shown, kindName)
-    : mine
-      ? tr.signum.tilePointed(shown)
-      : shown;
-  return onPress ? (
-    <Pressable
+  const card = onPress ? (
+    <Tap
       testID={`signum-tile-${index}`}
-      accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: mine }}
       onPress={onPress}
       style={box}
     >
       {body}
-    </Pressable>
+    </Tap>
   ) : (
     <View testID={`signum-tile-${index}`} accessible accessibilityLabel={label} style={box}>
       {body}
     </View>
   );
+  const z = { flex: 1, zIndex: mine || pointers.length > 0 ? 2 : 0 };
+  if (fresh) {
+    return (
+      <Enter from={{ y: -10, scale: 1.15, rotate: -8 }} style={z}>
+        {card}
+      </Enter>
+    );
+  }
+  return mine ? (
+    <Sway ms={1600} y={[-4, -7]} rotate={[-1.5, 1.5]} style={z}>
+      {card}
+    </Sway>
+  ) : (
+    <View style={z}>{card}</View>
+  );
 }
 
-// Who points at a tile (`.tl .pt`): their faces of 18 at its top right, ringed in the ink.
+// Who of the team points at a card: their faces at its top right; more as "+N".
 function Pointers({ faces, sids }: { faces: Faces; sids: readonly string[] }) {
-  const P = S.pointers;
+  const max = S.size.maxPointers;
+  const shown = sids.slice(0, max);
+  const more = sids.length - shown.length;
   return (
-    <View
-      pointerEvents="none"
-      style={{ position: 'absolute', right: P.right, top: P.top, flexDirection: 'row' }}
+    <Sway
+      ms={1800}
+      y={[0, -3]}
+      rotate={[-6, 6]}
+      style={{ position: 'absolute', right: -5, top: -10, flexDirection: 'row' }}
     >
-      {sids.map((s, i) => (
+      {shown.map((s, i) => (
         <View
           key={s}
           style={{
-            marginLeft: i === 0 ? 0 : -P.overlap,
-            borderRadius: P.face,
-            borderWidth: P.ring,
-            borderColor: P.ringColor,
-            margin: -P.ring,
+            marginLeft: i === 0 ? 0 : -S.size.faceOverlap,
+            width: S.size.face,
+            height: S.size.face,
+            borderRadius: S.size.face / 2,
+            overflow: 'hidden',
           }}
         >
-          <Face faces={faces} sid={s} size={P.face} />
+          <Face faces={faces} sid={s} size={S.size.face} />
         </View>
       ))}
-    </View>
+      {more > 0 ? (
+        <View
+          style={{
+            marginLeft: -4,
+            height: S.size.face,
+            paddingHorizontal: 5,
+            borderRadius: S.size.face / 2,
+            backgroundColor: S.gold,
+            borderWidth: 2,
+            borderColor: S.ink,
+            justifyContent: 'center',
+          }}
+        >
+          <Text maxFontSizeMultiplier={1} style={[T.tag, { color: S.ink }]}>
+            {`+${more}`}
+          </Text>
+        </View>
+      ) : null}
+    </Sway>
   );
 }
 
-// The board with the two buddies peeking over its top edge (`.peek` 78 above it), or without them
-// (the captain's İpucu ver).
-export function PeekBoard({
-  peek,
-  children,
-}: {
-  peek: readonly [
-    '1a80a9' | '9c96bd' | 'd2fbb5' | 'f280a5',
-    '1a80a9' | '9c96bd' | 'd2fbb5' | 'f280a5',
-  ];
-  children: ReactNode;
-}) {
-  const b = useSignumBoard();
-  const inset = PEEK.fromScreen - KIT.size.side;
-  return (
-    <View style={{ width: b.width, alignSelf: 'center', paddingTop: PEEK.above }}>
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-        <Buddy
-          buddy={peek[0]}
-          height={PEEK.height}
-          style={{ left: inset, transform: [{ rotate: PEEK.leftTurn }] }}
-        />
-        <Buddy
-          buddy={peek[1]}
-          height={PEEK.height}
-          style={{ right: inset, top: PEEK.rightDrop, transform: [{ rotate: PEEK.rightTurn }] }}
-        />
-      </View>
-      {children}
-    </View>
-  );
-}
-
-// An uppercase eyebrow (`.eb`).
-export function Eyebrow({ children }: { children: string }) {
-  const { c } = useKit();
-  return (
-    <Text maxFontSizeMultiplier={MAX_FONT} style={[ST.eyebrow, { color: c.muted }]}>
-      {upperTr(children)}
-    </Text>
-  );
-}
-
-// A team's number label (`.cn.tag.m`, `.cn.tag.p`): 30 round in the team's tag colours.
-function ClueNumber({ team, n }: { team: SignumTeam; n: number }) {
-  const tone = useTeamTone(team);
-  return (
-    <View
-      style={{
-        minWidth: S.clue.number,
-        height: S.clue.number,
-        borderRadius: S.clue.number / 2,
-        paddingHorizontal: CLUE_NUMBER_PAD,
-        backgroundColor: tone.tagBg,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text maxFontSizeMultiplier={1} style={[ST.clueNumber, { color: tone.tagInk }]}>
-        {n}
-      </Text>
-    </View>
-  );
-}
-const CLUE_NUMBER_PAD = 8;
-
-// The clue panel (`.clue`): the captain's face, "Ad · ipucu", the word and its number, "Kalan
-// tahmin" at the right.
+// The clue at the top of the board: the captain's face, "Ece · ipucu", the word and its number in
+// the team's colour; the guesses left as pips (the number and one more).
 export function CluePanel({
   faces,
   captain,
@@ -450,68 +243,135 @@ export function CluePanel({
   clue: { word: string; n: number };
   guessesLeft: number | null;
 }) {
-  const { c } = useKit();
+  const { k } = useStage();
+  const pips = clue.n + 1;
+  const left = guessesLeft ?? 0;
   return (
-    <Glass
-      radius={S.clue.radius}
+    <Enter
+      delay={200}
+      from={{ y: -10, scale: 0.8, rotate: -4 }}
       style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: S.clue.gap,
-        paddingVertical: S.clue.padY,
-        paddingHorizontal: S.clue.padX,
+        position: 'absolute',
+        left: S.size.side,
+        right: S.size.side,
+        top: S.size.panelTop * k,
       }}
     >
-      {captain ? <Face faces={faces} sid={captain} size={S.clue.face} /> : null}
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Eyebrow>{tr.signum.clueBy(captain ? nameOf(faces, captain) : tr.kinshi.left)}</Eyebrow>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: CLUE_WORD_GAP }}>
-          <View style={{ flexShrink: 1 }}>
-            <Text maxFontSizeMultiplier={MAX_FONT} style={[ST.clue, { color: c.ink }]}>
-              {upperTr(clue.word)}
-            </Text>
+      <Panel
+        style={{
+          height: S.size.clue,
+          paddingHorizontal: 12,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+        }}
+      >
+        {captain ? (
+          <View
+            style={{
+              width: S.size.clueFace,
+              height: S.size.clueFace,
+              borderRadius: S.size.clueFace / 2,
+              overflow: 'hidden',
+            }}
+          >
+            <Face faces={faces} sid={captain} size={S.size.clueFace} />
           </View>
-          <ClueNumber team={team} n={clue.n} />
+        ) : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT}
+            numberOfLines={1}
+            style={[T.eyebrow, { color: S.note }]}
+          >
+            {tr.signum.clueBy(captain ? nameOf(faces, captain) : tr.kinshi.left)}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text
+              maxFontSizeMultiplier={1}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[T.clue, { color: S.cream, flexShrink: 1 }]}
+            >
+              {clue.word}
+            </Text>
+            <View
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 15,
+                backgroundColor: team === 'a' ? S.mor : S.pembe,
+                borderWidth: S.size.outline,
+                borderColor: S.ink,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text
+                maxFontSizeMultiplier={1}
+                style={[T.clueNumber, { color: team === 'a' ? S.white : S.ink }]}
+              >
+                {clue.n}
+              </Text>
+            </View>
+          </View>
         </View>
-      </View>
-      {guessesLeft !== null ? (
-        <View style={{ alignItems: 'flex-end' }}>
-          <Eyebrow>{tr.signum.guessesLeft}</Eyebrow>
-          <T v="h3">{String(guessesLeft)}</T>
+        <View
+          accessible
+          accessibilityLabel={`${tr.signum.guessesLeft}: ${left}`}
+          style={{ alignItems: 'flex-end', gap: 5 }}
+        >
+          <Text maxFontSizeMultiplier={MAX_FONT} style={[T.eyebrow, { color: S.note }]}>
+            {tr.signum.guessesLeft}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 4 }}>
+            {Array.from({ length: pips }, (_, i) => (
+              <View
+                key={i}
+                style={{
+                  width: 14,
+                  height: 14,
+                  borderRadius: 7,
+                  borderWidth: 2,
+                  borderColor: S.ink,
+                  backgroundColor: i < left ? (team === 'a' ? S.gold : S.pembeSoft) : S.pipOff,
+                }}
+              />
+            ))}
+          </View>
         </View>
-      ) : null}
-    </Glass>
+      </Panel>
+    </Enter>
   );
 }
-const CLUE_WORD_GAP = 8;
 
-// İpucu ver's panel (`.gp`): the field, the four numbers, the colour legend from the captain's key.
+// The captain's clue: the word, the number 1–4 and the legend of the cards still closed.
 export function ClueInput({
   word,
   onWord,
   n,
   onN,
-  state,
-  keyMap,
   disabled,
 }: {
   word: string;
   onWord: (w: string) => void;
   n: number | null;
   onN: (n: number) => void;
-  state: SignumState;
-  keyMap: readonly SignumKind[];
   disabled: boolean;
 }) {
-  const { colors } = useTheme();
-  const { c } = useKit();
-  const counts = closedByKind(state, keyMap);
-  const kinds: SignumKind[] = ['a', 'b', 'n', 'x'];
   return (
-    <Glass radius={S.input.radius} style={{ padding: S.input.pad, gap: S.input.gap }}>
+    <View style={{ gap: 10 }}>
+      <Text
+        maxFontSizeMultiplier={MAX_FONT}
+        style={[T.small, { color: S.note, textAlign: 'center' }]}
+      >
+        {tr.signum.clueHint}
+      </Text>
       <TextInput
         testID="signum-clue-word"
         accessibilityLabel={tr.signum.clueField}
+        placeholder={tr.signum.clueField}
+        placeholderTextColor={S.btnOffInk}
         value={word}
         onChangeText={onWord}
         editable={!disabled}
@@ -522,345 +382,135 @@ export function ClueInput({
         maxLength={CLUE_MAX}
         returnKeyType="done"
         maxFontSizeMultiplier={MAX_FONT}
-        selectionColor={colors.accent}
-        cursorColor={colors.accent}
+        selectionColor={S.mor}
+        cursorColor={S.ink}
         style={[
-          ST.field,
+          T.field,
           {
-            minHeight: S.field.height,
-            borderRadius: S.field.radius,
-            borderWidth: S.field.line,
-            borderColor: colors.accent,
-            backgroundColor: colors.surface2,
-            paddingHorizontal: S.field.padX,
+            height: 48,
+            borderRadius: 24,
+            borderWidth: S.size.outline,
+            borderColor: S.ink,
+            backgroundColor: S.cream,
+            paddingHorizontal: 16,
             paddingVertical: 0,
-            color: c.ink,
+            color: S.ink,
           },
         ]}
       />
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={tr.signum.countLabel}
-        style={{ flexDirection: 'row', gap: S.seg.gap }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
       >
+        <Text maxFontSizeMultiplier={MAX_FONT} style={[T.eyebrow, { color: S.note }]}>
+          {tr.signum.countLabel}
+        </Text>
         {[1, 2, 3, 4].map((v) => {
           const on = n === v;
           return (
-            <Pressable
-              key={v}
-              testID={`signum-clue-n-${v}`}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on, disabled }}
-              disabled={disabled}
-              onPress={() => {
-                haptic('selection');
-                onN(v);
-              }}
-              style={{
-                flex: 1,
-                height: S.seg.height,
-                borderRadius: S.seg.radius,
-                borderWidth: S.seg.line,
-                borderColor: on ? colors.primary : c.raisedEdge,
-                backgroundColor: on ? colors.primary : c.raised,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text
-                maxFontSizeMultiplier={1}
-                style={[ST.seg, { color: on ? colors.onPrimary : c.ink }]}
+            <View key={v} style={{ flex: 1 }}>
+              <Tap
+                testID={`signum-clue-n-${v}`}
+                accessibilityRole="radio"
+                accessibilityLabel={String(v)}
+                accessibilityState={{ checked: on, disabled }}
+                disabled={disabled}
+                onPress={() => {
+                  haptic('selection');
+                  onN(v);
+                }}
+                style={{
+                  height: 40,
+                  borderRadius: 20,
+                  borderWidth: S.size.outline,
+                  borderColor: S.ink,
+                  backgroundColor: on ? S.mor : S.btnOff,
+                  boxShadow: `0 ${on ? 4 : 2}px 0 ${S.ink}`,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
               >
-                {v}
-              </Text>
-            </Pressable>
+                <Text maxFontSizeMultiplier={1} style={[T.btn, { color: on ? S.white : S.note }]}>
+                  {v}
+                </Text>
+              </Tap>
+            </View>
           );
         })}
       </View>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: S.legend.gap,
-        }}
-      >
-        {kinds.map((k) => (
-          <View
-            key={k}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: S.legend.itemGap }}
-          >
-            <View
-              style={{
-                width: S.legend.square,
-                height: S.legend.square,
-                borderRadius: S.legend.radius,
-                backgroundColor: S.key[k],
-                ...(k === 'x'
-                  ? { borderWidth: S.legend.blackRing, borderColor: S.legend.blackRingColor }
-                  : null),
-              }}
-            />
-            <Text maxFontSizeMultiplier={MAX_FONT} style={[ST.legend, { color: c.muted }]}>
-              {tr.signum.legend(tr.signum.kinds[k], counts[k])}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </Glass>
+    </View>
   );
 }
 const CLUE_MAX = 24;
 
-// The 5 × 5 key map (`.mini`): each tile's kind; an opened tile's cell striped.
-export function KeyMini({
-  keyMap,
-  opened,
-  sm,
-  scale = 1,
-}: {
-  keyMap: readonly SignumKind[];
-  opened: readonly boolean[];
-  sm?: boolean;
-  scale?: number;
-}) {
-  const M = sm ? S.miniSm : S.mini;
-  const cell = M.cell * scale;
-  const gap = M.gap * scale;
+// The legend under the captain's board: each kind's closed cards.
+export function Legend({ state, keyMap }: { state: SignumState; keyMap: readonly SignumKind[] }) {
+  const counts = closedByKind(state, keyMap);
+  const kinds: SignumKind[] = ['a', 'b', 'n', 'x'];
   return (
-    <View
-      accessible
-      accessibilityLabel={tr.signum.keyCard}
-      style={{ width: 5 * cell + 4 * gap, flexDirection: 'row', flexWrap: 'wrap', gap }}
-    >
-      {keyMap.map((k, i) => (
-        <View
-          key={i}
-          style={{
-            width: cell,
-            height: cell,
-            borderRadius: M.radius * scale,
-            backgroundColor: S.key[k],
-            boxShadow: S.miniLine,
-            overflow: 'hidden',
-          }}
-        >
-          {opened[i] ? (
-            <View style={[StyleSheet.absoluteFill, gradientStyle(S.miniOpened)]} />
-          ) : null}
+    <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 12 }}>
+      {kinds.map((kd) => (
+        <View key={kd} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <View
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: 4,
+              borderWidth: 2,
+              borderColor: S.ink,
+              backgroundColor: S.tile.shut[kd].fill,
+            }}
+          />
+          <Text maxFontSizeMultiplier={MAX_FONT} style={[T.eyebrow, { color: S.note }]}>
+            {tr.signum.legend(tr.signum.kinds[kd], counts[kd])}
+          </Text>
         </View>
       ))}
     </View>
   );
 }
 
-// The role card's back with "Basılı tut" over it (`.card.arka .hold`), or without it (a watcher's).
-export function RoleBack({ hold }: { hold: boolean }) {
-  const d = useKinshiDeck();
-  const C = S.card;
-  const z = d.scale;
-  return (
-    <View style={StyleSheet.absoluteFill}>
-      <Image
-        source={signumArt.back}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        accessibilityIgnoresInvertColors
-      />
-      {hold ? (
-        <View
-          style={{
-            position: 'absolute',
-            top: C.holdTop * z,
-            alignSelf: 'center',
-            height: C.holdHeight,
-            paddingHorizontal: C.holdPadX,
-            borderRadius: C.holdHeight / 2,
-            backgroundColor: C.holdGround,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: C.holdGap,
-          }}
-        >
-          <HoldEye />
-          <Text maxFontSizeMultiplier={MAX_FONT} style={[ST.hold, { color: C.holdInk }]}>
-            {tr.signum.hold}
-          </Text>
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-function HoldEye() {
-  return <CapIcon name="eye" color={S.card.holdInk} size={KIT.size.iconSm} />;
-}
-
-// The role card's front (`.card.kaptan`, `.card.tahminci`): the kick, the word, and the captain's
-// key map or the guesser's team and captain with the note.
-export function RoleFront({
-  role,
-  team,
-  captainName,
+// The 5 × 5 key map (the captain's role card, the end): each card's kind; `opened` dims the rest.
+export function KeyMini({
   keyMap,
+  width,
+  cell,
 }: {
-  role: 'captain' | 'guesser';
-  team: SignumTeam;
-  captainName: string;
-  keyMap: readonly SignumKind[] | null;
+  keyMap: readonly SignumKind[];
+  width: number;
+  cell: number;
 }) {
-  const d = useKinshiDeck();
-  const C = S.card;
-  const z = d.scale;
-  const wordStyle = {
-    color: C.wordInk,
-    textAlign: 'center',
-    textShadowColor: C.wordShadow.color,
-    textShadowOffset: { width: 0, height: C.wordShadow.y },
-    textShadowRadius: 0,
-  } as const;
-  return (
-    <View style={StyleSheet.absoluteFill}>
-      <Image
-        source={role === 'captain' ? signumArt.captain : signumArt.guesser}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        accessibilityIgnoresInvertColors
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: C.kickTop * z,
-          height: C.kickHeight * z,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Text maxFontSizeMultiplier={1} style={[ST.kick, { color: C.ink }]}>
-          {upperTr(role === 'captain' ? tr.signum.team[team] : tr.signum.guesserKick)}
-        </Text>
-      </View>
-      <View
-        style={{
-          position: 'absolute',
-          left: C.wordSide * z,
-          right: C.wordSide * z,
-          top: C.wordTop * z,
-          height: C.wordHeight * z,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Text
-          accessibilityRole="header"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={1}
-          style={[role === 'captain' ? ST.roleWord : ST.roleWordGuesser, wordStyle]}
-        >
-          {upperTr(role === 'captain' ? tr.signum.captainWord : tr.signum.guesserWord)}
-        </Text>
-      </View>
-      {role === 'captain' && keyMap ? (
-        <View style={{ position: 'absolute', left: S.mini.left * z, top: S.mini.top * z }}>
-          <KeyMini keyMap={keyMap} opened={[]} scale={z} />
-        </View>
-      ) : null}
-      {role === 'guesser' ? (
-        <>
-          <View
-            style={{
-              position: 'absolute',
-              top: C.tagTop * z,
-              alignSelf: 'center',
-              height: C.tagHeight,
-              paddingHorizontal: C.tagPadX,
-              borderRadius: C.tagHeight / 2,
-              backgroundColor: C.tagGround,
-              justifyContent: 'center',
-              maxWidth: d.card.width - 2 * C.tagPadX,
-            }}
-          >
-            <Text maxFontSizeMultiplier={MAX_FONT} style={[ST.roleTag, { color: C.wordInk }]}>
-              {tr.signum.guesserTag(tr.signum.team[team], captainName)}
-            </Text>
-          </View>
-          <View
-            style={{
-              position: 'absolute',
-              left: C.noteSide * z,
-              right: C.noteSide * z,
-              top: C.noteTop * z,
-            }}
-          >
-            <Text
-              maxFontSizeMultiplier={MAX_FONT}
-              style={[ST.roleNote, { color: C.ink, textAlign: 'center' }]}
-            >
-              {tr.signum.guesserNote}
-            </Text>
-          </View>
-        </>
-      ) : null}
-    </View>
-  );
-}
-
-// "Hazır: n/m" (`.chip.hz`): 48 high beside Hazırım.
-export function ReadyChip({ n, of }: { n: number; of: number }) {
-  const { c } = useKit();
   return (
     <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={tr.signum.keyCard}
       style={{
-        height: S.readyChip.height,
-        paddingHorizontal: S.readyChip.padX,
-        borderRadius: S.readyChip.height / 2,
-        backgroundColor: c.raisedChip,
-        borderWidth: KIT.size.edge,
-        borderColor: c.raisedEdge,
-        alignItems: 'center',
-        justifyContent: 'center',
+        width,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 3,
+        padding: 6,
+        borderRadius: 12,
+        backgroundColor: S.keyGround,
+        borderWidth: S.size.outline,
+        borderColor: S.ink,
       }}
     >
-      <T v="chip" ink>
-        {tr.signum.readyCount(n, of)}
-      </T>
+      {keyMap.map((kd, i) => (
+        <View
+          key={i}
+          style={{
+            width: (width - 12 - 2 * S.size.outline - 12) / 5,
+            height: cell,
+            borderRadius: 4,
+            borderWidth: 1.5,
+            borderColor: S.ink,
+            backgroundColor: kd === 'x' ? S.ink : S.tile.open[kd].fill,
+          }}
+        />
+      ))}
     </View>
-  );
-}
-
-// The captain mark beside a name on Takımlar (`.cap`), and the page's other two states.
-export function SeatMark({ label, strong }: { label: string; strong?: boolean }) {
-  const { colors } = useTheme();
-  const { c } = useKit();
-  return (
-    <View
-      style={{
-        marginLeft: S.cap.gap,
-        paddingVertical: S.cap.padY,
-        paddingHorizontal: S.cap.padX,
-        borderRadius: S.cap.radius,
-        backgroundColor: strong ? colors.signal : c.raisedChip,
-      }}
-    >
-      <Text
-        maxFontSizeMultiplier={MAX_FONT}
-        style={[ST.cap, { color: strong ? colors.onSignal : c.ink }]}
-      >
-        {label}
-      </Text>
-    </View>
-  );
-}
-
-// The black card's tag (`.tag.x`).
-export function BlackTag({ label }: { label: string }) {
-  return (
-    <Tag
-      label={label}
-      colors={{ bg: S.blackTag.ground, fg: S.blackTag.ink, edge: S.blackTag.line }}
-    />
   );
 }

@@ -1,5 +1,12 @@
 # İlerleme
 
+## Devir notu (28 Kasım 2026): oyun yeniden tasarımları, sıra Krot'ta
+
+- Dal `ekran-revizeleri-26-kasim`, PR yok (topluca açılacak). Vampir Köylü çizgi köy (K-91, e1e2b6f6c) ve Signum fırtınalı liman + iki oyunun hareketli logosu (K-92, b91c26336) commit'li; Signum telefonda henüz "olmuş" almadı.
+- Yordam her oyunda aynı: yapıtta (Design tuvali) ekranlar → onay → ChatGPT katman istemleri (ortak stil paragrafı, şeffaf zemin) → görseller sharp ile temizlenip `assets/<oyun>/cizgi/` → `tuval-aktarim` → görsel kapı fikstürü (`oyun/<oyun>/<hâl>`) ve emülatör. Ortak parçalar: `motion/VampirMotion.tsx`, `motion/GameLogo.tsx`, `motion/StormMotion.tsx`. Her oyunun kendi teması olabilir (mor zorunlu değil).
+- Sıradaki oyun Krot (Sahtekar); proje sahibi seçti, henüz başlanmadı.
+- PR'dan önce: Süsle (`profile/capsule.tsx`) motionGuard hatası; vampir ve signum kapsam satırları görüntüyle doğrulanacak. Kökteki `store-screenshots*.zip` gizli içerik kapısını durduruyor (bu işin değil). `aksesuar-karti.html` ve `assets/riso/venue-peek.webp` commit'lenmez.
+
 ## Devir notu (27 Kasım 2026, akşam): Semte Git üretimde, sıradaki App Store
 
 - Geçit havuzu, Skall Semti ve Skall Üniversitesi main'de (#761 sunucu, #762 uygulama) ve üretimde (migration, fonksiyonlar, 131 soruluk havuz, OTA). Açık: haritada Skall Üniversitesi'nin iğnesi skall işareti değil (GL katmanına ayrı resim), ekranlar cihazda denetlenmedi.

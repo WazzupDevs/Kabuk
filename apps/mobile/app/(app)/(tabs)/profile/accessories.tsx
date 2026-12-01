@@ -296,12 +296,18 @@ function Catalog({ saved }: { saved: string }) {
       <View style={{ flex: 1 }}>
         {none ? (
           <EmptyState
-            riso="search"
+            kind="empty"
+            riso="catalogSearch"
             title={tr.capsule.catalogNoResult}
             body={tr.capsule.catalogNoResultBody(query.trim())}
           />
         ) : total === 0 ? (
-          <EmptyState kind="empty" body={tr.capsule.catalogEmpty} />
+          <EmptyState
+            kind="empty"
+            riso="catalog"
+            title={tr.capsule.catalogEmptyTitle}
+            body={tr.capsule.catalogEmpty}
+          />
         ) : hint ? null : (
           <GridWindow
             ref={grid}

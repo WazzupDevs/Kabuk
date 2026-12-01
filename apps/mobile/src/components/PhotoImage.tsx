@@ -9,10 +9,13 @@ import { photoCacheKey } from '@/lib/usePhoto';
 export function PhotoImage({
   url,
   onError,
+  onLoad,
   style,
 }: {
   url: string;
   onError: () => void;
+  // Drawn (a face's placeholder stops its light).
+  onLoad?: () => void;
   style: StyleProp<ImageStyle>;
 }) {
   return (
@@ -22,6 +25,7 @@ export function PhotoImage({
       transition={0}
       contentFit="cover"
       onError={onError}
+      onLoad={onLoad}
       accessibilityIgnoresInvertColors
       style={style}
     />

@@ -4,38 +4,22 @@ import {
   otherTeam,
   SIGNUM as RULES,
   type SignumAnswer,
-  type SignumKind,
   type SignumState,
   type SignumTeam,
   type SignumView,
 } from '@shared/signum.ts';
 import { router } from 'expo-router';
-import { Image } from 'expo-image';
+import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import Svg, { Path } from 'react-native-svg';
 
-import { AuraBackground } from '@/aura/AuraBackground';
-import { Btn, Glass, T, Tag, useKit } from '@/aura/kit';
 import { Loader } from '@/components/Loader';
-import { confirmGameExit } from '@/features/games/gameExit';
 import { Sheet } from '@/components/Sheet';
-import { StageFit } from '@/features/games/GameStage';
-import {
-  Buddy,
-  Face,
-  type Faces,
-  nameOf,
-  TeamBar,
-  teamKey,
-  TeamTag,
-  TimeStrip,
-  useKinshiDeck,
-  useTeamTone,
-} from '@/features/games/kinshi/KinshiParts';
-import { Deck as RisoDeck, Pop, useRisoDeck } from '@/features/games/riso/RisoParts';
-import { useSecondsLeft } from '@/features/games/useSecondsLeft';
+import { confirmGameExit } from '@/features/games/gameExit';
+import { Face, type Faces, nameOf } from '@/features/games/kinshi/KinshiParts';
+import { useAdvanceClock } from '@/features/games/useAdvanceClock';
 import { useBroadcast } from '@/features/rooms/useBroadcast';
 import { roomKeys, type TablePerson } from '@/features/rooms/queries';
 import { errorMessage } from '@/i18n/errors';
@@ -47,6 +31,7 @@ import {
   captainOf,
   endedByClock,
   guessersOf,
+  keepsSignumView,
   lastSignum,
   newlyOpened,
   nextSeq,
@@ -56,49 +41,41 @@ import {
   readSignumState,
   seatOf,
   signumMode,
+  signumViewKey,
   teamTotal,
   tilesLeftOf,
-  keepsSignumView,
-  signumViewKey,
-  timerStage,
   uuidV4,
   viewForSeat,
 } from '@/lib/signumGame';
-import { KIT } from '@/theme/auraKit';
-import { KINSHI as K, kinshiScene } from '@/theme/kinshi';
-import { SIGNUM as S, SIGNUM_PEEK_PAIRS as PEEK_PAIRS } from '@/theme/signum';
-import { gradientStyle } from '@/theme/gradient';
-import { LOBBY } from '@/theme/lobby';
+import { GameLogo } from '@/motion/GameLogo';
+import { Tap } from '@/motion/Tap';
+import { Burst, Enter, FlipCard, Run, Sway } from '@/motion/VampirMotion';
+import { SIGNUM_STAGE as S, SIGNUM_TYPE as T } from '@/theme/signum';
 import { DarkGameScope } from '@/theme/ThemeProvider';
-import { SPACING } from '@/theme/tokens';
-import { useAdvanceClock } from '@/features/games/useAdvanceClock';
 
+import { SIGNUM_LOGO, signumArt } from './signumArt';
+import { Board, ClueInput, CluePanel, KeyMini, Legend, useSignumBoard } from './SignumParts';
 import {
-  GameLobby,
-  LobbyActions,
-  LobbyCard,
-  type LobbyPerson,
-  LobbyPeople,
-  LobbyRules,
-  LobbyTeam,
-  LobbyTeams,
-  LobbyWatchers,
-} from '../GameLobby';
-import { signumArt } from './signumArt';
-import {
-  BlackTag,
-  Board,
-  CluePanel,
-  ClueInput,
-  Eyebrow,
-  KeyMini,
-  PeekBoard,
-  ReadyChip,
-  RoleBack,
-  RoleFront,
-  SeatMark,
-  TopBar,
-} from './SignumParts';
+  Backdrop,
+  CHAT_ICON,
+  CHECK_ICON,
+  CLOSE_ICON,
+  Dial,
+  EYE_ICON,
+  Foot,
+  HAND_ICON,
+  Hud,
+  KEY_ICON,
+  MAX_FONT,
+  Panel,
+  PillSticker,
+  RoundSticker,
+  ScoreChips,
+  Status,
+  StickerBtn,
+  type Turn,
+  useStage,
+} from './SignumStage';
 
 export { signumMode };
 
@@ -109,10 +86,9 @@ type Room = {
   owner_session_id: string;
 };
 
-// Signum at the table (Aura v87, "Signum (kelime ızgarası ve kaptan)"; docs/SPEC_V4.md §4.F "Adım
-// 4.6.7"): Takımlar with the captains, the role cards, the clues and guesses on the word board,
-// and the end. It opens in the dark, as Kinshi; a watcher or someone out of it may go back to the
-// table (`onHide`).
+// Signum at the table (docs/SPEC_V4.md §4.F "Adım 4.6.7"; the stormy harbour, the owner's design,
+// 28 Kasım): the teams with the captains, the role cards, the clues and guesses on the word board,
+// and the end. A watcher or someone out of it may go back to the table (`onHide`).
 export function SignumGame({
   room,
   me,
@@ -128,6 +104,7 @@ export function SignumGame({
 }) {
   return (
     <DarkGameScope>
+      <StatusBar style="light" />
       <SignumScreens room={room} me={me} people={people} profiles={profiles} onHide={onHide} />
     </DarkGameScope>
   );
@@ -213,38 +190,35 @@ function SignumScreens({
       run: () => (owner ? endGame.mutateAsync() : playing ? leaveGame.mutateAsync() : onHide()),
     });
   return (
-    <View style={{ flex: 1 }}>
-      <Play
-        roomId={room.id}
-        state={state}
-        faces={faces}
-        owner={owner}
-        onExit={exitGame}
-        onChat={chat}
-      />
-    </View>
+    <Play
+      roomId={room.id}
+      state={state}
+      faces={faces}
+      owner={owner}
+      onExit={exitGame}
+      onChat={chat}
+    />
   );
 }
 
-// The page of every game screen (Kinshi's): the canvas's 20 sides, the top bar under the status
-// bar, the foot 34 over the navigation bar; it rises with the keyboard (İpucu ver).
-function Page({ children, testID }: { children: ReactNode; testID: string }) {
-  const insets = useSafeAreaInsets();
+// The page under every screen: the night's ground, the scene, then the screen's parts.
+function Page({
+  testID,
+  turn,
+  storm,
+  bare,
+  children,
+}: {
+  testID: string;
+  turn: Turn;
+  storm?: boolean;
+  bare?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <View testID={testID} style={{ flex: 1 }}>
-      <AuraBackground />
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <View
-          style={{
-            flex: 1,
-            paddingTop: insets.top,
-            paddingBottom: insets.bottom + K.footBottom,
-            paddingHorizontal: KIT.size.side,
-          }}
-        >
-          {children}
-        </View>
-      </KeyboardAvoidingView>
+    <View testID={testID} style={{ flex: 1, backgroundColor: S.ground }}>
+      <Backdrop turn={turn} storm={storm} bare={bare} />
+      {children}
     </View>
   );
 }
@@ -299,6 +273,8 @@ function useAnswer(roomId: string, me: string) {
   };
 }
 
+type Close = { label: string; onPress: () => void; testID: string };
+
 function Play({
   roomId,
   state,
@@ -340,7 +316,7 @@ function Play({
     board.current = state.board;
   }, [state.step, state.phase, state.endsAt, state.board]);
 
-  const close = {
+  const close: Close = {
     label: owner ? tr.signum.endGame : tr.signum.exit,
     onPress: onExit,
     testID: 'signum-exit',
@@ -352,16 +328,19 @@ function Play({
   // needs none.
   if (seat && !my) {
     return (
-      <Page testID="signum-loading">
-        <TopBar close={close} middle={null} right={{ chat: onChat }} />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACING[3] }}>
+      <Page testID="signum-loading" turn={state.turn}>
+        <Hud exitLabel={close.label} onExit={close.onPress} exitTestID={close.testID} />
+        <View style={styles.center}>
           {view.isError ? (
             <>
-              <T v="fine" center>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT}
+                style={[T.note, { color: S.soft, textAlign: 'center' }]}
+              >
                 {errorMessage(view.error)}
-              </T>
-              <Btn
-                sm
+              </Text>
+              <StickerBtn
+                small
                 label={tr.common.retry}
                 loading={view.isFetching}
                 onPress={() => void view.refetch()}
@@ -394,53 +373,24 @@ function Play({
   );
 }
 
-type Close = { label: string; onPress: () => void; testID: string };
+const ends = (state: SignumState) => (state.endsAt ? Date.parse(state.endsAt) : 0);
+const totalOf = (state: SignumState) =>
+  state.phase === 'clue'
+    ? RULES.clueSeconds
+    : state.phase === 'guess'
+      ? RULES.guessSeconds
+      : RULES.roleSeconds;
 
-function useClock(state: SignumState) {
-  const left = useSecondsLeft(state.endsAt ? Date.parse(state.endsAt) : 0);
-  const stage = timerStage(state.phase, left);
-  return {
-    left,
-    stage,
-    late: state.phase !== 'role' && stage === 'low',
-    clock: state.phase === 'role' ? String(left) : tr.games.clock(left),
-    label: tr.games.clockLabel(left),
-  };
+// The board's card height in the room between `top` and the foot: the design's 50, between 40
+// and 58.
+function useTileHeight(top: number, footH: number, below = 0) {
+  const { height, footBottom } = useStage();
+  const room = height - footBottom - footH - 14 - top - below;
+  return Math.max(40, Math.min(58, Math.floor((room - S.size.rowGap * 4) / 5)));
 }
 
-// The time strip reading its own seconds: only it is drawn again each second, not the phase's
-// screen (docs/perf/akicilik-denetimi.md → A-25). `calm`: never in the late colour.
-function Strip({
-  state,
-  calm,
-  title,
-  line,
-}: {
-  state: SignumState;
-  calm?: boolean;
-  title: string;
-  line: ReactNode;
-}) {
-  const clock = useClock(state);
-  return (
-    <TimeStrip
-      stage={clock.stage}
-      clock={clock.clock}
-      clockLabel={clock.label}
-      late={calm ? false : clock.late}
-      title={title}
-      line={line}
-    />
-  );
-}
-
-const scoreOf = (state: SignumState) => ({
-  score: { a: tilesLeftOf(state, 'a'), b: tilesLeftOf(state, 'b') },
-});
-
-// Rolünü gör (SignumRolKapali, SignumKaptan, SignumTahminci): the phase pill, the time, the 3D deck
-// whose card shows its front only while held, Hazır: n/m and Hazırım (once the card was seen). A
-// watcher sees the back, nothing to hold.
+// Rolünü gör (the design's 3): the scene, the title under it, the card held to turn it (the team's
+// captain or guesser), Hazır: n/m and Hazırım once the card was seen. A watcher sees the back.
 function RoleScreen({
   roomId,
   state,
@@ -454,9 +404,9 @@ function RoleScreen({
   view: SignumView;
   close: Close;
 }) {
-  const card = useRisoDeck().card;
+  const { k } = useStage();
   const [holding, setHolding] = useState(false);
-  const [seen, setSeen] = useState(false);
+  const [seen, setSeen] = useState(0);
   const answer = useAnswer(roomId, faces.me);
   const ready = useMutation({
     meta: FEEL_ERROR,
@@ -467,107 +417,194 @@ function RoleScreen({
   const amReady = state.ready.includes(me);
   const player = view.role !== 'observer';
   const captain = view.role !== 'observer' ? captainOf(state, view.team) : null;
-  const face = (
-    <View style={StyleSheet.absoluteFill}>
-      {player && holding ? (
-        <RoleFront
-          role={view.role}
-          team={view.team}
-          captainName={captain ? nameOf(faces, captain) : tr.kinshi.left}
-          keyMap={view.role === 'captain' ? view.key : null}
-        />
-      ) : (
-        <RoleBack hold={player} />
-      )}
+  const c = S.size.card;
+  const back = (
+    <View style={[styles.card, { width: c.width, height: c.height }]}>
+      <Image source={signumArt.back} style={{ width: c.width, height: c.height }} />
+      {player ? (
+        <View style={styles.holdRow}>
+          <Sway ms={1600} scale={[1, 1.08]}>
+            <View style={styles.holdChip}>
+              <Svg width={16} height={16} viewBox="0 0 24 24">
+                <Path
+                  d="M9 11V5a2 2 0 0 1 4 0v6M13 9.5a2 2 0 0 1 4 0V12M17 11a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L4.5 14a2 2 0 0 1 3.4-2l1.1 1.6"
+                  fill="none"
+                  stroke={S.ink}
+                  strokeWidth={2.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.btnSmall, { color: S.ink }]}>
+                {tr.signum.hold}
+              </Text>
+            </View>
+          </Sway>
+        </View>
+      ) : null}
     </View>
   );
-  const deck = (
-    <RisoDeck
-      back={signumArt.back}
-      peek={holding && view.role === 'guesser' ? PEEK_PAIRS.near : PEEK_PAIRS.far}
-      top={
-        <Pop key={holding ? 'front' : 'back'}>
-          <View
-            style={{
-              width: card.width,
-              height: card.height,
-              borderRadius: card.radius,
-              overflow: 'hidden',
-            }}
-          >
-            {face}
+  const face =
+    view.role === 'observer' ? (
+      back
+    ) : (
+      <View style={[styles.card, { width: c.width, height: c.height }]}>
+        <Image
+          source={
+            view.role === 'captain' ? signumArt.captain[view.team] : signumArt.guesser[view.team]
+          }
+          style={{ width: c.width, height: c.height }}
+        />
+        {view.role === 'captain' ? (
+          <View style={[styles.faceWords, { top: 154 }]}>
+            <Text maxFontSizeMultiplier={1} style={[T.role, { color: S.cream }]}>
+              {tr.signum.captainWord}
+            </Text>
+            <KeyMini keyMap={view.key} width={124} cell={13} />
           </View>
-        </Pop>
-      }
-    />
+        ) : (
+          <View style={[styles.faceWords, { top: 204, left: 14, right: 14 }]}>
+            <Text maxFontSizeMultiplier={1} style={[T.role, { color: S.cream }]}>
+              {tr.signum.guesserWord}
+            </Text>
+            <View style={styles.faceTag}>
+              <Text
+                maxFontSizeMultiplier={1}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[T.tag, { color: S.ink }]}
+              >
+                {tr.signum.guesserTag(
+                  tr.signum.team[view.team],
+                  captain ? nameOf(faces, captain) : tr.kinshi.left,
+                )}
+              </Text>
+            </View>
+            <Text maxFontSizeMultiplier={1} style={[T.tileSmall, styles.faceNote]}>
+              {tr.signum.guesserNote}
+            </Text>
+          </View>
+        )}
+      </View>
+    );
+  const card = (
+    <FlipCard open={player && holding} width={c.width} height={c.height} back={back} face={face} />
   );
   return (
-    <Page testID={`signum-role-${view.role}`}>
-      <StageFit
-        status={
-          <>
-            <TopBar close={close} middle={{ phase: tr.signum.seeRole }} right={null} />
-            <Strip
-              state={state}
-              calm
-              title={player ? '' : tr.signum.watching}
-              line={<T v="fine">{player ? tr.signum.holdHint : tr.signum.watchingNote}</T>}
-            />
-          </>
-        }
-        actions={
-          <>
-            {player && holding && view.role === 'captain' ? (
-              <T v="fine" center>
-                {tr.signum.keyNote}
-              </T>
-            ) : null}
-            {ready.error ? (
-              <T v="fine" color={KIT.danger} center>
-                {errorMessage(ready.error)}
-              </T>
-            ) : null}
-            <View style={{ flexDirection: 'row', gap: K.footGap }}>
-              <ReadyChip n={state.ready.length} of={state.seats.length} />
+    <Page testID={`signum-role-${view.role}`} turn="none">
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitIcon={CLOSE_ICON}
+        exitTestID={close.testID}
+        middle={<PillSticker label={tr.signum.seeRole} />}
+      />
+      <Dial endsAt={ends(state)} total={RULES.roleSeconds} calm />
+      <Enter delay={100} style={[styles.titleBlock, { top: 270 * k }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.title, { color: S.white, textAlign: 'center' }]}
+        >
+          {player ? tr.signum.seeRole : tr.signum.watching}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.note, { color: S.note, textAlign: 'center' }]}
+        >
+          {player ? tr.signum.holdHint : tr.signum.watchingNote}
+        </Text>
+      </Enter>
+      <View style={[styles.cardSpot, { top: 336 * k }]}>
+        <Enter delay={200} from={{ y: 120, scale: 0.7, rotate: -14 }}>
+          <Sway ms={3200} run={!holding} y={[0, -8]} rotate={[-1.5, 1.5]}>
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <Burst at={seen} size={c.width * 1.3} color={S.gold} />
               {player ? (
-                <Btn
-                  testID="signum-ready"
-                  label={amReady ? tr.signum.waitingOthers : tr.signum.ready}
-                  disabled={amReady || !seen}
-                  loading={ready.isPending}
-                  onPress={() => ready.mutate()}
-                  style={{ flex: 1 }}
-                />
-              ) : null}
+                <Tap
+                  testID="signum-role-card"
+                  accessibilityLabel={tr.signum.holdLabel}
+                  sink={false}
+                  onHold={(on) => {
+                    setHolding(on);
+                    if (on) {
+                      setSeen((n) => n + 1);
+                      haptic('selection');
+                    }
+                  }}
+                >
+                  {card}
+                </Tap>
+              ) : (
+                card
+              )}
             </View>
-          </>
-        }
-      >
-        {player ? (
-          <Pressable
-            testID="signum-role-card"
-            accessibilityRole="button"
-            accessibilityLabel={tr.signum.holdLabel}
-            onPressIn={() => {
-              setHolding(true);
-              setSeen(true);
-              haptic('selection');
+          </Sway>
+        </Enter>
+      </View>
+      <Foot>
+        <View style={styles.readyRow}>
+          <Text maxFontSizeMultiplier={MAX_FONT} style={[T.status, { color: S.white }]}>
+            {tr.signum.readyCount(state.ready.length, state.seats.length)}
+          </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 4,
+              flexShrink: 1,
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end',
             }}
-            onPressOut={() => setHolding(false)}
           >
-            {deck}
-          </Pressable>
-        ) : (
-          deck
-        )}
-      </StageFit>
+            {state.seats.map((s) => (
+              <View
+                key={s.sid}
+                style={[
+                  styles.readyDot,
+                  { backgroundColor: state.ready.includes(s.sid) ? S.mint : S.pipOff },
+                ]}
+              />
+            ))}
+          </View>
+        </View>
+        {ready.error ? <ErrorLine error={ready.error} /> : null}
+        {player ? (
+          <StickerBtn
+            testID="signum-ready"
+            label={amReady ? tr.signum.waitingOthers : tr.signum.ready}
+            disabled={amReady || seen === 0}
+            loading={ready.isPending}
+            onPress={() => ready.mutate()}
+          />
+        ) : null}
+      </Foot>
     </Page>
   );
 }
 
-// İpucu ver (SignumIpucu, SignumIpucuAcik): the captain's board in the key's colours, no buddies;
-// the word, the number and the legend; İpucunu ver. The key held at the top right shows the
-// captain's role card over the board.
+function ErrorLine({ error }: { error: unknown }) {
+  return (
+    <Text
+      maxFontSizeMultiplier={MAX_FONT}
+      style={[T.small, { color: S.pembeSoft, textAlign: 'center' }]}
+    >
+      {errorMessage(error)}
+    </Text>
+  );
+}
+
+// The foot's height, measured once it is laid out (the board takes the room above it).
+function useFootHeight(start: number) {
+  const [h, setH] = useState(start);
+  return {
+    h,
+    onLayout: (e: { nativeEvent: { layout: { height: number } } }) =>
+      setH(Math.round(e.nativeEvent.layout.height)),
+  };
+}
+
+// İpucu ver (the design's 4): the captain's board in the key's colours, the legend; the word, the
+// number and İpucunu ver in the foot, rising with the keyboard. The key held at the top right shows
+// the captain's role card over the board.
 function ClueScreen({
   roomId,
   state,
@@ -581,9 +618,11 @@ function ClueScreen({
   view: Extract<SignumView, { role: 'captain' }>;
   close: Close;
 }) {
+  const { k, footBottom } = useStage();
   const [word, setWord] = useState('');
   const [n, setN] = useState<number | null>(null);
   const [keyHeld, setKeyHeld] = useState(false);
+  const foot = useFootHeight(220);
   const answer = useAnswer(roomId, faces.me);
   const clue = useMutation({
     meta: FEEL_ERROR,
@@ -593,30 +632,61 @@ function ClueScreen({
   });
   const pointers = pointersByTile(view.marks);
   const trimmed = word.trim();
-  const d = useKinshiDeck();
+  const top = S.size.panelTop * k;
+  const tile = useTileHeight(top, foot.h, 30);
+  const c = S.size.card;
   return (
-    <Page testID="signum-clue">
-      <StageFit
-        status={
-          <>
-            <TopBar close={close} middle={scoreOf(state)} right={{ key: setKeyHeld }} />
-            <Strip
-              state={state}
-              title={tr.signum.giveClue}
-              line={<T v="fine">{tr.signum.clueHint}</T>}
-            />
-          </>
+    <Page testID="signum-clue" turn={view.team}>
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitIcon={CLOSE_ICON}
+        exitTestID={close.testID}
+        middle={
+          <PillSticker label={tr.signum.giveClue} dot={view.team === 'a' ? S.mor : S.pembe} />
         }
-        actions={
-          <>
-            {clue.error ? (
-              <T v="fine" color={KIT.danger} center>
-                {errorMessage(clue.error)}
-              </T>
-            ) : null}
-            <Btn
-              block
-              icon="check"
+        right={
+          <RoundSticker
+            label={tr.signum.keyHold}
+            testID="signum-key-hold"
+            onHold={(on) => {
+              setKeyHeld(on);
+              if (on) haptic('selection');
+            }}
+          >
+            {KEY_ICON}
+          </RoundSticker>
+        }
+      />
+      <Dial endsAt={ends(state)} total={RULES.clueSeconds} />
+      <ScoreChips a={tilesLeftOf(state, 'a')} b={tilesLeftOf(state, 'b')} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top, gap: 10 }}>
+        <Board
+          state={state}
+          keyMap={view.key}
+          pointers={pointers}
+          mine={null}
+          faces={faces}
+          tileHeight={tile}
+        />
+        <Legend state={state} keyMap={view.key} />
+      </View>
+      <KeyboardStickyView
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
+        offset={{ opened: footBottom - 8 }}
+      >
+        <View
+          onLayout={foot.onLayout}
+          style={{ paddingBottom: footBottom, paddingHorizontal: S.size.side }}
+        >
+          <Panel
+            tint={S.foot}
+            radius={S.size.footRadius}
+            style={{ padding: S.size.footPad, gap: 10 }}
+          >
+            <ClueInput word={word} onWord={setWord} n={n} onN={setN} disabled={clue.isPending} />
+            {clue.error ? <ErrorLine error={clue.error} /> : null}
+            <StickerBtn
               testID="signum-clue-send"
               label={tr.signum.sendClue}
               disabled={!trimmed || n === null}
@@ -625,34 +695,25 @@ function ClueScreen({
                 n !== null ? clue.mutate({ word: trimmed, n, actionId: uuidV4() }) : undefined
               }
             />
-          </>
-        }
-      >
-        <Board state={state} keyMap={view.key} pointers={pointers} mine={null} faces={faces} />
-        <ClueInput
-          word={word}
-          onWord={setWord}
-          n={n}
-          onN={setN}
-          state={state}
-          keyMap={view.key}
-          disabled={clue.isPending}
-        />
-      </StageFit>
+          </Panel>
+        </View>
+      </KeyboardStickyView>
       {keyHeld ? (
         <View
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}
+          style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: S.scrim }]}
         >
-          <View
-            style={{
-              width: d.card.width,
-              height: d.card.height,
-              borderRadius: d.card.radius,
-              overflow: 'hidden',
-            }}
-          >
-            <RoleFront role="captain" team={view.team} captainName="" keyMap={view.key} />
+          <View style={[styles.card, { width: c.width, height: c.height }]}>
+            <Image
+              source={signumArt.captain[view.team]}
+              style={{ width: c.width, height: c.height }}
+            />
+            <View style={[styles.faceWords, { top: 154 }]}>
+              <Text maxFontSizeMultiplier={1} style={[T.role, { color: S.cream }]}>
+                {tr.signum.keyCard}
+              </Text>
+              <KeyMini keyMap={view.key} width={124} cell={13} />
+            </View>
           </View>
         </View>
       ) : null}
@@ -660,9 +721,9 @@ function ClueScreen({
   );
 }
 
-// The board's screens: Bekle (SignumBekle: a clue is on its way), Tahmin (SignumTahmin,
-// SignumTahminAcik: the guessers of the turn mark a tile, open it with the second press, or end the
-// turn), Doğru, devam (SignumDogru), the other team's guess (SignumRakip) and a watcher's.
+// The board's screens (the design's 5, 6, 7): a clue on its way (the captain thinking), the turn's
+// guessers marking a card and opening it with the second press or ending the turn, Doğru, devam,
+// the other team's guess and a watcher's.
 function BoardScreen({
   roomId,
   state,
@@ -680,6 +741,7 @@ function BoardScreen({
   onChat: () => void;
   lastOpen: number | null;
 }) {
+  const { k } = useStage();
   const me = faces.me;
   const turn = state.turn;
   const answer = useAnswer(roomId, faces.me);
@@ -715,129 +777,196 @@ function BoardScreen({
   const captainName = captain ? nameOf(faces, captain) : tr.kinshi.left;
   const keyMap = view.role === 'captain' ? view.key : null;
   const opened = lastOpen !== null ? state.board[lastOpen] : null;
-  const correct =
-    guessing && opened && opened.open === turn ? { word: opened.word, team: turn } : null;
+  const correct = guessing && opened && opened.open === turn ? opened.word : null;
   const onTeam = view.role !== 'observer' && view.team === turn;
-
-  const title =
-    state.phase === 'clue'
-      ? tr.signum.thinking(captainName)
-      : guessing
-        ? correct
-          ? tr.signum.correct
-          : tr.signum.guess
-        : tr.signum.guessing[turn];
-  const line =
-    state.phase === 'clue' ? (
-      <TurnTag team={turn} label={tr.signum.turnOf[turn]} />
-    ) : guessing ? (
-      correct ? (
-        <TurnTag team={turn} label={tr.signum.openedTag(correct.word, tr.signum.kinds[turn])} />
-      ) : (
-        <T v="fine">{tr.signum.guessHint}</T>
-      )
-    ) : onTeam ? (
-      <TeamTag team={turn} />
-    ) : (
-      <T v="fine">{tr.signum.rivalHint}</T>
-    );
   const failed = reveal.error ?? endTurn.error;
   const pickedWord = mine !== null ? (state.board[mine]?.word ?? '') : null;
+  const foot = useFootHeight(guessing ? 160 : 96);
+  const clueTop = S.size.panelTop * k;
+  const boardTop = clueTop + S.size.clue + 14;
+  const tile = useTileHeight(boardTop, foot.h);
+
+  const status = guessing
+    ? correct
+      ? { title: tr.signum.correct, note: tr.signum.correctNote, mark: CHECK_ICON, tint: S.mint }
+      : pickedWord
+        ? { title: pickedWord, note: tr.signum.pickedNote, mark: HAND_ICON }
+        : { title: tr.signum.pick, note: tr.signum.guessHint, mark: HAND_ICON }
+    : state.phase === 'clue'
+      ? view.role === 'observer'
+        ? { title: tr.signum.watching, note: tr.signum.watchingNote, mark: HAND_ICON }
+        : onTeam
+          ? { title: tr.signum.guesserWord, note: tr.signum.waitHint, mark: HAND_ICON }
+          : {
+              title: tr.signum.turnOf[turn],
+              note: tr.signum.rivalHint,
+              mark: EYE_ICON,
+              tint: turn === 'a' ? S.mor : S.pembe,
+            }
+      : onTeam
+        ? {
+            title: tr.signum.guessing[turn],
+            note: undefined,
+            mark: EYE_ICON,
+            tint: turn === 'a' ? S.mor : S.pembe,
+          }
+        : {
+            title: tr.signum.guessing[turn],
+            note: tr.signum.rivalHint,
+            mark: EYE_ICON,
+            tint: turn === 'a' ? S.mor : S.pembe,
+          };
 
   return (
-    <Page testID={`signum-board-${guessing ? 'guess' : state.phase === 'clue' ? 'wait' : 'watch'}`}>
-      <StageFit
-        status={
-          <>
-            <TopBar close={close} middle={scoreOf(state)} right={{ chat: onChat }} />
-            <Strip state={state} title={title} line={line} />
-          </>
+    <Page
+      testID={`signum-board-${guessing ? 'guess' : state.phase === 'clue' ? 'wait' : 'watch'}`}
+      turn={turn}
+    >
+      <Hud
+        exitLabel={close.label}
+        onExit={close.onPress}
+        exitIcon={CLOSE_ICON}
+        exitTestID={close.testID}
+        middle={<PillSticker label={tr.signum.turnOf[turn]} dot={turn === 'a' ? S.mor : S.pembe} />}
+        right={
+          <RoundSticker label={tr.signum.chat} onPress={onChat}>
+            {CHAT_ICON}
+          </RoundSticker>
         }
-        actions={
-          guessing || failed ? (
-            <>
-              {failed ? (
-                <T v="fine" color={KIT.danger} center>
-                  {errorMessage(failed)}
-                </T>
-              ) : null}
-              {guessing ? (
-                <View style={{ flexDirection: 'row', gap: K.footGap }}>
-                  <Btn
-                    variant="glassy"
-                    testID="signum-end-turn"
-                    label={tr.signum.endTurn}
-                    loading={endTurn.isPending}
-                    disabled={reveal.isPending}
-                    onPress={() => endTurn.mutate(uuidV4())}
-                    style={{ flex: 1 }}
-                  />
-                  <Btn
-                    testID="signum-reveal"
-                    label={pickedWord ? tr.signum.open(pickedWord) : tr.signum.pick}
-                    disabled={markedTile === null || point.isPending || endTurn.isPending}
-                    loading={reveal.isPending}
-                    onPress={() =>
-                      markedTile !== null
-                        ? reveal.mutate({ tile: markedTile, actionId: uuidV4() })
-                        : undefined
-                    }
-                    style={{ flex: 1 }}
-                  />
+      />
+      <Dial endsAt={ends(state)} total={totalOf(state)} />
+      <ScoreChips a={tilesLeftOf(state, 'a')} b={tilesLeftOf(state, 'b')} />
+      {state.phase === 'guess' && state.clue ? (
+        <CluePanel
+          faces={faces}
+          captain={captain}
+          team={turn}
+          clue={state.clue}
+          guessesLeft={state.guessesLeft}
+        />
+      ) : (
+        <Enter
+          delay={150}
+          style={{ position: 'absolute', left: S.size.side, right: S.size.side, top: clueTop }}
+        >
+          <Panel
+            style={{
+              height: S.size.clue,
+              paddingHorizontal: 12,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            {captain ? (
+              <Sway ms={2400} rotate={[-3, 3]} y={[0, -2]}>
+                <View style={styles.clueFace}>
+                  <Face faces={faces} sid={captain} size={S.size.clueFace} />
                 </View>
-              ) : null}
-            </>
-          ) : undefined
-        }
-      >
-        <PeekBoard peek={guessing ? PEEK_PAIRS.near : PEEK_PAIRS.far}>
-          <Board
-            state={state}
-            keyMap={keyMap}
-            pointers={pointers}
-            mine={guessing ? mine : null}
-            faces={faces}
-            busy={pendingOpen}
-            onTile={
-              guessing
-                ? (tile) => {
-                    if (tile === mine) return;
-                    haptic('selection');
-                    point.mutate(tile);
-                  }
-                : undefined
-            }
-          />
-        </PeekBoard>
-        {state.phase === 'guess' && state.clue ? (
-          <CluePanel
-            faces={faces}
-            captain={captain}
-            team={turn}
-            clue={state.clue}
-            guessesLeft={state.guessesLeft}
-          />
+              </Sway>
+            ) : null}
+            <Text
+              maxFontSizeMultiplier={MAX_FONT}
+              numberOfLines={2}
+              style={[T.section, { color: S.white, flex: 1 }]}
+            >
+              {tr.signum.thinking(captainName)}
+            </Text>
+            <View style={styles.dots}>
+              {[0, 1, 2].map((i) => (
+                <Sway key={i} ms={1200} delay={i * 150} y={[0, -5]} opacity={[0.45, 1]}>
+                  <View style={styles.dot} />
+                </Sway>
+              ))}
+            </View>
+          </Panel>
+        </Enter>
+      )}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: boardTop }}>
+        <Board
+          state={state}
+          keyMap={keyMap}
+          pointers={pointers}
+          mine={guessing ? mine : null}
+          faces={faces}
+          busy={pendingOpen}
+          fresh={lastOpen}
+          tileHeight={tile}
+          onTile={
+            guessing
+              ? (t) => {
+                  if (t === mine) return;
+                  haptic('selection');
+                  point.mutate(t);
+                }
+              : undefined
+          }
+        />
+      </View>
+      <FootMeasured onLayout={foot.onLayout}>
+        <Status title={status.title} note={status.note} mark={status.mark} tint={status.tint} />
+        {failed ? <ErrorLine error={failed} /> : null}
+        {guessing ? (
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <StickerBtn
+              tone="slate"
+              flex={1}
+              testID="signum-end-turn"
+              label={tr.signum.endTurn}
+              loading={endTurn.isPending}
+              disabled={reveal.isPending}
+              onPress={() => endTurn.mutate(uuidV4())}
+            />
+            <StickerBtn
+              flex={1.6}
+              testID="signum-reveal"
+              label={pickedWord ? tr.signum.open(pickedWord) : tr.signum.pick}
+              disabled={markedTile === null || point.isPending || endTurn.isPending}
+              loading={reveal.isPending}
+              onPress={() =>
+                markedTile !== null
+                  ? reveal.mutate({ tile: markedTile, actionId: uuidV4() })
+                  : undefined
+              }
+            />
+          </View>
         ) : null}
-        {state.phase === 'clue' && onTeam && view.role === 'guesser' ? (
-          <T v="fine" center>
-            {tr.signum.waitHint}
-          </T>
-        ) : null}
-      </StageFit>
+      </FootMeasured>
     </Page>
   );
 }
 
-// A label in the team's tag colours (`.tag.m`, `.tag.p`) with its own words.
-function TurnTag({ team, label }: { team: SignumTeam; label: string }) {
-  const tone = useTeamTone(team);
-  return <Tag label={label} colors={{ bg: tone.tagBg, fg: tone.tagInk }} />;
+// The foot whose height the board needs.
+function FootMeasured({
+  onLayout,
+  children,
+}: {
+  onLayout: (e: { nativeEvent: { layout: { height: number } } }) => void;
+  children: ReactNode;
+}) {
+  const { footBottom } = useStage();
+  return (
+    <View
+      onLayout={onLayout}
+      style={{ position: 'absolute', left: S.size.side, right: S.size.side, bottom: footBottom }}
+    >
+      <Enter delay={250}>
+        <Panel
+          tint={S.foot}
+          radius={S.size.footRadius}
+          style={{ padding: S.size.footPad, gap: 12 }}
+        >
+          {children}
+        </Panel>
+      </Enter>
+    </View>
+  );
 }
 
-// Takımlar (SignumTakimlar): the poster, the rules, Mor and Pembe with their people (Kaptan, Aday,
-// Önerildi beside the names) and "Katıl", the watchers, those yet to choose; the owner's Karıştır
-// and Kaptanları seç, a player's Kaptan olurum, an offer to answer; the rules; Oyunu başlat once
-// each team has two and an approved captain.
+// Takımlar (the design's 1): the game's moving logo, the rules; Mor and Pembe with their people
+// (Kaptan, Aday, Önerildi beside the names) and "Katıl"; those yet to choose, an offer to answer,
+// the watchers, how it plays; the owner's Karıştır and Kaptanları seç, a player's Kaptan olurum;
+// Oyunu başlat once each team has two and an approved captain.
 function Teams({
   roomId,
   state,
@@ -857,8 +986,10 @@ function Teams({
   closeError: unknown;
   onChat: () => void;
 }) {
+  const { k, footBottom } = useStage();
   const queryClient = useQueryClient();
   const [captainsOpen, setCaptainsOpen] = useState(false);
+  const foot = useFootHeight(120);
   const { picks, page } = readSignumPage(state);
   const everyone = [...faces.people.keys()];
   const of = (p: 'a' | 'b' | 'obs') => everyone.filter((s) => picks[s] === p);
@@ -915,165 +1046,249 @@ function Teams({
     if (page.offers[team] === s) return tr.signum.offered;
     return '';
   };
-  const person = (s: string): LobbyPerson => {
-    const seat = markOf(s);
-    return {
-      key: s,
-      face: <Face faces={faces} sid={s} size={LOBBY.people.smallFace} />,
-      name: seat ? `${nameOf(faces, s)} · ${seat}` : nameOf(faces, s),
-      me: s === faces.me,
-      owner: faces.people.get(s)?.owner,
-    };
-  };
-  const teamBox = (team: SignumTeam, sids: string[]) => (
-    <LobbyTeam
-      key={team}
-      team={teamKey(team)}
-      title={tr.signum.team[team]}
-      count={String(sids.length)}
-      joined={mine === team}
-      join={{
-        label: tr.signum.join,
-        testID: `signum-join-${team}`,
-        loading: pick.isPending && pick.variables === team,
-        disabled: busy,
-        onPress: () => pick.mutate(team),
-      }}
-    >
-      <LobbyPeople people={sids.map(person)} single small />
-    </LobbyTeam>
-  );
   const offered = myTeam && page.offers[myTeam] === faces.me ? myTeam : null;
   const candidate = myTeam ? page.candidates[myTeam].includes(faces.me) : false;
   const isCaptain = myTeam ? page.captains[myTeam] === faces.me : false;
-  return (
-    <GameLobby
-      testID="signum-teams"
-      game="signum"
-      poster={signumArt.poster}
-      name={tr.signum.name}
-      close={{
-        label: owner ? tr.signum.endGame : tr.signum.backToTable,
-        onPress: onClose,
-        loading: closing,
-        testID: 'signum-teams-close',
-      }}
-      onChat={onChat}
-      chips={tr.signum.rules}
-      foot={{
-        owner,
-        warning: !enough
-          ? tr.signum.needs(TEAM_MIN_PLAYERS)
-          : !captains
-            ? tr.signum.needsCaptains
-            : null,
-        error: failed,
-        start: {
-          label: tr.signum.start,
-          testID: 'signum-start',
-          loading: start.isPending,
-          busy: shuffle.isPending,
-          onPress: () => start.mutate(),
-        },
-      }}
+  const warning = !enough
+    ? tr.signum.needs(TEAM_MIN_PLAYERS)
+    : !captains
+      ? tr.signum.needsCaptains
+      : null;
+  const row = (s: string, i: number) => {
+    const mark = markOf(s);
+    return (
+      <Enter key={s} delay={300 + i * 50} from={{ y: 0, scale: 0.9 }} style={styles.personRow}>
+        <View style={styles.personFace}>
+          <Face faces={faces} sid={s} size={S.size.rowFace} />
+        </View>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          numberOfLines={1}
+          style={[T.name, { color: S.white, flex: 1 }]}
+        >
+          {nameOf(faces, s)}
+        </Text>
+        {mark ? (
+          <Sway ms={2000} y={[0, -3]}>
+            <View style={styles.markChip}>
+              <Text maxFontSizeMultiplier={1} style={[T.tag, { color: S.ink }]}>
+                {mark}
+              </Text>
+            </View>
+          </Sway>
+        ) : null}
+      </Enter>
+    );
+  };
+  const teamCard = (team: SignumTeam, sids: string[]) => (
+    <Panel
+      key={team}
+      tint={team === 'a' ? S.morCard : S.pembeCard}
+      radius={22}
+      style={styles.teamCard}
     >
-      <LobbyTeams
+      <View style={styles.teamHead}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
+          <View style={[styles.teamDot, { backgroundColor: team === 'a' ? S.mor : S.pembe }]} />
+          <Text
+            maxFontSizeMultiplier={MAX_FONT}
+            numberOfLines={1}
+            style={[T.section, { color: S.white, flexShrink: 1 }]}
+          >
+            {tr.signum.team[team]}
+          </Text>
+        </View>
+        <Text maxFontSizeMultiplier={MAX_FONT} style={[T.eyebrow, { color: S.note }]}>
+          {tr.signum.count(sids.length)}
+        </Text>
+      </View>
+      {sids.map(row)}
+      <View style={{ flex: 1 }} />
+      {mine !== team ? (
+        <StickerBtn
+          small
+          tone={team === 'a' ? 'mor' : 'pembe'}
+          testID={`signum-join-${team}`}
+          label={tr.signum.join}
+          loading={pick.isPending && pick.variables === team}
+          disabled={busy}
+          onPress={() => pick.mutate(team)}
+        />
+      ) : null}
+    </Panel>
+  );
+  return (
+    <Page testID="signum-teams" turn="none" bare>
+      <Hud
+        exitLabel={owner ? tr.signum.endGame : tr.signum.backToTable}
+        onExit={closing ? undefined : onClose}
+        exitIcon={CLOSE_ICON}
+        exitTestID="signum-teams-close"
         right={
-          owner ? (
-            <Btn
-              sm
-              variant="glassy"
-              icon="shuffle"
+          <RoundSticker label={tr.signum.chat} onPress={onChat}>
+            {CHAT_ICON}
+          </RoundSticker>
+        }
+      />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 84 * k }}>
+        <GameLogo art={SIGNUM_LOGO} k={k} label={tr.signum.name} />
+      </View>
+      <Enter delay={1100} style={[styles.chips, { top: 326 * k }]}>
+        {tr.signum.rules.map((c) => (
+          <View key={c} style={styles.ruleChip}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.chip, { color: S.white }]}>
+              {c}
+            </Text>
+          </View>
+        ))}
+      </Enter>
+      <ScrollView
+        style={{
+          position: 'absolute',
+          left: S.size.side,
+          right: S.size.side,
+          top: 366 * k,
+          bottom: footBottom + foot.h + 10,
+        }}
+        contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
+      >
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {teamCard('a', a)}
+          {teamCard('b', b)}
+        </View>
+        {owner ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <StickerBtn
+              small
+              tone="slate"
               testID="signum-shuffle"
               label={tr.signum.shuffle}
               loading={shuffle.isPending}
               disabled={start.isPending}
               onPress={() => shuffle.mutate()}
             />
-          ) : null
-        }
-      >
-        {teamBox('a', a)}
-        {teamBox('b', b)}
-      </LobbyTeams>
-      {unpicked.length > 0 ? (
-        <LobbyCard
-          title={tr.signum.unpicked}
-          count={tr.signum.count(unpicked.length)}
-          note={tr.signum.unpickedNote}
-        >
-          <LobbyPeople people={unpicked.map(person)} small />
-        </LobbyCard>
-      ) : null}
-      {offered ? (
-        <Glass
-          radius={K.box.radius}
-          style={[boxStyle, { marginTop: KIT.size.rowGap }]}
-          testID="signum-offer"
-        >
-          <View>
-            <T v="h3">{tr.signum.offerTitle}</T>
-            <T v="fine">{tr.signum.offerBody[offered]}</T>
           </View>
-          <View style={{ flexDirection: 'row', gap: K.footGap }}>
-            <Btn
-              sm
-              variant="glassy"
-              testID="signum-offer-decline"
-              label={tr.signum.decline}
-              disabled={answerOffer.isPending}
-              loading={answerOffer.isPending && answerOffer.variables === false}
-              onPress={() => answerOffer.mutate(false)}
-              style={{ flex: 1 }}
-            />
-            <Btn
-              sm
-              testID="signum-offer-accept"
-              label={tr.signum.accept}
-              disabled={answerOffer.isPending}
-              loading={answerOffer.isPending && answerOffer.variables === true}
-              onPress={() => answerOffer.mutate(true)}
-              style={{ flex: 1 }}
-            />
+        ) : null}
+        {offered ? (
+          <Panel testID="signum-offer" style={styles.box}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+              {tr.signum.offerTitle}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.note }]}>
+              {tr.signum.offerBody[offered]}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <StickerBtn
+                small
+                tone="slate"
+                flex={1}
+                testID="signum-offer-decline"
+                label={tr.signum.decline}
+                disabled={answerOffer.isPending}
+                loading={answerOffer.isPending && answerOffer.variables === false}
+                onPress={() => answerOffer.mutate(false)}
+              />
+              <StickerBtn
+                small
+                flex={1}
+                testID="signum-offer-accept"
+                label={tr.signum.accept}
+                disabled={answerOffer.isPending}
+                loading={answerOffer.isPending && answerOffer.variables === true}
+                onPress={() => answerOffer.mutate(true)}
+              />
+            </View>
+          </Panel>
+        ) : null}
+        <Panel style={styles.box}>
+          {unpicked.length > 0 ? (
+            <>
+              <View style={styles.teamHead}>
+                <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+                  {tr.signum.unpicked}
+                </Text>
+                <Text maxFontSizeMultiplier={MAX_FONT} style={[T.eyebrow, { color: S.note }]}>
+                  {tr.signum.count(unpicked.length)}
+                </Text>
+              </View>
+              {unpicked.map(row)}
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.note }]}>
+                {tr.signum.unpickedNote}
+              </Text>
+              <View style={styles.rule} />
+            </>
+          ) : null}
+          <View style={styles.teamHead}>
+            <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+              {tr.games.watchers}
+            </Text>
+            {mine !== 'obs' ? (
+              <StickerBtn
+                small
+                tone="cream"
+                testID="signum-watch"
+                label={tr.games.watch}
+                loading={pick.isPending && pick.variables === 'obs'}
+                disabled={busy}
+                onPress={() => pick.mutate('obs')}
+              />
+            ) : null}
           </View>
-        </Glass>
-      ) : null}
-      {owner || (myTeam && !isCaptain) ? (
-        <LobbyActions>
-          {owner ? (
-            <Btn
-              sm
-              variant="glassy"
-              icon="flag"
-              testID="signum-captains"
-              label={tr.signum.chooseCaptains}
-              onPress={() => setCaptainsOpen(true)}
-              style={{ flex: 1 }}
-            />
-          ) : (
-            <Btn
-              sm
-              variant="glassy"
-              icon="flag"
-              testID="signum-volunteer"
-              label={candidate ? tr.signum.unvolunteer : tr.signum.volunteer}
-              loading={volunteer.isPending}
-              onPress={() => volunteer.mutate(!candidate)}
-              style={{ flex: 1 }}
-            />
-          )}
-        </LobbyActions>
-      ) : null}
-      <LobbyWatchers
-        note={tr.signum.watchersNote}
-        watching={false}
-        disabled={busy || mine === 'obs'}
-        loading={pick.isPending && pick.variables === 'obs'}
-        onPress={() => pick.mutate('obs')}
-        testID="signum-watch"
-        people={watchers.map(person)}
-      />
-      <LobbyRules text={tr.signum.how} />
+          {watchers.map(row)}
+          <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.note }]}>
+            {tr.signum.watchersNote}
+          </Text>
+        </Panel>
+        <Panel style={styles.box}>
+          <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.soft }]}>
+            {tr.signum.how}
+          </Text>
+        </Panel>
+      </ScrollView>
+      <FootMeasured onLayout={foot.onLayout}>
+        {failed ? <ErrorLine error={failed} /> : null}
+        {owner || (myTeam && !isCaptain) ? (
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {owner ? (
+              <StickerBtn
+                tone="slate"
+                flex={1}
+                testID="signum-captains"
+                label={tr.signum.chooseCaptains}
+                onPress={() => setCaptainsOpen(true)}
+              />
+            ) : (
+              <StickerBtn
+                tone="slate"
+                flex={1}
+                testID="signum-volunteer"
+                label={candidate ? tr.signum.unvolunteer : tr.signum.volunteer}
+                loading={volunteer.isPending}
+                onPress={() => volunteer.mutate(!candidate)}
+              />
+            )}
+            {owner ? (
+              <StickerBtn
+                flex={1}
+                testID="signum-start"
+                label={tr.signum.start}
+                disabled={!!warning || shuffle.isPending}
+                loading={start.isPending}
+                onPress={() => start.mutate()}
+              />
+            ) : null}
+          </View>
+        ) : null}
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.small, { color: warning ? S.pembeSoft : S.note, textAlign: 'center' }]}
+        >
+          {warning ?? (owner ? tr.games.hintOwner : tr.games.hintGuest)}
+        </Text>
+      </FootMeasured>
       {owner ? (
         <CaptainsSheet
           visible={captainsOpen}
@@ -1084,17 +1299,13 @@ function Teams({
           page={page}
         />
       ) : null}
-    </GameLobby>
+    </Page>
   );
 }
-const boxStyle = {
-  paddingVertical: K.box.padY,
-  paddingHorizontal: K.box.padX,
-  gap: K.box.gap,
-} as const;
 
-// Kaptanları seç (the owner's): each team's people with Onayla for a volunteer, Öner for the
-// others, Rastgele seç for the team; the owner's own "Kaptan ol". Only the owner makes a captain.
+// Kaptanları seç (the owner's, the design's 2): each team's people with Onayla for a volunteer,
+// Öner for the others, Rastgele seç for the team; the owner's own "Kaptan ol". Only the owner makes
+// a captain.
 function CaptainsSheet({
   visible,
   onClose,
@@ -1111,7 +1322,6 @@ function CaptainsSheet({
   page: ReturnType<typeof readSignumPage>['page'];
 }) {
   const queryClient = useQueryClient();
-  const { c } = useKit();
   const reread = () => void queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) });
   const act = useMutation({
     meta: FEEL_ERROR,
@@ -1135,19 +1345,32 @@ function CaptainsSheet({
     !!act.variables &&
     ('sid' in act.variables ? act.variables.sid : act.variables.team) === key;
   return (
-    <Sheet visible={visible} onClose={onClose} title={tr.signum.chooseCaptains}>
-      <T v="fine">{tr.signum.captainsNote}</T>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={tr.signum.chooseCaptains}
+      look={{ ground: S.sheet, base: S.sheet }}
+    >
+      <Text maxFontSizeMultiplier={MAX_FONT} style={[T.small, { color: S.note }]}>
+        {tr.signum.captainsNote}
+      </Text>
       {(['a', 'b'] as const).map((team) => (
-        <View key={team} style={{ gap: K.box.gap }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: K.box.gap }}>
-            <TeamBar team={team} />
-            <View style={{ flex: 1 }}>
-              <T v="h3">{tr.signum.team[team]}</T>
+        <Panel
+          key={team}
+          tint={team === 'a' ? S.morCard : S.pembeCard}
+          radius={20}
+          style={{ padding: 12, gap: 4 }}
+        >
+          <View style={styles.teamHead}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={[styles.teamDot, { backgroundColor: team === 'a' ? S.mor : S.pembe }]} />
+              <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+                {tr.signum.team[team]}
+              </Text>
             </View>
-            <Btn
-              sm
-              variant="glassy"
-              icon="shuffle"
+            <StickerBtn
+              small
+              tone="slate"
               testID={`signum-random-${team}`}
               label={tr.signum.random}
               disabled={act.isPending || teams[team].length === 0}
@@ -1160,35 +1383,39 @@ function CaptainsSheet({
             const candidate = page.candidates[team].includes(sid);
             const offered = page.offers[team] === sid;
             return (
-              <View
-                key={sid}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: K.box.gap,
-                  paddingVertical: SPACING[1],
-                  borderTopWidth: 1,
-                  borderTopColor: c.hair,
-                }}
-              >
-                <Face faces={faces} sid={sid} size={K.person.face} />
-                <View
-                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}
-                >
-                  <T v="fine" strong ink>
+              <View key={sid} style={styles.sheetRow}>
+                <View style={styles.sheetFace}>
+                  <Face faces={faces} sid={sid} size={S.size.sheetFace} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT}
+                    numberOfLines={1}
+                    style={[T.nameStrong, { color: S.white }]}
+                  >
                     {nameOf(faces, sid)}
-                  </T>
-                  {captain ? (
-                    <SeatMark label={tr.signum.captain} strong />
-                  ) : candidate ? (
-                    <SeatMark label={tr.signum.candidate} />
-                  ) : offered ? (
-                    <SeatMark label={tr.signum.offered} />
+                  </Text>
+                  {captain || candidate || offered ? (
+                    <Text maxFontSizeMultiplier={MAX_FONT} style={[T.tag, { color: S.gold }]}>
+                      {captain
+                        ? tr.signum.captain
+                        : candidate
+                          ? tr.signum.candidate
+                          : tr.signum.offered}
+                    </Text>
                   ) : null}
                 </View>
-                {captain ? null : candidate ? (
-                  <Btn
-                    sm
+                {captain ? (
+                  <Enter from={{ y: 0, scale: 2, rotate: -20 }}>
+                    <View style={styles.markChip}>
+                      <Text maxFontSizeMultiplier={1} style={[T.tag, { color: S.ink }]}>
+                        {tr.signum.captain}
+                      </Text>
+                    </View>
+                  </Enter>
+                ) : candidate ? (
+                  <StickerBtn
+                    small
                     testID={`signum-approve-${sid}`}
                     label={tr.signum.approve}
                     disabled={act.isPending}
@@ -1196,8 +1423,8 @@ function CaptainsSheet({
                     onPress={() => act.mutate({ kind: 'approve', team, sid })}
                   />
                 ) : sid === faces.me ? (
-                  <Btn
-                    sm
+                  <StickerBtn
+                    small
                     testID="signum-self-captain"
                     label={tr.signum.becomeCaptain}
                     disabled={act.isPending}
@@ -1205,9 +1432,9 @@ function CaptainsSheet({
                     onPress={() => act.mutate({ kind: 'self', team })}
                   />
                 ) : offered ? null : (
-                  <Btn
-                    sm
-                    variant="glassy"
+                  <StickerBtn
+                    small
+                    tone="slate"
                     testID={`signum-offer-${sid}`}
                     label={tr.signum.offer}
                     disabled={act.isPending}
@@ -1218,20 +1445,16 @@ function CaptainsSheet({
               </View>
             );
           })}
-        </View>
+        </Panel>
       ))}
-      {act.error ? (
-        <T v="fine" color={KIT.danger}>
-          {errorMessage(act.error)}
-        </T>
-      ) : null}
-      <View style={{ height: SPACING[1] }} />
+      {act.error ? <ErrorLine error={act.error} /> : null}
+      <View style={{ height: 8 }} />
     </Sheet>
   );
 }
 
 // The end (docs/SPEC_V4.md: the key opens to the table, A-7). A black card first shows Kara kart
-// açıldı (SignumKara); then Oyun sonu (SignumOyunSonu).
+// açıldı (the design's 8); then Oyun sonu (the design's 9).
 function End({
   roomId,
   state,
@@ -1250,13 +1473,7 @@ function End({
   const [result, setResult] = useState(state.reason !== 'black');
   if (!result) {
     return (
-      <BlackEnd
-        state={state}
-        faces={faces}
-        onBack={onBack}
-        onChat={onChat}
-        onNext={() => setResult(true)}
-      />
+      <BlackEnd state={state} onBack={onBack} onChat={onChat} onNext={() => setResult(true)} />
     );
   }
   return (
@@ -1271,79 +1488,104 @@ function End({
   );
 }
 
-// Kara kart açıldı (SignumKara): the pink glow, no capsule and no time, which team opened which
-// word (the open state does not say who: only the team), the board, the winner.
+// Kara kart açıldı: the storm, the black card slamming in with its word, which team opened it (the
+// open state does not say who: only the team), the winner.
 function BlackEnd({
   state,
-  faces,
   onBack,
   onChat,
   onNext,
 }: {
   state: SignumState;
-  faces: Faces;
   onBack: () => void;
   onChat: () => void;
   onNext: () => void;
 }) {
+  const { k, footBottom } = useStage();
   const winner = state.winner;
   const loser = winner ? otherTeam(winner) : null;
   const black = state.board.findIndex((t) => t.open === 'x');
   const word = state.board[black]?.word ?? '';
+  const c = S.size.black;
   return (
-    <View style={{ flex: 1 }} testID="signum-black">
-      <Page testID="signum-black-page">
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, gradientStyle(S.flash)]} />
-        <StageFit
-          status={
-            <>
-              <TopBar
-                close={{ label: tr.signum.exit, onPress: onBack, testID: 'signum-black-close' }}
-                middle={scoreOf(state)}
-                right={{ chat: onChat }}
-              />
-              <TimeStrip
-                stage={null}
-                clock=""
-                clockLabel=""
-                late={false}
-                title={tr.signum.blackOpened}
-                line={
-                  <T v="fine">{loser ? tr.signum.blackBy(tr.signum.team[loser], word) : word}</T>
-                }
-              />
-            </>
-          }
-          actions={
-            <Btn block testID="signum-see-result" label={tr.signum.seeResult} onPress={onNext} />
-          }
+    <Page testID="signum-black" turn="none" storm>
+      <Hud
+        exitLabel={tr.signum.exit}
+        onExit={onBack}
+        exitIcon={CLOSE_ICON}
+        exitTestID="signum-black-close"
+        right={
+          <RoundSticker label={tr.signum.chat} onPress={onChat}>
+            {CHAT_ICON}
+          </RoundSticker>
+        }
+      />
+      <View style={[styles.cardSpot, { top: 210 * k }]}>
+        <Enter delay={200} from={{ y: -40, scale: 0.5, rotate: -30 }}>
+          <Sway ms={3000} delay={1200} rotate={[-5, -2]} y={[0, -4]}>
+            <View style={[styles.card, { width: c.width, height: c.height }]}>
+              <Image source={signumArt.black} style={{ width: c.width, height: c.height }} />
+              <View style={[styles.faceWords, { top: undefined, bottom: 34 }]}>
+                <Text
+                  maxFontSizeMultiplier={1}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[T.title, { color: S.cream }]}
+                >
+                  {word}
+                </Text>
+                <Text maxFontSizeMultiplier={1} style={[T.tag, { color: S.pembeSoft }]}>
+                  {tr.signum.tileKinds.x}
+                </Text>
+              </View>
+            </View>
+          </Sway>
+        </Enter>
+      </View>
+      <Enter delay={1000} style={[styles.titleBlock, { top: (210 + 300) * k }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.titleBig, { color: S.cream, textAlign: 'center' }]}
         >
-          <Board state={state} keyMap={null} pointers={new Map()} mine={null} faces={faces} />
-          {winner && loser ? (
-            <Glass
-              radius={S.winner.radius}
-              style={{ padding: S.winner.pad, gap: S.winner.gap, alignItems: 'center' }}
+          {tr.signum.blackOpened}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT}
+          style={[T.note, { color: S.soft, textAlign: 'center' }]}
+        >
+          {loser ? tr.signum.blackBy(tr.signum.team[loser], word) : word}
+        </Text>
+        {winner ? (
+          <View style={[styles.winChip, { backgroundColor: winner === 'a' ? S.mor : S.pembe }]}>
+            <Text
+              maxFontSizeMultiplier={MAX_FONT}
+              style={[T.status, { color: winner === 'a' ? S.white : S.ink }]}
             >
-              <EyebrowLine label={tr.signum.winner} />
-              <T v="title" center>
-                {tr.signum.team[winner]}
-              </T>
-              <BlackTag label={tr.signum.blackTag(tr.signum.team[loser])} />
-            </Glass>
-          ) : null}
-        </StageFit>
-      </Page>
-    </View>
+              {`${tr.signum.winner} · ${tr.signum.team[winner]}`}
+            </Text>
+          </View>
+        ) : null}
+      </Enter>
+      <Enter
+        delay={1300}
+        style={{ position: 'absolute', left: S.size.side, right: S.size.side, bottom: footBottom }}
+      >
+        <StickerBtn testID="signum-see-result" label={tr.signum.seeResult} onPress={onNext} />
+      </Enter>
+    </Page>
   );
 }
 
-function EyebrowLine({ label }: { label: string }) {
-  return <Eyebrow>{label}</Eyebrow>;
-}
+const CONFETTI = Array.from({ length: 14 }, (_, i) => ({
+  x: (i * 29 + 8) % 384,
+  ms: 4000 + (i % 4) * 900,
+  delay: i * 470,
+  color: S.confetti[i % S.confetti.length],
+}));
 
-// Oyun sonu (SignumOyunSonu): the cloth scene with confetti, the "Kazanan" stamp over the winners'
-// faces, two buddies; "Oyun bitti", who won and why; each team's opened cards; the key (Aç shows
-// the board in its colours); Masaya dön and the owner's Yeniden oyna.
+// Oyun sonu: the winner's card with its ribbon and the winners' faces under it, confetti, why; the
+// key open with every word (the opened full, the rest pale), each team's count; Masaya dön and the
+// owner's Yeniden oyna.
 function Over({
   roomId,
   state,
@@ -1359,19 +1601,15 @@ function Over({
   onBack: () => void;
   onChat: () => void;
 }) {
+  const { k, height, footBottom } = useStage();
   const queryClient = useQueryClient();
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const [keyOpen, setKeyOpen] = useState(false);
+  const b = useSignumBoard();
   const again = useMutation({
     meta: FEEL_ERROR,
     mutationFn: () => roomsApi.openGame(roomId, 'signum', true),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: roomKeys.room(roomId) }),
   });
-  const E = S.end;
-  const k = kinshiScene(width).scale;
   const winner = state.winner;
-  const tone = useTeamTone(winner ?? 'a');
   const winners = winner ? state.seats.filter((s) => s.team === winner).map((s) => s.sid) : [];
   const short = (['a', 'b'] as const).find((t) =>
     state.reason === 'captain_left' ? !captainOf(state, t) : guessersOf(state, t).length === 0,
@@ -1385,186 +1623,336 @@ function Over({
         ? tr.signum.captainLeft[short]
         : tr.signum.teamEmpty[short]
       : '';
-  const key: SignumKind[] | null = state.key;
+  const key = state.key;
+  const w = S.size.win;
   return (
-    <View testID="signum-end" style={{ flex: 1 }}>
-      <AuraBackground />
+    <Page testID="signum-end" turn={winner ?? 'none'}>
+      {CONFETTI.map((c) => (
+        <Run
+          key={c.x}
+          ms={c.ms}
+          delay={c.delay}
+          y={[-40, height]}
+          rotate={[0, 540]}
+          style={{ position: 'absolute', left: c.x * k, top: 0 }}
+        >
+          <View style={[styles.confetti, { backgroundColor: c.color }]} />
+        </Run>
+      ))}
+      <Hud
+        exitLabel={tr.signum.exit}
+        onExit={onBack}
+        exitIcon={CLOSE_ICON}
+        exitTestID="signum-end-close"
+        middle={<PillSticker label={tr.signum.over} />}
+        right={
+          <RoundSticker label={tr.signum.chat} onPress={onChat}>
+            {CHAT_ICON}
+          </RoundSticker>
+        }
+      />
+      {winner ? (
+        <View style={[styles.cardSpot, { top: 108 * k }]}>
+          <Enter delay={200} from={{ y: -60, scale: 0.6, rotate: -14 }}>
+            <View style={{ transform: [{ rotate: '-4deg' }], alignItems: 'center' }}>
+              <Image
+                source={signumArt.winner[winner]}
+                style={{ width: w.width, height: w.height, borderRadius: 18 }}
+              />
+              <View style={[styles.faceRow, { top: w.height - 38 }]}>
+                {winners.map((s, i) => (
+                  <View key={s} style={[styles.winFace, { marginLeft: i === 0 ? 0 : -6 }]}>
+                    <Face faces={faces} sid={s} size={S.size.winFace} />
+                  </View>
+                ))}
+              </View>
+              <Enter delay={800} from={{ y: 0, scale: 0.2 }} style={[styles.ribbon, { top: 116 }]}>
+                <Text
+                  maxFontSizeMultiplier={1}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[T.ribbon, { color: S.ink }]}
+                >
+                  {tr.signum.won(tr.signum.team[winner])}
+                </Text>
+              </Enter>
+            </View>
+          </Enter>
+        </View>
+      ) : (
+        <Enter delay={200} style={[styles.titleBlock, { top: 160 * k }]}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT}
+            style={[T.titleBig, { color: S.cream, textAlign: 'center' }]}
+          >
+            {tr.signum.noResult}
+          </Text>
+        </Enter>
+      )}
       <View
-        pointerEvents="none"
         style={{
           position: 'absolute',
-          left: 0,
-          right: 0,
-          top: 0,
-          height: E.height - K.statusBar + insets.top,
-          overflow: 'hidden',
-          borderBottomLeftRadius: E.radius,
-          borderBottomRightRadius: E.radius,
+          left: S.size.side,
+          right: S.size.side,
+          top: 336 * k,
+          gap: 12,
         }}
       >
-        <Image
-          source={signumArt.board}
-          style={StyleSheet.absoluteFill}
-          contentFit="fill"
-          accessibilityIgnoresInvertColors
-        />
-        {E.confetti.map((b, i) => (
-          <View
-            key={i}
-            style={{
-              position: 'absolute',
-              left: b.left * k,
-              top: b.top - K.statusBar + insets.top,
-              width: K.endScene.bar.width,
-              height: K.endScene.bar.height,
-              borderRadius: K.endScene.bar.radius,
-              backgroundColor: b.color,
-              transform: [{ rotate: b.turn }],
-            }}
-          />
-        ))}
-        {winner ? (
-          <View
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: E.heroTop - K.statusBar + insets.top,
-              alignItems: 'center',
-            }}
+        {why ? (
+          <Text
+            maxFontSizeMultiplier={MAX_FONT}
+            style={[T.status, { color: S.soft, textAlign: 'center' }]}
           >
-            <View style={{ transform: [{ rotate: E.stampTurn }], marginBottom: E.stampGap }}>
-              <Tag label={tr.signum.winner} colors={{ bg: tone.tagBg, fg: tone.tagInk }} />
-            </View>
-            <View style={{ flexDirection: 'row' }}>
-              {winners.map((s, i) => (
-                <View
-                  key={s}
-                  style={{
-                    marginLeft: i === 0 ? 0 : -E.faceOverlap,
-                    borderRadius: E.face,
-                    borderWidth: E.faceRing,
-                    borderColor: E.faceRingColor,
-                  }}
-                >
-                  <Face faces={faces} sid={s} size={E.face} />
-                </View>
-              ))}
-            </View>
-          </View>
+            {why}
+          </Text>
         ) : null}
-        <Buddy
-          buddy={PEEK_PAIRS.far[0]}
-          height={E.buddies.height * k}
-          style={{ left: E.buddies.side * k, bottom: -E.buddies.below * k }}
-        />
-        <Buddy
-          buddy={PEEK_PAIRS.far[1]}
-          height={E.buddies.height * k}
-          style={{ right: E.buddies.side * k, bottom: -E.buddies.below * k }}
-        />
-      </View>
-      <ScrollView
-        bounces={false}
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          flexGrow: 1,
-          paddingTop: insets.top,
-          paddingHorizontal: KIT.size.side,
-          paddingBottom: insets.bottom + K.footBottom,
-          gap: K.summary.gap,
-        }}
-      >
-        <TopBar
-          close={{ label: tr.signum.exit, onPress: onBack, testID: 'signum-end-close' }}
-          middle={null}
-          right={{ chat: onChat }}
-        />
-        <View style={{ height: E.spacer }} />
-        <View>
-          <T v="fine" center>
-            {tr.signum.over}
-          </T>
-          <T v="display" center>
-            {winner ? tr.signum.won(tr.signum.team[winner]) : tr.signum.noResult}
-          </T>
-          {why ? (
-            <T v="fine" ink center>
-              {why}
-            </T>
-          ) : null}
-        </View>
-        <View style={{ flexDirection: 'row', gap: E.gap }}>
-          {(['a', 'b'] as const).map((t) => (
-            <Glass
-              key={t}
-              radius={K.box.radius}
-              style={{ ...boxStyle, flex: 1, alignItems: 'center', gap: END_BOX_GAP }}
-            >
-              <EyebrowLine label={tr.signum.teamShort[t]} />
-              <T v="title" center>
-                {tr.signum.opened(openedOf(state, t), teamTotal(state, t))}
-              </T>
-              <T v="fine" center>
-                {tr.signum.openedNote}
-              </T>
-            </Glass>
-          ))}
-        </View>
         {key ? (
-          <Glass
-            radius={K.box.radius}
-            style={{ ...boxStyle, flexDirection: 'row', alignItems: 'center' }}
-          >
-            <KeyMini keyMap={key} opened={state.board.map((t) => t.open !== null)} sm />
-            <View style={{ flex: 1 }}>
-              <T v="fine" ink>
-                {tr.signum.keyCard}
-              </T>
-            </View>
-            <Btn
-              sm
-              variant="glassy"
-              testID="signum-key-open"
-              label={tr.signum.openKey}
-              onPress={() => setKeyOpen(true)}
-            />
-          </Glass>
+          <Enter delay={1100}>
+            <Panel tint={S.foot} style={{ padding: 12, gap: 10 }}>
+              <View style={styles.teamHead}>
+                <Text maxFontSizeMultiplier={MAX_FONT} style={[T.section, { color: S.white }]}>
+                  {tr.signum.keyCard}
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {(['a', 'b'] as const).map((t) => (
+                    <Text
+                      key={t}
+                      maxFontSizeMultiplier={MAX_FONT}
+                      style={[T.chip, { color: t === 'a' ? S.morSoft : S.pembeSoft }]}
+                    >
+                      {`${tr.signum.teamShort[t]} ${tr.signum.opened(openedOf(state, t), teamTotal(state, t))}`}
+                    </Text>
+                  ))}
+                </View>
+              </View>
+              <View
+                style={{ width: b.width - 24 - 2 * S.size.outline, alignSelf: 'center', gap: 6 }}
+              >
+                {[0, 1, 2, 3, 4].map((r) => (
+                  <View key={r} style={{ flexDirection: 'row', gap: 5 }}>
+                    {state.board.slice(r * 5, r * 5 + 5).map((t, c) => {
+                      const i = r * 5 + c;
+                      const kd = key[i] ?? 'n';
+                      const paint = t.open ? S.tile.open[kd] : S.tile.shut[kd];
+                      return (
+                        <View
+                          key={i}
+                          accessible
+                          accessibilityLabel={tr.signum.tileLabel(t.word, tr.signum.tileKinds[kd])}
+                          style={[
+                            styles.miniTile,
+                            {
+                              backgroundColor: paint.fill,
+                              boxShadow: `0 ${t.open ? 3 : 1}px 0 ${S.ink}`,
+                            },
+                          ]}
+                        >
+                          <Text
+                            maxFontSizeMultiplier={1}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            style={[T.tileSmall, { color: paint.ink }]}
+                          >
+                            {t.word}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                ))}
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14 }}>
+                <View style={styles.legendItem}>
+                  <View
+                    style={[
+                      styles.legendBox,
+                      { backgroundColor: S.soft, boxShadow: `0 2px 0 ${S.ink}` },
+                    ]}
+                  />
+                  <Text maxFontSizeMultiplier={MAX_FONT} style={[T.eyebrow, { color: S.note }]}>
+                    {tr.signum.openedLegend}
+                  </Text>
+                </View>
+                <View style={styles.legendItem}>
+                  <View
+                    style={[styles.legendBox, { borderStyle: 'dashed', borderColor: S.note }]}
+                  />
+                  <Text maxFontSizeMultiplier={MAX_FONT} style={[T.eyebrow, { color: S.note }]}>
+                    {tr.signum.closedLegend}
+                  </Text>
+                </View>
+              </View>
+            </Panel>
+          </Enter>
         ) : null}
-        <View style={{ flexGrow: 1 }} />
-        {again.error ? (
-          <T v="fine" color={KIT.danger} center>
-            {errorMessage(again.error)}
-          </T>
-        ) : null}
-        <View style={{ flexDirection: 'row', gap: K.footGap }}>
-          <Btn
-            variant="glassy"
+      </View>
+      <Enter
+        delay={1300}
+        style={{
+          position: 'absolute',
+          left: S.size.side,
+          right: S.size.side,
+          bottom: footBottom,
+          gap: 8,
+        }}
+      >
+        {again.error ? <ErrorLine error={again.error} /> : null}
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <StickerBtn
+            tone="slate"
+            flex={1}
             testID="signum-back"
             label={tr.signum.backToTable}
             onPress={onBack}
-            style={{ flex: 1 }}
           />
           {owner ? (
-            <Btn
+            <StickerBtn
+              flex={1}
               testID="signum-again"
               label={tr.signum.again}
               loading={again.isPending}
               onPress={() => again.mutate()}
-              style={{ flex: 1 }}
             />
           ) : null}
         </View>
-      </ScrollView>
-      <Sheet visible={keyOpen} onClose={() => setKeyOpen(false)} title={tr.signum.keyCard}>
-        {key ? (
-          <Board state={state} keyMap={key} pointers={new Map()} mine={null} faces={faces} />
-        ) : null}
-        <View style={{ height: SPACING[1] }} />
-      </Sheet>
-    </View>
+      </Enter>
+    </Page>
   );
 }
-const END_BOX_GAP = 4;
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  titleBlock: { position: 'absolute', left: 20, right: 20, alignItems: 'center', gap: 4 },
+  cardSpot: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  card: {
+    borderRadius: S.size.card.radius,
+    overflow: 'hidden',
+    boxShadow: `0 8px 0 ${S.ink}`,
+  },
+  holdRow: { position: 'absolute', left: 0, right: 0, bottom: 22, alignItems: 'center' },
+  holdChip: {
+    height: 34,
+    paddingHorizontal: 16,
+    borderRadius: 17,
+    backgroundColor: S.gold,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  faceWords: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 6 },
+  faceTag: {
+    height: 24,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    backgroundColor: S.cream,
+    borderWidth: 2,
+    borderColor: S.ink,
+    justifyContent: 'center',
+    maxWidth: '100%',
+  },
+  faceNote: {
+    color: S.cream,
+    textAlign: 'center',
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    backgroundColor: S.noteGround,
+    overflow: 'hidden',
+  },
+  readyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  readyDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: S.ink },
+  clueFace: {
+    width: S.size.clueFace,
+    height: S.size.clueFace,
+    borderRadius: S.size.clueFace / 2,
+    overflow: 'hidden',
+  },
+  dots: {
+    flexDirection: 'row',
+    gap: 5,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    backgroundColor: S.cream,
+    borderWidth: 2,
+    borderColor: S.ink,
+  },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: S.ink },
+  chips: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  ruleChip: {
+    height: S.size.chip,
+    paddingHorizontal: 10,
+    borderRadius: S.size.chip / 2,
+    backgroundColor: S.sticker,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    boxShadow: `0 ${S.size.drop}px 0 ${S.ink}`,
+    justifyContent: 'center',
+  },
+  teamCard: { flex: 1, padding: 10, gap: 6 },
+  teamHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  teamDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: S.ink },
+  personRow: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 30 },
+  personFace: { width: 26, height: 26, borderRadius: 13, overflow: 'hidden' },
+  markChip: {
+    height: 20,
+    paddingHorizontal: 7,
+    borderRadius: 10,
+    backgroundColor: S.gold,
+    borderWidth: 2,
+    borderColor: S.ink,
+    justifyContent: 'center',
+  },
+  box: { padding: 12, gap: 8 },
+  rule: { height: 1, backgroundColor: S.btnOff },
+  sheetRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 },
+  sheetFace: { width: 30, height: 30, borderRadius: 15, overflow: 'hidden' },
+  winChip: {
+    marginTop: 14,
+    height: 36,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    borderWidth: S.size.outline,
+    borderColor: S.ink,
+    boxShadow: `0 ${S.size.drop}px 0 ${S.ink}`,
+    justifyContent: 'center',
+  },
+  confetti: { width: 10, height: 14, borderRadius: 3, borderWidth: 2, borderColor: S.ink },
+  faceRow: { position: 'absolute', flexDirection: 'row', justifyContent: 'center' },
+  winFace: { width: 24, height: 24, borderRadius: 12, overflow: 'hidden' },
+  ribbon: {
+    position: 'absolute',
+    left: -48,
+    right: -48,
+    height: 42,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: S.gold,
+    borderWidth: 3,
+    borderColor: S.ink,
+    boxShadow: `0 5px 0 ${S.ink}`,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  miniTile: {
+    flex: 1,
+    height: 38,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: S.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 1,
+  },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  legendBox: { width: 12, height: 12, borderRadius: 4, borderWidth: 2, borderColor: S.ink },
+});

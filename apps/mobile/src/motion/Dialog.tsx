@@ -19,6 +19,8 @@ import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
 
+import { DialogScene, hasDialogScene } from './DialogScene';
+
 const curve = (b: Bezier) => Easing.bezier(b[0], b[1], b[2], b[3]);
 const L = KIT.layer.size;
 
@@ -161,6 +163,11 @@ export function Dialog({
         >
           {options.face ? (
             <View style={{ marginBottom: L.dialogTitleGap }}>{options.face}</View>
+          ) : options.icon && hasDialogScene(options.icon) ? (
+            // A scene in the disc's place (the owner's pick, 1 Aralık; tuval OrtHepsi 5A).
+            <View style={{ marginBottom: SPACING[2] }}>
+              <DialogScene icon={options.icon} />
+            </View>
           ) : options.icon ? (
             <View
               style={[

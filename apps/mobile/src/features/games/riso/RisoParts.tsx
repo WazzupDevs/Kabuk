@@ -72,8 +72,10 @@ export function Face({ faces, sid, size = R.face }: { faces: Faces; sid: string;
       accessibilityIgnoresInvertColors
     />
   ) : (
-    <View style={{ width: size, height: size, transform: [{ scale: size / KIT.size.av.sm }] }}>
-      <Av size="sm" name={name} />
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ transform: [{ scale: size / KIT.size.av.sm }] }}>
+        <Av size="sm" name={name} />
+      </View>
     </View>
   );
 }

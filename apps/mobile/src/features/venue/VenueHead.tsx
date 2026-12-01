@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import { Chip, PulseDot, Round, T, useKit } from '@/aura/kit';
+import { Chip, Round, T, useKit } from '@/aura/kit';
+import { LiveDot } from '@/motion/LiveDot';
 import { Banner } from '@/components/Banner';
 import { IdentityToggle } from '@/components/IdentityToggle';
 import { Wordmark } from '@/components/Wordmark';
@@ -278,7 +279,7 @@ export function VenueNameRow({
           gap: VENUE.hereRowGap,
         }}
       >
-        <HereTag ink={here.ink} fill={here.fill} dot={here.dot} />
+        <HereTag ink={here.ink} fill={here.fill} />
         {spot ? (
           // U19: the spot as a chip beside it (the board's bar has no room for it); a press
           // changes it while there is no table.
@@ -295,8 +296,8 @@ export function VenueNameRow({
   );
 }
 
-// "Mekandasın" on its green pill with its beating dot.
-function HereTag({ ink, fill, dot }: { ink: string; fill: string; dot: string }) {
+// "Mekandasın" on its green pill with the live dot.
+function HereTag({ ink, fill }: { ink: string; fill: string }) {
   const H = VENUE.here;
   return (
     <View
@@ -311,7 +312,7 @@ function HereTag({ ink, fill, dot }: { ink: string; fill: string; dot: string })
         gap: H.gap,
       }}
     >
-      <PulseDot color={dot} size={H.dot} />
+      <LiveDot />
       <T v="hereTag" color={ink}>
         {tr.venue.here}
       </T>

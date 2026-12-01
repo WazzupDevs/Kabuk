@@ -69,9 +69,17 @@ function isoDay(now: Date): string {
 
 type Owned = GiftState['owned'];
 
-// The dev project only (pure/devProject.ts → testPacksAllowed): an unopened pack is always there
-// while an accessory is left to get. Locks only gift_progress (rule 10, like a login).
+// The dev project only (pure/devProject.ts → testPacksAllowed): an unopened pack is always there,
+// and a pack draws as if nothing were owned (the owner's call, 27 Kasım: the test accounts try the
+// opening again and again), so it may give what is owned already. Locks only gift_progress (rule
+// 10, like a login). The pilot keeps "Tekrar yok" (§4.U).
 const TEST_PACKS = testPacksAllowed(Deno.env.get('SUPABASE_URL'));
+const NOTHING_OWNED: ReadonlySet<string> = new Set();
+
+// What the draw and the odds count as owned here: nothing on the dev project.
+function ownedForDraw(owned: ReadonlySet<string>): ReadonlySet<string> {
+  return TEST_PACKS ? NOTHING_OWNED : owned;
+}
 
 // On the dev project every pack opens (the owner's call, 7 Kasım), from the same unopened count.
 function lockedHere(locked: boolean): boolean {
@@ -90,7 +98,6 @@ async function topUpTestPack(userId: string): Promise<void> {
   const profile = await db.from('profiles').select('id').eq('id', userId).maybeSingle();
   if (profile.error) throw dbError('profiles', profile.error);
   if (!profile.data) return;
-  if (ownsAll(new Set((await ownedOf(userId)).map((a) => a.id)), GIFT_CATALOG, OPEN_PACKS)) return;
   const added = await db
     .from('gift_progress')
     .upsert({ user_id: userId, unopened: 1 }, { onConflict: 'user_id', ignoreDuplicates: true });
@@ -101,6 +108,23 @@ async function topUpTestPack(userId: string): Promise<void> {
     .eq('user_id', userId)
     .eq('unopened', 0);
   if (topped.error) throw dbError('gift_progress', topped.error);
+}
+
+// Dev project: a pack that gave one owned already is spent like any other, only gift_progress
+// written (rule 10), and only if it is still there (another phone may have opened it).
+async function spendTestPack(userId: string): Promise<void> {
+  const row = await db.from('gift_progress').select('unopened').eq('user_id', userId).maybeSingle();
+  if (row.error) throw dbError('gift_progress', row.error);
+  const unopened = row.data?.unopened ?? 0;
+  if (unopened < 1) throw new AppError('no_pack', 'No unopened pack.');
+  const spent = await db
+    .from('gift_progress')
+    .update({ unopened: unopened - 1, updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .eq('unopened', unopened)
+    .select('user_id');
+  if (spent.error) throw dbError('gift_progress', spent.error);
+  if (spent.data.length === 0) throw new AppError('no_pack', 'No unopened pack.');
 }
 
 async function ownedOf(userId: string): Promise<Owned> {
@@ -139,14 +163,14 @@ async function state(userId: string, progress?: { logins: number; unopened: numb
               id: p.id,
               locked: lockedHere(p.locked),
               unopened: lockedHere(p.locked) ? 0 : counted.unopened,
-              odds: tierOdds(p.id, ownedIds),
+              odds: tierOdds(p.id, ownedForDraw(ownedIds)),
             },
           ]
         : [],
     ),
     logins: counted.logins,
     loginsPerPack: GIFT_CATALOG.loginsPerPack,
-    allOwned: ownsAll(ownedIds, GIFT_CATALOG, OPEN_PACKS),
+    allOwned: ownsAll(ownedForDraw(ownedIds), GIFT_CATALOG, OPEN_PACKS),
     owned,
     worn: accessoriesOf(profile.data.capsule_look),
     equipped: accessoryOf(profile.data.capsule_look),
@@ -162,8 +186,14 @@ async function open(userId: string, pack: GiftPack) {
   await topUpTestPack(userId);
   for (let attempt = 0; attempt < MAX_DRAWS; attempt++) {
     const owned = new Set((await ownedOf(userId)).map((a) => a.id));
-    const drawn = drawAccessory(pack, owned, (n) => uniformInt(n, cryptoWord));
+    const drawn = drawAccessory(pack, ownedForDraw(owned), (n) => uniformInt(n, cryptoWord));
     if (drawn === null) throw new AppError('no_pack', 'Every accessory is owned.');
+    // Dev project: one owned already is given again; the pack is spent and nothing is written.
+    if (TEST_PACKS && owned.has(drawn.id)) {
+      await spendTestPack(userId);
+      await topUpTestPack(userId);
+      return { accessory: drawn, state: await state(userId) };
+    }
     const { data, error } = await db.rpc('gifts_open', {
       target_user_id: userId,
       target_pack: pack,

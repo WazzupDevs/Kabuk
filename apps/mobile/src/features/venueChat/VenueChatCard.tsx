@@ -23,11 +23,12 @@ import { ApiError, venueChatApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { requestKey } from '@/lib/requestKey';
 import { useNow } from '@/lib/useNow';
-import { useReduceMotion } from '@/lib/useReduceMotion';
 import { Arrive, ArriveLater, CollapsingCard, Fly, Tap, useInStrip } from '@/motion';
 import { AURA, MOTION } from '@/theme/aura';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { LOADER_SHOW_AFTER_MS } from '@/theme/markMotion';
+import { gradientStyle } from '@/theme/gradient';
+import { sceneCss } from '@/theme/sceneGradient';
 import { VENUE } from '@/theme/venue';
 
 import { readVenueChatNewer, useVenueChatCard } from './queries';
@@ -55,7 +56,6 @@ export function VenueChatCard({
   const queryClient = useQueryClient();
   const card = useVenueChatCard(venueId, sessionId, !useInStrip());
   const now = useNow(30_000);
-  const reduce = useReduceMotion();
   const loading = useLoaderHold(card.pending);
   const active = !loading && !card.failed && venueChatActive(card.lastAt, now);
   const unread = loading || card.failed ? 0 : card.unread;
@@ -92,6 +92,8 @@ export function VenueChatCard({
   const { scheme, c } = useKit();
   const look = VENUE[scheme];
   const C = VENUE.chat;
+  // The strip's square on the no-table card's ground (TableCard → NoTableThumb).
+  const tileGround = gradientStyle(sceneCss(VENUE.none.hero[scheme]));
   const empty = !loading && !card.failed && card.recent.length === 0;
   const head = (
     <View
@@ -130,7 +132,7 @@ export function VenueChatCard({
       {unread > 0 ? (
         <Fly>
           <Arrive kind="badge" accessible accessibilityLabel={tr.messages.unread(unread)}>
-            <Badge large swap={!reduce} count={unread} />
+            <Badge large count={unread} />
           </Arrive>
         </Fly>
       ) : null}
@@ -165,13 +167,17 @@ export function VenueChatCard({
                 style={{
                   width: C.strip.tile,
                   height: C.strip.tile,
-                  borderRadius: C.strip.tileRadius,
-                  backgroundColor: look.chatTile,
+                  borderRadius: VENUE.strip.radius,
+                  ...tileGround,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <CapIcon name="chat" color={look.chevron} size={C.strip.icon} />
+                <CapIcon
+                  name="chatGroup"
+                  color={VENUE.none.hero.chatInk[scheme]}
+                  size={C.strip.icon}
+                />
               </View>
             </Fly>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -183,11 +189,16 @@ export function VenueChatCard({
             </View>
             {unread > 0 ? (
               <Fly>
-                <Badge large swap={!reduce} count={unread} />
+                <Badge large count={unread} />
               </Fly>
             ) : null}
             <Fly>
-              <Btn sm label={tr.venueChat.go} onPress={openChat} />
+              <Btn
+                sm
+                label={tr.venueChat.go}
+                onPress={openChat}
+                style={{ width: VENUE.strip.action }}
+              />
             </Fly>
           </View>
         </Tap>

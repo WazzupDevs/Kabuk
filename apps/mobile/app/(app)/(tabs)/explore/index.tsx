@@ -29,6 +29,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuraBackground } from '@/aura/AuraBackground';
+import { EmptyScene } from '@/aura/EmptyScene';
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, Chip, Glass, Li, Live, Round, Seg, T, useKit } from '@/aura/kit';
 import { useTabOpenings } from '@/aura/motion';
@@ -528,11 +529,9 @@ function ExploreTabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
   );
 }
 
-// The beating green dot before "Semt": the district chat is live (motion/LiveDot).
+// The live dot before "Semt": the district chat is live (motion/LiveDot).
 function SemtDot() {
-  const { colors } = useTheme();
-  const d = L.liveDot;
-  return <LiveDot color={colors.accent} size={d.size} scale={d.scale} ms={d.ms} />;
+  return <LiveDot />;
 }
 
 // The line of the day from the phone's clock ("CUMARTESİ AKŞAMI", `.eyebrow`) 4 over the question
@@ -940,13 +939,10 @@ function VenueList({
   );
 }
 
-// The board's riso pictures: the buddies over the search (`.kk`), the empty list (KesfetBos) and the
-// search that finds nothing (KesfetAraBos).
+// The board's riso buddies over the search (`.kk`).
 const PEEK = require('../../../../assets/riso/peek-explore.webp') as ImageSourcePropType;
-const EMPTY_LIST = require('../../../../assets/riso/empty-explore.webp') as ImageSourcePropType;
-const EMPTY_SEARCH = require('../../../../assets/riso/empty-search.webp') as ImageSourcePropType;
 
-// KesfetBos, KesfetAraBos `.emp`: the riso, its title 12 under it and the sentence 4 under that,
+// KesfetBos, KesfetAraBos `.emp`: the drawn scene (BosHepsi: the map, the magnifier), its title 12 under it and the sentence 4 under that,
 // centred, 10 under the place line, 24 from the sides.
 function ListEmpty({
   testID,
@@ -985,13 +981,7 @@ function ListEmpty({
         justifyContent: search ? 'center' : undefined,
       }}
     >
-      <Image
-        source={search ? EMPTY_SEARCH : EMPTY_LIST}
-        fadeDuration={0}
-        resizeMode="contain"
-        accessible={false}
-        style={{ width: picture.width, height: picture.height }}
-      />
+      <EmptyScene scene={search ? 'search' : 'map'} width={picture.width} height={picture.height} />
       <View style={{ marginTop: e.titleTop }}>
         <T v="kesfetEmptyTitle" center accessibilityRole="header">
           {title}

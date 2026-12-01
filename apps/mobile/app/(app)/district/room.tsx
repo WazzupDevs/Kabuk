@@ -659,7 +659,7 @@ function FirstHere({
         style={{ paddingHorizontal: CHAT_LOOK.empty.side - DM.side }}
       >
         <ChatEmptyCard
-          source={BENCH_ART}
+          scene="lamp"
           ratio={BENCH_RATIO}
           title={tr.district.room.emptyTitle}
           body={tr.district.room.emptyBody}
@@ -677,8 +677,7 @@ function FirstHere({
     </View>
   );
 }
-const BENCH_ART = require('../../../assets/riso/semt/chat-bos.webp') as number;
-// The picture's own 419 x 320.
+// The card's picture box, as the riso's 419 x 320 was (the scene keeps its own shape in it).
 const BENCH_RATIO = 320 / 419;
 
 // SemtSureBitti (99): the session's 2 hours are over, asked in the centred dialog; Evet gives 2

@@ -68,3 +68,7 @@ Kalanlar:
 3. Kapsam kaydında dokunulan satırların kanıtı ya da muafiyeti (PR açılınca, `pnpm visual:kanit`).
 4. Görülmeyenler: mekân, masa ve oyun ekranları, kayıt ekranları, uzun basma menüsü, onay penceresinin ikonlu ve tehlikeli hâli, koyu temanın büyük kısmı, 320 dp ve en büyük yazı.
 5. Açık küçükler: "Şehir" ve "Set balonu" başlıkları mürekkep renginde (ötekiler gri); yazma alanının kenar boşluğu DM'de dar; "kartta" alan çerçeveli; DM'de gönder düğmesinin hep görünmesi proje sahibine soruldu, yanıt gelmedi (öneriyle gidildi); DM'nin ad hapı 44, yanındaki yuvarlaklar 40.
+
+## İstisna: dolu masanın düğmeleri (27 Kasım)
+
+Mekan'daki masa kartında masa dolunca "Lobiye aç" ve "Davet et" kapanır ama ortak kapalı görünüşü almaz: kendi renklerinde ve ikonlarıyla soluklaşır, basılmaz (proje sahibinin kararı). Başka hiçbir düğmeye geçmez.

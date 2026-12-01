@@ -11,8 +11,10 @@ import {
 } from 'react-native';
 
 import { CapIcon } from '@/aura/CapIcon';
-import { Btn, PulseDot, T, useKit } from '@/aura/kit';
+import { Btn, T, useKit } from '@/aura/kit';
+import { LiveDot } from '@/motion/LiveDot';
 import { boxShadowParts, shadowParts } from '@/components/NativeShadow';
+import { SkeletonBlock } from '@/components/Skeleton';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { useLabOff } from '@/lib/drawLab';
@@ -33,7 +35,7 @@ const BUDDY = require('../../../assets/riso/buddies/riso_1a80a9.webp') as ImageS
 // Keşfet's Semte Git card (SemteGitKesfet, GaleriSemteGit; docs/SPEC_V4.md §4.V): the question
 // waiting ([Semte Git]), Geçit closed for today (the locked door, the time to 00:00), in the room
 // (the time left, [Odaya dön]), outside the districts (no button), loading and error. The screen's
-// one featured card (docs/design/iskelet.md → 5.1; tuval Kesfet): the ink ground, the beating green
+// one featured card (docs/design/iskelet.md → 5.1; tuval Kesfet): the ink ground, the live green
 // dot, the gate a sticker turned a little with a buddy beside it, the prominent button. It stands in
 // Keşfet's Semt tab, under the tab's heading (the owner's call, 26 Kasım).
 export function DistrictCard() {
@@ -153,7 +155,7 @@ const SCENE_ROOM_FROST =
   require('../../../assets/riso/semt/kesfet-semt-oda-buz.webp') as ImageSourcePropType;
 
 // The card (the owner's call, 26 Kasım, the Keşfet artifact): the words on the night ground at the
-// left (the beating dot and the eyebrow, the title, its line or the time left in the room, the
+// left (the live dot and the eyebrow, the title, its line or the time left in the room, the
 // button at the foot), the scene in the right half. In the room the eyebrow and its dot are pink.
 function Scene({
   room,
@@ -192,12 +194,7 @@ function Scene({
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flex: 1, padding: k.pad, alignItems: 'flex-start' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: k.eyebrowGap }}>
-            <PulseDot
-              color={room ? k.roomDot : k.eyebrow}
-              ring={room ? k.roomDotRing : undefined}
-              darkRing
-              size={k.dot}
-            />
+            <LiveDot color={room ? k.roomDot : k.eyebrow} />
             <T v="kesfetEyebrow" color={eyebrow}>
               {upperTr(room ? tr.district.card.roomEyebrow : tr.district.card.sceneEyebrow)}
             </T>
@@ -405,7 +402,7 @@ function Frame({
     <Ground testID="district-card">
       <View style={{ flex: 1, minWidth: 0, gap: c.lineGap }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: c.eyebrowGap }}>
-          {still ? null : <PulseDot color={ink.eyebrow} size={c.dot} />}
+          {still ? null : <LiveDot color={ink.eyebrow} />}
           <T v="districtEyebrow" color={ink.eyebrow}>
             {upperTr(tr.district.eyebrow)}
           </T>
@@ -521,20 +518,11 @@ function CardButton({
   );
 }
 
-// "Kart · yükleniyor": the bars where the words go, the gate's place, on the card's own ground.
+// "Kart · yükleniyor": the blanks where the words go and the gate's place, on the card's own
+// ground: capsules in the mark's colours, breathing in turn (BekHepsi 6C, components/Skeleton).
 function CardSkeleton() {
-  const { scheme } = useKit();
   const c = SEMT.card;
-  const sk = SEMT.skeleton[scheme === 'light' ? 'dark' : 'light'];
   const art = EXPLORE.district;
-  const bar = (width: number | `${number}%`, height: number, radius?: number) => ({
-    width,
-    height,
-    borderRadius: radius ?? c.skeleton.radius,
-    backgroundColor: sk.ground,
-    borderWidth: 1,
-    borderColor: sk.edge,
-  });
   return (
     <Ground testID="district-card-loading">
       <View
@@ -542,17 +530,30 @@ function CardSkeleton() {
         accessibilityLabel={tr.district.card.loading}
         style={{ flex: 1, gap: c.skeleton.gap }}
       >
-        <View style={bar(c.skeleton.eyebrow.width, c.skeleton.eyebrow.height)} />
-        <View style={bar(c.skeleton.title.width, c.skeleton.title.height)} />
-        <View style={bar(c.skeleton.line.width, c.skeleton.line.height)} />
-        <View
-          style={[
-            bar(c.skeleton.button.width, c.skeleton.button.height, c.skeleton.button.height / 2),
-            { marginTop: art.buttonTop },
-          ]}
+        <SkeletonBlock
+          tone={0}
+          width={c.skeleton.eyebrow.width}
+          height={c.skeleton.eyebrow.height}
+        />
+        <SkeletonBlock tone={1} width={c.skeleton.title.width} height={c.skeleton.title.height} />
+        <SkeletonBlock tone={2} width={c.skeleton.line.width} height={c.skeleton.line.height} />
+        <SkeletonBlock
+          tone={0}
+          row={3}
+          shape
+          width={c.skeleton.button.width}
+          height={c.skeleton.button.height}
+          style={{ marginTop: art.buttonTop }}
         />
       </View>
-      <View style={bar(art.door.width, art.door.height, art.door.radius)} />
+      <SkeletonBlock
+        tone={1}
+        row={1}
+        shape
+        width={art.door.width}
+        height={art.door.height}
+        radius={art.door.width / 2}
+      />
     </Ground>
   );
 }

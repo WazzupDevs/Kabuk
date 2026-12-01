@@ -1,6 +1,10 @@
 import { upperTr } from '@shared/trText.ts';
 import { Image as PhotoView } from 'expo-image';
-import Reanimated, { Easing as ReEasing, FadeIn, FadeOut } from 'react-native-reanimated';
+import Reanimated, {
+  Easing as ReEasing,
+  Keyframe,
+  LayoutAnimationConfig,
+} from 'react-native-reanimated';
 import {
   Children,
   createContext,
@@ -24,7 +28,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { Loader } from '@/components/Loader';
+import { FacePattern } from '@/components/FacePattern';
+import { BusyRing, ButtonSweep, sweepColor } from '@/components/ButtonWait';
 import { boxShadowParts, shadowParts } from '@/components/NativeShadow';
 import { useLabOff } from '@/lib/drawLab';
 import { useNarrow } from '@/lib/useNarrow';
@@ -44,12 +49,14 @@ import { gradientStyle } from '@/theme/gradient';
 import { BUTTON_FROSTED, Frost, FROSTED } from '@/components/LiquidGlass';
 import { CLEAR_ON_SHEET } from '@/theme/buttonGlass';
 import { BUTTON_FROST } from '@/theme/glass';
+import { BADGE_ROLL } from '@/theme/waits';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { CapIcon, type CapIconName } from './CapIcon';
 import { springConfig, SWAP_RN } from './motion';
 import { photoCacheKey } from '@/lib/usePhoto';
 import { BtnInk } from '@/motion/BtnInk';
+import { LiveDot } from '@/motion/LiveDot';
 import { holdAfter, PRESS_DELAY, usePress } from '@/motion/Tap';
 
 // The canvas's component kit (docs/design/aura/project/aura.css), class for class. Values from
@@ -290,8 +297,10 @@ function ButtonFrost({ height }: { height: number }) {
 // every button here.
 export { PRESS_DELAY, usePress };
 
-// .btn (.primary, .glassy, .dark; .sm; .block): a capsule, its icon before its label. Busy: the
-// label stays, the meeting capsules turn beside it, a second press is ignored.
+// .btn (.primary, .glassy, .dark; .sm; .block): a capsule, its icon before its label. Busy (the
+// owner's pick, 1 Aralık; tuval BekHepsi 3B): a light passes over it, its words stay (a sending
+// button says "Gönderiliyor" with `loadingLabel`), still one line and its width kept; a second
+// press is ignored.
 // A button sits in a row's middle (Li, Row): its own `alignSelf` would otherwise put it at the
 // row's top. In a column it keeps to the start, its own width.
 const InRow = createContext(false);
@@ -308,6 +317,7 @@ export function Btn({
   lead,
   strong,
   loading,
+  loadingLabel,
   disabled,
   tint,
   fill,
@@ -337,6 +347,8 @@ export function Btn({
   // A clear button's words at 800 (the bar's Kaydet with something to save, iskelet.md → 2.1).
   strong?: boolean;
   loading?: boolean;
+  // Its words while it waits; "Gönderiliyor" by default.
+  loadingLabel?: string;
   disabled?: boolean;
   // The label's colour where the canvas gives one (Bitir, Ayrıl in red).
   tint?: string;
@@ -358,6 +370,9 @@ export function Btn({
   const { c, scheme } = useKit();
   const inRow = useContext(InRow);
   const [down, setDown] = useState(false);
+  // The width it had before it began to wait: "Gönderiliyor" (and no icon) never moves what is
+  // next to it; the words shrink to fit instead.
+  const [restWidth, setRestWidth] = useState(0);
   const press = usePress();
   const shadowOff = useLabOff('golge');
   const solid = useReduceTransparency();
@@ -435,7 +450,12 @@ export function Btn({
       ]}
     >
       <Animated.View
+        onLayout={(e) => {
+          const w = Math.round(e.nativeEvent.layout.width);
+          if (!loading && w !== restWidth) setRestWidth(w);
+        }}
         style={[
+          loading && restWidth > 0 ? { width: restWidth } : null,
           glass
             ? off
               ? { backgroundColor: g.off.fill }
@@ -469,18 +489,11 @@ export function Btn({
       >
         {shadow?.node}
         {frosted ? <ButtonFrost height={height} /> : null}
+        {loading && variant !== 'ghost' ? (
+          <ButtonSweep color={sweepColor(fg)} radius={height / 2} />
+        ) : null}
         <BtnInk gap={look?.gap ?? KIT.size.btnGap}>
-          {loading ? (
-            <Loader
-              kind="meet"
-              size={sm ? KIT.size.iconSm : KIT.size.icon}
-              // One colour, the words' own (the owner's call, 19 Kasım); the chip-like `dark` keeps its
-              // colours.
-              mono={glass ? { color: fg, ground: fill ?? g.fill } : undefined}
-              delay={0}
-              label={null}
-            />
-          ) : lead ? (
+          {loading ? null : lead ? (
             lead
           ) : icon && !off ? (
             // Disabled, no icon (Aura v65 `.btn.off`; the owner's report, 2 Kasım, 10.1).
@@ -502,7 +515,7 @@ export function Btn({
               { color: fg, flexShrink: 1 },
             ]}
           >
-            {label}
+            {loading ? (loadingLabel ?? label) : label}
           </Text>
           {trail && !loading ? trail : null}
         </BtnInk>
@@ -555,7 +568,8 @@ export function Round({
   badge?: number;
   testID?: string;
   disabled?: boolean;
-  // Pressed and waiting: the meeting capsules in its place, a second press does nothing.
+  // Pressed and waiting: a thin ring turns in the icon's place (BekHepsi 3B), a second press does
+  // nothing.
   loading?: boolean;
   // The main action of a row (accept, join): the primary's round.
   primary?: boolean;
@@ -685,23 +699,7 @@ export function Round({
         {shadow?.node}
         {frosted ? <ButtonFrost height={s} /> : null}
         {loading ? (
-          <Loader
-            kind="meet"
-            size={KIT.size.iconSm}
-            // One colour, the icon's own (as Btn's).
-            mono={{
-              color: fg,
-              ground: g
-                ? g.fill
-                : primary
-                  ? KIT.primary
-                  : light
-                    ? KIT.sceneRound.bg
-                    : c.raisedRound,
-            }}
-            delay={0}
-            label={null}
-          />
+          <BusyRing size={KIT.size.icon} color={KIT.pink} ink={fg} />
         ) : (
           (children ??
           (icon ? (
@@ -761,21 +759,20 @@ const BADGE_OUT = 4;
 // The dot sits inside the round's corner, on its edge's curve.
 const DOT_IN = 9;
 
-// .badge: a pink count; `green`: in the primary (Mesajlar's unread conversation, 5.4).
-// `swap`: a new count takes the old one's place, the old fading out (hareket.json → leave, 120) and the
-// new in (arrive, 180); the badge stays where it is (Mekan sohbeti kartı).
+// .badge: a pink count; `green`: in the primary (Mesajlar's unread conversation, 5.4). A new count
+// rolls up from under the old one (the owner's pick, 1 Aralık; tuval OrtHepsi 6B, "Sayı
+// yuvarlanır"); the first count is simply there, and with reduce motion every count.
 export function Badge({
   count,
   large,
-  swap,
   green,
 }: {
   count: number;
   large?: boolean;
-  swap?: boolean;
   green?: boolean;
 }) {
   const { colors } = useTheme();
+  const reduce = useReduceMotion();
   const side = large ? KIT.size.badgeLg : KIT.size.badge;
   const label = count > 99 ? '99+' : String(count);
   // `.badge`, `.cnt`: --on-buzz on --buzz; white on the primary.
@@ -783,6 +780,7 @@ export function Badge({
     large ? KIT_TYPE.badgeLg : KIT_TYPE.badge,
     { color: green ? KIT.white : colors.onBuzz },
   ];
+  const roll = badgeRoll(side);
   return (
     <View
       style={{
@@ -793,30 +791,49 @@ export function Badge({
         backgroundColor: green ? KIT.primary : KIT.pink,
         alignItems: 'center',
         justifyContent: 'center',
+        overflow: 'hidden',
       }}
     >
-      {swap ? (
-        <Reanimated.Text
-          key={label}
-          entering={FadeIn.duration(BADGE_ARRIVE_MS).easing(BADGE_ARRIVE)}
-          exiting={FadeOut.duration(BADGE_LEAVE_MS).easing(BADGE_LEAVE)}
-          maxFontSizeMultiplier={1}
-          style={textStyle}
-        >
-          {label}
-        </Reanimated.Text>
-      ) : (
+      {reduce ? (
         <Text maxFontSizeMultiplier={1} style={textStyle}>
           {label}
         </Text>
+      ) : (
+        <LayoutAnimationConfig skipEntering>
+          <Reanimated.Text
+            key={label}
+            entering={roll.in}
+            exiting={roll.out}
+            maxFontSizeMultiplier={1}
+            style={textStyle}
+          >
+            {label}
+          </Reanimated.Text>
+        </LayoutAnimationConfig>
       )}
     </View>
   );
 }
-const BADGE_ARRIVE_MS = 180;
-const BADGE_LEAVE_MS = 120;
-const BADGE_ARRIVE = ReEasing.bezier(...MOTION.curves.arrive);
-const BADGE_LEAVE = ReEasing.bezier(...MOTION.curves.leave);
+const ROLL_EASE = ReEasing.bezier(...BADGE_ROLL.ease);
+type Roll = { in: InstanceType<typeof Keyframe>; out: InstanceType<typeof Keyframe> };
+const rolls = new Map<number, Roll>();
+// The roll for a badge's height, made once per height.
+function badgeRoll(side: number): Roll {
+  const made = rolls.get(side);
+  if (made) return made;
+  const roll = {
+    in: new Keyframe({
+      0: { transform: [{ translateY: side }] },
+      100: { transform: [{ translateY: 0 }], easing: ROLL_EASE },
+    }).duration(BADGE_ROLL.ms),
+    out: new Keyframe({
+      0: { transform: [{ translateY: 0 }] },
+      100: { transform: [{ translateY: -side }], easing: ROLL_EASE },
+    }).duration(BADGE_ROLL.ms),
+  };
+  rolls.set(side, roll);
+  return roll;
+}
 
 // .chip (.on): a filter. `tall`: Keşfet's kind chips (38 high, 15). It sinks when pressed like every
 // button (hareket.json → press).
@@ -1052,18 +1069,13 @@ export function Tag({
 
 const MIN_TAG_SCALE = 0.7;
 
-// .live: a dot and its words (yeni arayüz tuvali skall.css `.live i`: 8, --buzz pink in a still 4
-// ring of itself at 18 %, no ring in the dark). The dot is still: no pulse, no waves.
+// .live: the live dot and its words (the dot: motion/LiveDot, "Yörünge", 30 Kasım).
 export function Live({
   label,
-  color = KIT.pink,
-  ring = KIT.pinkRing,
   large,
   soft,
 }: {
   label: string;
-  color?: string;
-  ring?: string;
   // Mekan's "Mekandasın" at 14; the venue chat's "şu an aktif" at 500 in the muted ink (U20).
   large?: boolean;
   soft?: boolean;
@@ -1072,7 +1084,7 @@ export function Live({
   const type = large ? KIT_TYPE.liveLg : soft ? KIT_TYPE.liveSoft : KIT_TYPE.live;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: KIT.size.chipGap }}>
-      <PulseDot color={color} ring={ring} />
+      <LiveDot />
       <Text
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         style={[type, { color: soft ? c.muted : c.ink }]}
@@ -1396,14 +1408,22 @@ export function Av({
   const { scheme } = useTheme();
   const side = KIT.size.av[size];
   const shadowOff = useLabOff('golge');
+  // The outer ring only on the large faces (a profile's own page); a list's and a small face has
+  // none (the owner's call, 27 Kasım).
+  const big = size === 'xl' || size === 'big' || size === 'hero' || size === 'edit';
   if (board) {
     // The ring inside the face's size (ekran.css `.av`, border-box: a 48 face is 48 across, its
     // picture 44); `outside`, around it (`.fcs .av`: a 2 px shadow ring).
-    const out = board.outside ? board.ring : 0;
+    const ringPx = big ? board.ring : 0;
+    const out = board.outside ? ringPx : 0;
     const outer = side + 2 * out;
-    const inset = board.outside ? 0 : board.ring;
+    const inset = board.outside ? 0 : ringPx;
     const inner = side - 2 * inset;
-    const boardShadow = boxShadowParts(shadowOff, board.shadow || undefined, outer / 2);
+    const boardShadow = boxShadowParts(
+      shadowOff,
+      big ? board.shadow || undefined : undefined,
+      outer / 2,
+    );
     return (
       <View style={{ width: side, height: side }}>
         <View
@@ -1414,7 +1434,7 @@ export function Av({
             width: outer,
             height: outer,
             borderRadius: outer / 2,
-            backgroundColor: board.ringColor,
+            backgroundColor: big ? board.ringColor : 'transparent',
             boxShadow: boardShadow.boxShadow,
           }}
         >
@@ -1433,19 +1453,23 @@ export function Av({
               alignItems: 'center',
               justifyContent: 'center',
             },
-            children || photoUrl ? null : gradientStyle(avatarGround(name, scheme)),
+            children ? null : gradientStyle(avatarGround(name, scheme)),
           ]}
         >
           {children ? (
             children
           ) : photoUrl ? (
-            <PhotoView
-              source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
-              cachePolicy="memory-disk"
-              transition={0}
-              style={{ width: inner, height: inner }}
-              accessibilityIgnoresInvertColors
-            />
+            <>
+              {/* Under the photo while it comes (OrtHepsi 7A): the ground and its capsules. */}
+              <FacePattern side={inner} />
+              <PhotoView
+                source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
+                cachePolicy="memory-disk"
+                transition={0}
+                style={{ width: inner, height: inner }}
+                accessibilityIgnoresInvertColors
+              />
+            </>
           ) : (
             <Text
               maxFontSizeMultiplier={1}
@@ -1458,21 +1482,19 @@ export function Av({
       </View>
     );
   }
-  const ring =
-    size === 'xs'
-      ? KIT.size.avRingXs
-      : size === 'hero'
-        ? KIT.size.avRingHero
-        : size === 'xl' || size === 'big' || size === 'edit'
-          ? KIT.size.avRingXl
-          : KIT.size.avRing;
+  const ring = !big ? 0 : size === 'hero' ? KIT.size.avRingHero : KIT.size.avRingXl;
   // The ring in the surface's colour (yeni arayüz tuvali ekran.css `.av`: --surface, #151A18 in the
   // dark). U31: the profile's face in the dark sits in a ring of the dark card (#121614).
   const ringColor = size === 'hero' && scheme === 'dark' ? KIT.dark.raised : KIT[scheme].faceRing;
   const pick = avatarGround(name, scheme);
   // The face clips its photo, so its native shadow sits beside it in a box of the same size; none
   // in the dark (--shadow-raised).
-  const shadow = shadowParts(shadowOff, KIT[scheme].faceShadow || undefined, undefined, side / 2);
+  const shadow = shadowParts(
+    shadowOff,
+    big ? KIT[scheme].faceShadow || undefined : undefined,
+    undefined,
+    side / 2,
+  );
   const face = (
     <View
       style={[
@@ -1487,7 +1509,7 @@ export function Av({
           alignItems: 'center',
           justifyContent: 'center',
         },
-        children || photoUrl ? null : gradientStyle(pick),
+        children ? null : gradientStyle(pick),
       ]}
     >
       {children ? (
@@ -1495,17 +1517,24 @@ export function Av({
       ) : photoUrl ? (
         // Kept in memory and on disk under the photo's own path, not its signed address
         // (PhotoImage): a new signature or a new render never loads it again or blinks it white.
-        <PhotoView
-          source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
-          cachePolicy="memory-disk"
-          transition={0}
-          style={{ width: side, height: side }}
-          accessibilityIgnoresInvertColors
-        />
+        // Under it while it comes, the ground and its capsules (OrtHepsi 7A).
+        <>
+          <FacePattern side={side - 2 * ring} />
+          <PhotoView
+            source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
+            cachePolicy="memory-disk"
+            transition={0}
+            style={{ width: side, height: side }}
+            accessibilityIgnoresInvertColors
+          />
+        </>
       ) : (
-        <Text maxFontSizeMultiplier={1} style={[KIT_TYPE.av[size], { color: KIT.white }]}>
-          {initial(name)}
-        </Text>
+        <>
+          <FacePattern side={side - 2 * ring} />
+          <Text maxFontSizeMultiplier={1} style={[KIT_TYPE.av[size], { color: KIT.white }]}>
+            {initial(name)}
+          </Text>
+        </>
       )}
     </View>
   );

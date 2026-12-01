@@ -13,7 +13,8 @@ export const VENUE_FEED = {
   likeWindowMax: 10,
   // A post reported by this many different accounts is hidden from everyone but its author.
   hideAfterReports: 3,
-  // Posts are deleted after a day (hourly job).
+  // The hourly job deletes the rate rows of an account idle this long, and a deleted post's row
+  // this long after its delete. Live posts no longer expire (1 Aralık).
   keepHours: 24,
   // One page of posts or replies.
   pageSize: 30,
@@ -25,6 +26,23 @@ export function prepareVenuePost(raw: string): string | null {
   const body = raw.trim();
   const length = [...body].length;
   return length >= 1 && length <= VENUE_FEED.maxLength ? body : null;
+}
+
+// The reactions of a post or reply, in the bar's order (long press on Beğen). One per person;
+// another replaces the first. Only counts and the reader's own go out, never who (rules 4 and 5).
+export const VENUE_POST_REACTIONS = [
+  'like',
+  'love',
+  'haha',
+  'wow',
+  'cute',
+  'sad',
+  'angry',
+] as const;
+export type VenuePostReaction = (typeof VENUE_POST_REACTIONS)[number];
+
+export function isVenuePostReaction(value: string): value is VenuePostReaction {
+  return (VENUE_POST_REACTIONS as readonly string[]).includes(value);
 }
 
 // One of the caller's own posts as venue-feed/mine returns it (the own profile's Gönderilerim,
@@ -41,8 +59,9 @@ export type OwnVenuePost = {
 };
 
 // One post as venue-feed/page returns it, and one reply as venue-feed/replies does (a reply has
-// no replies). The author's display name and photo (signed, if any); no account id, no profile id,
-// no nick. Likes are a count and whether the reader liked, never who.
+// no replies, quotes, reply preview or quote). The author's display name and photo (signed, if
+// any); no account id, no profile id, no nick. Reactions are a count, the reader's own one and the
+// three most given kinds, never who.
 export type VenuePost = {
   id: string;
   displayName: string | null;
@@ -52,8 +71,31 @@ export type VenuePost = {
   fromMe: boolean;
   likes: number;
   liked: boolean;
+  reaction: VenuePostReaction | null;
+  topReactions: VenuePostReaction[];
   replies: number;
+  quotes: number;
+  // The newest reply the reader may see, for the row's preview.
+  lastReply: {
+    displayName: string | null;
+    photoUrl: string | null;
+    body: string;
+    createdAt: string;
+  } | null;
+  // The quoted post as the reader may see it now; `gone` when it was quoted but no longer is.
+  quote: VenuePostQuote | null;
 };
+
+export type VenuePostQuote =
+  | {
+      gone: false;
+      id: string;
+      displayName: string | null;
+      photoUrl: string | null;
+      body: string;
+      createdAt: string;
+    }
+  | { gone: true };
 
 // The feed changed (a post, a reply, a like, a delete, a hide): no data, the reader reads the
 // page again. Sent on the venue chat's topics (venueChat.ts → venueChatChannel), on every campus

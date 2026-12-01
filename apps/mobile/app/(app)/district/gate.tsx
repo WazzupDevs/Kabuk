@@ -7,6 +7,7 @@ import { Pressable, View } from 'react-native';
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, T, useKit } from '@/aura/kit';
 import { boxShadowParts } from '@/components/NativeShadow';
+import { SkeletonBlock } from '@/components/Skeleton';
 import { districtScreen } from '@/features/district/flow';
 import {
   Foot,
@@ -224,9 +225,8 @@ function Paper({ prompt }: { prompt: string }) {
 }
 
 function PaperSkeleton() {
-  const { scheme } = useKit();
   const n = SEMT.note;
-  const sk = SEMT.skeleton[scheme];
+  const b = SEMT.card.skeleton;
   return (
     <View
       accessible
@@ -238,24 +238,13 @@ function PaperSkeleton() {
         paddingTop: n.padTop,
         paddingHorizontal: n.padX,
         paddingBottom: n.padBottom,
-        gap: SEMT.card.skeleton.gap,
+        gap: b.gap,
       }}
     >
-      {[SEMT.card.skeleton.eyebrow, SEMT.card.skeleton.title, SEMT.card.skeleton.line].map(
-        (b, i) => (
-          <View
-            key={i}
-            style={{
-              width: b.width,
-              height: b.height,
-              borderRadius: SEMT.card.skeleton.radius,
-              backgroundColor: sk.ground,
-              borderWidth: 1,
-              borderColor: sk.edge,
-            }}
-          />
-        ),
-      )}
+      {/* The words' blanks in the mark's colours, breathing in turn (BekHepsi 6C). */}
+      {[b.eyebrow, b.title, b.line].map((bar, i) => (
+        <SkeletonBlock key={i} tone={i} width={bar.width} height={bar.height} />
+      ))}
     </View>
   );
 }

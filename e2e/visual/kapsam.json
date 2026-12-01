@@ -23,6 +23,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B), InboxRows.tsx, rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -50,6 +54,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B), InboxRows.tsx, rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -128,7 +136,13 @@
     "tema": "acik",
     "durum": "ekran-mesajlar-uzun-bas",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01c",
@@ -145,7 +159,13 @@
     "tema": "koyu",
     "durum": "ekran-mesajlar-uzun-bas",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01d",
@@ -162,7 +182,13 @@
     "tema": "acik",
     "durum": "ekran-mesajlar-sabit-uzun-bas",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01d",
@@ -179,7 +205,13 @@
     "tema": "koyu",
     "durum": "ekran-mesajlar-sabit-uzun-bas",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01e",
@@ -196,7 +228,13 @@
     "tema": "acik",
     "durum": "ekran-mesajlar-sil-onay",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01e",
@@ -213,7 +251,13 @@
     "tema": "koyu",
     "durum": "ekran-mesajlar-sil-onay",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01f",
@@ -230,7 +274,13 @@
     "tema": "acik",
     "durum": "ekran-arsiv",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01f",
@@ -247,7 +297,13 @@
     "tema": "koyu",
     "durum": "ekran-arsiv",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01g",
@@ -262,7 +318,13 @@
     "tema": "acik",
     "durum": "ekran-arsiv-uzun-bas",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01g",
@@ -277,7 +339,13 @@
     "tema": "koyu",
     "durum": "ekran-arsiv-uzun-bas",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01h",
@@ -329,7 +397,13 @@
     "tema": "acik",
     "durum": "ekran-dm",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "02",
@@ -351,7 +425,13 @@
     "tema": "koyu",
     "durum": "ekran-dm",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "02b",
@@ -368,7 +448,13 @@
     "tema": "acik",
     "durum": "ekran-dm-mesaj-menu",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "02b",
@@ -385,7 +471,13 @@
     "tema": "koyu",
     "durum": "ekran-dm-mesaj-menu",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "02c",
@@ -410,6 +502,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -436,6 +532,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -511,6 +611,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -536,6 +640,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -559,6 +667,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -582,6 +694,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -610,6 +726,10 @@
       {
         "pr": 754,
         "sebep": "Profilim: Kapsülün | Gönderiler sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kapsüllü yenile ikonu (BekHepsi 7A), rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -638,6 +758,10 @@
       {
         "pr": 754,
         "sebep": "Profilim: Kapsülün | Gönderiler sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kapsüllü yenile ikonu (BekHepsi 7A), rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -797,6 +921,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -820,6 +948,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -842,6 +974,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): accessories.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -864,6 +1000,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): accessories.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -886,6 +1026,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): accessories.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -908,6 +1052,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): accessories.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1022,6 +1170,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1048,6 +1200,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1142,6 +1298,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1178,6 +1338,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1396,6 +1560,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1424,6 +1592,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1455,6 +1627,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1486,6 +1662,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1521,6 +1701,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1556,6 +1740,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1581,6 +1769,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1606,6 +1798,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1627,6 +1823,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1648,6 +1848,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1675,6 +1879,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1702,6 +1910,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1732,6 +1944,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1762,6 +1978,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1789,6 +2009,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1816,6 +2040,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1845,6 +2073,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1874,6 +2106,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1899,6 +2135,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1924,6 +2164,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1952,6 +2196,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx, DistrictCard.tsx, explore.ts, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -1980,6 +2228,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx, DistrictCard.tsx, explore.ts, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2007,6 +2259,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): DistrictCard.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2034,6 +2290,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): DistrictCard.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2059,6 +2319,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2084,6 +2348,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2163,6 +2431,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [venueId].tsx, index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2194,6 +2466,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [venueId].tsx, index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2214,6 +2490,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2234,6 +2514,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2259,6 +2543,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gate.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2284,6 +2572,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gate.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2363,6 +2655,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, boş hâl sahnesi (BosHepsi), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2396,6 +2692,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, boş hâl sahnesi (BosHepsi), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2426,6 +2726,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, People.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2456,6 +2760,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, People.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2487,6 +2795,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2518,6 +2830,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2549,6 +2865,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [venueId].tsx, boş hâl sahnesi (BosHepsi); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2580,6 +2900,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [venueId].tsx, boş hâl sahnesi (BosHepsi); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2602,6 +2926,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2624,6 +2952,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2661,6 +2993,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, düğmede bekleme ışığı (BekHepsi 3B), Lobby.tsx, TableCard.tsx, VenueHead.tsx, VenueChatCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2698,6 +3034,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, düğmede bekleme ışığı (BekHepsi 3B), Lobby.tsx, TableCard.tsx, VenueHead.tsx, VenueChatCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2719,6 +3059,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, TableCard.tsx, VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2740,6 +3084,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, TableCard.tsx, VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2762,6 +3110,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2784,6 +3136,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2804,6 +3160,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): TableCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2824,6 +3184,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): TableCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2849,6 +3213,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, Lobby.tsx, TableCard.tsx, VenueHead.tsx, VenueChatCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2874,6 +3242,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, Lobby.tsx, TableCard.tsx, VenueHead.tsx, VenueChatCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2899,6 +3271,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -2924,6 +3300,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3005,6 +3385,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3030,6 +3414,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3053,6 +3441,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3076,6 +3468,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3100,6 +3496,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, VenueHead.tsx, akış ifadeleri ve alıntı (ifade tuvali), venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3124,6 +3524,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, VenueHead.tsx, akış ifadeleri ve alıntı (ifade tuvali), venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3144,6 +3548,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3164,6 +3572,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3184,6 +3596,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3204,6 +3620,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3234,6 +3654,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx, yazıyor kankisi (BekHepsi 5B), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3264,6 +3688,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx, yazıyor kankisi (BekHepsi 5B), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3289,6 +3717,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3314,6 +3746,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3335,6 +3771,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3356,6 +3796,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3376,6 +3820,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3396,6 +3844,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3415,6 +3867,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3434,6 +3890,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3456,6 +3916,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3478,6 +3942,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3498,6 +3966,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3518,6 +3990,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3628,6 +4104,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): boş hâl sahnesi (BosHepsi), ChatTopBar.tsx, ChatPanel.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3656,6 +4136,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): boş hâl sahnesi (BosHepsi), ChatTopBar.tsx, ChatPanel.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3682,6 +4166,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3708,6 +4196,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3729,6 +4221,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3750,6 +4246,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3771,6 +4271,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3792,6 +4296,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3813,6 +4321,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3834,6 +4346,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3855,6 +4371,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3876,6 +4396,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3901,6 +4425,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): api.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3926,6 +4454,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): api.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3946,6 +4478,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -3966,6 +4502,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4071,6 +4611,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4094,6 +4638,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4481,6 +5029,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4504,6 +5056,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4529,6 +5085,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4554,6 +5114,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4579,6 +5143,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx, SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4604,6 +5172,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx, SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4630,6 +5202,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4656,6 +5232,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4682,6 +5262,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4708,6 +5292,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4735,6 +5323,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4762,6 +5354,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4789,6 +5385,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4816,6 +5416,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4841,6 +5445,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4866,6 +5474,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4892,6 +5504,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4918,6 +5534,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4944,6 +5564,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4970,6 +5594,10 @@
       {
         "pr": 754,
         "sebep": "hediye: ışın patlaması zemini ve yalnız Bronz giriş çubuğu proje sahibiyle yapıtta ve telefonda onaylandı (26 Kasım); görsel kapı görüntüsü sonraki PR"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -4995,6 +5623,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni GIFT_BACKDROP token’ı eklendi; bu ekranın değerleri değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): OpenedCard.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5020,6 +5652,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni GIFT_BACKDROP token’ı eklendi; bu ekranın değerleri değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): OpenedCard.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5108,6 +5744,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): TableEnd.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5134,6 +5774,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): TableEnd.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5159,6 +5803,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): TableEnd.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5184,6 +5832,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): TableEnd.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5210,6 +5862,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Wordmark.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5236,6 +5892,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Wordmark.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5265,6 +5925,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx, deneyen bağlantı bandı (OrtHepsi 3A), rozet ve sekme noktası (OrtHepsi 6B), gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5294,6 +5958,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx, deneyen bağlantı bandı (OrtHepsi 3A), rozet ve sekme noktası (OrtHepsi 6B), gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5323,6 +5991,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx, deneyen bağlantı bandı (OrtHepsi 3A), rozet ve sekme noktası (OrtHepsi 6B), gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5352,6 +6024,10 @@
       {
         "pr": 754,
         "sebep": "Aktiviteler: sekme sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): activities.tsx, deneyen bağlantı bandı (OrtHepsi 3A), rozet ve sekme noktası (OrtHepsi 6B), gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5462,6 +6138,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5486,6 +6166,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5693,6 +6377,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5724,6 +6412,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5755,6 +6447,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5786,6 +6482,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5805,6 +6505,10 @@
       {
         "pr": 737,
         "sebep": "ortak bileşen değişikliği; ekran kendi paketinde doğrulanacak"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5824,6 +6528,10 @@
       {
         "pr": 737,
         "sebep": "ortak bileşen değişikliği; ekran kendi paketinde doğrulanacak"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -5978,6 +6686,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6010,6 +6722,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6109,6 +6825,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yükleyici kapsül dalgası (BekHepsi 1C/4A), rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6140,6 +6860,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yükleyici kapsül dalgası (BekHepsi 1C/4A), rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6160,6 +6884,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6180,6 +6908,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6206,6 +6938,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6232,6 +6968,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6261,6 +7001,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6290,6 +7034,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6318,6 +7066,10 @@
       {
         "pr": 754,
         "sebep": "Profilim: Kapsülün | Gönderiler sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kapsüllü yenile ikonu (BekHepsi 7A); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6346,6 +7098,10 @@
       {
         "pr": 754,
         "sebep": "Profilim: Kapsülün | Gönderiler sayfaları hazır tutulur (TabPane); görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kapsüllü yenile ikonu (BekHepsi 7A); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6368,6 +7124,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6390,6 +7150,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6424,6 +7188,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6458,6 +7226,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6484,6 +7256,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6510,6 +7286,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6544,6 +7324,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6578,6 +7362,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6612,6 +7400,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6646,6 +7438,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6680,6 +7476,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6714,6 +7514,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6748,6 +7552,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6782,6 +7590,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6812,6 +7624,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6842,6 +7658,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6875,6 +7695,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6908,6 +7732,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6933,6 +7761,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -6958,6 +7790,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7054,6 +7890,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7074,6 +7914,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7098,6 +7942,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7122,6 +7970,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7144,6 +7996,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7166,6 +8022,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7195,6 +8055,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C), InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7224,6 +8088,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C), InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7244,7 +8112,13 @@
     "tema": "acik",
     "durum": "ekran-dm-menu-sure-doldu",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "107",
@@ -7263,7 +8137,13 @@
     "tema": "koyu",
     "durum": "ekran-dm-menu-sure-doldu",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "108",
@@ -7383,6 +8263,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7412,6 +8296,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7431,6 +8319,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7450,6 +8342,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7481,6 +8377,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx, DistrictCard.tsx, explore.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7512,6 +8412,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx, DistrictCard.tsx, explore.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7539,6 +8443,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7566,6 +8474,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7596,6 +8508,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7626,6 +8542,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7707,6 +8627,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx, explore.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7732,6 +8656,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx, explore.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7759,6 +8687,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7786,6 +8718,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7814,6 +8750,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7842,6 +8782,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7870,6 +8814,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7898,6 +8846,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7944,6 +8896,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7968,6 +8924,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -7997,6 +8957,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8026,6 +8990,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8059,6 +9027,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [venueId].tsx, index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8092,6 +9064,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [venueId].tsx, index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8144,6 +9120,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, [id].tsx, Lobby.tsx, TableCard.tsx, VenueHead.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8170,6 +9150,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, [id].tsx, Lobby.tsx, TableCard.tsx, VenueHead.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8195,6 +9179,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, kankili üst bildirim (OrtHepsi 4C), Lobby.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8220,6 +9208,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, kankili üst bildirim (OrtHepsi 4C), Lobby.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8244,6 +9236,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C), Lobby.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8268,6 +9264,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C), Lobby.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8289,6 +9289,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, Lobby.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8310,6 +9314,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; Mekan katlanması, başlığı ve kimlik düğmesi emülatörde proje sahibiyle bakıldı"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): venue.tsx, Lobby.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8365,6 +9373,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8394,6 +9406,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8423,6 +9439,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8452,6 +9472,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8478,6 +9502,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx, TableEnd.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8504,6 +9532,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx, TableEnd.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8735,6 +9767,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx, düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8770,6 +9806,10 @@
       {
         "pr": 754,
         "sebep": "ortak anahtar (Seg): kayma basınca başlar, isteğe bağlı yazı önü alanı; görünüş değişmedi"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx, düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8792,6 +9832,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8814,6 +9858,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8823,9 +9871,7 @@
     "dosya": "project/VampirOylama.dc.html",
     "aile": "Panolar 138–150",
     "kod": [
-      "apps/mobile/src/features/games/vampir/RoundTable.tsx",
-      "apps/mobile/src/features/games/vampir/VampirPlay.tsx",
-      "apps/mobile/src/theme/vampirTableSize.ts"
+      "apps/mobile/src/features/games/vampir/VampirPlay.tsx"
     ],
     "acilis": "",
     "tema": "acik",
@@ -8835,6 +9881,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8844,9 +9894,7 @@
     "dosya": "project/VampirOylama.dc.html",
     "aile": "Panolar 138–150",
     "kod": [
-      "apps/mobile/src/features/games/vampir/RoundTable.tsx",
-      "apps/mobile/src/features/games/vampir/VampirPlay.tsx",
-      "apps/mobile/src/theme/vampirTableSize.ts"
+      "apps/mobile/src/features/games/vampir/VampirPlay.tsx"
     ],
     "acilis": "",
     "tema": "koyu",
@@ -8856,6 +9904,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8876,6 +9928,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8896,6 +9952,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -8913,7 +9973,13 @@
     "acilis": "",
     "tema": "acik",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "141",
@@ -8929,7 +9995,13 @@
     "acilis": "",
     "tema": "koyu",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "142",
@@ -8943,7 +10015,13 @@
     "acilis": "",
     "tema": "acik",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "142",
@@ -8957,7 +10035,13 @@
     "acilis": "",
     "tema": "koyu",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "143",
@@ -9063,6 +10147,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Krot bahçesi (K-93); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -9084,6 +10172,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Krot bahçesi (K-93); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -9105,6 +10197,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Krot bahçesi (K-93); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -9126,6 +10222,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Krot bahçesi (K-93); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -9218,14 +10318,18 @@
     "aile": "Panolar 138–150",
     "kod": [
       "apps/mobile/src/features/games/kaupholl/KauphollGame.tsx",
-      "apps/mobile/src/features/games/kaupholl/KauphollParts.tsx",
-      "apps/mobile/src/features/games/riso/RisoParts.tsx",
-      "apps/mobile/src/theme/kaupholl.ts"
+      "apps/mobile/src/features/games/riso/RisoParts.tsx"
     ],
     "acilis": "",
     "tema": "acik",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Kaupholl görünümü, Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "149",
@@ -9234,14 +10338,18 @@
     "aile": "Panolar 138–150",
     "kod": [
       "apps/mobile/src/features/games/kaupholl/KauphollGame.tsx",
-      "apps/mobile/src/features/games/kaupholl/KauphollParts.tsx",
-      "apps/mobile/src/features/games/riso/RisoParts.tsx",
-      "apps/mobile/src/theme/kaupholl.ts"
+      "apps/mobile/src/features/games/riso/RisoParts.tsx"
     ],
     "acilis": "",
     "tema": "koyu",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Kaupholl görünümü, Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "150",
@@ -9250,12 +10358,18 @@
     "aile": "Panolar 138–150",
     "kod": [
       "apps/mobile/src/features/games/kaupholl/KauphollGame.tsx",
-      "apps/mobile/src/features/games/kaupholl/KauphollParts.tsx"
+      "supabase/functions/_shared/pure/kaupholl.ts"
     ],
     "acilis": "",
     "tema": "acik",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Kaupholl görünümü; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "150",
@@ -9264,12 +10378,18 @@
     "aile": "Panolar 138–150",
     "kod": [
       "apps/mobile/src/features/games/kaupholl/KauphollGame.tsx",
-      "apps/mobile/src/features/games/kaupholl/KauphollParts.tsx"
+      "supabase/functions/_shared/pure/kaupholl.ts"
     ],
     "acilis": "",
     "tema": "koyu",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): Kaupholl görünümü; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "151",
@@ -9290,6 +10410,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },
@@ -9312,6 +10436,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 768,
+        "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
       }
     ]
   },

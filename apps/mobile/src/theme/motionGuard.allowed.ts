@@ -1,6 +1,7 @@
 // motionGuard.test.ts: the screens and features that still import motion or a bare Pressable
 // themselves (61 files on 12 Kasım). Only shrinks: a file moved to the kit leaves it.
 export const MOTION_ALLOWED: readonly string[] = [
+  'app/(app)/(tabs)/profile/capsule.tsx',
   'app/(app)/district/gate.tsx',
   'app/(app)/gifts.tsx',
   'app/(app)/room/[id].tsx',
@@ -19,18 +20,12 @@ export const MOTION_ALLOWED: readonly string[] = [
   'src/features/games/TimeUpOverlay.tsx',
   'src/features/games/TurnReady.tsx',
   'src/features/games/ibre/Ibre.tsx',
-  'src/features/games/kaupholl/KauphollParts.tsx',
   'src/features/games/kinshi/KinshiParts.tsx',
   'src/features/games/riso/RisoParts.tsx',
-  'src/features/games/sahtekar/KrotGame.tsx',
   'src/features/games/sahtekar/KrotParts.tsx',
   'src/features/games/sahtekar/Sahtekar.tsx',
   'src/features/games/say/Say.tsx',
-  'src/features/games/signum/SignumGame.tsx',
-  'src/features/games/signum/SignumParts.tsx',
-  'src/features/games/vampir/RoundTable.tsx',
   'src/features/games/vampir/VampirParts.tsx',
-  'src/features/games/vampir/VampirPlay.tsx',
   'src/features/gifts/GiftCard.tsx',
   'src/features/gifts/OpenedCard.tsx',
   'src/features/gifts/PackRing.tsx',

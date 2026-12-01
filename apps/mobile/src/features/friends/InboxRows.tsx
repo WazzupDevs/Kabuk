@@ -11,7 +11,7 @@ import { CapIcon } from '@/aura/CapIcon';
 import { Av, Badge, Li, T, useKit } from '@/aura/kit';
 import { DeliveryTicks } from '@/components/ChatBubble';
 import { type MenuAnchor, measureMenuAnchor, MenuItem, openMenuAt } from '@/components/Menu';
-import { TypingDots } from '@/components/TypingDots';
+import { TypingPen } from '@/components/TypingDots';
 import { ConfirmWithReport } from '@/features/friends/ConfirmWithReport';
 import { openDmFromInbox } from '@/features/friends/openDm';
 import { refreshFriends } from '@/features/friends/queries';
@@ -496,8 +496,8 @@ function Preview({
   );
 }
 
-// "yazıyor" and the dots in place of the last message while the friend types (dm_typing, as in the
-// DM).
+// "yazıyor" and the wagging pencil in place of the last message while the friend types
+// (dm_typing, as in the DM).
 function TypingOr({
   threadId,
   lastMessageAt,
@@ -521,7 +521,7 @@ function TypingOr({
       style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: KIT.size.chipGap }}
       testID="inbox-typing"
     >
-      <TypingDots />
+      <TypingPen />
       <T v="fine" strong color={KIT.primary}>
         {tr.messages.typing}
       </T>

@@ -42,7 +42,6 @@ export const EXPLORE = {
     tabsTop: 12,
     // The live dot before "Semt" (the owner's ask, 26 Kasım): 7 across, growing to 1.4 and back
     // over 900 ms each way, still with reduce motion.
-    liveDot: { size: 7, scale: 1.4, ms: 900 },
     headTop: 20,
   },
   // The search (`.sr .field`): 20 in, 8 between the icon and the words, the icon 20; the clear
@@ -108,7 +107,6 @@ export const EXPLORE = {
     eyebrow: '#7CF0B0',
     roomEyebrow: '#FF8FB8',
     roomDot: '#FF4F8B',
-    roomDotRing: 'rgba(255, 79, 139, 0.28)',
     title: '#FFFFFF',
     note: 'rgba(255, 255, 255, 0.8)',
     meta: 'rgba(255, 255, 255, 0.86)',

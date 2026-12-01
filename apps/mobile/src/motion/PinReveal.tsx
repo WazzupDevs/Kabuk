@@ -159,12 +159,16 @@ function Cut({
   slot,
   cut,
   fill,
+  bleed = 0,
   round,
   children,
 }: {
   slot: Slot;
   cut: number;
   fill?: boolean;
+  // Room past the card's sides and top for its shadow (the frame's): only its foot is cut, so the
+  // shadow falls round the card as an open card's does, never cut square (27 Kasım).
+  bleed?: number;
   // The window's corners: the card's content keeps inside its rounded foot (never square past it).
   round?: number;
   children: ReactNode;
@@ -179,10 +183,18 @@ function Cut({
       style={[
         { overflow: 'hidden', borderRadius: round },
         fill ? StyleSheet.absoluteFill : null,
+        bleed > 0 ? { left: -bleed, right: -bleed, top: -bleed } : null,
         outer,
       ]}
     >
-      <Animated.View pointerEvents="box-none" style={[fill ? { flex: 1 } : null, inner]}>
+      <Animated.View
+        pointerEvents="box-none"
+        style={[
+          fill ? { flex: 1 } : null,
+          bleed > 0 ? { paddingLeft: bleed, paddingRight: bleed, paddingTop: bleed } : null,
+          inner,
+        ]}
+      >
         {children}
       </Animated.View>
     </Animated.View>
@@ -241,7 +253,7 @@ export function MorphCard({
         watchers.forEach((fn) => fn());
       }}
     >
-      <Cut slot={slot} cut={radius} fill>
+      <Cut slot={slot} cut={radius} fill bleed={FOOT_SHADOW}>
         {frame(null)}
       </Cut>
       {/* Its window reaches past the card by the shadow's room, so the foot's shadow falls round

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Reanimated, {
   Easing,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -10,15 +11,15 @@ import Reanimated, {
 
 import { T, useKit } from '@/aura/kit';
 import { useReduceMotion } from '@/lib/useReduceMotion';
-import { gradientStyle } from '@/theme/gradient';
 import { PROGRESS_PILL } from '@/theme/progressPill';
+import { PROGRESS_CAPSULES as C, WAIT_COLORS } from '@/theme/waits';
 
-// A count's progress as a capsule that fills with colour from the left (theme/progressPill.ts):
-// `value` of `total` filled, `label` its words on it. It fills step by step (the owner's call, 22
-// Kasım): from what it showed to the new count one step at a time, and from empty when it first
-// shows; at once with reduce motion. The fill is measured against the whole pill (a layer of its
-// own, so the pill's padding for the words does not shorten it). `tone: 'warn'` fills it in the
-// warning colour (a count that is full but does not count, as three pieces from two sets).
+// A count's progress (the owner's pick, 1 Aralık; tuval OrtHepsi 8A, "Üç kapsül"): each piece its
+// own capsule, filling from the left in the mark's colours in turn, the count's words beside them.
+// It fills step by step (the owner's call, 22 Kasım): from what it showed to the new count one
+// capsule at a time, and from empty when it first shows; at once with reduce motion. `tone: 'warn'`
+// fills them in the warning colour (a count that is full but does not count, as three pieces from
+// two sets). The capsules share the width of three, however many there are.
 export function ProgressPill({
   value,
   total,
@@ -34,60 +35,95 @@ export function ProgressPill({
 }) {
   const { scheme, c } = useKit();
   const reduce = useReduceMotion();
-  const P = PROGRESS_PILL;
   const steps = Math.max(total, 1);
   const level = Math.min(Math.max(value, 0), steps);
-  const fill = useSharedValue(reduce ? level / steps : 0);
+  const fill = useSharedValue(reduce ? level : 0);
   const shown = useRef(reduce ? level : 0);
   useEffect(() => {
     const from = shown.current;
     shown.current = level;
     if (reduce || from === level) {
-      fill.value = level / steps;
+      fill.value = level;
       return;
     }
     const dir = level > from ? 1 : -1;
     const moves = Array.from({ length: Math.abs(level - from) }, (_, i) =>
-      withTiming((from + dir * (i + 1)) / steps, {
-        duration: P.stepMs,
-        easing: Easing.out(Easing.cubic),
+      withTiming(from + dir * (i + 1), {
+        duration: C.stepMs,
+        easing: Easing.bezier(...C.ease),
       }),
     );
     const [first, ...rest] = moves;
     if (first) fill.value = rest.length > 0 ? withSequence(first, ...rest) : first;
-  }, [level, steps, reduce, fill, P.stepMs]);
-  const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
-  const onFill = level / steps >= P.inkOnFillFrom;
+  }, [level, reduce, fill]);
   return (
     <View
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityValue={{ min: 0, max: total, now: level }}
-      style={{
-        height: P.height,
-        minWidth: P.minWidth,
-        paddingHorizontal: P.padX,
-        borderRadius: P.height / 2,
-        overflow: 'hidden',
-        backgroundColor: P[scheme].track,
-        justifyContent: 'center',
-        alignItems: 'center',
-        flexShrink: 1,
-      }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: C.labelGap, flexShrink: 1 }}
     >
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Reanimated.View
-          style={[
-            { height: '100%', borderRadius: P.height / 2 },
-            tone === 'warn' ? { backgroundColor: c.warn } : gradientStyle(P.fill),
-            fillStyle,
-          ]}
-        />
+      <View style={{ flexDirection: 'row', gap: C.gap, width: 3 * C.width + 2 * C.gap }}>
+        {Array.from({ length: steps }, (_, i) => (
+          <Capsule
+            key={i}
+            index={i}
+            fill={fill}
+            track={PROGRESS_PILL[scheme].track}
+            color={
+              tone === 'warn' ? c.warn : (WAIT_COLORS[i % WAIT_COLORS.length] ?? WAIT_COLORS[0])
+            }
+          />
+        ))}
       </View>
-      <T v="setCount" color={onFill ? P.onFill : c.ink} tabular lines={1} fit>
+      <T v="setCount" color={c.ink} tabular lines={1} fit style={{ flexShrink: 1 }}>
         {label}
       </T>
+    </View>
+  );
+}
+
+// One piece: its track, and its colour filling it from the left as the count passes it.
+function Capsule({
+  index,
+  fill,
+  track,
+  color,
+}: {
+  index: number;
+  fill: SharedValue<number>;
+  track: string;
+  color: string;
+}) {
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scaleX: Math.max(0, Math.min(1, fill.value - index)) }],
+  }));
+  return (
+    <View
+      style={{
+        flex: 1,
+        height: C.height,
+        borderRadius: C.height / 2,
+        backgroundColor: track,
+        overflow: 'hidden',
+      }}
+    >
+      <Reanimated.View
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            right: 0,
+            borderRadius: C.height / 2,
+            backgroundColor: color,
+            transformOrigin: 'left',
+          },
+          style,
+        ]}
+      />
     </View>
   );
 }

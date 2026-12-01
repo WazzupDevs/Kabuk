@@ -329,7 +329,7 @@ export function useRoomChatList(
       <View className="flex-1 justify-end" testID="room-chat-empty">
         <View style={{ paddingHorizontal: CHAT_LOOK.empty.side - DM.side }}>
           <ChatEmptyCard
-            source={TABLE_ART}
+            scene="cups"
             ratio={TABLE_RATIO}
             art={CHAT_LOOK.empty.masa.art}
             lift={CHAT_LOOK.empty.masa.artUp}
@@ -356,8 +356,7 @@ export function useRoomChatList(
   };
 }
 
-const TABLE_ART = require('../../../assets/riso/chat-masa-bos.webp') as number;
-// The picture's own 600 x 400.
+// The card's picture box, as the riso's 600 x 400 was (the scene keeps its own shape in it).
 const TABLE_RATIO = 400 / 600;
 
 type ReactionsRaw = Parameters<typeof parseReactionCounts>[0];

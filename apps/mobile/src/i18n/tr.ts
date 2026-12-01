@@ -187,6 +187,8 @@ export const tr = {
     // The search field's clear button (components/Field.tsx → SearchField).
     clearSearch: 'Temizle',
     loading: 'Yükleniyor…',
+    // A pressed button's words while it waits (tuval BekHepsi 3B, "Parıltı ve yazı").
+    sending: 'Gönderiliyor',
     genericError: 'Bir şeyler ters gitti. Tekrar dener misin?',
     close: 'Kapat',
     back: 'Geri',
@@ -640,6 +642,8 @@ export const tr = {
     // The same line drawn as the board draws it (tuval Detay): the kind in its pill, then the
     // district and the city.
     venuePlace: (parts: readonly string[]) => parts.join(', '),
+    // Mekan bulunamadı (BosHepsi, 30 Kasım).
+    notFoundTitle: 'Mekan bulunamadı',
   },
   friends: {
     // Arkadaşlar, empty (yeni arayüz tuvali, ArkadaslarBos): a title and its sentence.
@@ -821,6 +825,17 @@ export const tr = {
     wearSelected: 'Kapsülüne tak',
     wearSet: 'Takımı tak',
     setNote: 'Takımdaki bütün parçalar birlikte takılır.',
+    // Süsle's drawer (tuval "Kapsül süsle çekmece", Setler 2; 26 Kasım): the sets' row under the
+    // tabs, the sets' own view and taking a set off.
+    sets: 'Setler',
+    removeSet: 'Takımı çıkar',
+    drawerUp: 'Listeyi yukarı aç',
+    drawerDown: 'Listeyi aşağı indir',
+    setsNoneShort: 'Henüz yok',
+    setsNone: 'Henüz bir setin yok. Set parçaları hediye paketlerinden çıkar.',
+    // Aksesuar kataloğu boş, kapsülde set yok (BosHepsi, 30 Kasım).
+    catalogEmptyTitle: 'Katalog boş',
+    setsNoneTitle: 'Set yok',
   },
   profile: {
     photoOpen: 'Fotoğrafı büyüt',
@@ -841,6 +856,8 @@ export const tr = {
     nickWait: (days: number) => `${days} gün sonra yenileyebilirsin.`,
     // A friend's profile (skall tuvali, ProfilBaskasi): the status beside "Mesaj".
     friendsStatus: 'Arkadaşsınız',
+    // Another person's page after "Arkadaşlık isteği gönder" (27 Kasım).
+    requestSentStatus: 'İstek gönderildi',
     mutualTitle: (count: number) => `Ortak arkadaşlar · ${count}`,
     mutualOpen: (name: string) => `${name}, profilini aç`,
     // tuval ProfilBaskasi `.mut`: "2 ortak arkadaş" over "Fevve ve Kadir".
@@ -919,6 +936,8 @@ export const tr = {
     more: 'Seçenekler',
     moreTitle: 'Bu profil',
     back: 'Geri dön',
+    // Profil görünmüyor (BosHepsi, 30 Kasım).
+    notVisibleTitle: 'Profil görünmüyor',
   },
   // Anonymous or with the profile, chosen for each table in the lobby (docs/SPEC_V3.md §5.4).
   participation: {
@@ -1112,14 +1131,39 @@ export const tr = {
     mute: 'Sessize al',
     mutedToast: (name: string) => `${name} sessize alındı. Mekan sohbetinde de görünmez.`,
     empty: 'Akışta henüz bir şey yok.',
-    emptyNote: 'İlk gönderiyi sen yaz. Mekandakiler görür; gönderiler 24 saat sonra silinir.',
+    emptyNote: 'İlk gönderiyi sen yaz. Mekandakiler görür.',
     older: 'Daha eskiler',
+    // İfadeler (beğeniye uzun basınca; §4.Y): the bar's order, the server's kinds.
+    reactions: {
+      like: 'Beğen',
+      love: 'Bayıldım',
+      haha: 'Kahkaha',
+      wow: 'Vay be',
+      cute: 'Çok tatlı',
+      sad: 'Üzüldüm',
+      angry: 'Kızdım',
+    },
+    reactWith: (name: string) => `${name} ifadesini ver`,
+    reactTakeBack: (name: string) => `${name} ifadeni geri al`,
+    reactionsLabel: 'İfade seç',
+    reactionCount: (n: number) => `${n} ifade`,
+    // Alıntı.
+    quote: 'Alıntıla',
+    quoteCount: (n: number) => (n > 0 ? `Alıntıla, ${n} alıntı` : 'Alıntıla'),
+    quoteGone: 'Bu gönderi artık yok.',
+    quoteOpen: (name: string) => `${name} gönderisini aç`,
+    composeQuoteTitle: 'Alıntıla',
+    composeQuotePlaceholder: 'Ne düşünüyorsun?',
+    // Gönderinin altındaki son yanıt (6A).
+    allReplies: (n: number) => `${n} yanıtın hepsini gör`,
+    // Akış okunurken gelen yeni gönderiler.
+    newPosts: (n: number) => `${n} yeni gönderi`,
     // Profil → Gönderiler (yalnız kendi profilinde; §4.Y).
     mineTab: 'Gönderiler',
     capsuleTab: 'Kapsülün',
     profileViewLabel: 'Profil görünümü',
-    mineEmpty: 'Son 24 saatte gönderin yok',
-    mineEmptyNote: 'Mekan akışına yazdıkların burada görünür; gönderiler 24 saat sonra silinir.',
+    mineEmpty: 'Henüz gönderin yok',
+    mineEmptyNote: 'Mekan akışına yazdıkların burada görünür.',
     mineError: 'Gönderilerin yüklenemedi.',
     mineReplies: (n: number) => (n > 0 ? `${n} yanıt` : 'Yanıt yok'),
     // Yazma sayfası.
@@ -1567,6 +1611,13 @@ export const tr = {
     over: 'Oyun bitti',
     myRole: 'Rolüm',
     myRoleLabel: 'Rolüne bakmak için basılı tut',
+    // The top bar's pill with what follows it ("Gece 2 · Vampir", "Gündüz 2 · Oylama").
+    phaseOf: (phase: string, what: string) => `${phase} · ${what}`,
+    // Under the card in "Rolüm": the phase going on and its time.
+    sheetTime: (going: string, clock: string) => `${going} · kalan süre ${clock}`,
+    // Under a card: the person's own choice, the one voted out.
+    yourPick: 'Seçimin',
+    outTag: 'elendi',
     dead: 'Öldün',
     watching: 'İzliyorsun',
     exit: 'Oyundan çık',
@@ -1885,6 +1936,10 @@ export const tr = {
     chat: 'Sohbet',
     running: 'Signum sürüyor',
     runningPage: 'Signum açık',
+    pickedNote: 'Takımın işaretini görüyor. Açmak için bas.',
+    correctNote: 'Kalan tahminle bir kart daha açabilirsin.',
+    openedLegend: 'Açıldı',
+    closedLegend: 'Açılmadı',
   },
   // Krot (Sahtekar at a table of people; docs/SPEC_V4.md §4.F "Adım 4.6.3", Aura v86 "Krot (gizli
   // kart ve şüpheli sırası)"; the words are the old Krot canvas's).
@@ -1981,6 +2036,22 @@ export const tr = {
     // On the table while a game runs that the person does not see.
     running: 'Krot sürüyor',
     runningPage: 'Krot açık',
+    // The sunset garden (28 Kasım).
+    myRoleShort: 'Rolüm',
+    gone: 'Çıktı',
+    suspect: 'Şüpheli',
+    votes: 'Oylar',
+    guessingWho: (names: readonly string[]) =>
+      names.length > 1
+        ? `${names.join(' ve ')} tek bir ortak tahmin yapıyor. Bilirlerse sahtekar kazanır.`
+        : 'Şimdi kelimeyi tahmin ediyor. Bilirse sahtekar kazanır.',
+    bothCaught: 'İkisi de yakalandı',
+    impostorsGuessing: 'Sahtekarlar tahmin ediyor',
+    oneGuessing: (name: string) => `${name} tahmin ediyor`,
+    guessField: 'Tahminin',
+    playToo: 'Oyuncu ol',
+    endWord: (word: string) => `Kelime: ${word}`,
+    impostors: 'Sahtekarlar',
   },
   // Kibrit (Aura v90, "Kibrit (gizli soru, gizli oy)"; docs/SPEC_V4.md §4.F "Adım 4.6.9", K-86).
   kibrit: {
@@ -2249,6 +2320,10 @@ export const tr = {
     guessTime: (s: number) => `Tahmin ${s} sn`,
     betTime: (s: number) => `Yatırma ${s} sn`,
     people: (n: number) => `${n} kişi`,
+    // The pre-game page's coins chip and the board's own-guess tag (K-94).
+    coinsChip: (n: number) => `${n} jeton`,
+    mine: 'Senin',
+    erase: 'Sil',
     how: `Her soru bir sayı ister. Herkes tahminini gizli yazar, tahminler küçükten büyüğe tahtaya dizilir. Sonra ${KAUPHOLL.coins} jetonunu cevaba en yakın olduğunu düşündüğün tahminlere yatırırsın; dilimdeki her jeton oranı kadar puan getirir. Cevabı geçmeyen en büyük tahmin kazanır. Bütün tahminler cevaptan büyükse 'Hepsinden küçük' kazanır.`,
     watchersNote: 'Oyunu izler, tahmin yazmaz, jeton yatırmaz.',
     needs: (n: number) => `En az ${n} oyuncu gerekir.`,
@@ -2412,6 +2487,8 @@ export const tr = {
     lobbyOpen: 'Lobide açık',
     // No table yet (v46: .nomasa).
     noTable: 'Henüz masan yok',
+    // The table card's eyebrow over its name (27 Kasım).
+    yourTable: 'Masan',
     noTableHint: 'Masa kur, arkadaşlarını çağır. Ya da açık bir masaya katıl.',
     // The pinned stack's table strip without a table (the owner's design, 24 Kasım).
     noTableStrip: 'Masa kur ya da katıl',
@@ -2419,7 +2496,7 @@ export const tr = {
     withdraw: 'Lobiden çek',
     // The top row (v45: .top): the own photo opens Profil.
     openProfile: 'Profilini aç',
-    chatEmpty: 'Henüz kimse yazmadı. İlk mesajı sen yaz.',
+    chatEmpty: 'İlk mesajı sen yaz…',
     chatActive: 'şu an aktif',
     tableHead: (alias: string, people: number, state: string) =>
       `${alias}, ${headcountLabel(people)} kişi, ${state}, Masanı aç`,
@@ -2450,7 +2527,6 @@ export const tr = {
     // A game before its step (4.6): its poster is faded and not pressed.
     soon: 'Yakında',
     // skall tuvali (MasaBitir, MasaKisiSecenekler); approved 27 Ekim.
-    leaveNote: 'Ayrılırsan masa sürer; sahiplik masaya en erken katılana geçer.',
     blockOwnerNote: 'Masadan çıkarılır. Karşı tarafa bildirilmez.',
     // "Masadan çıkar" (§4.E, K-88): the owner's, without a block.
     remove: 'Masadan çıkar',
@@ -2489,6 +2565,7 @@ export const tr = {
       'Arkadaşlarını davet et ya da masanı lobiye aç. Oyunların çoğu en az 2 kişiyle başlar.',
     endTitle: 'Masayı bitir?',
     endBody: 'Masa herkes için kapanır. Oyun ve sohbet biter.',
+    endBodyOrLeave: 'Masa herkes için kapanır. Yalnız sen ayrılırsan masa diğerleriyle sürer.',
     endConfirm: 'Masayı bitir',
     leaveTitle: 'Masadan ayrıl?',
     leaveBody: 'Mekana dönersin. Masa diğerleri için sürer.',
@@ -2544,7 +2621,6 @@ export const tr = {
     picture: 'Masa görseli',
     seeAll: 'Tümüne bak',
     shuffle: 'Rastgele',
-    suggested: 'ÖNERİ',
     shuffleLabel: 'Rastgele başka bir görsel',
     pictureCount: (n: number) => `${n} görsel · soluk olanlar mekandaki başka bir masada`,
     taken: 'Başka masada',
@@ -3009,6 +3085,9 @@ export const tr = {
   connection: {
     offlineTitle: 'Bağlantı yok',
     offlineBody: 'Bağlanınca ekran kendiliğinden yenilenir.',
+    // The band while it tries again, and when it is back (tuval OrtHepsi 3A, A2).
+    retrying: 'Yeniden deneniyor',
+    back: 'Bağlandı',
     // An error state or line while offline (audit M15-21): the connection, not "bir şeyler".
     offlineError: 'Bağlantı yok. Bağlanınca tekrar dene.',
     // A page's state with no connection, and any page's that failed (Ortak kurallar C4;
@@ -3068,6 +3147,7 @@ export const tr = {
     not_starter: 'Bu turu başka biri başlatıyor.',
     not_found: 'Bulunamadı.',
     reply_unavailable: 'Yanıtladığın mesaj artık yok.',
+    quote_unavailable: 'Alıntıladığın gönderi artık yok.',
     pin_limit: 'En çok 5 sohbet sabitleyebilirsin.',
     thread_archived: 'Arşivdeki sohbet sabitlenemez.',
     edit_expired: `Mesajı yalnızca gönderdikten sonraki ${DM_EDIT_WINDOW_MS / 60_000} dakika içinde düzenleyebilirsin.`,

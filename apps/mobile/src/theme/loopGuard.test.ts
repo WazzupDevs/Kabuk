@@ -33,6 +33,12 @@ const FRAME_LOOPS: Record<string, string> = {
   // transform and opacity (synchronous UI props); held only while the screen is on top with the app
   // in front (useLoopActive), still with reduce motion.
   'src/motion/Float.tsx': 'Süsle float, SVG under it',
+  // Kapsülünü süsle's ground (tuval A3, 26 Kasım): a Skia canvas takes only shared values, its one
+  // clock moves the canvas's own drawing, no view's props; held while the screen is not on top
+  // (useLoopActive), still with reduce motion.
+  'src/motion/AuraBackdrop.tsx': 'Süsle ground, Skia drawing',
+  // The opened gift card's Geçit ground (27 Kasım): the same, a Skia canvas on one clock.
+  'src/motion/GecitGround.tsx': 'opened gift card ground, Skia drawing',
 };
 
 function files(dir: string): string[] {

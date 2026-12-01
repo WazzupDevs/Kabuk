@@ -84,6 +84,7 @@ function PeopleBody({ district, onOpen }: { district: string; onOpen: (ref: stri
           <EmptyState
             kind="empty"
             compact
+            riso="alone"
             title={tr.district.people.emptyTitle}
             body={tr.district.people.emptyBody}
           />

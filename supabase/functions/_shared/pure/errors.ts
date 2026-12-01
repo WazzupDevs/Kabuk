@@ -50,6 +50,7 @@ export type ErrorCode =
   | 'not_starter'
   | 'not_found'
   | 'reply_unavailable'
+  | 'quote_unavailable'
   | 'pin_limit'
   | 'thread_archived'
   | 'edit_expired'
@@ -181,6 +182,8 @@ const DOMAIN_ERROR_CODES: readonly ErrorCode[] = [
   'not_judge',
   // Replies and reactions (docs/SPEC_V3.md §21): a quoted message out of reach, a reacted one gone.
   'reply_unavailable',
+  // Mekan akışı (§4.Y): a quoted post out of reach.
+  'quote_unavailable',
   'not_found',
   // DM yönetimi (docs/SPEC_V4.md §4.X): a sixth pin, a pin in the archive, an edit too late, a
   // sixth real edit of one message.

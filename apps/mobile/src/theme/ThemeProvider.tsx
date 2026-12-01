@@ -108,6 +108,20 @@ export function ThemeScope({ theme, children }: { theme: AppTheme; children: Rea
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
 
+// While `on`, components below draw from the dark theme whatever the scheme, and the status bar
+// is light (the opened gift card on its dark Geçit ground, 27 Kasım); off, the screen's theme.
+// The same tree either way, so nothing below is set up again when it turns.
+const DARK_THEME = buildTheme('dark');
+export function DarkScope({ on, children }: { on: boolean; children: ReactNode }) {
+  const outer = useTheme();
+  return (
+    <ThemeContext.Provider value={on ? DARK_THEME : outer}>
+      {on ? <StatusBar style="light" /> : null}
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
 // Text style of a type variant in the active theme. Custom fonts carry their weight, so no
 // fontWeight is set (Android does not pick a weight file from fontWeight). Capitals are not a
 // style: Text writes them the Turkish way (upperTr in @shared/trText.ts).

@@ -1,8 +1,18 @@
 import { upperTr } from '@shared/trText.ts';
-import type { ReactNode } from 'react';
-import { Image, Pressable, Text as RNText, View, type ViewStyle } from 'react-native';
+import { type ReactNode, useEffect, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Image,
+  Pressable,
+  Text as RNText,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { useLabOff } from '@/lib/drawLab';
+import { useReduceMotion } from '@/lib/useReduceMotion';
 import { usePhoto } from '@/lib/usePhoto';
 import { avatarGround } from '@/aura/kit';
 import { TABLE_AVATAR_INK, tableAvatarOf } from '@/theme/avatar';
@@ -10,10 +20,13 @@ import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { gradientStyle } from '@/theme/gradient';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING, TOUCH } from '@/theme/tokens';
+import { FACE_PATTERN, sheenCss } from '@/theme/waits';
 
 import { TABLE_AVATAR_IMAGES } from './Glyph';
+import { useLoopActive } from './Loader';
 import { Mark } from './Mark';
 import { shadowParts } from './NativeShadow';
+import { FacePattern } from './FacePattern';
 import { PhotoImage } from './PhotoImage';
 
 // xs 20 (the friends' photos on the profile's "Arkadaşlar"), sm 32 (chat), md 40 (top bars), lg 48,
@@ -69,16 +82,21 @@ const LETTER = {
 export function Avatar(props: Props) {
   const { colors, scheme } = useTheme();
   const photo = usePhoto(props.kind === 'profile' ? props.photoUrl : null);
+  // The photo drawn: its placeholder's light stops.
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const size = props.size ?? 'md';
   const side = AVATAR_SIZE[size];
   const shadowOff = useLabOff('golge');
-  const shadow = shadowParts(shadowOff, KIT[scheme].faceShadow || undefined, undefined, side / 2);
-  const ring =
-    side < AVATAR_SIZE.sm
-      ? KIT.size.avRingXs
-      : side >= AVATAR_SIZE.hero
-        ? KIT.size.avRingXl
-        : KIT.size.avRing;
+  // The outer ring and its shadow only on the large face (hero); a list's and a small face has none
+  // (the owner's call, 27 Kasım).
+  const big = side >= AVATAR_SIZE.hero;
+  const shadow = shadowParts(
+    shadowOff,
+    big ? KIT[scheme].faceShadow || undefined : undefined,
+    undefined,
+    side / 2,
+  );
+  const ring = big ? KIT.size.avRingXl : 0;
 
   let ground: ViewStyle;
   let inner: ReactNode;
@@ -106,14 +124,31 @@ export function Avatar(props: Props) {
     ground = photo.url
       ? { backgroundColor: colors.surface2 }
       : gradientStyle(avatarGround(props.name, scheme));
-    inner = photo.url ? (
-      <PhotoImage url={photo.url} onError={photo.onError} style={{ width: side, height: side }} />
+    const url = photo.url;
+    // Two faint capsules on the ground, under the letter or the photo coming (the owner's pick,
+    // 1 Aralık; tuval OrtHepsi 7A, "Kapsül desenli"); a light passes over them until it is drawn.
+    inner = url ? (
+      <>
+        <FacePattern side={side} />
+        {loadedUrl !== url ? <FaceSheen side={side} /> : null}
+        <View style={StyleSheet.absoluteFill}>
+          <PhotoImage
+            url={url}
+            onError={photo.onError}
+            onLoad={() => setLoadedUrl(url)}
+            style={{ width: side, height: side }}
+          />
+        </View>
+      </>
     ) : (
-      // The disc does not grow with the text size, so its letter does not either; the name is
-      // read from the label.
-      <RNText maxFontSizeMultiplier={1} style={[LETTER[size], { color: KIT.white }]}>
-        {upperTr(props.name.trim().charAt(0)) || '?'}
-      </RNText>
+      <>
+        <FacePattern side={side} />
+        {/* The disc does not grow with the text size, so its letter does not either; the name is
+            read from the label. */}
+        <RNText maxFontSizeMultiplier={1} style={[LETTER[size], { color: KIT.white }]}>
+          {upperTr(props.name.trim().charAt(0)) || '?'}
+        </RNText>
+      </>
     );
     label = props.accessibilityLabel ?? props.name;
   }
@@ -160,5 +195,43 @@ export function Avatar(props: Props) {
     >
       {face}
     </Pressable>
+  );
+}
+
+// The light over a face whose photo is coming, again and again on the native driver (loopGuard);
+// none with reduce motion.
+function FaceSheen({ side }: { side: number }) {
+  const { scheme } = useTheme();
+  const reduce = useReduceMotion();
+  const active = useLoopActive();
+  const [x] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    x.setValue(0);
+    if (reduce || !active) return undefined;
+    const loop = Animated.loop(
+      Animated.timing(x, {
+        toValue: 1,
+        duration: FACE_PATTERN.sheenMs,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: true,
+      }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [x, reduce, active]);
+  if (reduce) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        gradientStyle(sheenCss(FACE_PATTERN.shine[scheme])),
+        {
+          transform: [
+            { translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-side, side] }) },
+          ],
+        },
+      ]}
+    />
   );
 }

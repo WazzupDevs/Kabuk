@@ -85,7 +85,9 @@ export default function VenueDetailScreen() {
       <Screen>
         <EmptyState
           page
-          icon="cafe-outline"
+          kind="empty"
+          riso="venueGone"
+          title={tr.explore.notFoundTitle}
           body={tr.explore.notFound}
           action={{ label: tr.explore.back, onPress: () => router.back() }}
         />

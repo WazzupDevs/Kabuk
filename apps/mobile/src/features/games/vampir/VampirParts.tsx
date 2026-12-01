@@ -33,7 +33,7 @@ export function Face({
 }: {
   faces: Faces;
   sid: string;
-  size: 'sm' | 'md' | 'row' | 'lg';
+  size: 'xs' | 'sm' | 'member' | 'md' | 'row' | 'seat' | 'lg';
   dim?: boolean;
 }) {
   const person = faces.people.get(sid);

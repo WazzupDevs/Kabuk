@@ -46,6 +46,42 @@ export const VENUE = {
     buttonsTop: 14,
     gap: 8,
     buttonPadX: 10,
+    // The owner's design (27 Kasım): a vector scene, not a picture: a violet-to-pink ground with soft
+    // glows, the words and "Masa kur" at its left (60 % of it), the hero crew standing at its right
+    // (AURA.crew, on a 196 high scene); the button in the logo's purple with its glow.
+    hero: {
+      height: 196,
+      words: '60%',
+      pad: 22,
+      noteTop: 8,
+      buttonTop: 18,
+      light: {
+        top: '#F7F3FF',
+        bottom: '#FFF7FB',
+        glows: [
+          { color: 'rgba(170, 146, 255, 0.55)', cx: '10%', cy: '0%', rx: '85%', ry: '80%' },
+          { color: 'rgba(255, 166, 206, 0.55)', cx: '95%', cy: '10%', rx: '75%', ry: '80%' },
+          { color: 'rgba(255, 214, 160, 0.35)', cx: '50%', cy: '115%', rx: '70%', ry: '55%' },
+        ],
+        title: '#1A1433',
+        note: '#5A5470',
+      },
+      dark: {
+        top: '#1B1438',
+        bottom: '#2A1636',
+        glows: [
+          { color: 'rgba(123, 92, 255, 0.45)', cx: '10%', cy: '0%', rx: '85%', ry: '80%' },
+          { color: 'rgba(255, 79, 139, 0.30)', cx: '95%', cy: '10%', rx: '75%', ry: '80%' },
+          { color: 'rgba(255, 181, 71, 0.16)', cx: '50%', cy: '115%', rx: '70%', ry: '55%' },
+        ],
+        title: '#FFFFFF',
+        note: '#C9C2E0',
+      },
+      button: { fill: '#6E4BFF', ink: '#FFFFFF', glow: '0px 12px 26px rgba(110, 75, 255, 0.38)' },
+      // The venue chat's strip square on the same ground, its group icon in the logo's purple (27
+      // Kasım: the two squares alike, the chat's no longer lost on the page's colour).
+      chatInk: { light: '#6E4BFF', dark: '#C9B8FF' },
+    },
     // As a glass module (the owner's call, 24 Kasım; shorter, the same night): the scene on the
     // card's width (drawn 900 × 825), lifted 28 so its lamp and table stand in the 112 open over the
     // pane;
@@ -89,15 +125,64 @@ export const VENUE = {
     panel: { radius: 16, edge: 2, padX: 12, padY: 10, facesTop: 8, meterTop: 10, noteTop: 6 },
     status: { inset: 12, height: 28, padLeft: 12, padRight: 12, gap: 6, dot: 7 },
     rowGap: 8,
-    // The faces 32 in a 2.5 ring of the panel's ground, 25 apart; the empty chair 32, dashed 2, 28
-    // after the last face, its plus 14.
-    face: { side: 32, ring: 2.5, pitch: 25, seatPitch: 28, dash: 2, plus: 14 },
+    // The faces 32 in a 2.5 ring of the panel's ground, 25 apart; no empty chair (30 Kasım).
+    face: { side: 32, ring: 2.5, pitch: 25 },
     // The thin fill 6 high, 3 round.
     meter: 6,
     // The buttons under the picture (`.bt2`): 10 in and under, 10 under the picture, 8 apart, 10
     // inside, their icons 18 and 6 from the words. Their height is the kit's small button (36,
     // KIT.size.btnSm; the board draws 40).
     buttons: { pad: 10, gap: 8, padX: 10, icon: 18, iconGap: 6 },
+    // The owner's design (27 Kasım): the table on the no-table card's ground (none.hero), "Masan"
+    // over its name at the left, a pill for each phone, the state under them; the table's picture in
+    // a round at the right in a white ring; its people in one row under (all of them on the card);
+    // "Lobiye aç" in the logo's purple and "Davet et" white under them.
+    hero: {
+      pad: 20,
+      nameTop: 2,
+      pillsTop: 10,
+      pill: { width: 9, height: 20, gap: 4 },
+      stateTop: 8,
+      round: 96,
+      ring: 5,
+      roundShadow: '0px 10px 24px rgba(60, 30, 120, 0.22)',
+      facesTop: 16,
+      buttonsTop: 16,
+      // One colour a phone, none twice (the owner's call, 27 Kasım), for the table's twelve.
+      pills: [
+        '#7B5CFF',
+        '#FF4F8B',
+        '#FFB547',
+        '#1FB58F',
+        '#3FA9F5',
+        '#FF7A3D',
+        '#B05CFF',
+        '#F2C230',
+        '#22C7C7',
+        '#E8447A',
+        '#7DCB4F',
+        '#5C6BFF',
+      ],
+      pillOff: { light: 'rgba(110, 75, 255, 0.14)', dark: 'rgba(255, 255, 255, 0.14)' },
+      ring_color: { light: '#FFFFFF', dark: 'rgba(255, 255, 255, 0.85)' },
+      invite: { light: '#FFFFFF', dark: 'rgba(255, 255, 255, 0.12)' },
+      // The white buttons raised off the ground so they read as buttons (27 Kasım): a purple edge
+      // and a soft shadow.
+      raised: {
+        light: {
+          borderWidth: 1.5,
+          borderColor: 'rgba(110, 75, 255, 0.28)',
+          boxShadow: '0px 6px 16px rgba(60, 30, 120, 0.16)',
+        },
+        dark: {
+          borderWidth: 1.5,
+          borderColor: 'rgba(201, 184, 255, 0.35)',
+          boxShadow: '0px 6px 16px rgba(0, 0, 0, 0.35)',
+        },
+      },
+      // A full table's two buttons, faded (27 Kasım).
+      offOpacity: 0.45,
+    },
   },
   // The strip it folds into (`.mc`): 8 in at its left and 10 at its right, 12 between its parts;
   // the picture 14 round in a 2 edge; its lines 2 apart, the own face 20 and 6 from the words; the
@@ -113,6 +198,9 @@ export const VENUE = {
     faceGap: 6,
     round: 40,
     roundIcon: 20,
+    // Its button, one width in both pinned strips ("Masa kur", "Sohbete git"; the owner's ask, 27
+    // Kasım: the two strips alike).
+    action: 116,
   },
   // The venue chat: 27 round; open, 16 inside, 12 apart, the head's chevron 18 and 8 from the
   // words; the field 44 high, 16 in at its left and 6 at its right, its send 36. Folded (54): 18 in
@@ -126,7 +214,8 @@ export const VENUE = {
     field: { height: 44, padLeft: 16, padRight: 6, send: 36, arrow: 16 },
     // Its strip in the pinned stack (the owner's design, 24 Kasım): the chat's tile 44, 12 round,
     // its icon 20; the name over the last line; the send round 32.
-    strip: { padLeft: 8, padRight: 10, gap: 12, send: 32, tile: 44, tileRadius: 12, icon: 20 },
+    // The icon a group chat's (27 Kasım), as large in its tile as the table's picture is.
+    strip: { padLeft: 8, padRight: 10, gap: 12, send: 32, tile: 44, tileRadius: 12, icon: 28 },
   },
   // "Açık masalar" (`.oh`): its count 10 after it. A row (`.orw`): 8 above and under, 12 between
   // its parts; the picture 60, 16 round in a 2 edge; the name and its line 2 apart, the line's
@@ -143,8 +232,9 @@ export const VENUE = {
   },
   // The pinned stack (the owner's design, 24 Kasım): the switch 8 under the bar (the switch stands
   // where Mesajlar's does, 61 under the status bar), its
-  // parts 8 apart, 8 under the last strip and a 24 fade to the page under it.
-  pinned: { padTop: 8, padBottom: 8, gap: 8, fadeUnder: 24 },
+  // parts 8 apart, 24 under the last strip (its shadow's room: cut at 8 it drew a line across the
+  // ground, the owner's report, 27 Kasım) and a 24 fade to the page under it.
+  pinned: { padTop: 8, padBottom: 24, gap: 8, fadeUnder: 24 },
   // The request's notice over the tab bar (`.snk`): 16 above it, its loader 22.
   notice: { above: 16, lead: 22 },
   // The menu's first row: 14 / 16 / 12 inside, 8 between its line and its bar; the bar 5 high.
@@ -183,7 +273,6 @@ export const VENUE = {
     dot: { off: '#9AA8A0', open: '#0E8745', full: '#FF4F8B' },
     faceRing: '#FFFFFF',
     faceShadow: '0px 2px 6px rgba(3, 27, 11, 0.16)',
-    seat: { edge: '#4A6550', fill: 'transparent', plus: '#4A6550' },
     meter: { track: '#E6F0E8', free: '#0E8745', full: '#FF4F8B' },
     sentence: '#4A6550',
     clearInk: '#0B5A2D',
@@ -229,7 +318,6 @@ export const VENUE = {
     dot: { off: '#9AA8A0', open: '#3DDC84', full: '#FF4F8B' },
     faceRing: '#121614',
     faceShadow: '',
-    seat: { edge: '#A6BFAB', fill: 'transparent', plus: '#A6BFAB' },
     meter: { track: '#1B211F', free: '#3DDC84', full: '#FF4F8B' },
     sentence: '#A6BFAB',
     clearInk: '#EEF3F0',

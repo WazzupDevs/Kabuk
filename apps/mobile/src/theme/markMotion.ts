@@ -177,6 +177,37 @@ export function loaderMotion(kind: LoaderKind, m: MarkDrawing): Motion {
   }
 }
 
+// Kapsül dalgası (the owner's pick, 1 Aralık; tuval BekHepsi 1C and 4A): every loader. Three small
+// capsules in the mark's colours hop one after another: each rises `lift` stretched, comes down
+// squashed and stands, on the in-and-out curve, `stagger` after the one before. On an 86 × 60 box
+// the capsules are 18 × 32, 24 apart; the three span `span` (the loader's width is this span).
+export const WAVE = {
+  period: 1100,
+  stagger: 140,
+  lift: 12,
+  stretch: 1.08,
+  squash: 0.86,
+  capsule: { w: 18, h: 32 },
+  step: 24,
+  span: 66,
+} as const;
+
+// One capsule's hop at `t` ms: how far up (negative, box units) and its height's scale from its foot.
+export function waveHop(i: number, t: number): { y: number; scaleY: number } {
+  const p = WAVE.period;
+  const u = ((((t - i * WAVE.stagger) % p) + p) % p) / p;
+  const e = (a: number, b: number) => EASE_IN_OUT(seg(u, a, b));
+  if (u < 0.2)
+    return { y: lerp(0, -WAVE.lift, e(0, 0.2)), scaleY: lerp(1, WAVE.stretch, e(0, 0.2)) };
+  if (u < 0.4)
+    return {
+      y: lerp(-WAVE.lift, 0, e(0.2, 0.4)),
+      scaleY: lerp(WAVE.stretch, WAVE.squash, e(0.2, 0.4)),
+    };
+  if (u < 0.6) return { y: 0, scaleY: lerp(WAVE.squash, 1, e(0.4, 0.6)) };
+  return { y: 0, scaleY: 1 };
+}
+
 // Reduce motion: the mark stays put and breathes between full and 45 % opacity.
 export const STILL_MOTION: Motion = {
   period: 1200,

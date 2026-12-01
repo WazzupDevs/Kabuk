@@ -15,6 +15,8 @@ import {
   sampleCurve,
   stateMotion,
   STILL_MOTION,
+  WAVE,
+  waveHop,
 } from './markMotion';
 
 const KINDS: LoaderKind[] = ['seesaw', 'swap', 'meet', 'spin'];
@@ -108,6 +110,30 @@ describe('loaders', () => {
     const values = [0, 300, 600, 900].map((t) => STILL_MOTION.channels.opacity?.(t) ?? 0);
     expect(Math.max(...values)).toBeCloseTo(1, 3);
     expect(Math.min(...values)).toBeCloseTo(0.45, 3);
+  });
+});
+
+describe('the capsule wave (BekHepsi 1C)', () => {
+  it('each capsule rises, comes down squashed and stands, in 1.1 s', () => {
+    expect(waveHop(0, 0)).toEqual({ y: 0, scaleY: 1 });
+    const top = waveHop(0, WAVE.period * 0.2);
+    expect(top.y).toBeCloseTo(-WAVE.lift, 6);
+    expect(top.scaleY).toBeCloseTo(WAVE.stretch, 6);
+    expect(waveHop(0, WAVE.period * 0.4).scaleY).toBeCloseTo(WAVE.squash, 6);
+    expect(waveHop(0, WAVE.period * 0.7)).toEqual({ y: 0, scaleY: 1 });
+    expect(waveHop(0, WAVE.period)).toEqual({ y: 0, scaleY: 1 });
+  });
+
+  it('one after another, 140 ms apart, the loop without a jump', () => {
+    for (const i of [1, 2]) {
+      const t = WAVE.period * 0.2 + i * WAVE.stagger;
+      expect(waveHop(i, t).y).toBeCloseTo(-WAVE.lift, 6);
+      expect(waveHop(i, 0)).toEqual(waveHop(i, WAVE.period));
+    }
+  });
+
+  it('spans the three capsules', () => {
+    expect(2 * WAVE.step + WAVE.capsule.w).toBe(WAVE.span);
   });
 });
 

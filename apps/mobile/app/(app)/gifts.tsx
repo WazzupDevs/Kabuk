@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, Round, T } from '@/aura/kit';
 import { useLoaderHold } from '@/components/Loader';
+import { SkeletonBlock } from '@/components/Skeleton';
 import { ProgressPill } from '@/components/ProgressPill';
 import { Screen } from '@/components/Screen';
 import { isShownPack, PACK_RATIO, type ShownPack } from '@/features/gifts/art';
@@ -39,7 +40,7 @@ import { type Rect, type Stage, useStage } from '@/features/gifts/stage';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { GIFT_MOTION } from '@/theme/giftMotion';
-import { useTheme } from '@/theme/ThemeProvider';
+import { DarkScope, useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
 
 // Hediye paketleri (docs/SPEC_V4.md §4.U; Aura v134 Paketler, PaketSecimDonme, PaketlerHal,
@@ -273,51 +274,54 @@ function Packs({
         </Reanimated.View>
       </Screen>
       {opening ? (
-        <View style={{ position: 'absolute', inset: 0 }} pointerEvents="box-none">
-          {/* The result is mounted (and drawn) under the rip, hidden until the rip is done. */}
-          <OpenedCard
-            accessory={opening.accessory}
-            from={opening.card ?? rip}
-            stage={stage}
-            ready={opening.phase === 'card'}
-            onClose={close}
-          />
-          {opening.phase === 'rip' ? (
-            <Rip
-              pack={opening.pack}
+        // The card draws in the dark theme on its dark Geçit ground; the rip keeps the screen's.
+        <DarkScope on={opening.phase === 'card'}>
+          <View style={{ position: 'absolute', inset: 0 }} pointerEvents="box-none">
+            {/* The result is mounted (and drawn) under the rip, hidden until the rip is done. */}
+            <OpenedCard
               accessory={opening.accessory}
-              from={opening.from}
+              from={opening.card ?? rip}
               stage={stage}
-              onDone={(card) => setOpening((o) => (o ? { ...o, card, phase: 'card' } : o))}
+              ready={opening.phase === 'card'}
+              onClose={close}
             />
-          ) : null}
-          <Reanimated.View
-            pointerEvents="box-none"
-            style={[{ position: 'absolute', inset: 0 }, chromeStyle]}
-          >
-            <View
-              pointerEvents="none"
-              style={{ position: 'absolute', left: 0, right: 0, top: stage.top(RESULT_TITLE_AT) }}
-            >
-              <T v="fine" strong center>
-                {opening.phase === 'rip'
-                  ? tr.gifts.pack(packName(opening.pack))
-                  : tr.gifts.fromPack(packName(opening.pack))}
-              </T>
-            </View>
             {opening.phase === 'rip' ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  right: SPACING[5],
-                  top: insets.top + SPACING[1.5],
-                }}
-              >
-                <Round icon="close" label={tr.gifts.close} onPress={close} />
-              </View>
+              <Rip
+                pack={opening.pack}
+                accessory={opening.accessory}
+                from={opening.from}
+                stage={stage}
+                onDone={(card) => setOpening((o) => (o ? { ...o, card, phase: 'card' } : o))}
+              />
             ) : null}
-          </Reanimated.View>
-        </View>
+            <Reanimated.View
+              pointerEvents="box-none"
+              style={[{ position: 'absolute', inset: 0 }, chromeStyle]}
+            >
+              <View
+                pointerEvents="none"
+                style={{ position: 'absolute', left: 0, right: 0, top: stage.top(RESULT_TITLE_AT) }}
+              >
+                <T v="fine" strong center>
+                  {opening.phase === 'rip'
+                    ? tr.gifts.pack(packName(opening.pack))
+                    : tr.gifts.fromPack(packName(opening.pack))}
+                </T>
+              </View>
+              {opening.phase === 'rip' ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    right: SPACING[5],
+                    top: insets.top + SPACING[1.5],
+                  }}
+                >
+                  <Round icon="close" label={tr.gifts.close} onPress={close} />
+                </View>
+              ) : null}
+            </Reanimated.View>
+          </View>
+        </DarkScope>
       ) : null}
       {view ? (
         <OddsSheet
@@ -431,10 +435,10 @@ function OpenError({ error }: { error: unknown }) {
 
 // PaketlerHal's loading: the packs' places and three lines where the words come.
 const SKELETON_PACKS = [
-  { deg: 180, w: 97.8, opacity: 0.7 },
-  { deg: 90, w: 142.9, opacity: 0.7 },
-  { deg: -90, w: 142.9, opacity: 0.7 },
-  { deg: 0, w: 188, opacity: 1 },
+  { deg: 180, w: 97.8 },
+  { deg: 90, w: 142.9 },
+  { deg: -90, w: 142.9 },
+  { deg: 0, w: 188 },
 ] as const;
 const SKELETON_RADIUS = 18;
 const SKELETON_LINES = [
@@ -444,12 +448,11 @@ const SKELETON_LINES = [
 ] as const;
 function Skeleton() {
   const stage = useStage();
-  const { colors } = useTheme();
   return (
     <View accessibilityState={{ busy: true }}>
       <View style={{ marginHorizontal: -SPACING[5], height: (DOTS_END - 6 - RING_FROM) * stage.s }}>
-        {SKELETON_PACKS.map((p) => (
-          <SkeletonPack key={p.deg} stage={stage} {...p} color={colors.track} />
+        {SKELETON_PACKS.map((p, i) => (
+          <SkeletonPack key={p.deg} stage={stage} tone={i} {...p} />
         ))}
       </View>
       <View
@@ -460,32 +463,23 @@ function Skeleton() {
         }}
       >
         {SKELETON_LINES.map((l, i) => (
-          <View
-            key={i}
-            style={{
-              width: l.w * stage.s,
-              height: l.h,
-              borderRadius: l.h / 2,
-              backgroundColor: colors.track,
-            }}
-          />
+          <SkeletonBlock key={i} tone={i} width={l.w * stage.s} height={l.h} />
         ))}
       </View>
     </View>
   );
 }
+// A pack's blank (BekHepsi 6C): in one of the mark's colours, breathing in turn.
 function SkeletonPack({
   stage,
   deg,
   w: boardW,
-  opacity,
-  color,
+  tone,
 }: {
   stage: Stage;
   deg: number;
   w: number;
-  opacity: number;
-  color: string;
+  tone: number;
 }) {
   const rad = (deg * Math.PI) / 180;
   const w = boardW * stage.s;
@@ -493,17 +487,13 @@ function SkeletonPack({
   const cx = stage.width / 2 + 122 * Math.sin(rad) * stage.s;
   const cy = (295.5 + 22.5 * Math.cos(rad) - RING_FROM) * stage.s;
   return (
-    <View
-      style={{
-        position: 'absolute',
-        left: cx - w / 2,
-        top: cy - h / 2,
-        width: w,
-        height: h,
-        borderRadius: SKELETON_RADIUS * (boardW / 188) * stage.s,
-        backgroundColor: color,
-        opacity,
-      }}
+    <SkeletonBlock
+      tone={tone}
+      shape
+      width={w}
+      height={h}
+      radius={SKELETON_RADIUS * (boardW / 188) * stage.s}
+      style={{ position: 'absolute', left: cx - w / 2, top: cy - h / 2 }}
     />
   );
 }

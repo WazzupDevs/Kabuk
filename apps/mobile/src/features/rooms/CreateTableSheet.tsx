@@ -63,11 +63,10 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
   const photo = useOwnPhoto();
   const look = useOwnLook();
   const free = useMemo(() => TABLE_ICONS.filter((i) => !usedIcons.has(i.id)), [usedIcons]);
-  // One of the free pictures comes first, at random: "Rastgele · ÖNERİ" until one is picked.
+  // One of the free pictures comes first, at random.
   const [icon, setIcon] = useState<string | null>(
     () => free[Math.floor(Math.random() * free.length)]?.id ?? null,
   );
-  const [suggested, setSuggested] = useState(true);
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   const [theme, setTheme] = useState<string>(
@@ -113,7 +112,6 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
     if (!next) return;
     setIcon(next.id);
     setTheme(next.theme);
-    setSuggested(true);
   };
   const openPicker = () => {
     setDraft(icon);
@@ -147,10 +145,7 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
             label={tr.createTable.pick}
             disabled={!draft}
             onPress={() => {
-              if (draft) {
-                setIcon(draft);
-                setSuggested(false);
-              }
+              if (draft) setIcon(draft);
               closePicker();
             }}
           />
@@ -260,6 +255,7 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
               borderRadius: S.preview.shuffle.height / 2,
               paddingLeft: S.preview.shuffle.padLeft,
               paddingRight: S.preview.shuffle.padRight,
+              // Only "Rastgele" (the owner's call, 27 Kasım: no "ÖNERİ"), the room as wide at each end.
               flexDirection: 'row',
               alignItems: 'center',
               gap: S.preview.shuffle.gap,
@@ -270,21 +266,6 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
             <T v="setupShuffle" color={S.preview.pill.ink}>
               {tr.createTable.shuffle}
             </T>
-            {suggested ? (
-              <View
-                style={{
-                  marginLeft: S.preview.badge.gap,
-                  paddingVertical: S.preview.badge.padY,
-                  paddingHorizontal: S.preview.badge.padX,
-                  borderRadius: KIT.size.btn,
-                  backgroundColor: S.preview.badge[k.scheme],
-                }}
-              >
-                <T v="setupBadge" color={k.c.link}>
-                  {tr.createTable.suggested}
-                </T>
-              </View>
-            ) : null}
           </Tap>
         </View>
 
@@ -323,15 +304,7 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
         >
           {quick.map((id) => (
             <View key={id} style={{ flex: 1 }}>
-              <Tile
-                id={id}
-                on={id === icon}
-                taken={false}
-                onPress={() => {
-                  setIcon(id);
-                  setSuggested(false);
-                }}
-              />
+              <Tile id={id} on={id === icon} taken={false} onPress={() => setIcon(id)} />
             </View>
           ))}
           {/* Fewer free pictures than the row holds: the row keeps its size. */}
@@ -405,6 +378,14 @@ const PILL = {
   backgroundColor: S.preview.pill.ground,
 };
 
+const FILL_FRAME = {
+  position: 'absolute' as const,
+  top: 0,
+  left: 0,
+  width: '100%' as const,
+  height: '100%' as const,
+};
+
 // A table's picture filling its frame: the wide card, else the square one.
 function Picture({ id, faded }: { id: string | null; faded?: boolean }) {
   const source: ImageSourcePropType | undefined = id
@@ -416,7 +397,9 @@ function Picture({ id, faded }: { id: string | null; faded?: boolean }) {
       source={source}
       fadeDuration={0}
       resizeMode="cover"
-      style={[StyleSheet.absoluteFill, { opacity: faded ? S.thumb.taken : 1 }]}
+      // Sized to its frame outright: by its four edges alone Android drew it at its own size,
+      // a corner of it filling the frame (the owner's report, 27 Kasım).
+      style={[FILL_FRAME, { opacity: faded ? S.thumb.taken : 1 }]}
     />
   );
 }
@@ -476,21 +459,30 @@ function Tile({
           ]}
         />
         {taken ? (
+          // Inside the tile at any width (three a row): the words shrink rather than run out.
           <View
             style={{
               position: 'absolute',
               left: S.grid.tag.inset,
+              right: S.grid.tag.inset,
               top: S.grid.tag.inset,
-              height: S.grid.tag.height,
-              paddingHorizontal: S.grid.tag.padX,
-              borderRadius: S.grid.tag.height / 2,
-              justifyContent: 'center',
-              backgroundColor: S.grid.tag.ground,
+              alignItems: 'flex-start',
             }}
           >
-            <T v="setupTaken" color={S.grid.tag.ink}>
-              {tr.createTable.taken}
-            </T>
+            <View
+              style={{
+                maxWidth: '100%',
+                height: S.grid.tag.height,
+                paddingHorizontal: S.grid.tag.padX,
+                borderRadius: S.grid.tag.height / 2,
+                justifyContent: 'center',
+                backgroundColor: S.grid.tag.ground,
+              }}
+            >
+              <T v="setupTaken" color={S.grid.tag.ink} lines={1} fit>
+                {tr.createTable.taken}
+              </T>
+            </View>
           </View>
         ) : null}
       </View>
@@ -498,7 +490,7 @@ function Tile({
   );
 }
 
-// Masa görseli (MasaKurGorsel 32c): every picture in two columns, its name under it, the chosen one
+// Masa görseli (MasaKurGorsel 32c): every picture in three columns, its name under it, the chosen one
 // checked; the ones at the venue's other tables faded. Themes only when the list has them.
 function PictureGrid({
   theme,
@@ -517,7 +509,9 @@ function PictureGrid({
   const [width, setWidth] = useState(0);
   const themed = TABLE_ICON_THEMES.length > 1;
   const scenes = themed ? TABLE_ICONS.filter((i) => i.theme === theme) : TABLE_ICONS;
-  const cell = width > 0 ? (width - S.grid.colGap) / 2 : 0;
+  // Three a row (the owner's call, 27 Kasım), floored so that rounding never pushes the third down.
+  const cell =
+    width > 0 ? Math.floor((width - (S.grid.columns - 1) * S.grid.colGap) / S.grid.columns) : 0;
   const check = S.grid[k.scheme];
   return (
     <View style={{ marginTop: S.grid.top - KIT.size.rowGap, gap: KIT.size.chipsGap }}>

@@ -19,6 +19,18 @@ export const TIER_GLOW: Record<GiftTier, readonly [string, string]> = {
   destansi: ['#7B5CFF', '#FF4F8B'],
   efsanevi: ['#FFB547', '#FF4F8B'],
 };
+// The opened card's ground (tuval "Paket açılışı zemin", E · Geçit; the owner's call, 27 Kasım):
+// dark in both schemes, a vortex of rings, streaks of light, a pillar and a flare, in the card's
+// tier colours (TIER_GLOW, and `light` here), more of each the rarer the card. `deep` is the
+// ground's middle, `level` how much is drawn (0 Sıradan … 3 Efsanevi).
+export const GECIT: Record<GiftTier, { deep: string; light: string; level: 0 | 1 | 2 | 3 }> = {
+  siradan: { deep: '#1E2723', light: '#E6F0E9', level: 0 },
+  nadir: { deep: '#0A2160', light: '#CFE4FF', level: 1 },
+  destansi: { deep: '#251060', light: '#EBDDFF', level: 2 },
+  efsanevi: { deep: '#5A2C06', light: '#FFF4D6', level: 3 },
+};
+export const GECIT_EDGE = '#030306';
+
 // The sparkles around the card: none for Sıradan, then 4, 8 and 14 (PaketAcilisNadirlik).
 export const TIER_SPARKLES: Record<GiftTier, number> = {
   siradan: 0,

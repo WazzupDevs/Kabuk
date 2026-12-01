@@ -60,6 +60,7 @@ const STATUS: Record<ErrorCode, number> = {
   no_cards: 500,
   not_found: 404,
   reply_unavailable: 409,
+  quote_unavailable: 409,
   pin_limit: 409,
   thread_archived: 409,
   edit_expired: 409,

@@ -50,15 +50,15 @@ describe("the app's Keşfet", () => {
   it("is built from the canvas's kit", () => {
     expect(screen).toMatch(/from '@\/aura\/kit'/);
     // Yeni arayüz tuvali Kesfet: the white search field with the round to the map, pinned; each
-    // venue a row on the ground; the riso empty state; the motion from the kit. The field is the
+    // venue a row on the ground; the drawn empty state; the motion from the kit. The field is the
     // one search field (components/Field.tsx), its clear button with it.
     for (const part of ['<SearchRow', '<SearchField', '<Chip', '<PlaceRow', '<ListEmpty']) {
       expect(screen, part).toContain(part);
     }
     expect(screen).toMatch(/<StickyGroup\s+side=\{L\.side\}/);
-    for (const riso of ['peek-explore', 'empty-explore', 'empty-search']) {
-      expect(screen, riso).toContain(`assets/riso/${riso}.webp`);
-    }
+    expect(screen).toContain('assets/riso/peek-explore.webp');
+    // The empty list's and the empty search's drawn scenes (BosHepsi, 30 Kasım).
+    expect(screen).toMatch(/<EmptyScene\s+scene=\{search \? 'search' : 'map'\}/);
     expect(screen).toMatch(/from '@\/motion'/);
   });
 
@@ -122,9 +122,12 @@ describe("the app's Keşfet", () => {
     const pull = app('src/components/PullScroll.tsx');
     // At the top and not already refreshing.
     expect(pull).toMatch(/pulling\.set\(atTop\.get\(\) && !busy\.get\(\)\)/);
-    // A release past the lock refreshes; the mark turns (Dönüş) at least as long as a loader stays.
+    // A release past the lock refreshes; the buddy on its rope bounces (BekHepsi 2A) at least as
+    // long as a loader stays.
     expect(pull).toMatch(/if \(finger\.get\(\) >= p\.lockAt\) \{/);
-    expect(pull).toMatch(/<Loader kind="spin" size=\{p\.size\} delay=\{0\} \/>/);
+    expect(pull).toMatch(
+      /<PullKanki finger=\{finger\} busy=\{busy\} refreshing=\{refreshing\} \/>/,
+    );
     expect(pull).toMatch(/wait\(LOADER_MIN_VISIBLE_MS\)/);
     // The list settles with its transition, at once with reduce motion; it does not stretch.
     expect(pull).toMatch(/const still = reduce && p\.settle\.offWhenReduced;/);
