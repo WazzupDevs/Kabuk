@@ -29,7 +29,7 @@ alter table public.venue_posts
   add constraint venue_posts_quote_check check (quote_id is null or quoted),
   add constraint venue_posts_quote_post_check check (quote_id is null or parent_id is null);
 
-create index venue_posts_quote_idx on public.venue_posts (quote_id) where quote_id is not null;
+create index venue_posts_quote_idx on public.venue_posts (quote_id);
 
 -- 2. Visible: no day limit any more ---------------------------------------------------------------
 create or replace function private.visible_venue_post(target_user_id uuid, target_post_id uuid)
