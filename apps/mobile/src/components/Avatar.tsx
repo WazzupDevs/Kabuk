@@ -121,16 +121,29 @@ export function Avatar(props: Props) {
     );
     label = props.alias;
   } else {
-    ground = photo.url
-      ? { backgroundColor: colors.surface2 }
-      : gradientStyle(avatarGround(props.name, scheme));
+    // Under a photo the ground stays a pixel inside the edge: a ground out to the clipped edge
+    // bled through the photo's softened rim as a faint ring.
+    ground = photo.url ? {} : gradientStyle(avatarGround(props.name, scheme));
     const url = photo.url;
     // Two faint capsules on the ground, under the letter or the photo coming (the owner's pick,
     // 1 Aralık; tuval OrtHepsi 7A, "Kapsül desenli"); a light passes over them until it is drawn.
     inner = url ? (
       <>
-        <FacePattern side={side} />
-        {loadedUrl !== url ? <FaceSheen side={side} /> : null}
+        <View
+          style={{
+            position: 'absolute',
+            top: 1,
+            left: 1,
+            right: 1,
+            bottom: 1,
+            borderRadius: side / 2,
+            overflow: 'hidden',
+            backgroundColor: colors.surface2,
+          }}
+        >
+          <FacePattern side={side - 2} />
+          {loadedUrl !== url ? <FaceSheen side={side - 2} /> : null}
+        </View>
         <View style={StyleSheet.absoluteFill}>
           <PhotoImage
             url={url}

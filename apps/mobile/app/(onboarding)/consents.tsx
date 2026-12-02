@@ -89,7 +89,8 @@ export default function ConsentsAfterCode() {
   return (
     <SignupStep
       step={hasProfile ? undefined : 'consents'}
-      picture={hasProfile ? 'reconsent' : 'consents'}
+      scene={terms && kvkk ? 'consents2' : terms || kvkk ? 'consents1' : 'consents0'}
+      layout="consents"
       testID="signup-consents"
       title={tr.consents.title}
       body={hasProfile ? tr.consents.outdated : tr.consents.body}

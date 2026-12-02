@@ -1453,7 +1453,7 @@ export function Av({
               alignItems: 'center',
               justifyContent: 'center',
             },
-            children ? null : gradientStyle(avatarGround(name, scheme)),
+            children || photoUrl ? null : gradientStyle(avatarGround(name, scheme)),
           ]}
         >
           {children ? (
@@ -1461,7 +1461,22 @@ export function Av({
           ) : photoUrl ? (
             <>
               {/* Under the photo while it comes (OrtHepsi 7A): the ground and its capsules. */}
-              <FacePattern side={inner} />
+              <View
+                style={[
+                  {
+                    position: 'absolute',
+                    top: 1,
+                    left: 1,
+                    right: 1,
+                    bottom: 1,
+                    borderRadius: inner / 2,
+                    overflow: 'hidden',
+                  },
+                  gradientStyle(avatarGround(name, scheme)),
+                ]}
+              >
+                <FacePattern side={inner - 2} />
+              </View>
               <PhotoView
                 source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
                 cachePolicy="memory-disk"
@@ -1509,7 +1524,9 @@ export function Av({
           alignItems: 'center',
           justifyContent: 'center',
         },
-        children ? null : gradientStyle(pick),
+        // Under a photo the ground stays a pixel inside the edge (it bled through the photo's
+        // softened rim as a faint ring).
+        children || photoUrl ? null : gradientStyle(pick),
       ]}
     >
       {children ? (
@@ -1519,7 +1536,22 @@ export function Av({
         // (PhotoImage): a new signature or a new render never loads it again or blinks it white.
         // Under it while it comes, the ground and its capsules (OrtHepsi 7A).
         <>
-          <FacePattern side={side - 2 * ring} />
+          <View
+            style={[
+              {
+                position: 'absolute',
+                top: 1,
+                left: 1,
+                right: 1,
+                bottom: 1,
+                borderRadius: side / 2,
+                overflow: 'hidden',
+              },
+              gradientStyle(pick),
+            ]}
+          >
+            <FacePattern side={side - 2 * ring - 2} />
+          </View>
           <PhotoView
             source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
             cachePolicy="memory-disk"

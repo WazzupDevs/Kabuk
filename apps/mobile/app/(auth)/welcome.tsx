@@ -20,8 +20,7 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Btn } from '@/aura/kit';
-import { IntroStage } from '@/aura/IntroStage';
-import { useLoopActive } from '@/components/Loader';
+import { WelcomeScene } from '@/components/SignupScene';
 import { WordmarkRow } from '@/features/venue/VenueHead';
 import { useLaunchStore } from '@/features/launch/launchStore';
 import { introCopy } from '@/features/onboarding/introGate';
@@ -40,7 +39,7 @@ import { SPACING } from '@/theme/tokens';
 // or after an under-18 sign-up) shows it at its end.
 let played = false;
 
-// The first screen (docs/SPEC_V4.md §4.C; yeni arayüz tuvali, pano 47 KayitAcilis): the riso scene,
+// The first screen (docs/SPEC_V4.md §4.C; kayıt tuvali, KayitProto Açılış): the café scene,
 // the logo, "Aynı mekanda, aynı masada.", what the app does and "Başla", which opens "Başlamadan
 // önce", the first of the seven steps (K-26).
 export default function WelcomeScreen() {
@@ -60,7 +59,6 @@ export default function WelcomeScreen() {
 function Welcome() {
   const { scheme, shape } = useTheme();
   const reduce = useReduceMotion();
-  const active = useLoopActive();
   const look = useSignupLook();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   // The scene waits for the launch curtain to open (src/features/launch/LaunchCurtain.tsx).
@@ -123,9 +121,6 @@ function Welcome() {
     if (reduce) t.set(INTRO.endMs);
   }, [reduce, t]);
 
-  // The board's endless loops (bob, swing, twinkle) run from the scene's start, or at once when it
-  // stands at its end; never with reduce motion, only on top with the app in front.
-  const loops = !reduce && active && (seen || copy.giveUp || startedAt !== null);
   // A new size (the safe area arriving late, a turned screen, a new text size) lays the scene out
   // again where it is: every frame is a function of the size and the time, so nothing is skipped.
   const onSceneLayout = (e: LayoutChangeEvent) => {
@@ -154,7 +149,7 @@ function Welcome() {
           bounces={false}
           overScrollMode="never"
         >
-          {/* KayitAcilis `.stage`: edge to edge, no taller than the board's 390 x 470. */}
+          {/* KayitProto Açılış: the café edge to edge, no taller than its 390 x 470. */}
           <View
             onLayout={onSceneLayout}
             accessibilityElementsHidden
@@ -169,15 +164,7 @@ function Welcome() {
               ),
             }}
           >
-            {box ? (
-              <IntroStage
-                width={box.w}
-                height={box.h}
-                t={t}
-                still={copy.stageStill}
-                loops={loops}
-              />
-            ) : null}
+            {box ? <WelcomeScene width={box.w} height={box.h} /> : null}
           </View>
           <Words
             part="logo"

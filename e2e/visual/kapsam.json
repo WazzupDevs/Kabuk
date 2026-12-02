@@ -27,6 +27,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B), InboxRows.tsx, rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -58,6 +62,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B), InboxRows.tsx, rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -1174,6 +1182,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -1204,6 +1216,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -1302,6 +1318,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -1342,6 +1362,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -1705,6 +1729,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -1744,6 +1772,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -2997,6 +3029,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, düğmede bekleme ışığı (BekHepsi 3B), Lobby.tsx, TableCard.tsx, VenueHead.tsx, VenueChatCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -3038,6 +3074,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, düğmede bekleme ışığı (BekHepsi 3B), Lobby.tsx, TableCard.tsx, VenueHead.tsx, VenueChatCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -4615,6 +4655,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4642,6 +4686,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4663,6 +4711,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4684,6 +4736,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4700,7 +4756,13 @@
     "acilis": "",
     "tema": "acik",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      }
+    ]
   },
   {
     "pano": "49",
@@ -4715,7 +4777,13 @@
     "acilis": "",
     "tema": "koyu",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      }
+    ]
   },
   {
     "pano": "50",
@@ -4729,7 +4797,13 @@
     "acilis": "",
     "tema": "acik",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      }
+    ]
   },
   {
     "pano": "50",
@@ -4743,7 +4817,13 @@
     "acilis": "",
     "tema": "koyu",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      }
+    ]
   },
   {
     "pano": "51",
@@ -4769,6 +4849,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4796,6 +4880,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4818,6 +4906,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4840,6 +4932,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4861,6 +4957,10 @@
       {
         "pr": 734,
         "sebep": "ortak bileşen değişikliği; ekran kendi paketinde doğrulanacak"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4882,6 +4982,10 @@
       {
         "pr": 734,
         "sebep": "ortak bileşen değişikliği; ekran kendi paketinde doğrulanacak"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4898,7 +5002,13 @@
     "acilis": "",
     "tema": "acik",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      }
+    ]
   },
   {
     "pano": "54",
@@ -4913,7 +5023,13 @@
     "acilis": "",
     "tema": "koyu",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      }
+    ]
   },
   {
     "pano": "55",
@@ -4933,6 +5049,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4954,6 +5074,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -4980,6 +5104,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -5006,6 +5134,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -6381,6 +6513,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -6416,6 +6552,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -6451,6 +6591,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -6486,6 +6630,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -6690,6 +6838,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -6726,6 +6878,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -9560,6 +9716,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -9584,6 +9744,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -9608,6 +9772,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -9632,6 +9800,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -9656,6 +9828,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -9680,6 +9856,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -9706,6 +9886,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -9732,6 +9916,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
       }
     ]
   },
@@ -9771,6 +9959,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx, düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -9810,6 +10002,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx, düğmede bekleme ışığı (BekHepsi 3B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 769,
+        "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
       }
     ]
   },

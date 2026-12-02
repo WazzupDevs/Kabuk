@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { PREVIEW_SETS } from '../previews';
 
 import { DmFixture } from './dmFixture';
+import { KayitFixture } from './kayitFixture';
 import { KesfetFixture } from './kesfetFixture';
 import { MasaFixture } from './masaFixture';
 import { MekanFixture } from './mekanFixture';
@@ -42,6 +43,15 @@ export type GateEntry = { render: () => ReactNode; full?: boolean };
 // - `ekran/<screen>`: a screen rebuilt from the skall tuvali, with its sample data.
 export const GATE_STATES: Record<string, GateEntry> = {
   ...Object.fromEntries(PREVIEW_SETS.map((s) => [`galeri/${s.key}`, { render: s.render }])),
+  // The sign-up steps (kayıt tuvali, KayitProto): the routes themselves, nothing signed in.
+  'ekran/kayit/acilis': { full: true, render: () => <KayitFixture step="acilis" /> },
+  'ekran/kayit/onay': { full: true, render: () => <KayitFixture step="onay" /> },
+  'ekran/kayit/telefon': { full: true, render: () => <KayitFixture step="telefon" /> },
+  'ekran/kayit/ad': { full: true, render: () => <KayitFixture step="ad" /> },
+  'ekran/kayit/dogum': { full: true, render: () => <KayitFixture step="dogum" /> },
+  'ekran/kayit/cinsiyet': { full: true, render: () => <KayitFixture step="cinsiyet" /> },
+  'ekran/kayit/fotograf': { full: true, render: () => <KayitFixture step="fotograf" /> },
+  'ekran/kayit/yas-alti': { full: true, render: () => <KayitFixture step="yas-alti" /> },
   // The screens rebuilt from the skall tuvali, with its sample data.
   'ekran/dm': { full: true, render: () => <DmFixture /> },
   // DmMesajMenu: the held message carries the viewer's own reaction (its face ringed in the bar).

@@ -66,6 +66,17 @@ describe('the optimistic reaction', () => {
     const changed = withReaction(post({ liked: true, reaction: 'like', likes: 3 }), 'haha');
     expect(changed).toMatchObject({ reaction: 'haha', likes: 3, topReactions: ['like', 'haha'] });
   });
+  it('drops the reader’s previous kind when only the reader gave it', () => {
+    const mine = post({ liked: true, reaction: 'like', likes: 1, topReactions: ['like'] });
+    expect(withReaction(mine, 'haha').topReactions).toEqual(['haha']);
+    expect(withReaction(mine, null).topReactions).toEqual([]);
+    const two = post({ liked: true, reaction: 'love', likes: 2, topReactions: ['like', 'love'] });
+    expect(withReaction(two, 'sad').topReactions).toEqual(['like', 'sad']);
+  });
+  it('keeps the previous kind when someone else gave it too', () => {
+    const shared = post({ liked: true, reaction: 'like', likes: 2, topReactions: ['like'] });
+    expect(withReaction(shared, 'haha').topReactions).toEqual(['like', 'haha']);
+  });
   it('keeps the three most given when they are full', () => {
     const full = post({ topReactions: ['love', 'haha', 'sad'] });
     expect(withReaction(full, 'angry').topReactions).toEqual(['love', 'haha', 'sad']);

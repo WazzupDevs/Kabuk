@@ -21,7 +21,8 @@ export default function ConsentsStep() {
   return (
     <SignupStep
       step="consents"
-      picture="consents"
+      scene={terms && kvkk ? 'consents2' : terms || kvkk ? 'consents1' : 'consents0'}
+      layout="consents"
       testID="signup-consents"
       title={tr.consents.title}
       body={tr.consents.body}
