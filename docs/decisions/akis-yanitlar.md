@@ -55,6 +55,7 @@ Aynı gün: sekmeler arası kaydırma ekranın her yerinde tutar (boş alan dahi
 ## Yan yana sayfalar ve X'teki gibi davranışlar (2 Aralık)
 
 Proje sahibi sekmeler arası kaydırmanın X'teki gibi olmasını istedi: Mekan, Keşfet, Aktiviteler ve Mesajlar'da sekmeler yan yana çizilir, her sayfanın kendi kaydırması vardır (`motion/TabPager.tsx`, `components/PageScroll.tsx`, Screen → `paged`). Ardından önerilen beş davranışın hepsini istedi:
+
 - Akış yalnız ekrana yakın gönderileri çizen listedir (`components/PageList.tsx`); eski gönderiler sona yaklaşınca kendiliğinden gelir, hata olursa altta "Tekrar dene".
 - Kişinin kendi yeni gönderisi en üstte görünür ve sayfa oraya gider.
 - Sekme sözcükleri parmakla birlikte aydınlanıp söner (`TabWord`).
