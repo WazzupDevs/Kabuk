@@ -1,5 +1,12 @@
 # İlerleme
 
+## Devir notu (3 Aralık 2026): telefon bildirimleri, beş paket
+
+- Karar `docs/decisions/bildirimler.md`, pano `docs/design/yeni-arayuz/project/Bildirimler.dc.html` (simgeler D takımı). Kural 4'ün ifade cümlesinin değişmesini proje sahibi kabul etti; kuralı değiştiren PR yine sohbetteki "onaylandı"yla birleşir. Yalnız Android; anonim istekçide fotoğraf yerine yalnız simge (kapsül Kotlin'de çizilemez).
+- P1 sunucu temeli: `push_devices` (cihaz anahtarı, hash), `push_outbox`, yeni `push` fonksiyonu (`fetch`, `ack`, `reply`, `read`, `respond`), `_shared/push.ts` v2 cihaza içeriksiz veri yükü `{v:2, kind}` ve eski cihaza bugünkü push, `pure/push.ts` metinleri (kim ve ne, kilit metni), `inbox.ts` ve `rooms` yeni yola; `guvenlik`.
+- P2 akış (P1'den sonra): `venue-feed` yanıt, yanıta yanıt, alıntı, ifade sıraya (sahip mekandayken; sessize alınan, engel ve kendisi elenir; ifade 15 dk'da bir), sahibe özel `reactions` listesi; SPEC §4.Y ve CLAUDE.md kural 4 ile kural 9 ("push yükü içerik taşımaz") burada değişir; `guvenlik`.
+- P3 native (P1'den sonra, P2 ile paralel): yeni modül `modules/skall-push` (expo'nun FirebaseMessagingService'ini genişletir: beş kanal, MessagingStyle, largeIcon, RemoteInput, publicVersion, timeoutAfter, düğmeler), 10 D simgesi PNG, `version` artar, tek build. P4 JS (yönlendirme, perdeden silme, "Akış" tercihi, ifade listesi Atölye'den); P5 zorunlu güncellemeden sonra eski push yolu kalkar.
+
 ## Devir notu (28 Kasım 2026): oyun yeniden tasarımları, sıra Krot'ta
 
 - Dal `ekran-revizeleri-26-kasim`, PR yok (topluca açılacak). Vampir Köylü çizgi köy (K-91, e1e2b6f6c) ve Signum fırtınalı liman + iki oyunun hareketli logosu (K-92, b91c26336) commit'li; Signum telefonda henüz "olmuş" almadı.
