@@ -1,5 +1,5 @@
-import { Children, isValidElement, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Children, isValidElement, type ReactNode, type RefObject } from 'react';
+import { type ScrollView, View } from 'react-native';
 
 import { CapIcon, type CapIconName } from '@/aura/CapIcon';
 import { type AvBoard, Btn, Li, type SegBoard, Switch, T, useKit } from '@/aura/kit';
@@ -216,12 +216,18 @@ export function SettingsPage({
   title,
   sub,
   list,
+  footer,
+  scrollRef,
   children,
 }: {
   title: string;
   // Under the title on the bar (MasaDavet: the table and its seats).
   sub?: string;
   list?: boolean;
+  // Screen's own: what stays at the foot over the keyboard (a post's replies: the field), and the
+  // list's scroll for a page that moves it.
+  footer?: ReactNode;
+  scrollRef?: RefObject<ScrollView | null>;
   children: ReactNode;
 }) {
   const P = SETTINGS.page;
@@ -229,6 +235,8 @@ export function SettingsPage({
     <Screen
       plain
       list={list}
+      footer={footer}
+      scrollRef={scrollRef}
       side={P.side}
       barSide={P.barSide}
       barTop={P.barTop}

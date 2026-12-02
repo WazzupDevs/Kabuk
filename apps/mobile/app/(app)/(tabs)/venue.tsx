@@ -1,11 +1,12 @@
 import { sessionDurationMinutes } from '@shared/analytics.ts';
 import { seatsAnonymously } from '@shared/gender.ts';
 import type { Concept, Intent } from '@shared/rooms.ts';
+import type { VenuePost } from '@shared/venueFeed.ts';
 import { tableState } from '@shared/tableCard.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { type ScrollView, useWindowDimensions, View } from 'react-native';
+import { type FlatList, type ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '@/components/Screen';
@@ -38,8 +39,12 @@ import { gradientStyle } from '@/theme/gradient';
 import { KIT } from '@/theme/auraKit';
 import { VENUE } from '@/theme/venue';
 import { VENUE_FEED_LOOK } from '@/theme/venueFeed';
-import { Seg, T, useKit } from '@/aura/kit';
-import { ACTIVITIES } from '@/theme/activities';
+import { Btn, T, useKit } from '@/aura/kit';
+import { ScrollShow } from '@/motion/ScrollShow';
+import { TabPager, usePagerControl } from '@/motion/TabPager';
+import { usePagerScreen } from '@/lib/usePagerScreen';
+import { PageScroll } from '@/components/PageScroll';
+import { ViewSwitch } from '@/features/venue/ViewSwitch';
 
 type LobbySheet = { intent: Intent | null; gameTag: Concept | null };
 
@@ -57,6 +62,8 @@ function endSession(checkInId: string, startedAt: string) {
 // the person's card ("Henüz masan yok" with "Masa kur" and "Açık masalar", or its table), the venue
 // chat and the lobby; a join request's notice over the tab bar. Without a check-in it sends the
 // person to Keşfet. The card's picture opens the table.
+const FEED_LATER_MS = 700;
+
 export default function VenueScreen() {
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -71,22 +78,33 @@ export default function VenueScreen() {
   const [lobbySheet, setLobbySheet] = useState<LobbySheet | null>(null);
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<ToastMessage | null>(null);
-  const scroll = useRef<ScrollView>(null);
+  // Each view's own scroll (TabPager): moved to its top from the view itself.
+  const tablesScroll = useRef<ScrollView>(null);
+  const pager = usePagerControl(0);
+  const feedScroll = useRef<FlatList<VenuePost>>(null);
   // The page's offset: the feed holds new posts back while the reader is down it.
   const scrollY = useScrollOffset();
   const [view, setView] = useState<VenueView>('tables');
+  usePagerScreen(pager, view === 'feed' ? 1 : 0, () => setView('tables'));
   // The feed is built the first time it is opened and both views stay built after it: a switch
   // only shows one and hides the other (the owner's report, 25 Kasım: each switch built its view
   // again, about a second).
   const [feedSeen, setFeedSeen] = useState(false);
+  // The feed's page is built a moment after Mekan opens, so it is there to swipe to (the pages
+  // stand side by side) without holding up Mekan's own first frame.
+  useEffect(() => {
+    const timer = setTimeout(() => setFeedSeen(true), FEED_LATER_MS);
+    return () => clearTimeout(timer);
+  }, []);
   // Where the switch's top stands in the content: past it the pinned stack comes in.
   const [blockAt, setBlockAt] = useState(0);
   const [blockH, setBlockH] = useState(0);
+  const [feedBlockAt, setFeedBlockAt] = useState(0);
+  const [feedBlockH, setFeedBlockH] = useState(0);
   // The page's two cards' heights: where their strips come in (StripReveal).
   const [tableH, setTableH] = useState(0);
   const [chatH, setChatH] = useState(0);
   const reduceMotion = useReduceMotion();
-  const { scheme } = useKit();
 
   const leave = useMutation({
     meta: FEEL_ERROR,
@@ -185,7 +203,7 @@ export default function VenueScreen() {
   const gaps = VENUE.gaps;
   const fold = AURA.venueCollapse;
   const P = VENUE.pinned;
-  const switchHeight = ACTIVITIES.tabs.item + 2 * ACTIVITIES.tabs.pad;
+  const switchHeight = VENUE.viewSwitchLine.height;
   const pinnedHeight = P.padTop + switchHeight + 2 * (P.gap + fold.tableStrip) + P.padBottom;
 
   // The spot at the top right; while there is no table a press changes it (the server refuses it
@@ -205,44 +223,82 @@ export default function VenueScreen() {
     [...(tables.data?.open ?? []), ...(tables.data?.running ?? [])].filter(
       (t) => t.roomId !== room?.id,
     ).length > 0;
-  // "Masalar / Akış": in the page and in the pinned stack alike.
-  const switchFor = (pinned: boolean) => (
-    <Seg
-      board={{
-        item: ACTIVITIES.tabs.item,
-        radius: ACTIVITIES.tabs.radius,
-        pad: ACTIVITIES.tabs.pad,
-        type: 'btnSm',
-        face: VENUE[scheme].segFace,
-        onShadow: VENUE[scheme].segOnShadow || undefined,
-      }}
-      value={view}
-      onChange={(next) => {
-        // Each view starts from its top.
-        scroll.current?.scrollTo({ y: 0, animated: false });
-        if (next === 'feed') setFeedSeen(true);
-        setView(next);
-      }}
-      accessibilityLabel={tr.venueFeed.viewLabel}
-      options={[
-        {
-          value: 'tables',
-          label: tr.venueFeed.tabTables,
-          testID: pinned ? 'venue-pinned-tables' : 'venue-view-tables',
-        },
-        {
-          value: 'feed',
-          label: tr.venueFeed.tabFeed,
-          testID: pinned ? 'venue-pinned-feed' : 'venue-view-feed',
-        },
-      ]}
-    />
-  );
+  // Each view starts from its top.
+  const show = (next: VenueView) => {
+    if (next === 'feed') setFeedSeen(true);
+    setView(next);
+  };
+  // "Masalar  Akış": in the page and in the pinned stack alike.
+  const feedVenueId = checkIn.data.venue_id;
+  const switchFor = (pinned: boolean) => {
+    const views = (
+      <ViewSwitch
+        value={view}
+        onChange={show}
+        accessibilityLabel={tr.venueFeed.viewLabel}
+        line
+        position={pager.position}
+        onReselect={() => pager.toTop(view === 'feed' ? 1 : 0)}
+        options={[
+          {
+            value: 'tables',
+            label: tr.venueFeed.tabTables,
+            testID: pinned ? 'venue-pinned-tables' : 'venue-view-tables',
+          },
+          {
+            value: 'feed',
+            label: tr.venueFeed.tabFeed,
+            testID: pinned ? 'venue-pinned-feed' : 'venue-view-feed',
+          },
+        ]}
+      />
+    );
+    if (!pinned) return views;
+    // One tree in both views: a switch built again when the view changed lost its line's place
+    // and the line blinked once (the owner's report, 2 Aralık). Akış (yazma alanı, 2 Aralık): once
+    // the field has gone under the pinned switch, "Yaz" at its right opens the page to write.
+    return (
+      <View>
+        {views}
+        {view !== 'feed' ? null : (
+          // Over the switch's right end, its line running under it.
+          <View
+            pointerEvents="box-none"
+            style={{ position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' }}
+          >
+            <ScrollShow from={writeFrom} span={VENUE_FEED_LOOK.writeBtn.span}>
+              <Btn
+                sm
+                icon="compose"
+                fill={KIT.primary}
+                tint={KIT.onPrimary}
+                testID="venue-feed-write"
+                label={tr.venueFeed.writeShort}
+                accessibilityLabel={tr.venueFeed.fieldLabel}
+                onPress={() =>
+                  router.push({
+                    pathname: '/venue-feed/compose',
+                    params: { venueId: feedVenueId },
+                  })
+                }
+              />
+            </ScrollShow>
+          </View>
+        )}
+      </View>
+    );
+  };
   // The switch is pinned under the bar from the top, over the venue's name (the owner's call,
   // 25 Kasım: where Mesajlar has its own); the cards take over once the table card reaches it.
   const pinAt = blockH > 0 ? blockAt + blockH : 0;
   const pinFrom = Math.max(1, pinAt - VENUE.pinned.padTop - switchHeight);
   const stackOn = pinAt > 0;
+  // Where Akış's field starts to go under the pinned switch: "Yaz" comes in as it goes (the
+  // owner's report, 2 Aralık: it came only once the field was long gone).
+  // Akış's own head (its page scrolls by itself).
+  const feedPinAt = feedBlockH > 0 ? feedBlockAt + feedBlockH : pinAt;
+  const feedPinFrom = Math.max(1, feedPinAt - VENUE.pinned.padTop - switchHeight);
+  const writeFrom = feedPinFrom + VENUE_FEED_LOOK.field.top;
   // The page follows the finger with no stop on the way (the owner's report, 27 Kasım: the first
   // fling stopped where the switch pins); the cards' strips come in once both are under the stack
   // (StripReveal).
@@ -254,11 +310,48 @@ export default function VenueScreen() {
     tableH > 0 && chatH > 0
       ? pinFrom + gaps.card + tableH + gaps.chat + chatH - stripsHeight
       : Number.MAX_SAFE_INTEGER;
+  // A view's head in its own page: the switch's room (pinned over both under the bar), the venue's
+  // name ("Mekandasın" with it: large in Masalar, one small line in Akış) and the leave's error.
+  const venueName = checkIn.data.venue?.name ?? '';
+  const head = (page: VenueView) => (
+    <View
+      onLayout={(e) => {
+        const at = e.nativeEvent.layout.y;
+        const h = e.nativeEvent.layout.height;
+        if (page === 'tables') {
+          setBlockAt(at);
+          setBlockH(h);
+        } else {
+          setFeedBlockAt(at);
+          setFeedBlockH(h);
+        }
+      }}
+    >
+      {stackOn ? <View style={{ height: switchHeight }} /> : switchFor(false)}
+      <View
+        style={{
+          marginTop: page === 'feed' ? VENUE_FEED_LOOK.switchTopCompact : VENUE_FEED_LOOK.switchTop,
+        }}
+      >
+        <VenueNameRow
+          compact={page === 'feed'}
+          name={venueName}
+          spot={spotName}
+          onSpot={state === 'none' ? () => router.push('/spot') : undefined}
+        />
+      </View>
+      {leave.isError ? (
+        <T v="fine" color={KIT.danger}>
+          {errorMessage(leave.error)}
+        </T>
+      ) : null}
+    </View>
+  );
   return (
     <View style={{ flex: 1 }}>
       <Screen
         edges={['top']}
-        scrollRef={scroll}
+        paged
         scrollY={scrollY}
         pinned={
           pinAt > 0 ? (
@@ -303,119 +396,110 @@ export default function VenueScreen() {
             leaving={leave.isPending}
             // The check-in's identity is for the table and the venue chat; the feed has none.
             feed={view === 'feed'}
-            nameBy={pinAt > 0 ? pinFrom : undefined}
+            nameBy={pinAt > 0 ? (view === 'feed' ? feedPinFrom : pinFrom) : undefined}
           />
         }
       >
-        {/* The order of Mekan's board (docs/design/aura → Mekan): the venue's name, the person's
-          scene, the venue chat, the lobby. */}
-        <View
-          onLayout={(e) => {
-            setBlockAt(e.nativeEvent.layout.y);
-            setBlockH(e.nativeEvent.layout.height);
-          }}
+        {/* The table's changes reach the card while it is on screen (Realtime and the check). */}
+        {room ? <RoomWatch roomId={room.id} /> : null}
+        {/* Masalar and Akış side by side, each with its own scroll (the owner's call, 2 Aralık,
+              X's way); the order of Mekan's board (docs/design/aura → Mekan) in Masalar: the
+              venue's name, the person's scene, the venue chat, the lobby. */}
+        <TabPager
+          index={view === 'feed' ? 1 : 0}
+          onChange={(i) => show(i === 1 ? 'feed' : 'tables')}
+          look={VENUE.pager}
+          control={pager}
         >
-          {/* The table's changes reach the card while it is on screen (Realtime and the check). */}
-          {room ? <RoomWatch roomId={room.id} /> : null}
-          {/* "Masalar / Akış" first: pinned under the bar with the tables (its room kept here), in
-              the page with the feed. */}
-          {stackOn ? <View style={{ height: switchHeight }} /> : switchFor(false)}
-          <View style={{ marginTop: VENUE_FEED_LOOK.switchTop }}>
-            <VenueNameRow
-              name={checkIn.data.venue?.name ?? ''}
-              spot={spotName}
-              onSpot={state === 'none' ? () => router.push('/spot') : undefined}
-            />
-          </View>
-          {leave.isError ? (
-            <T v="fine" color={KIT.danger}>
-              {errorMessage(leave.error)}
-            </T>
-          ) : null}
-        </View>
-        {feedSeen ? (
-          <View style={view === 'feed' ? null : HIDDEN}>
-            <FeedView
-              venueId={checkIn.data.venue_id}
-              scrollY={scrollY}
-              onToTop={() => scroll.current?.scrollTo({ y: 0, animated: true })}
-            />
-          </View>
-        ) : null}
-        <View style={view === 'tables' ? null : HIDDEN}>
-          <PinLayer>
-            <View style={{ marginTop: gaps.card }}>
-              <View
-                onLayout={(e) => {
-                  const h = e.nativeEvent.layout.height;
-                  if (h > 0) setTableH(h);
-                }}
-              >
-                <TableCard
-                  checkIn={checkIn.data}
-                  room={room}
-                  state={state}
-                  onCreate={() => setCreating(true)}
-                  onOpenLobby={() => setLobbySheet({ intent: null, gameTag: null })}
-                />
+          <PageScroll page={0} scrollRef={tablesScroll}>
+            {head('tables')}
+            <PinLayer>
+              <View style={{ marginTop: gaps.card }}>
+                <View
+                  onLayout={(e) => {
+                    const h = e.nativeEvent.layout.height;
+                    if (h > 0) setTableH(h);
+                  }}
+                >
+                  <TableCard
+                    checkIn={checkIn.data}
+                    room={room}
+                    state={state}
+                    onCreate={() => setCreating(true)}
+                    onOpenLobby={() => setLobbySheet({ intent: null, gameTag: null })}
+                  />
+                </View>
               </View>
-            </View>
-          </PinLayer>
-          <PinLayer>
-            <View style={{ marginTop: gaps.chat }}>
-              <View
-                onLayout={(e) => {
-                  const h = e.nativeEvent.layout.height;
-                  if (h > 0) setChatH(h);
-                }}
-              >
-                <VenueChatCard
-                  venueId={checkIn.data.venue_id}
-                  sessionId={checkIn.data.id}
-                  identity={checkIn.data.identity.mode}
-                  at={0}
-                />
+            </PinLayer>
+            <PinLayer>
+              <View style={{ marginTop: gaps.chat }}>
+                <View
+                  onLayout={(e) => {
+                    const h = e.nativeEvent.layout.height;
+                    if (h > 0) setChatH(h);
+                  }}
+                >
+                  <VenueChatCard
+                    venueId={checkIn.data.venue_id}
+                    sessionId={checkIn.data.id}
+                    identity={checkIn.data.identity.mode}
+                    at={0}
+                  />
+                </View>
               </View>
-            </View>
-          </PinLayer>
-          {/* At least as tall as what is left under the two strips: with few open tables the page ran
+            </PinLayer>
+            {/* At least as tall as what is left under the two strips: with few open tables the page ran
           out of scroll before the table card had folded, and stopped half folded with its buttons
           cut at its foot (docs/denetim/pano-fark-2026-11.md → PF-78). */}
-          <View style={{ marginTop: gaps.lobby, minHeight: lobbyListed ? lobbyRoom : undefined }}>
-            <Lobby
+            <View style={{ marginTop: gaps.lobby, minHeight: lobbyListed ? lobbyRoom : undefined }}>
+              <Lobby
+                venueId={checkIn.data.venue_id}
+                sessionId={checkIn.data.id}
+                since={checkIn.data.created_at}
+                mySpotId={checkIn.data.spot_id}
+                venueHasSpots={venueHasSpots}
+                state={state}
+                roomId={room?.id ?? null}
+                myPhones={room?.phones ?? 1}
+                needsPhoto={needsPhoto}
+                onNotice={setNotice}
+              />
+              {lobbySheet && room && state === 'private' ? (
+                <OpenLobbySheet
+                  onClose={() => setLobbySheet(null)}
+                  // Opened from further down the screen, the card's new "Lobide açık" is scrolled away.
+                  onOpened={() => tablesScroll.current?.scrollTo({ y: 0, animated: !reduceMotion })}
+                  roomId={room.id}
+                  venueId={checkIn.data.venue_id}
+                  intent={lobbySheet.intent}
+                  gameTag={lobbySheet.gameTag}
+                />
+              ) : null}
+              {creating && state === 'none' ? (
+                <CreateTableSheet
+                  onClose={() => setCreating(false)}
+                  venueId={checkIn.data.venue_id}
+                  venueName={checkIn.data.venue?.name ?? ''}
+                  usedIcons={usedIcons}
+                  anonymous={anonymous}
+                />
+              ) : null}
+            </View>
+          </PageScroll>
+          {feedSeen ? (
+            <FeedView
+              page={1}
+              head={head('feed')}
+              pinnedTop={VENUE.pinned.padTop + switchHeight}
+              listRef={feedScroll}
               venueId={checkIn.data.venue_id}
-              sessionId={checkIn.data.id}
-              since={checkIn.data.created_at}
-              mySpotId={checkIn.data.spot_id}
-              venueHasSpots={venueHasSpots}
-              state={state}
-              roomId={room?.id ?? null}
-              myPhones={room?.phones ?? 1}
-              needsPhoto={needsPhoto}
-              onNotice={setNotice}
+              scrollY={scrollY}
+              onToTop={() => feedScroll.current?.scrollToOffset({ offset: 0, animated: true })}
             />
-            {lobbySheet && room && state === 'private' ? (
-              <OpenLobbySheet
-                onClose={() => setLobbySheet(null)}
-                // Opened from further down the screen, the card's new "Lobide açık" is scrolled away.
-                onOpened={() => scroll.current?.scrollTo({ y: 0, animated: !reduceMotion })}
-                roomId={room.id}
-                venueId={checkIn.data.venue_id}
-                intent={lobbySheet.intent}
-                gameTag={lobbySheet.gameTag}
-              />
-            ) : null}
-            {creating && state === 'none' ? (
-              <CreateTableSheet
-                onClose={() => setCreating(false)}
-                venueId={checkIn.data.venue_id}
-                venueName={checkIn.data.venue?.name ?? ''}
-                usedIcons={usedIcons}
-                anonymous={anonymous}
-              />
-            ) : null}
-          </View>
-        </View>
+          ) : (
+            <PageScroll page={1}>{head('feed')}</PageScroll>
+          )}
+        </TabPager>
       </Screen>
       {view === 'feed' ? <FeedPill top={insets.top + VENUE.pinned.padTop + switchHeight} /> : null}
       {/* The request's notice 16 over the tab bar (MasaIstekBekliyor `.snk`). */}
@@ -427,9 +511,6 @@ export default function VenueScreen() {
     </View>
   );
 }
-
-// A view kept built while the other shows.
-const HIDDEN = { display: 'none' } as const;
 
 // The pinned stack (the owner's design, 24 Kasım; no folding since 27 Kasım): the switch sticks
 // under the bar from the top; once the page's two cards have scrolled under it, their strips slide

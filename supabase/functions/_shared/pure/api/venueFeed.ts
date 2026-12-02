@@ -8,13 +8,16 @@ export type VenueFeedRequest =
   // is photo_required. With quoteOf, a post quoting a visible post (never a reply) of the same
   // feed; a reply never quotes; out of reach it is quote_unavailable. The same clientId again is
   // the same post (the first one's postId; nothing written, counted or broadcast); with another
-  // body, replyTo or quoteOf it is client_id_reused.
+  // body, replyTo, quoteOf or answerOf it is client_id_reused. With replyTo and answerOf, a reply
+  // naming the reply of the same post it answers (one the author sees and has not muted; out of
+  // reach it is reply_unavailable); the replies stay one list.
   | {
       action: 'post';
       venueId: string;
       body: string;
       replyTo?: string;
       quoteOf?: string;
+      answerOf?: string;
       clientId?: string;
     }
   // One page of posts, newest first; empty without a live check-in in the feed.

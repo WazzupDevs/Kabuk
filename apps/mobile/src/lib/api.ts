@@ -494,13 +494,22 @@ export const venueChatApi = {
 // author's profile. clientId: the same press again is the same post (nothing written twice).
 export const venueFeedApi = {
   // `replyTo`: a reply to a post; `quoteOf`: a post quoting another (never both).
-  post: (venueId: string, body: string, clientId: string, replyTo?: string, quoteOf?: string) =>
+  // `answerOf`: with `replyTo`, the reply of the same post this one answers.
+  post: (
+    venueId: string,
+    body: string,
+    clientId: string,
+    replyTo?: string,
+    quoteOf?: string,
+    answerOf?: string,
+  ) =>
     invoke<VenueFeedPostResponse>('venue-feed', {
       action: 'post',
       venueId,
       body,
       ...(replyTo ? { replyTo } : {}),
       ...(quoteOf ? { quoteOf } : {}),
+      ...(answerOf ? { answerOf } : {}),
       clientId,
     }),
   // `before`: an older page, the posts before that moment.

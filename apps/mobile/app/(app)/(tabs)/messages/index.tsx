@@ -7,12 +7,12 @@ import { BackHandler, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SearchField } from '@/components/Field';
-import { Av, type AvBoard, Li, Round, Seg, T, useKit } from '@/aura/kit';
+import { Av, type AvBoard, Li, Round, T, useKit } from '@/aura/kit';
 import { EmptyState } from '@/components/EmptyState';
 import { useLoaderHold } from '@/components/Loader';
 import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
-import { TabPane, useBuiltTabs } from '@/components/TabPane';
+import { PageScroll } from '@/components/PageScroll';
 import { Toast, type ToastMessage } from '@/components/Toast';
 import { pruneDmCache } from '@/features/friends/dmCache';
 import { ArchivedRow, InboxList, useThreadMenu } from '@/features/friends/InboxRows';
@@ -32,11 +32,15 @@ import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { splitInbox } from '@/lib/dmManage';
 import { useNow } from '@/lib/useNow';
-import { ListMove, ListMoveArea, StickyField, useListMoves } from '@/motion';
+import { ListMove, ListMoveArea, useListMoves } from '@/motion';
 import { AURA } from '@/theme/aura';
 import { KIT } from '@/theme/auraKit';
 import { MESSAGES as M } from '@/theme/messages';
 import { ROOM } from '@/theme/room';
+import { VENUE } from '@/theme/venue';
+import { ViewSwitch } from '@/features/venue/ViewSwitch';
+import { TabPager, usePagerControl } from '@/motion/TabPager';
+import { usePagerScreen } from '@/lib/usePagerScreen';
 
 type Tab = 'chats' | 'requests';
 const TABS: readonly Tab[] = ['chats', 'requests'];
@@ -59,14 +63,14 @@ export default function MessagesScreen() {
     if (wantedTab === 'requests') setTab('requests');
   }
   const [picking, setPicking] = useState(false);
-  const built = useBuiltTabs(tab, TABS);
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.refetchQueries({ type: 'active' });
   const [query, setQuery] = useState('');
   // The field shows each letter at once; the rows follow it a moment later (A-28).
   const asked = useDeferredValue(query);
   const requests = useRequestCount();
   const now = useNow(60_000);
   const masaRequests = useMasaRequestCount(now);
-  const { scheme } = useKit();
   // "Sohbet silindi" once a conversation is cleared (tuval MesajlarSilindi).
   const [notice, setNotice] = useState<ToastMessage | null>(null);
   const onCleared = () => setNotice({ id: Date.now(), title: tr.messages.cleared });
@@ -91,11 +95,14 @@ export default function MessagesScreen() {
   );
   // Searching (tuval MesajlarAra, MesajlarAraBos): the conversations found stand under the field.
   const searching = normalize(query).trim() !== '';
+  const shownIndex = searching ? 0 : TABS.indexOf(tab);
+  const pager = usePagerControl(shownIndex);
+  usePagerScreen(pager, shownIndex, () => setTab('chats'));
   return (
     <View style={{ flex: 1 }}>
       <Screen
         edges={['top']}
-        refreshable
+        paged
         side={M.side}
         barSide={M.side}
         barTop={M.top}
@@ -105,80 +112,94 @@ export default function MessagesScreen() {
           // Yeni arayüz tuvali, Main (`.hd`): the title (32/500) at the left, the new message's
           // soft round (Telegram Android's pencil, the owner's call, 30 Ekim) and the bell at the
           // right, 8 apart.
-          <View
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-          >
-            <T v="display" accessibilityRole="header">
-              {tr.tabs.messages}
-            </T>
-            <View style={{ flexDirection: 'row', gap: M.actsGap }}>
-              <Round
-                side={KIT.size.round}
-                icon={finding ? 'close' : 'search'}
-                testID="messages-search-open"
-                label={finding ? tr.messages.searchClose : tr.messages.search}
-                onPress={() => (finding ? closeFind() : setFinding(true))}
-              />
-              <Round
-                side={KIT.size.round}
-                icon="compose"
-                testID="messages-new"
-                label={tr.messages.newMessage}
-                onPress={() => setPicking(true)}
-              />
-              <NotificationsBell />
+          <View>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <T v="display" accessibilityRole="header">
+                {tr.tabs.messages}
+              </T>
+              <View style={{ flexDirection: 'row', gap: M.actsGap }}>
+                <Round
+                  side={KIT.size.round}
+                  icon={finding ? 'close' : 'search'}
+                  testID="messages-search-open"
+                  label={finding ? tr.messages.searchClose : tr.messages.search}
+                  onPress={() => (finding ? closeFind() : setFinding(true))}
+                />
+                <Round
+                  side={KIT.size.round}
+                  icon="compose"
+                  testID="messages-new"
+                  label={tr.messages.newMessage}
+                  onPress={() => setPicking(true)}
+                />
+                <NotificationsBell />
+              </View>
+            </View>
+            {/* The search or the tabs stay under the title with it (the owner's call, 2 Aralık:
+                the title and the switch do not scroll). */}
+            <View style={{ marginTop: M.fieldTop }}>
+              <View style={{ gap: M.gap }}>
+                {finding ? (
+                  <SearchField
+                    testID="messages-search"
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder={tr.messages.search}
+                    autoFocus
+                  />
+                ) : (
+                  // Title words (Mekan · Masalar / Akış anahtarı, C; the owner's call, 2 Aralık).
+                  <ViewSwitch<Tab>
+                    value={tab}
+                    onChange={setTab}
+                    accessibilityLabel={tr.messages.tabs}
+                    line
+                    position={pager.position}
+                    onReselect={() => pager.toTop(shownIndex)}
+                    options={[
+                      {
+                        value: 'chats',
+                        label: tr.messages.chatsTab,
+                        testID: 'messages-tab-chats',
+                      },
+                      {
+                        value: 'requests',
+                        label: tr.messages.requestsTab,
+                        badge: requests + masaRequests,
+                        testID: 'messages-tab-requests',
+                      },
+                    ]}
+                  />
+                )}
+              </View>
             </View>
           </View>
         }
       >
-        <StickyField band side={M.side}>
-          <View style={{ gap: M.gap }}>
-            {finding ? (
-              <SearchField
-                testID="messages-search"
-                value={query}
-                onChangeText={setQuery}
-                placeholder={tr.messages.search}
-                autoFocus
-              />
-            ) : (
-              // `.sg`: Aktiviteler's tabs, a glass capsule 44, the chosen part white, 14/600.
-              <Seg<Tab>
-                board={{
-                  item: M.tabs.item,
-                  radius: M.tabs.radius,
-                  pad: M.tabs.pad,
-                  badgeGap: M.tabs.badgeGap,
-                  type: 'btnSm',
-                  face: M[scheme].tabsGlass,
-                  onShadow: M[scheme].tabOnShadow || undefined,
-                }}
-                value={tab}
-                onChange={setTab}
-                accessibilityLabel={tr.messages.tabs}
-                options={[
-                  { value: 'chats', label: tr.messages.chatsTab, testID: 'messages-tab-chats' },
-                  {
-                    value: 'requests',
-                    label: tr.messages.requestsTab,
-                    badge: requests + masaRequests,
-                    testID: 'messages-tab-requests',
-                  },
-                ]}
-              />
-            )}
-          </View>
-        </StickyField>
-        {/* The room under the tabs: the empty and loading states centre in it (Screen → fills). */}
-        {/* Both tabs stay built once built (TabPane): a switch only shows one. */}
-        <View style={{ flexGrow: 1 }}>
-          <TabPane grow built={built.has('chats')} shown={tab === 'chats' || searching}>
+        {/* The two tabs side by side, each with its own scroll (the owner's call, 2 Aralık);
+              while searching, the conversations only. The empty and loading states centre in the
+              page's room (Screen → fills). */}
+        <TabPager
+          index={shownIndex}
+          onChange={(i) => setTab(TABS[i] ?? tab)}
+          look={VENUE.pager}
+          control={pager}
+        >
+          <PageScroll page={0} onRefresh={refresh}>
             <Chats now={new Date(now)} query={asked} onCleared={onCleared} />
-          </TabPane>
-          <TabPane grow built={built.has('requests')} shown={tab === 'requests' && !searching}>
-            <RequestList now={new Date(now)} />
-          </TabPane>
-        </View>
+          </PageScroll>
+          {searching ? null : (
+            <PageScroll page={1} onRefresh={refresh}>
+              <RequestList now={new Date(now)} />
+            </PageScroll>
+          )}
+        </TabPager>
       </Screen>
       <FriendPicker visible={picking} onClose={() => setPicking(false)} />
       <Toast

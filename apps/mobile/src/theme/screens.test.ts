@@ -56,7 +56,8 @@ describe("the app's Keşfet", () => {
       expect(screen, part).toContain(part);
     }
     expect(screen).toMatch(/<StickyGroup\s+side=\{L\.side\}/);
-    expect(screen).toContain('assets/riso/peek-explore.webp');
+    // The riso buddies over the search went (the owner's call, 2 Aralık).
+    expect(screen).not.toContain('assets/riso/peek-explore.webp');
     // The empty list's and the empty search's drawn scenes (BosHepsi, 30 Kasım).
     expect(screen).toMatch(/<EmptyScene\s+scene=\{search \? 'search' : 'map'\}/);
     expect(screen).toMatch(/from '@\/motion'/);
@@ -88,9 +89,7 @@ describe("the app's Keşfet", () => {
     expect(screen).toMatch(/const type = venueType\(v\);/);
     // The list's row is the ticket, its stub the venue's own picture where one is drawn
     // (features/explore/venuePictures.ts), else the type's.
-    expect(screen).toMatch(
-      /<VenueTicket compact picture=\{ownTicketPicture\(name\) \?\? TICKET_PICTURE\[kind\]\}>/,
-    );
+    expect(screen).toMatch(/picture=\{ownTicketPicture\(name\) \?\? TICKET_PICTURE\[kind\]\}/);
     expect(screen).toMatch(/kind=\{type\}/);
     expect(app('src/theme/explore.ts')).toMatch(/picture: 56,\n\s+pictureRadius: 16,/);
     expect(app('src/theme/auraKit.ts')).toMatch(/size: 56,\n  radius: 20,/);
@@ -104,18 +103,21 @@ describe("the app's Keşfet", () => {
   });
 
   it("keeps the board's spacing (tuval Kesfet, theme/explore.ts), and is always the list (no single venue)", () => {
-    // The place line 20 under the chips (none with something typed); Semte Git has its own tab
-    // (26 Kasım), 16 under its heading.
-    expect(screen).toMatch(
-      /marginTop: tab === 'district' \? L\.hereBelow : searching \? 0 : L\.districtTop/,
-    );
+    // The place line 20 under the chips (none with something typed); Semte Git has its own page
+    // (26 Kasım; side by side since 2 Aralık), 16 under its heading.
+    expect(screen).toMatch(/marginTop: searching \? 0 : L\.districtTop/);
+    expect(screen).toMatch(/marginTop: L\.hereBelow \}\}>\{district\}/);
     expect(screen).toMatch(/marginTop: L\.rowsTop, marginHorizontal: -L\.side/);
     expect(screen).not.toMatch(/SingleVenue|exploreLayout/);
   });
 
   it('fetches the list again when pulled at its top', () => {
-    // The list view only, fetching the venues and their cities.
-    expect(screen).toMatch(/<PullScroll\s+onRefresh=\{onRefresh\}\s+scrollY=\{y\}/);
+    // The list view only, fetching the venues and their cities; each page pulls on its own
+    // (PageScroll → PullScroll, its offset the screen's while it shows).
+    expect(screen).toMatch(/<PageScroll\s+page=\{0\}\s+onRefresh=\{onRefresh\}/);
+    expect(app('src/components/PageScroll.tsx')).toMatch(
+      /<PullScroll\s+onRefresh=\{onRefresh\}\s+scrollY=\{y\}/,
+    );
     expect(screen).toMatch(
       /onRefresh=\{\(\) => Promise\.all\(\[venues\.refetch\(\), cities\.refetch\(\)\]\)\}/,
     );

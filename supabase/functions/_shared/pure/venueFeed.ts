@@ -84,7 +84,13 @@ export type VenuePost = {
   } | null;
   // The quoted post as the reader may see it now; `gone` when it was quoted but no longer is.
   quote: VenuePostQuote | null;
+  // A reply only (its replies' page): the reply of the same post it answers, as the reader may see
+  // it now (name and text); `gone` when it answered one the reader can no longer see.
+  answer: VenuePostAnswer | null;
 };
+
+export type VenuePostAnswer =
+  { gone: false; id: string; displayName: string | null; body: string } | { gone: true };
 
 export type VenuePostQuote =
   | {

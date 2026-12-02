@@ -4,12 +4,11 @@ import { upperTr } from '@shared/trText.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
 
-import { Btn, Li, Seg, T, Tag, useKit } from '@/aura/kit';
+import { Btn, Li, T, Tag, useKit } from '@/aura/kit';
 import { EmptyState } from '@/components/EmptyState';
 import { GameDisc } from '@/components/Glyph';
 import { useLoaderHold } from '@/components/Loader';
 import { Screen } from '@/components/Screen';
-import { TabPane, useBuiltTabs } from '@/components/TabPane';
 import { EventCard } from '@/features/activities/EventCard';
 import { useGameResults } from '@/features/activities/useGameResults';
 import { GiftCard } from '@/features/gifts/GiftCard';
@@ -26,13 +25,18 @@ import { GAME_GLYPH } from '@/features/games/GameCard';
 import { errorMessage } from '@/i18n/errors';
 import { type HistoryConcept, historyConcept, tr } from '@/i18n/tr';
 import { useNow } from '@/lib/useNow';
-import { useNarrow } from '@/lib/useNarrow';
-import { LargeTitle, Rise, Sheet, StickyField } from '@/motion';
+import { Rise, Sheet } from '@/motion';
 import { ACTIVITIES as A } from '@/theme/activities';
 import { KIT } from '@/theme/auraKit';
 import { FLAT } from '@/theme/flatLists';
 import { NARROW_SCREEN, SPACING } from '@/theme/tokens';
 import { openVenue } from '@/features/explore/openVenue';
+import { ViewSwitch } from '@/features/venue/ViewSwitch';
+import { TabPager, usePagerControl } from '@/motion/TabPager';
+import { usePagerScreen } from '@/lib/usePagerScreen';
+import { PageScroll } from '@/components/PageScroll';
+import { useQueryClient } from '@tanstack/react-query';
+import { VENUE } from '@/theme/venue';
 
 // A game's result on its row: won green, lost amber, done the plain glass (the kit's Tag).
 const RESULT_TONE = { won: 'green', lost: 'amber', done: 'glassy' } as const;
@@ -51,56 +55,70 @@ const TABS: readonly Tab[] = ['events', 'history'];
 // they pin. The scroll is the screen's (Screen → ScrollScreen), on the UI thread.
 export default function ActivitiesScreen() {
   const [tab, setTab] = useState<Tab>('events');
-  const built = useBuiltTabs(tab, TABS);
+  const pager = usePagerControl(TABS.indexOf(tab));
+  usePagerScreen(pager, TABS.indexOf(tab), () => setTab('events'));
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.refetchQueries({ type: 'active' });
   const now = useNow(60_000);
   const city = useCity();
-  const narrow = useNarrow();
-  const { scheme } = useKit();
   return (
-    <Screen edges={['top']} refreshable side={A.side} padTop={A.top}>
-      {/* U15: the place as an eyebrow over the title (both tabs), 4 apart; the title 32/500 (the
-          new boards' `.display`). */}
-      <LargeTitle kind="buyukBaslik">
-        <View style={{ gap: SPACING[1], marginBottom: A.tabsTop }}>
-          {city.place ? <T v="eyebrow">{tr.activities.fromVenues(city.place.city)}</T> : null}
-          <T v="display" accessibilityRole="header">
-            {tr.tabs.activities}
-          </T>
+    <Screen
+      edges={['top']}
+      paged
+      side={A.side}
+      barSide={A.side}
+      barTop={A.top}
+      padTop={0}
+      top={
+        // The title and the tabs stay at the top (the owner's call, 2 Aralık): U15's place as an
+        // eyebrow over the title (both tabs), 4 apart; the title 32/500 (the new boards'
+        // `.display`).
+        <View>
+          <View style={{ gap: SPACING[1], marginBottom: A.tabsTop }}>
+            {city.place ? <T v="eyebrow">{tr.activities.fromVenues(city.place.city)}</T> : null}
+            <T v="display" accessibilityRole="header">
+              {tr.tabs.activities}
+            </T>
+          </View>
+          <ViewSwitch<Tab>
+            value={tab}
+            onChange={setTab}
+            accessibilityLabel={tr.activities.tabs}
+            line
+            position={pager.position}
+            onReselect={() => pager.toTop(TABS.indexOf(tab))}
+            options={[
+              { value: 'events', label: tr.activities.events, testID: 'activities-tab-events' },
+              {
+                value: 'history',
+                label: tr.activities.history,
+                testID: 'activities-tab-history',
+              },
+            ]}
+          />
         </View>
-      </LargeTitle>
-      <StickyField band side={A.side}>
-        <Seg<Tab>
-          narrow={narrow}
-          board={{
-            item: A.tabs.item,
-            radius: A.tabs.radius,
-            pad: A.tabs.pad,
-            type: 'btnSm',
-            face: A[scheme].tabsGlass,
-            onShadow: A[scheme].tabOnShadow || undefined,
-          }}
-          value={tab}
-          onChange={setTab}
-          accessibilityLabel={tr.activities.tabs}
-          options={[
-            { value: 'events', label: tr.activities.events, testID: 'activities-tab-events' },
-            { value: 'history', label: tr.activities.history, testID: 'activities-tab-history' },
-          ]}
-        />
-      </StickyField>
-      {/* Both tabs stay built once built (TabPane): a switch only shows one. */}
-      <TabPane built={built.has('events')} shown={tab === 'events'}>
-        {/* Hediye paketleri (§4.U): the gift card under the tabs, the first card of Etkinlikler
-            and as tall as an event's card (the owner's ask, 20 Kasım); its packs stand out over
-            its top (the room for them is the card's own). */}
-        <View style={{ marginTop: A.listTop }}>
-          <GiftCard />
-        </View>
-        <Events now={now} city={city} />
-      </TabPane>
-      <TabPane built={built.has('history')} shown={tab === 'history'}>
-        <History now={now} />
-      </TabPane>
+      }
+    >
+      {/* The two tabs side by side, each with its own scroll (the owner's call, 2 Aralık). */}
+      <TabPager
+        index={TABS.indexOf(tab)}
+        onChange={(i) => setTab(TABS[i] ?? tab)}
+        look={VENUE.pager}
+        control={pager}
+      >
+        <PageScroll page={0} onRefresh={refresh}>
+          {/* Hediye paketleri (§4.U): the gift card under the tabs, the first card of Etkinlikler
+                and as tall as an event's card (the owner's ask, 20 Kasım); its packs stand out over
+                its top (the room for them is the card's own). */}
+          <View style={{ marginTop: A.listTop }}>
+            <GiftCard />
+          </View>
+          <Events now={now} city={city} />
+        </PageScroll>
+        <PageScroll page={1} onRefresh={refresh}>
+          <History now={now} />
+        </PageScroll>
+      </TabPager>
     </Screen>
   );
 }

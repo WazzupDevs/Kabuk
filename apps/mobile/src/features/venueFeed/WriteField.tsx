@@ -3,10 +3,13 @@ import { View } from 'react-native';
 import { Av, T, useKit } from '@/aura/kit';
 import { useOwnPhoto } from '@/features/profile/useOwnPhoto';
 import { Tap } from '@/motion';
+import { KIT } from '@/theme/auraKit';
 import { VENUE_FEED_LOOK } from '@/theme/venueFeed';
 
-// The field to write in (yeni arayüz tuvali, MekanAkis `.cmp`): the person's own face, the words
-// "Mekana bir şey yaz…"; a press opens the page to write (it is not a text field itself).
+// Where a post begins (ifade tuvali, Akış · yazma alanı, C; the owner's pick, 2 Aralık): no box,
+// a post's row not yet written: the person's own face where a post's face stands and "Mekanda
+// neler oluyor?" where its words do, a hairline under it. A press opens the page to write (it is
+// not a text field itself).
 export function WriteField({
   testID,
   label,
@@ -29,21 +32,20 @@ export function WriteField({
       onPress={onPress}
       style={{
         marginTop: L.top,
-        height: L.height,
+        paddingTop: L.padTop,
+        paddingBottom: L.padBottom,
         flexDirection: 'row',
         alignItems: 'center',
         gap: L.gap,
-        paddingLeft: L.padLeft,
-        paddingRight: L.padRight,
-        borderRadius: L.height / 2,
-        borderWidth: L.edge,
-        borderColor: c.glassEdge,
-        backgroundColor: c.field,
+        borderBottomWidth: KIT.size.hair,
+        borderBottomColor: c.hair,
       }}
     >
       <Av name={photo.name} photoUrl={photo.url} size="list" />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <T v="body">{placeholder}</T>
+        <T v="field" color={c.muted}>
+          {placeholder}
+        </T>
       </View>
     </Tap>
   );

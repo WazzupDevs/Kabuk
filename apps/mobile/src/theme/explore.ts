@@ -111,6 +111,51 @@ export const EXPLORE = {
     note: 'rgba(255, 255, 255, 0.8)',
     meta: 'rgba(255, 255, 255, 0.86)',
   },
+  // The Semt tab's two cards, one under the other (the owner's picks, 2 Aralık: the district's
+  // card A "Ad deseni", Skall Semti's own card C "Tam desen"): each the scene card's size, a
+  // pattern drifting over its ground under a veil from the left, the words on the veil.
+  semtCards: {
+    gap: 12,
+    district: {
+      ground: { light: '#E3F5EA', dark: '#0C2418' },
+      veil: {
+        light:
+          'linear-gradient(90deg, rgba(227, 245, 234, 0.97) 0%, rgba(227, 245, 234, 0.88) 50%, rgba(227, 245, 234, 0.15) 100%)',
+        dark: 'linear-gradient(90deg, rgba(12, 36, 24, 0.97) 0%, rgba(12, 36, 24, 0.86) 50%, rgba(12, 36, 24, 0.15) 100%)',
+      },
+      // The district's own name in tilted rows, its ink, how far it drifts each way and how slowly.
+      ink: { light: 'rgba(11, 120, 61, 0.45)', dark: 'rgba(61, 220, 132, 0.55)' },
+      eyebrow: { light: '#0B783D', dark: '#3DDC84' },
+      title: { light: '#031B0B', dark: '#FFFFFF' },
+      note: { light: '#4A6550', dark: 'rgba(255, 255, 255, 0.75)' },
+      meta: { light: '#2C5A3E', dark: 'rgba(255, 255, 255, 0.86)' },
+      pattern: {
+        gapX: 10,
+        gapY: 4,
+        cols: 6,
+        rows: 14,
+        stagger: 40,
+        tilt: -24,
+        drift: 90,
+        ms: 10000,
+      },
+    },
+    open: {
+      veil: {
+        light:
+          'linear-gradient(90deg, rgba(239, 234, 255, 0.97) 0%, rgba(239, 234, 255, 0.88) 50%, rgba(239, 234, 255, 0.2) 100%)',
+        dark: 'linear-gradient(90deg, rgba(26, 20, 48, 0.96) 0%, rgba(26, 20, 48, 0.85) 50%, rgba(26, 20, 48, 0.2) 100%)',
+      },
+      title: { light: '#14112B', dark: '#FFFFFF' },
+      note: { light: '#4A4466', dark: 'rgba(255, 255, 255, 0.75)' },
+      // The wordmark as the title's first word, 6 before the rest of the name.
+      logo: 20,
+      logoGap: 6,
+      // The pattern filling the whole card (Skall Üniversitesi's ticket's, more of it).
+      cols: 12,
+      rows: 18,
+    },
+  },
   // The kind chips (`.ch .chip`): 14 in, 8 apart, each growing to share the row.
   chip: { padX: 16, gap: 8 },
   // The place button (`.cty`): 10 in at its left, 8 at its right, 6 between its parts, the pin 18,
@@ -137,6 +182,7 @@ export const EXPLORE = {
     // least, 12 inside and between its parts, 20 round; the picture's block 72 wide, the
     // perforation 80 from the left with a notch of 8 and its dashed line 12 in; 12 apart.
     ticketGap: 12,
+    pillSubGap: 10,
     ticket: {
       minHeight: 72,
       pad: 12,
@@ -147,6 +193,89 @@ export const EXPLORE = {
       cut: 80,
       notch: 8,
       lineIn: 12,
+    },
+    // The list's pill (the owner's pick, 2 Aralık, K · Hap; it replaces the ticket in the list,
+    // the map's card keeps the ticket): fully round ends, the 60 round picture 8 in, the words 14
+    // from it, 18 in at the right; how lively fills the pill from the left like a gauge, a fade
+    // to the bucket's colour ending in a 2 line: quiet a little, a few tables half, crowded
+    // nearly all. Quiet in the muted ink, a few tables green, crowded pink.
+    pill: {
+      minHeight: 76,
+      picture: 60,
+      padLeft: 8,
+      padRight: 18,
+      padY: 8,
+      gap: 14,
+      edge: 2,
+      // The gauge's fade starts clear.
+      fadeFrom: 'rgba(0, 0, 0, 0)',
+      fill: { calm: '14%', lively: '52%', buzzing: '92%' },
+      ground: { light: '#FFFFFF', dark: '#121614' },
+      border: { light: 'rgba(3, 27, 11, 0.08)', dark: 'rgba(255, 255, 255, 0.08)' },
+      // The gauge's colour: its fade ends at `tint`, its line is `line`.
+      tone: {
+        calm: {
+          light: {
+            ink: '#4A6550',
+            tint: 'rgba(74, 101, 80, 0.13)',
+            line: 'rgba(74, 101, 80, 0.2)',
+          },
+          dark: {
+            ink: '#A3AEA8',
+            tint: 'rgba(163, 174, 168, 0.2)',
+            line: 'rgba(163, 174, 168, 0.2)',
+          },
+        },
+        lively: {
+          light: {
+            ink: '#0B783D',
+            tint: 'rgba(11, 120, 61, 0.13)',
+            line: 'rgba(11, 120, 61, 0.53)',
+          },
+          dark: {
+            ink: '#3DDC84',
+            tint: 'rgba(61, 220, 132, 0.2)',
+            line: 'rgba(61, 220, 132, 0.53)',
+          },
+        },
+        buzzing: {
+          light: {
+            ink: '#C2185B',
+            tint: 'rgba(194, 24, 91, 0.13)',
+            line: 'rgba(194, 24, 91, 0.53)',
+          },
+          dark: {
+            ink: '#FF6FA0',
+            tint: 'rgba(255, 111, 160, 0.2)',
+            line: 'rgba(255, 111, 160, 0.53)',
+          },
+        },
+      },
+    },
+  },
+  // Skall Üniversitesi's own ticket (the owner's pick, 2 Aralık, E): a holographic sheen of the
+  // app's purple, green and pink drifting over its ground in 6 s each way; the skall logo on a
+  // small pill (18 high, 7 in at the sides, the logo 11) beside its name.
+  special: {
+    sheen:
+      'linear-gradient(115deg, rgba(140,108,255,0.20) 0%, rgba(61,220,132,0.16) 33%, rgba(255,92,147,0.20) 66%, rgba(140,108,255,0.20) 100%)',
+    sheenMs: 6000,
+    // The skall label by the name: a thin pill, the logo in it smaller than the mark is drawn
+    // anywhere else (the owner's ask, 2 Aralık: "çok daha küçük"), its drawing scaled down whole.
+    badge: { height: 20, padX: 7, logo: 11, gap: 8 },
+    // Its picture: small skall wordmarks in tilted rows on a violet ground, drifting (the owner's
+    // pick, 2 Aralık, C; motion/LogoPattern).
+    pattern: {
+      ground: { light: '#EFEAFF', dark: '#1A1430' },
+      ink: { light: 'rgba(20, 17, 43, 0.55)', dark: 'rgba(255, 255, 255, 0.6)' },
+      logo: 9,
+      gapX: 6,
+      gapY: 7,
+      stagger: 16,
+      tilt: -24,
+      cols: 6,
+      rows: 9,
+      ms: 11000,
     },
   },
   // The bucket's pill (the campus sheet): 24 high, 8 in at its left and 10 at its right, its dot 6,

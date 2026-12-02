@@ -7,3 +7,7 @@ Proje sahibi Keşfet'teki semt anahtarının noktasının uygulamanın geri kala
 - **Renk:** uygulamanın yeşili (`colors.accent`), halka yok. Koyu zeminli semt kartları kendi başlık rengini verir (açık yeşil; odadayken pembe), açık yeşil koyu kartta okunur.
 - **Hareket:** ay yalnız ekran görünürken döner (`useLoopActive`); hareketi azaltta çekirdeğin sağında durur.
 - **Kalanlar:** doluluk etiketlerindeki noktalar (sakin, hareketli, kalabalık) canlılık değil seviye gösterir; seviye renginde, duran nokta olarak kalır (`PulseDot`). Keşfet listesinde onlarca dönen ay hem göz yorar hem çizim bütçesini aşar.
+
+## Işık süzmesi (2 Aralık)
+
+Proje sahibi "Yörünge"yi özgün ve estetik bulmadı; tuvalde üç turda on sekiz seçenek çizildi ("Canlılık noktası", "· ikinci tur", "· üçüncü tur"), üçüncü turdan M "Işık süzmesi"ni seçti: nokta yok, canlı olanı söyleyen sözcüklerin ("Mekandasın", "Şu an buradasın", "Kalabalık", Keşfet'in "Semt"i, Semt kartının üst satırı) üstünden soldan sağa bir ışık süzülür ve bir an dinlenir (`motion/LiveShine.tsx`, değerler `KIT.liveShine`). Sohbet üst barındaki canlılık noktası (`ChatTopBar`) şimdilik yerinde.

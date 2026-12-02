@@ -57,12 +57,20 @@ export function ReactionFaces<K extends string = Reaction>({
   onPick: (emoji: K) => void;
   reduce: boolean;
   look: { sel: string; selRing: string };
-  faces?: { items: readonly K[]; face: (key: K) => ReactNode; label: (key: K) => string };
+  // `still`: the faces move by themselves (the feed's mimic faces), so the bar adds no sway or
+  // breath of its own (the owner's call, 2 Aralık: no turning).
+  faces?: {
+    items: readonly K[];
+    face: (key: K) => ReactNode;
+    label: (key: K) => string;
+    still?: boolean;
+  };
 }) {
   const set = (faces ?? CHAT_FACES) as unknown as {
     items: readonly K[];
     face: (key: K) => ReactNode;
     label: (key: K) => string;
+    still?: boolean;
   };
   const count = set.items.length;
   const S = DM.pick;
@@ -118,6 +126,7 @@ export function ReactionFaces<K extends string = Reaction>({
             index={i}
             hot={hot}
             reduce={reduce}
+            idleOff={!!set.still}
             selected={current === emoji}
             look={look}
             onPick={() => pick(i)}
@@ -134,6 +143,7 @@ function Face({
   index,
   hot,
   reduce,
+  idleOff,
   selected,
   look,
   onPick,
@@ -143,6 +153,7 @@ function Face({
   index: number;
   hot: SharedValue<number>;
   reduce: boolean;
+  idleOff: boolean;
   selected: boolean;
   look: { sel: string; selRing: string };
   onPick: () => void;
@@ -158,7 +169,7 @@ function Face({
   // a sway and a breath, each face starting at its own moment so neighbours never move together.
   const [idle] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    if (reduce) return undefined;
+    if (reduce || idleOff) return undefined;
     const ease = RNEasing.inOut(RNEasing.sin);
     const loop = Animated.sequence([
       Animated.delay(index * STEP_MS + 180 + index * 140),
@@ -187,7 +198,7 @@ function Face({
     ]);
     loop.start();
     return () => loop.stop();
-  }, [reduce, index, idle]);
+  }, [reduce, idleOff, index, idle]);
   // 1 while the finger is over this face, sprung (a face lifts and falls back).
   const lift = useDerivedValue(() => withSpring(hot.value === index ? 1 : 0, HOT_SPRING));
   const style = useAnimatedStyle(() => ({

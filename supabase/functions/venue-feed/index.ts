@@ -41,6 +41,7 @@ const Body: z.ZodType<VenueFeedRequest> = z.discriminatedUnion('action', [
     body: z.string().max(2000),
     replyTo: z.uuid().optional(),
     quoteOf: z.uuid().optional(),
+    answerOf: z.uuid().optional(),
     clientId: z.uuid().optional(),
   }),
   z.object({ action: z.literal('page'), venueId: z.uuid(), before }),
@@ -87,6 +88,10 @@ type Row = {
   quote_body?: string | null;
   quote_created_at?: string | null;
   quote_gone?: boolean;
+  answer_id?: string | null;
+  answer_display_name?: string | null;
+  answer_body?: string | null;
+  answer_gone?: boolean;
 };
 
 function reaction(kind: string | null): VenuePostReaction | null {
@@ -103,6 +108,17 @@ function quoteOf(r: Row, urls: Map<string, string>): VenuePost['quote'] {
     photoUrl: r.quote_photo_path ? (urls.get(r.quote_photo_path) ?? null) : null,
     body: r.quote_body,
     createdAt: r.quote_created_at,
+  };
+}
+
+function answerOf(r: Row): VenuePost['answer'] {
+  if (r.answer_gone) return { gone: true };
+  if (!r.answer_id || r.answer_body == null) return null;
+  return {
+    gone: false,
+    id: r.answer_id,
+    displayName: r.answer_display_name ?? null,
+    body: r.answer_body,
   };
 }
 
@@ -141,6 +157,7 @@ async function posts(rows: Row[]): Promise<VenueFeedPageResponse> {
             }
           : null,
       quote: quoteOf(r, urls),
+      answer: answerOf(r),
     })),
   };
 }
@@ -267,6 +284,7 @@ Deno.serve(
         window_max: VENUE_FEED.windowMax,
         ...(body.replyTo ? { reply_to: body.replyTo } : {}),
         ...(body.quoteOf ? { quote_of: body.quoteOf } : {}),
+        ...(body.answerOf ? { answer_of: body.answerOf } : {}),
         ...(body.clientId ? { new_client_id: body.clientId } : {}),
       });
       if (error) throw dbError('venue_feed_post_once', error);

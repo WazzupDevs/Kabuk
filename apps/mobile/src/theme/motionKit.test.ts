@@ -161,8 +161,10 @@ describe('one press (iskelet.md → 2.3)', () => {
     const tap = code('src/motion/Tap.tsx');
     expect(tap).toMatch(/export const HOLD_MS = 400;/);
     // Pressability counts delayLongPress after the press delay: a press with one passes the rest.
-    expect(tap).toMatch(/return HOLD_MS - pressDelay;/);
-    expect(code('src/motion/Tap.tsx')).toMatch(/delayLongPress=\{holdAfter\(press\.delay\)\}/);
+    expect(tap).toMatch(/hold = HOLD_MS\): number \{\n {2}return hold - pressDelay;/);
+    expect(tap).toMatch(/delayLongPress=\{holdAfter\(press\.delay, holdMs\)\}/);
+    // A press of its own may hold less (Beğen opens the faces in 250, the owner's call, 2 Aralık).
+    expect(tap).toMatch(/holdMs = HOLD_MS,/);
     expect(code('src/aura/kit.tsx')).toMatch(/delayLongPress=\{holdAfter\(PRESS_DELAY\)\}/);
     // A message's hold on its own recogniser (works with the keyboard up), the same 400 ms.
     expect(code('src/components/ChatBubble.tsx')).toMatch(/\.minDuration\(HOLD_MS\)/);

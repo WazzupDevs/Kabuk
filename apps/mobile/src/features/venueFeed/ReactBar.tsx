@@ -47,8 +47,10 @@ export function closeReactBar(): void {
 
 const FACES = {
   items: VENUE_POST_REACTIONS,
-  face: (kind: VenuePostReaction) => <FeedFace kind={kind} size={VENUE_FEED_LOOK.bar.face} />,
+  face: (kind: VenuePostReaction) => <FeedFace kind={kind} size={VENUE_FEED_LOOK.bar.face} alive />,
   label: (kind: VenuePostReaction) => tr.venueFeed.reactWith(tr.venueFeed.reactions[kind]),
+  // The faces act out their feeling themselves: the bar does not sway them.
+  still: true,
 };
 
 export function ReactBarHost({ owner }: { owner: string }) {

@@ -63,9 +63,10 @@ export function usePostActions(owner: string, venueId?: string) {
     ? (post: VenuePost) =>
         router.push({ pathname: '/venue-feed/compose', params: { venueId, quoteOf: post.id } })
     : undefined;
+  // The quoted post's time goes along: the page looks for it in older pages of the feed up to then.
   const onOpenQuote = venueId
-    ? (postId: string) =>
-        router.push({ pathname: '/venue-feed/[postId]', params: { postId, venueId } })
+    ? (postId: string, at: string) =>
+        router.push({ pathname: '/venue-feed/[postId]', params: { postId, venueId, at } })
     : undefined;
   // A thrown error leaves the dialog open for another try (lib/overlayStore → confirm).
   const onDelete = (post: VenuePost) =>

@@ -1,20 +1,19 @@
+import { APP_NAME } from '@shared/brand.ts';
 import { secondsUntil } from '@shared/district.ts';
 import { upperTr } from '@shared/trText.ts';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import {
-  Image,
-  type ImageSourcePropType,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
 
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, T, useKit } from '@/aura/kit';
-import { LiveDot } from '@/motion/LiveDot';
+import { DriftPattern } from '@/motion/DriftPattern';
+import { LiveShine } from '@/motion/LiveShine';
+import { LogoPattern } from '@/motion/LogoPattern';
+import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { boxShadowParts, shadowParts } from '@/components/NativeShadow';
 import { SkeletonBlock } from '@/components/Skeleton';
+import { Wordmark } from '@/components/Wordmark';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { useLabOff } from '@/lib/drawLab';
@@ -64,17 +63,23 @@ export function DistrictCard() {
     if (to) router.push({ pathname: to, params: { ref } });
     else enter.mutate(ref);
   };
-  // The districts anyone may enter wherever they are (Skall Semti): no position, a button each.
-  const openButtons = s.openDistricts.map((d) => (
-    <CardButton
-      key={d.ref}
-      label={tr.district.card.goOpen(d.name)}
-      soft
-      testID={`district-card-open-${d.ref}`}
-      loading={enter.isPending && enter.variables === d.ref}
-      onPress={() => goOpen(d.ref)}
-    />
-  ));
+  // The districts anyone may enter wherever they are (Skall Semti): no position, each its own card
+  // under the district's (the owner's call, 2 Aralık; before, a second button on this card). Not
+  // while in a room: its card's [Odaya dön] is the way.
+  const withOpen = (card: ReactNode) => (
+    <View style={{ gap: EXPLORE.semtCards.gap }}>
+      {card}
+      {s.openDistricts.map((d) => (
+        <OpenCard
+          key={d.ref}
+          name={d.name}
+          testID={`district-card-open-${d.ref}`}
+          loading={enter.isPending && enter.variables === d.ref}
+          onPress={() => goOpen(d.ref)}
+        />
+      ))}
+    </View>
+  );
   const hm = (iso: string) => {
     const left = secondsUntil(iso, new Date(now));
     const minutes = Math.ceil(left / 60);
@@ -86,6 +91,8 @@ export function DistrictCard() {
     return (
       <Scene
         room
+        open={s.openDistricts.some((d) => d.ref === s.session?.district.ref)}
+        name={s.session.district.name}
         title={tr.district.card.inRoom(s.session.district.name)}
         meta={grace ? tr.district.continueChip : tr.district.leftAmount(h, m)}
         metaWord={grace ? undefined : tr.district.leftWord}
@@ -99,22 +106,21 @@ export function DistrictCard() {
     );
   }
   if (s.located === 'outside') {
-    return (
+    return withOpen(
       <Frame door={RISO.doorLocked} still>
         <Title>{tr.district.card.outsideTitle}</Title>
         <Note>{tr.district.card.outsideNote}</Note>
-        {openButtons}
-      </Frame>
+      </Frame>,
     );
   }
   if (s.gate === 'failed') {
     const [h, m] = hm(s.retryAt ?? s.opensAt);
-    return (
+    return withOpen(
       <Frame door={RISO.doorLocked} still>
         <Title>{tr.district.card.closedTitle}</Title>
         <Note>{tr.district.card.closedNote}</Note>
         <Meta text={tr.district.card.opensIn(h, m)} />
-      </Frame>
+      </Frame>,
     );
   }
   const go = () => {
@@ -122,8 +128,9 @@ export function DistrictCard() {
     if (to) router.push(to);
     else enter.mutate();
   };
-  return (
+  return withOpen(
     <Scene
+      name={s.district?.name ?? null}
       title={tr.district.card.openTitle(s.district?.name ?? null)}
       note={tr.district.card.openNote}
     >
@@ -133,32 +140,91 @@ export function DistrictCard() {
         loading={enter.isPending && enter.variables === undefined}
         onPress={go}
       />
-      {openButtons}
       {enter.isError ? (
         <T v="fine" color={warn}>
           {errorMessage(enter.error)}
         </T>
       ) : null}
-    </Scene>
+    </Scene>,
   );
 }
 
-// The scenes beside the words (Kesfet: the gate; KesfetSemtIcerde: the bench, in the room). In both
-// schemes alike. Outside the room the gate's New Year scene (the owner's ask, 23 Kasım: a flat
-// picture, not riso).
-const SCENE = require('../../../assets/riso/semt/kesfet-semt-yilbasi.webp') as ImageSourcePropType;
-const SCENE_ROOM = require('../../../assets/riso/semt/kesfet-semt-oda.webp') as ImageSourcePropType;
-// Their blurred copies (blurred once, small): the scene going on into the words' half.
-const SCENE_FROST =
-  require('../../../assets/riso/semt/kesfet-semt-buz.webp') as ImageSourcePropType;
-const SCENE_ROOM_FROST =
-  require('../../../assets/riso/semt/kesfet-semt-oda-buz.webp') as ImageSourcePropType;
+// Skall Semti's card (the owner's pick, 2 Aralık, C "Tam desen"): the skall pattern filling the
+// card, a veil from the left, on it the wordmark and the rest of the name ("Semti"), the note that
+// no position is asked, the button. Its size is the district card's.
+function OpenCard({
+  name,
+  loading,
+  onPress,
+  testID,
+}: {
+  name: string;
+  loading: boolean;
+  onPress: () => void;
+  testID: string;
+}) {
+  const { scheme } = useKit();
+  const k = EXPLORE.scene;
+  const o = EXPLORE.semtCards.open;
+  const p = EXPLORE.special.pattern;
+  // "Skall Semti": the wordmark says the first word.
+  const rest = name.toLocaleLowerCase('tr').startsWith(APP_NAME.toLocaleLowerCase('tr'))
+    ? name.slice(APP_NAME.length).trim()
+    : null;
+  return (
+    <View
+      testID={`${testID}-card`}
+      style={{
+        minHeight: k.minHeight,
+        borderRadius: k.radius,
+        overflow: 'hidden',
+        backgroundColor: p.ground[scheme],
+      }}
+    >
+      <LogoPattern
+        look={{ ...p, cols: o.cols, rows: o.rows, ground: p.ground[scheme], ink: p.ink[scheme] }}
+      />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, gradientStyle(o.veil[scheme])]} />
+      <View style={{ flex: 1, padding: k.pad, alignItems: 'flex-start' }}>
+        {rest !== null ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: o.logoGap }}>
+            <Wordmark height={o.logo} />
+            {rest ? (
+              <T v="semtTitle" color={o.title[scheme]}>
+                {rest}
+              </T>
+            ) : null}
+          </View>
+        ) : (
+          <T v="semtTitle" color={o.title[scheme]}>
+            {name}
+          </T>
+        )}
+        <View style={{ marginTop: k.noteTop }}>
+          <T v="semtNote" color={o.note[scheme]}>
+            {tr.district.card.openNoteAnywhere}
+          </T>
+        </View>
+        <View style={{ flexGrow: 1 }} />
+        <CardButton
+          label={tr.district.card.goOpen(name)}
+          testID={testID}
+          loading={loading}
+          onPress={onPress}
+        />
+      </View>
+    </View>
+  );
+}
 
-// The card (the owner's call, 26 Kasım, the Keşfet artifact): the words on the night ground at the
-// left (the live dot and the eyebrow, the title, its line or the time left in the room, the
-// button at the foot), the scene in the right half. In the room the eyebrow and its dot are pink.
+// The card (the owner's pick, 2 Aralık, A "Ad deseni"; before, the gate's New Year scene): the
+// district's own name in tilted rows drifting over its green ground, a veil from the left, on it
+// the words (the eyebrow, the title, its line or the time left in the room, the button at the
+// foot). In the room the eyebrow is pink.
 function Scene({
   room,
+  open,
+  name,
   title,
   note,
   meta,
@@ -166,6 +232,11 @@ function Scene({
   children,
 }: {
   room?: boolean;
+  // In the room of a district anyone may enter (Skall Semti): its own card's skall pattern and
+  // inks behind the words (the owner's ask, 2 Aralık); a district's room keeps its green.
+  open?: boolean;
+  // The district's name, the pattern's word (none known: "Semt").
+  name: string | null;
   title: string;
   note?: string;
   // The time in bold, then its word (KesfetSemtIcerde `.tm`: `<b>1 sa 24 dk</b> kaldı`).
@@ -173,8 +244,15 @@ function Scene({
   metaWord?: string;
   children: ReactNode;
 }) {
+  const { scheme } = useKit();
   const k = EXPLORE.scene;
-  const eyebrow = room ? k.roomEyebrow : k.eyebrow;
+  const d = EXPLORE.semtCards.district;
+  const o = EXPLORE.semtCards.open;
+  const p = EXPLORE.special.pattern;
+  const eyebrow = room ? k.roomEyebrow : d.eyebrow[scheme];
+  const ink = open
+    ? { title: o.title[scheme], note: o.note[scheme], meta: o.note[scheme] }
+    : { title: d.title[scheme], note: d.note[scheme], meta: d.meta[scheme] };
   return (
     <View
       testID="district-card"
@@ -182,142 +260,71 @@ function Scene({
         minHeight: k.minHeight,
         borderRadius: k.radius,
         overflow: 'hidden',
-        flexDirection: 'row',
-        backgroundColor: k.ground,
-        borderWidth: 1,
-        borderColor: k.edge,
+        backgroundColor: open ? p.ground[scheme] : d.ground[scheme],
       }}
     >
-      <HalfScene room={room} under />
-      {/* The padding inside, not on the half: Yoga gives a padded flex child its padding on top of
-          its share, and the halves came out 32 apart (the owner's report, 26 Kasım). */}
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <View style={{ flex: 1, padding: k.pad, alignItems: 'flex-start' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: k.eyebrowGap }}>
-            <LiveDot color={room ? k.roomDot : k.eyebrow} />
-            <T v="kesfetEyebrow" color={eyebrow}>
-              {upperTr(room ? tr.district.card.roomEyebrow : tr.district.card.sceneEyebrow)}
+      {open ? (
+        <LogoPattern
+          look={{ ...p, cols: o.cols, rows: o.rows, ground: p.ground[scheme], ink: p.ink[scheme] }}
+        />
+      ) : (
+        <DriftPattern
+          look={d.pattern}
+          item={
+            <T v="fine" strong color={d.ink[scheme]}>
+              {name ?? tr.district.card.patternWord}
             </T>
-          </View>
-          <View style={{ marginTop: k.titleTop }}>
-            <T v="semtTitle" color={k.title}>
-              {title}
-            </T>
-          </View>
-          {note ? (
-            <View style={{ marginTop: k.noteTop }}>
-              <T v="semtNote" color={k.note}>
-                {note}
-              </T>
-            </View>
-          ) : null}
-          {meta ? (
-            <View
-              style={{
-                marginTop: k.metaTop,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: k.metaGap,
-              }}
-            >
-              <CapIcon name="clock" color={k.eyebrow} size={k.metaIcon} />
-              <T v="semtMeta" strong={metaWord !== undefined} color={metaWord ? k.title : k.meta}>
-                {meta}
-              </T>
-              {metaWord ? (
-                <T v="semtMeta" color={k.meta}>
-                  {metaWord}
-                </T>
-              ) : null}
-            </View>
-          ) : null}
-          <View style={{ flexGrow: 1 }} />
-          {children}
-        </View>
-      </View>
-      <HalfScene room={room} />
-    </View>
-  );
-}
-
-// The card's right half: the scene covering it, its gate (or the room's bench) in the half's
-// middle, its foot on the card's foot. Laid inside the half, never sizing the card: a local
-// picture's own size (1050 × 600) would make the card that tall. Its size comes from the window
-// (the card spans Keşfet's page less its sides), never from a measure: the card is drawn once
-// (the owner's report, 26 Kasım: measuring drew it a second time, as long again).
-// `under`: the card's left half under the words, the blurred scene going on to the card's left
-// edge under the ground's ink; else the right half, the sharp scene melting into that blur.
-function HalfScene({ room, under }: { room?: boolean; under?: boolean }) {
-  const k = EXPLORE.scene;
-  const source = room ? SCENE_ROOM : SCENE;
-  const blurred = room ? SCENE_ROOM_FROST : SCENE_FROST;
-  const { width: windowWidth } = useWindowDimensions();
-  // A half: the card's inside (its 1 edge at either side) halved.
-  const half = (windowWidth - 2 * EXPLORE.list.side - 2) / 2;
-  const asset = Image.resolveAssetSource(source);
-  const aspect = asset.width > 0 && asset.height > 0 ? asset.width / asset.height : 1;
-  const x = room ? k.roomX : k.gateX;
-  // As wide as covers the right half with the point at its middle, the left half too (its left
-  // edge at the card's), and the card's least height.
-  const width = Math.max(
-    k.minHeight * aspect,
-    half / (2 * Math.min(x, 1 - x)),
-    (1.5 * half) / Math.max(x, 0.01),
-  );
-  const height = width / aspect;
-  // In the right half's own room, its foot on the card's; the left half reads it `half` further
-  // right.
-  const left = half / 2 - x * width;
-  // The picture as laid in the right half, seen through a window starting `from` px into it.
-  const scene = (src: ImageSourcePropType, from: number) => (
-    <Image
-      source={src}
-      fadeDuration={0}
-      accessible={false}
-      style={{ position: 'absolute', left: left - from, bottom: 0, width, height }}
-    />
-  );
-  const m = k.melt;
-  const step = m.width / m.steps;
-  if (under) {
-    return (
+          }
+        />
+      )}
       <View
         pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: '50%',
-          overflow: 'hidden',
-        }}
-      >
-        {scene(blurred, -half)}
-        <View style={[StyleSheet.absoluteFill, gradientStyle(k.blurShade)]} />
-      </View>
-    );
-  }
-  return (
-    <View style={{ flex: 1, overflow: 'hidden' }}>
-      {scene(source, 0)}
-      {/* The sharp picture melting into the blur at its left edge, step by step. */}
-      {Array.from({ length: m.steps }, (_, i) => (
-        <View
-          key={i}
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: i * step,
-            top: 0,
-            bottom: 0,
-            width: step,
-            overflow: 'hidden',
-            opacity: 1 - (i + 0.5) / m.steps,
-          }}
-        >
-          {scene(blurred, i * step)}
+        style={[StyleSheet.absoluteFill, gradientStyle((open ? o.veil : d.veil)[scheme])]}
+      />
+      <View style={{ flex: 1, padding: k.pad, alignItems: 'flex-start' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: k.eyebrowGap }}>
+          <LiveShine
+            text={upperTr(room ? tr.district.card.roomEyebrow : tr.district.card.sceneEyebrow)}
+            style={KIT_TYPE.kesfetEyebrow}
+            color={eyebrow}
+            light={room ? k.roomDot : KIT.liveShine.light[scheme]}
+          />
         </View>
-      ))}
+        <View style={{ marginTop: k.titleTop }}>
+          <T v="semtTitle" color={ink.title}>
+            {title}
+          </T>
+        </View>
+        {note ? (
+          <View style={{ marginTop: k.noteTop }}>
+            <T v="semtNote" color={ink.note}>
+              {note}
+            </T>
+          </View>
+        ) : null}
+        {meta ? (
+          <View
+            style={{
+              marginTop: k.metaTop,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: k.metaGap,
+            }}
+          >
+            <CapIcon name="clock" color={eyebrow} size={k.metaIcon} />
+            <T v="semtMeta" strong={metaWord !== undefined} color={metaWord ? ink.title : ink.meta}>
+              {meta}
+            </T>
+            {metaWord ? (
+              <T v="semtMeta" color={ink.meta}>
+                {metaWord}
+              </T>
+            ) : null}
+          </View>
+        ) : null}
+        <View style={{ flexGrow: 1 }} />
+        {children}
+      </View>
     </View>
   );
 }
@@ -402,10 +409,18 @@ function Frame({
     <Ground testID="district-card">
       <View style={{ flex: 1, minWidth: 0, gap: c.lineGap }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: c.eyebrowGap }}>
-          {still ? null : <LiveDot color={ink.eyebrow} />}
-          <T v="districtEyebrow" color={ink.eyebrow}>
-            {upperTr(tr.district.eyebrow)}
-          </T>
+          {still ? (
+            <T v="districtEyebrow" color={ink.eyebrow}>
+              {upperTr(tr.district.eyebrow)}
+            </T>
+          ) : (
+            <LiveShine
+              text={upperTr(tr.district.eyebrow)}
+              style={KIT_TYPE.districtEyebrow}
+              color={ink.eyebrow}
+              light={KIT.white}
+            />
+          )}
         </View>
         {children}
       </View>
