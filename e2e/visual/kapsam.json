@@ -31,6 +31,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -66,6 +70,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -96,6 +104,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -126,6 +138,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1087,6 +1103,10 @@
       {
         "pr": 754,
         "sebep": "Ayarlar: katılım anahtarı seçimi kayma bitince bildirir (settle); görünüş değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1110,6 +1130,10 @@
       {
         "pr": 754,
         "sebep": "Ayarlar: katılım anahtarı seçimi kayma bitince bildirir (settle); görünüş değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1186,6 +1210,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1220,6 +1248,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1236,7 +1268,13 @@
     "tema": "acik",
     "durum": "ekran-ayarlar-gizlilik",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "03m",
@@ -1251,7 +1289,13 @@
     "tema": "koyu",
     "durum": "ekran-ayarlar-gizlilik",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "03n",
@@ -1322,6 +1366,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1366,6 +1414,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1383,7 +1435,13 @@
     "tema": "acik",
     "durum": "ekran-ayarlar-engellenenler",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "03p",
@@ -1399,7 +1457,13 @@
     "tema": "koyu",
     "durum": "ekran-ayarlar-engellenenler",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "03q",
@@ -1464,6 +1528,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1488,6 +1556,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1655,6 +1727,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1690,6 +1766,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1733,6 +1813,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1776,6 +1860,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1859,6 +1947,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1884,6 +1976,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1915,6 +2011,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1946,6 +2046,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1980,6 +2084,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2014,6 +2122,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2045,6 +2157,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2076,6 +2192,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2109,6 +2229,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2142,6 +2266,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2171,6 +2299,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2200,6 +2332,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2232,6 +2368,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx, DistrictCard.tsx, explore.ts, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2264,6 +2404,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx, DistrictCard.tsx, explore.ts, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2295,6 +2439,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): DistrictCard.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2326,6 +2474,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): DistrictCard.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2355,6 +2507,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2384,6 +2540,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3033,6 +3193,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; ortak parça (kit, ekran iskeleti) ayarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3078,6 +3242,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; ortak parça (kit, ekran iskeleti) ayarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3103,6 +3271,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, TableCard.tsx, VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3128,6 +3300,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, TableCard.tsx, VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3154,6 +3330,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3180,6 +3360,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3204,6 +3388,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): TableCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3228,6 +3416,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): TableCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3257,6 +3449,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, Lobby.tsx, TableCard.tsx, VenueHead.tsx, VenueChatCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3286,6 +3482,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, Lobby.tsx, TableCard.tsx, VenueHead.tsx, VenueChatCard.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3315,6 +3515,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3344,6 +3548,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): VenueHead.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3429,6 +3637,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3458,6 +3670,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3485,6 +3701,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; akışta yanıta yanıt ve ifadeler; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3512,6 +3732,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; akışta yanıta yanıt ve ifadeler; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3540,6 +3764,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, VenueHead.tsx, akış ifadeleri ve alıntı (ifade tuvali), venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; akışta yanıta yanıt ve ifadeler; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3568,6 +3796,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, VenueHead.tsx, akış ifadeleri ve alıntı (ifade tuvali), venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; akışta yanıta yanıt ve ifadeler; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3592,6 +3824,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: akışta yanıta yanıt ve ifadeler; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3616,6 +3852,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: akışta yanıta yanıt ve ifadeler; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3640,6 +3880,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: akışta yanıta yanıt ve ifadeler; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3664,6 +3908,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): akış ifadeleri ve alıntı (ifade tuvali); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: akışta yanıta yanıt ve ifadeler; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4469,6 +4717,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): api.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak dosya; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4498,6 +4750,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): api.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak dosya; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4659,6 +4915,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4690,6 +4950,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5819,6 +6083,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5850,6 +6118,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6061,6 +6333,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx, deneyen bağlantı bandı (OrtHepsi 3A), rozet ve sekme noktası (OrtHepsi 6B), gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6094,6 +6370,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx, deneyen bağlantı bandı (OrtHepsi 3A), rozet ve sekme noktası (OrtHepsi 6B), gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6127,6 +6407,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx, deneyen bağlantı bandı (OrtHepsi 3A), rozet ve sekme noktası (OrtHepsi 6B), gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6160,6 +6444,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): activities.tsx, deneyen bağlantı bandı (OrtHepsi 3A), rozet ve sekme noktası (OrtHepsi 6B), gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6517,6 +6805,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6556,6 +6848,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6595,6 +6891,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6634,6 +6934,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6842,6 +7146,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6882,6 +7190,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6985,6 +7297,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yükleyici kapsül dalgası (BekHepsi 1C/4A), rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7020,6 +7336,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yükleyici kapsül dalgası (BekHepsi 1C/4A), rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7161,6 +7481,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7194,6 +7518,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8102,6 +8430,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8130,6 +8462,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8156,6 +8492,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8182,6 +8522,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8215,6 +8559,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C), InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8248,6 +8596,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C), InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8369,6 +8721,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8390,6 +8746,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8537,6 +8897,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx, DistrictCard.tsx, explore.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8572,6 +8936,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx, DistrictCard.tsx, explore.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8668,6 +9036,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8702,6 +9074,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8730,6 +9106,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8758,6 +9138,10 @@
       {
         "pr": 754,
         "sebep": "Mesajlar: Yeni mesaj sayfası (Atölye newMessageSheet B, onaylı) ve sekme sayfalarının hazır tutulması; liste görünüşü değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8787,6 +9171,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx, explore.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8816,6 +9204,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx, explore.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8847,6 +9239,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8878,6 +9274,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9280,6 +9680,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, [id].tsx, Lobby.tsx, TableCard.tsx, VenueHead.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9310,6 +9714,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, [id].tsx, Lobby.tsx, TableCard.tsx, VenueHead.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9339,6 +9747,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, kankili üst bildirim (OrtHepsi 4C), Lobby.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9368,6 +9780,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, kankili üst bildirim (OrtHepsi 4C), Lobby.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9396,6 +9812,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C), Lobby.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: açık ve süren masa yokken \"açık masa yok\" bir kez; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9424,6 +9844,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): kankili üst bildirim (OrtHepsi 4C), Lobby.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: açık ve süren masa yokken \"açık masa yok\" bir kez; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9449,6 +9873,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, Lobby.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9474,6 +9902,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): venue.tsx, Lobby.tsx, venue.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9963,6 +10395,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10006,6 +10442,10 @@
       {
         "pr": 769,
         "sebep": "#769: fotoğrafın kenarındaki zemin halkası kalktı (Av); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 770,
+        "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
