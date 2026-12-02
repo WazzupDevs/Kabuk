@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Chip, Round, T, useKit } from '@/aura/kit';
-import { LiveDot } from '@/motion/LiveDot';
+import { LiveShine } from '@/motion/LiveShine';
 import { Banner } from '@/components/Banner';
 import { IdentityToggle } from '@/components/IdentityToggle';
 import { Wordmark } from '@/components/Wordmark';
@@ -18,7 +18,7 @@ import {
   ScrollFade,
 } from '@/motion';
 import { TOP_BAR } from '@/motion/TopBar';
-import { KIT } from '@/theme/auraKit';
+import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { SPACING } from '@/theme/tokens';
 import { VENUE } from '@/theme/venue';
 
@@ -58,6 +58,11 @@ export function VenueHead({
     nameBy !== undefined && nameBy < BAR_NAME[1]
       ? [Math.max(0, nameBy - (BAR_NAME[1] - BAR_NAME[0])), nameBy]
       : BAR_NAME;
+  // The wordmark leaves in the first half and the name comes in the second: never both at once
+  // (the owner's report, 2 Aralık: mid-scroll the name stood over the wordmark).
+  const barMid = (barName[0] + barName[1]) / 2;
+  const logoOut: readonly [number, number] = [barName[0], barMid];
+  const nameIn: readonly [number, number] = [barMid, barName[1]];
   const [menu, setMenu] = useState(false);
   const moreRef = useRef<View>(null);
   const [anchor, setAnchor] = useState<MenuAnchor | null>(null);
@@ -89,7 +94,7 @@ export function VenueHead({
             marginLeft: VENUE.wordmarkIn,
           }}
         >
-          <ScrollFade fade={barName} shrink={barName} scaleTo={1}>
+          <ScrollFade fade={logoOut} shrink={logoOut} scaleTo={1}>
             <WordmarkRow />
           </ScrollFade>
           <View
@@ -97,7 +102,7 @@ export function VenueHead({
             style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
           >
             <View style={{ flex: 1, justifyContent: 'center' }}>
-              <BarArrive from={barName[0]} to={barName[1]}>
+              <BarArrive from={nameIn[0]} to={nameIn[1]}>
                 <BarName name={venueName} />
               </BarArrive>
             </View>
@@ -179,19 +184,12 @@ function BarName({ name }: { name: string }) {
       <T v="venueBarName" ink lines={1} fit>
         {name}
       </T>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: B.dotGap }}>
-        <View
-          style={{
-            width: B.dot,
-            height: B.dot,
-            borderRadius: B.dot / 2,
-            backgroundColor: here.ink,
-          }}
-        />
-        <T v="venueBarHere" color={here.ink}>
-          {tr.venue.here}
-        </T>
-      </View>
+      <LiveShine
+        text={tr.venue.here}
+        style={KIT_TYPE.venueBarHere}
+        color={here.ink}
+        light={KIT.liveShine.light[scheme]}
+      />
     </View>
   );
 }
@@ -255,17 +253,55 @@ const WORDMARK_SMALL = 26;
 // The venue's name alone, large (`.vn`), and 8 under it "Mekandasın" on its green pill with its
 // beating dot, the spot's chip beside it (MekanMasa; iskelet.md → 5.11). A long name shrinks to
 // fit its two lines rather than ending in "…".
+// `compact` (the feed; ifade tuvali, Akış · sıkı üst, 2 Aralık): one small line, the name with
+// "Mekandasın" and its dot after it in green, no pill; the spot's chip after them.
 export function VenueNameRow({
   name,
   spot,
   onSpot,
+  compact,
 }: {
   name: string;
   spot: string | null;
   onSpot?: () => void;
+  compact?: boolean;
 }) {
   const { scheme } = useKit();
   const here = VENUE[scheme].here;
+  const spotChip = spot ? (
+    <Chip
+      md
+      testID={onSpot ? 'change-spot' : undefined}
+      accessibilityLabel={onSpot ? `${spot}, ${tr.venue.changeSpot}` : undefined}
+      label={spot}
+      onPress={onSpot}
+    />
+  ) : null;
+  if (compact) {
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          columnGap: VENUE.hereRowGap,
+          rowGap: VENUE.compactRowGap,
+          paddingHorizontal: VENUE.titleIn,
+        }}
+      >
+        <T v="postLeadName" ink accessibilityRole="header" testID="venue-name">
+          {name}
+        </T>
+        <LiveShine
+          text={tr.venue.here}
+          style={KIT_TYPE.hereTag}
+          color={here.ink}
+          light={KIT.liveShine.light[scheme]}
+        />
+        {spotChip}
+      </View>
+    );
+  }
   return (
     <View style={{ gap: VENUE.titleGap, paddingHorizontal: VENUE.titleIn }}>
       <T v="venueName" accessibilityRole="header" testID="venue-name" lines={2} fit>
@@ -280,17 +316,9 @@ export function VenueNameRow({
         }}
       >
         <HereTag ink={here.ink} fill={here.fill} />
-        {spot ? (
-          // U19: the spot as a chip beside it (the board's bar has no room for it); a press
-          // changes it while there is no table.
-          <Chip
-            md
-            testID={onSpot ? 'change-spot' : undefined}
-            accessibilityLabel={onSpot ? `${spot}, ${tr.venue.changeSpot}` : undefined}
-            label={spot}
-            onPress={onSpot}
-          />
-        ) : null}
+        {/* U19: the spot as a chip beside it (the board's bar has no room for it); a press changes
+            it while there is no table. */}
+        {spotChip}
       </View>
     </View>
   );
@@ -299,6 +327,7 @@ export function VenueNameRow({
 // "Mekandasın" on its green pill with the live dot.
 function HereTag({ ink, fill }: { ink: string; fill: string }) {
   const H = VENUE.here;
+  const { scheme } = useKit();
   return (
     <View
       style={{
@@ -312,10 +341,12 @@ function HereTag({ ink, fill }: { ink: string; fill: string }) {
         gap: H.gap,
       }}
     >
-      <LiveDot />
-      <T v="hereTag" color={ink}>
-        {tr.venue.here}
-      </T>
+      <LiveShine
+        text={tr.venue.here}
+        style={KIT_TYPE.hereTag}
+        color={ink}
+        light={KIT.liveShine.light[scheme]}
+      />
     </View>
   );
 }

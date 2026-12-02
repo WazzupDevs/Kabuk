@@ -27,6 +27,7 @@ export function Buddy({
   height,
   delay = 0,
   phase = 0,
+  shadow = true,
 }: {
   // A look code (content/capsule-catalog.json → readyLooks, or the person's own).
   look: string;
@@ -34,6 +35,8 @@ export function Buddy({
   delay?: number;
   // Where in its float it starts (ms), so a crew does not move in step.
   phase?: number;
+  // The shadow under its feet; none where it floats free (the space scene).
+  shadow?: boolean;
 }) {
   const { scheme } = useTheme();
   const reduce = useReduceMotion();
@@ -108,21 +111,23 @@ export function Buddy({
         ],
       }}
     >
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: width * 0.25,
-          right: width * 0.25,
-          bottom: height * 0.025,
-          height: height * 0.07,
-          borderRadius: height,
-          backgroundColor: AURA.scene[scheme].shadow,
-          opacity: float.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7] }),
-          transform: [
-            { scaleX: float.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) },
-          ],
-        }}
-      />
+      {shadow ? (
+        <Animated.View
+          style={{
+            position: 'absolute',
+            left: width * 0.25,
+            right: width * 0.25,
+            bottom: height * 0.025,
+            height: height * 0.07,
+            borderRadius: height,
+            backgroundColor: AURA.scene[scheme].shadow,
+            opacity: float.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7] }),
+            transform: [
+              { scaleX: float.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) },
+            ],
+          }}
+        />
+      ) : null}
       <Animated.View style={{ transform: [{ translateY: rise }] }}>
         <LayeredLook xml={base} width={width} height={height} blink={blink} />
       </Animated.View>

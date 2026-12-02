@@ -344,18 +344,22 @@ export function Lobby({
 // No count while the section is empty: its empty card already says so.
 // The lobby's heading as Mekan's pinned stack draws it under the strips (the owner's call, 27
 // Kasım: the heading never scrolls under the cards, and with no open table neither does its empty
-// state): "Açık masalar" with its count and, with no open table, the empty state under it.
+// state): "Açık masalar" with its count and, with no open table, the empty state under it. Only
+// while there is no running table either: pinned, it stood over "Süren masalar" and the rows went
+// under it (the owner's report, 2 Aralık); with running tables it scrolls with the page.
 export function LobbyHead({ venueId, roomId }: { venueId: string; roomId: string | null }) {
   const tables = useVenueTables(venueId);
   const read = !!tables.data;
-  const open = (tables.data?.open ?? []).filter((t) => t.roomId !== roomId);
+  const others = (list: VenueTable[]) => list.filter((t) => t.roomId !== roomId);
+  const open = others(tables.data?.open ?? []);
+  const running = others(tables.data?.running ?? []);
   return (
     <View className="gap-3">
       <SectionHead
         title={tr.lobby.openTitle}
         count={read && open.length > 0 ? open.length : null}
       />
-      {read && open.length === 0 ? <NoOpenTables /> : null}
+      {read && open.length === 0 && running.length === 0 ? <NoOpenTables /> : null}
     </View>
   );
 }

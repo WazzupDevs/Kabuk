@@ -2684,6 +2684,8 @@ export type Database = {
       };
       venue_posts: {
         Row: {
+          answer_id: string | null;
+          answered: boolean;
           author_user_id: string;
           body: string;
           client_id: string | null;
@@ -2698,6 +2700,8 @@ export type Database = {
           venue_id: string;
         };
         Insert: {
+          answer_id?: string | null;
+          answered?: boolean;
           author_user_id: string;
           body: string;
           client_id?: string | null;
@@ -2712,6 +2716,8 @@ export type Database = {
           venue_id: string;
         };
         Update: {
+          answer_id?: string | null;
+          answered?: boolean;
           author_user_id?: string;
           body?: string;
           client_id?: string | null;
@@ -2726,6 +2732,13 @@ export type Database = {
           venue_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'venue_posts_answer_id_fkey';
+            columns: ['answer_id'];
+            isOneToOne: false;
+            referencedRelation: 'venue_posts';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'venue_posts_parent_id_fkey';
             columns: ['parent_id'];
@@ -6006,6 +6019,7 @@ export type Database = {
       };
       venue_feed_post_once: {
         Args: {
+          answer_of?: string;
           min_interval_ms: number;
           new_body: string;
           new_client_id?: string;
@@ -6029,6 +6043,10 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          answer_body: string;
+          answer_display_name: string;
+          answer_gone: boolean;
+          answer_id: string;
           body: string;
           created_at: string;
           display_name: string;

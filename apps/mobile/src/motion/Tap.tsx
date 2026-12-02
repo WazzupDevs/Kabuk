@@ -26,8 +26,8 @@ export const PRESS_DELAY = MOTION.press.delayMs;
 // default is 500. Pressability counts `delayLongPress` after the press delay, so a press with one
 // passes `HOLD_MS - PRESS_DELAY` (holdAfter).
 export const HOLD_MS = 400;
-export function holdAfter(pressDelay: number): number {
-  return HOLD_MS - pressDelay;
+export function holdAfter(pressDelay: number, hold = HOLD_MS): number {
+  return hold - pressDelay;
 }
 export function usePress() {
   const [scale] = useState(() => new Animated.Value(1));
@@ -48,6 +48,8 @@ export function usePress() {
 type Props = {
   onPress?: () => void;
   onLongPress?: () => void;
+  // How long a press is held (from the touch) for onLongPress; HOLD_MS when unset.
+  holdMs?: number;
   // Pressed and held: true while a finger is on it, false when it lifts (Krot's "Rolüm").
   onHold?: (on: boolean) => void;
   disabled?: boolean;
@@ -71,6 +73,7 @@ type Props = {
 export function Tap({
   onPress,
   onLongPress,
+  holdMs = HOLD_MS,
   onHold,
   disabled,
   feel,
@@ -110,7 +113,7 @@ export function Tap({
           : undefined
       }
       onLongPress={onLongPress}
-      delayLongPress={holdAfter(press.delay)}
+      delayLongPress={holdAfter(press.delay, holdMs)}
       onPress={
         onPress
           ? () => {

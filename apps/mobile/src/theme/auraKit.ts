@@ -306,6 +306,10 @@ export const KIT_TYPE = {
   field: BASE.lead500,
   // A venue row's second line and its bucket (Keşfet: .fine at 14).
   fineLg: BASE.small500,
+  // The post at the top of its replies' page (ifade tuvali, AkisYanit): its words 20 on 28 and its
+  // writer's name 17.
+  postLead: t(500, 20, 28),
+  postLeadName: BASE.lead700,
   // A longer note at 14 (Mekan's scene, Masa kur's switch, Masa: .fine 14/20).
   note: BASE.small500,
   eyebrow: BASE.eyebrow,
@@ -724,6 +728,20 @@ export const KIT = {
   // The live dot (motion/LiveDot.tsx, "Yörünge", 30 Kasım): its 12 box, the still core, the moon
   // and the moon's path round the core's middle, one turn in `ms`.
   live: { box: 12, core: 6, moon: 2.4, orbit: 7, ms: 2200 },
+  // The light over live words (motion/LiveShine, canlılık noktası M, 2 Aralık): it glides over them
+  // in 1.4 s and rests 1.2 s; its core a seventh of the words wide, softened by wider, fainter
+  // bands round it (a share of the words' width and the band's strength).
+  liveShine: {
+    ms: 1400,
+    restMs: 1200,
+    bands: [
+      [0.6, 0.18],
+      [0.42, 0.3],
+      [0.26, 0.5],
+      [0.14, 0.85],
+    ] as const,
+    light: { light: '#9BEBBE', dark: '#E8FFF1' },
+  },
   // Profili düzenle: the camera's white round at the face's corner.
   cameraShadow: '0px 2px 8px rgba(3, 27, 11, 0.08)',
   pinkRing: 'rgba(255, 79, 139, 0.18)',

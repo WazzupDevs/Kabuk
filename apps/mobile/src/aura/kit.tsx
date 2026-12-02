@@ -56,7 +56,7 @@ import { CapIcon, type CapIconName } from './CapIcon';
 import { springConfig, SWAP_RN } from './motion';
 import { photoCacheKey } from '@/lib/usePhoto';
 import { BtnInk } from '@/motion/BtnInk';
-import { LiveDot } from '@/motion/LiveDot';
+import { LiveShine } from '@/motion/LiveShine';
 import { holdAfter, PRESS_DELAY, usePress } from '@/motion/Tap';
 
 // The canvas's component kit (docs/design/aura/project/aura.css), class for class. Values from
@@ -1082,16 +1082,15 @@ export function Live({
 }) {
   const { c } = useKit();
   const type = large ? KIT_TYPE.liveLg : soft ? KIT_TYPE.liveSoft : KIT_TYPE.live;
+  // The words themselves shine (canlılık noktası M, 2 Aralık): no dot.
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: KIT.size.chipGap }}>
-      <LiveDot />
-      <Text
-        maxFontSizeMultiplier={MAX_FONT_SCALE}
-        style={[type, { color: soft ? c.muted : c.ink }]}
-      >
-        {label}
-      </Text>
-    </View>
+    <LiveShine
+      text={label}
+      style={type}
+      color={soft ? c.muted : c.ink}
+      light={c.link}
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
+    />
   );
 }
 

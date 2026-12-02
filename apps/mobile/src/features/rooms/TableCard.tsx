@@ -3,12 +3,12 @@ import { MAX_TABLE_PHONES } from '@shared/tables.ts';
 import { gameTag, type TableState } from '@shared/tableCard.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Image, type ImageSourcePropType, View } from 'react-native';
 
-import { Buddy } from '@/aura/Buddy';
 import { Btn, type BtnLook, Round, T, Tag, useKit } from '@/aura/kit';
 import { PICTURE_FILL } from '@/aura/RisoPicture';
+import { SpaceScene, SpaceThumb } from '@/aura/SpaceScene';
 import { useRoomMemberProfiles } from '@/features/profile/queries';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
@@ -19,6 +19,7 @@ import { AURA } from '@/theme/aura';
 import { KIT } from '@/theme/auraKit';
 import { gradientStyle } from '@/theme/gradient';
 import { sceneCss } from '@/theme/sceneGradient';
+import { SPACE } from '@/theme/spaceScene';
 import { VENUE } from '@/theme/venue';
 
 import { roomKeys, type TableRoomRow, useTablePeople } from './queries';
@@ -572,40 +573,31 @@ function Strip({
   );
 }
 
-// No table yet (the owner's design, 27 Kasım): a vector scene, not a picture. The violet-to-pink
-// ground with its glows, "Henüz masan yok", its sentence and "Masa kur" in the logo's purple at its
-// left, the hero crew (AURA.crew: the antenna, the headphones, the mask) standing at its right, each
-// buddy floating on its own shadow. As the card folds, the scene flies into the strip's square.
+// No table yet (the owner's pick, 2 Aralık, E · Uzay; theme/spaceScene.ts): a scene in space, real
+// capsules — the astronaut floating near the sun, tethered to a floating table whose tea glass
+// drifts off, Saturn's capsule waving from behind it, the stars twinkling. "Henüz masan yok", its
+// sentence and "Masa kur" in the logo's purple at its left. As the card folds, the scene flies into
+// the strip's square.
 function NoTable({ onCreate }: { onCreate: () => void }) {
   const H = V.none.hero;
-  const { scheme } = useKit();
-  const tone = H[scheme];
-  const ground = useMemo(() => gradientStyle(sceneCss(tone)), [tone]);
   const look: BtnLook = {
     type: 'holdRow',
     padLeft: V.none.buttonPadX,
     padRight: V.none.buttonPadX,
   };
   return (
-    <View testID="no-table" style={{ minHeight: H.height }}>
+    <View testID="no-table" style={{ minHeight: SPACE.height }}>
       <Fly fill style={PICTURE_FILL}>
-        <View style={[PICTURE_FILL, ground]} />
-        <View pointerEvents="none" style={PICTURE_FILL}>
-          {AURA.crew.map((c, i) => (
-            <View key={c.look} style={{ position: 'absolute', right: c.right, bottom: c.bottom }}>
-              <Buddy look={c.look} height={c.height} delay={i * 80} phase={c.phase} />
-            </View>
-          ))}
-        </View>
+        <SpaceScene />
       </Fly>
       <View style={{ width: H.words, padding: H.pad }}>
         <Fly mode="start">
-          <T v="venueCardTitle" color={tone.title}>
+          <T v="venueCardTitle" color={SPACE.title}>
             {tr.venue.noTable}
           </T>
         </Fly>
         <Fly style={{ marginTop: H.noteTop }}>
-          <T v="note" color={tone.note}>
+          <T v="note" color={SPACE.note}>
             {tr.venue.noTableHint}
           </T>
         </Fly>
@@ -627,23 +619,7 @@ function NoTable({ onCreate }: { onCreate: () => void }) {
   );
 }
 
-// The strip's square while the card is folded: the same ground with the headphones buddy.
+// The strip's square while the card is folded: the night with the astronaut.
 function NoTableThumb() {
-  const H = V.none.hero;
-  const S = V.strip;
-  const { scheme } = useKit();
-  const ground = useMemo(() => gradientStyle(sceneCss(H[scheme])), [H, scheme]);
-  const side = fold.stripPicture;
-  const lead = AURA.crew[1];
-  return (
-    <View
-      style={[{ width: side, height: side, borderRadius: S.radius, overflow: 'hidden' }, ground]}
-    >
-      {lead ? (
-        <View style={{ position: 'absolute', alignSelf: 'center', bottom: -side * 0.12 }}>
-          <Buddy look={lead.look} height={side} phase={lead.phase} />
-        </View>
-      ) : null}
-    </View>
-  );
+  return <SpaceThumb side={fold.stripPicture} radius={V.strip.radius} />;
 }

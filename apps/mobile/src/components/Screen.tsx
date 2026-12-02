@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Children,
+  createContext,
   createElement,
   isValidElement,
   type ReactElement,
   type ReactNode,
   type RefObject,
+  useContext,
   useEffect,
   useState,
 } from 'react';
@@ -97,7 +99,18 @@ type Props = {
   // The flat ground with no colour clouds (yeni arayüz tuvali: `.pg`, the canvas; the dark scheme
   // has none anyway).
   plain?: boolean;
+  // Views side by side under a fixed top (TabPager): the screen draws no scroll of its own; each
+  // view scrolls by itself (PageScroll, with the content's padding from here), and the shown one's
+  // offset is the screen's.
+  paged?: boolean;
 };
+
+// The page's padding for a paged screen's views (PageScroll).
+const ScreenContentContext = createContext<ViewStyle | null>(null);
+
+export function useScreenContent(): ViewStyle | null {
+  return useContext(ScreenContentContext);
+}
 
 // A scrolling screen on the colour clouds (docs/design/aura) with the theme's side padding. Under
 // the tabs the floating tab bar covers the bottom: the content scrolls behind it and ends above it.
@@ -134,6 +147,7 @@ export function Screen({
   barTop,
   padTop,
   plain,
+  paged,
 }: Props) {
   const queryClient = useQueryClient();
   const refresh =
@@ -151,7 +165,7 @@ export function Screen({
   const safe: readonly Edge[] = barSpace
     ? (edges ?? ['top', 'left', 'right', 'bottom']).filter((e) => e !== 'bottom')
     : (edges ?? ['top', 'left', 'right', 'bottom']);
-  const fixed = !(list || refresh || scrollRef || stickyHeaderIndices);
+  const fixed = !paged && !(list || refresh || scrollRef || stickyHeaderIndices);
   // The top bar (iskelet.md → 3.1): a PageTop in `top` is the `sayfa` bar; `bar` names one. A
   // PageTop with its title on the bar (`inline`) stands still over the content as a plain top.
   const page: ReactElement | null =
@@ -231,7 +245,11 @@ export function Screen({
           behavior="padding"
         >
           <ScrollViewport>
-            {fixed ? (
+            {paged ? (
+              <ScreenContentContext.Provider value={content}>
+                <View style={{ flex: 1 }}>{children}</View>
+              </ScreenContentContext.Provider>
+            ) : fixed ? (
               <FixedBody content={content} y={overlay ? y : undefined}>
                 {body}
               </FixedBody>

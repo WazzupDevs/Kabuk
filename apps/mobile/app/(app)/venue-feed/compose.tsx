@@ -2,7 +2,7 @@ import { QUIET_RETRY_MS, retriesQuietly } from '@shared/chatOutbox.ts';
 import { prepareVenuePost, VENUE_FEED, type VenuePost } from '@shared/venueFeed.ts';
 import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Av, Btn, T, useKit } from '@/aura/kit';
@@ -19,6 +19,7 @@ import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { ApiError, venueFeedApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
+import { useAfterTransition } from '@/lib/afterTransition';
 import { haptic } from '@/lib/haptics';
 import { useNow } from '@/lib/useNow';
 import { requestKey } from '@/lib/requestKey';
@@ -60,6 +61,13 @@ export default function VenueFeedComposeScreen() {
   const [photoSheet, setPhotoSheet] = useState(false);
   // The id of the press: kept for the same text, so a repeat is the same post.
   const attempt = useRef<{ body: string; clientId: string } | null>(null);
+  // The keyboard opens once the page has slid in: Android drops a focus asked for during the slide
+  // (the owner's report, 2 Aralık: the page opened with no keyboard).
+  const input = useRef<ComponentRef<typeof BareField>>(null);
+  const settled = useAfterTransition();
+  useEffect(() => {
+    if (settled) input.current?.focus();
+  }, [settled]);
 
   const prepared = prepareVenuePost(body);
   const needsPhoto = photo.known && !photo.has;
@@ -117,17 +125,21 @@ export default function VenueFeedComposeScreen() {
             minHeight: L.bar,
           }}
         >
-          <Tap
-            testID="venue-feed-cancel"
-            sink={false}
-            accessibilityLabel={tr.venueFeed.composeBack}
-            onPress={() => router.back()}
-            style={{ minHeight: L.bar, justifyContent: 'center', paddingRight: L.barLeft }}
-          >
-            <T v="h3" ink>
-              {tr.venueFeed.composeBack}
-            </T>
-          </Tap>
+          {/* Both sides as wide as each other: the title in the bar's middle whatever their words
+              (the owner's report, 2 Aralık: it stood right of the middle). */}
+          <View style={{ flex: 1, alignItems: 'flex-start' }}>
+            <Tap
+              testID="venue-feed-cancel"
+              sink={false}
+              accessibilityLabel={tr.venueFeed.composeBack}
+              onPress={() => router.back()}
+              style={{ minHeight: L.bar, justifyContent: 'center', paddingRight: L.barLeft }}
+            >
+              <T v="h3" ink>
+                {tr.venueFeed.composeBack}
+              </T>
+            </Tap>
+          </View>
           <T v="h3" ink accessibilityRole="header">
             {replyTo
               ? tr.venueFeed.composeReplyTitle
@@ -135,16 +147,20 @@ export default function VenueFeedComposeScreen() {
                 ? tr.venueFeed.composeQuoteTitle
                 : tr.venueFeed.composeTitle}
           </T>
-          <Btn
-            sm
-            testID="venue-feed-share"
-            label={tr.venueFeed.composeShare}
-            loadingLabel={tr.common.sending}
-            disabled={!prepared || over || needsPhoto}
-            loading={post.isPending}
-            onPress={share}
-            style={{ minWidth: L.share }}
-          />
+          <View style={{ flex: 1, alignItems: 'flex-end' }}>
+            {/* Its own side's end: a button left alone keeps to its column's start (Btn), and the
+                bar row centres this side, so it sits in Vazgeç's and the title's line. */}
+            <Btn
+              sm
+              testID="venue-feed-share"
+              label={tr.venueFeed.composeShare}
+              loadingLabel={tr.common.sending}
+              disabled={!prepared || over || needsPhoto}
+              loading={post.isPending}
+              onPress={share}
+              style={{ minWidth: L.share, alignSelf: 'flex-end' }}
+            />
+          </View>
         </View>
       }
       footer={
@@ -172,8 +188,8 @@ export default function VenueFeedComposeScreen() {
       </View>
       <View style={{ marginTop: L.textTop }}>
         <BareField
+          ref={input}
           testID="venue-feed-input"
-          autoFocus
           value={body}
           onChangeText={setBody}
           placeholder={

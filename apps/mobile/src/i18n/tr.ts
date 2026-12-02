@@ -552,6 +552,8 @@ export const tr = {
     // A venue's type in words (v46's `data-vtype`; lib/venueType.ts).
     typeLabel: { kampus: 'Kampüs', kafe: 'Kafe', cay: 'Çay bahçesi', yemek: 'Restoran' },
     venueSub: (kind: string, district: string) => `${kind} · ${district}`,
+    // Skall Üniversitesi's line: it is entered without the position (§4.AA).
+    openAnywhere: 'Her yerden girilir',
     // A university with several campuses (docs/SPEC_V4.md §4.Q): a grouping, never a place.
     universitySub: (n: number, districts: string) => `${n} yerleşke · ${districts}`,
     universityLabel: (name: string, n: number) => `${name}, ${n} yerleşke. Yerleşke seç.`,
@@ -1105,11 +1107,12 @@ export const tr = {
     viewLabel: 'Mekan görünümü',
     tabTables: 'Masalar',
     tabFeed: 'Akış',
-    field: 'Mekana bir şey yaz…',
+    field: 'Mekanda neler oluyor?',
+    // Over the feed once its field has scrolled away (Akış · yazma alanı, 2 Aralık).
+    writeShort: 'Yaz',
     // The feed's own limit (VENUE_FEED.maxLength), not the chats' 200.
     tooLong: (max: number) => `Gönderi 1-${max} karakter olmalı.`,
     fieldLabel: 'Akışa profilinle yaz',
-    note: 'Akışta herkes profiliyle yazar.',
     // The time of a post: "şimdi", "2 dk", "3 sa", "1 g".
     ageNow: 'şimdi',
     ageMinutes: (n: number) => `${n} dk`,
@@ -1179,10 +1182,36 @@ export const tr = {
     composeReplyTo: (name: string) => `${name} gönderisine yanıt`,
     // Yanıtlar sayfası.
     repliesTitle: 'Yanıtlar',
-    repliesEmpty: 'Henüz yanıt yok.',
+    // The page names whose post it is ("Fırat'ın gönderisi").
+    repliesTitleOf: (name: string) => `${inflectTr(name, 'genitive')} gönderisi`,
+    repliesHead: (n: number) => `${n} yanıt · eskiden yeniye`,
+    repliesEmpty: 'Henüz yanıt yok',
+    repliesEmptyNote: 'İlk yanıtı sen yaz.',
     repliesGone: 'Bu gönderi artık yok.',
     repliesField: 'Yanıtını yaz…',
     repliesFieldLabel: 'Gönderiye yanıt yaz',
+    // Over the field while it is being written in ("Fırat'a yanıt").
+    replyingTo: (name: string) => `${inflectTr(name, 'dative')} yanıt`,
+    replySend: 'Yanıtı gönder',
+    // A reply to a reply (ifade tuvali, Akış · Yanıta yanıt): the button under a reply, the strip
+    // over the field (its × lets it go) and over the answering reply's words.
+    answer: 'Yanıtla',
+    answerTo: (name: string) => `${inflectTr(name, 'dative')} yanıtla`,
+    answerCancel: 'Yanıtlamaktan vazgeç',
+    answerGone: 'Bu yanıt artık yok.',
+    // On one's own post and reply, next to the name.
+    mine: 'sen',
+    // The reactions at the right when the reader gave one too.
+    youAnd: (n: number) => `Sen ve ${n} kişi`,
+    // The time in words (the replies' page).
+    ageNowLong: 'şimdi',
+    ageMinutesLong: (n: number) => `${n} dakika önce`,
+    ageHoursLong: (n: number) => `${n} saat önce`,
+    ageDaysLong: (n: number) => `${n} gün önce`,
+    // The feed's time in words, without "önce" for room ("22 saat").
+    ageMinutesMid: (n: number) => `${n} dakika`,
+    ageHoursMid: (n: number) => `${n} saat`,
+    ageDaysMid: (n: number) => `${n} gün`,
   },
   // Mekan sohbeti (docs/SPEC_V3.md §7).
   // Sohbet kuralları (the semt and the venue chat's ⋮ menu).
@@ -1246,9 +1275,18 @@ export const tr = {
       headTitleEnd: 'Semtin sohbette.',
       openTitle: (name: string | null) => (name ? `${name} sohbeti açık` : 'Semtinin sohbeti açık'),
       openNote: 'Günün sorusunu bil, içeri gir.',
+      // Skall Semti's own card under the district's (the owner's pick, 2 Aralık).
+      openNoteAnywhere: 'Konum gerekmez, her yerden girilir.',
+      // The district card's pattern when no district is known.
+      patternWord: 'Semt',
       go: 'Semte git',
       // An open district (Skall Semti): anyone, anywhere; no position asked.
-      goOpen: (name: string) => `${inflectTr(name, 'dative')} git`,
+      // A name ending in a possessive compound ("Skall Semti": Skall'ın semti) takes the n before
+      // its case: "Skall Semti'ne git", not "Semti'ye" (the owner's catch, 2 Aralık).
+      goOpen: (name: string) =>
+        /\ssemti$/u.test(name.toLocaleLowerCase('tr-TR'))
+          ? `${name}'ne git`
+          : `${inflectTr(name, 'dative')} git`,
       closedTitle: 'Geçit şimdilik kapalı',
       closedNote: 'Biraz sonra yeni bir soru gelir.',
       opensIn: (h: number, m: number) => `Sonraki soruya ${h} sa ${m} dk`,

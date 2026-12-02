@@ -17,29 +17,20 @@ import { hasActiveTable } from '@shared/navigation.ts';
 import { upperTr } from '@shared/trText.ts';
 import { router } from 'expo-router';
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Image,
-  type ImageSourcePropType,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuraBackground } from '@/aura/AuraBackground';
 import { EmptyScene } from '@/aura/EmptyScene';
 import { CapIcon } from '@/aura/CapIcon';
-import { Btn, Chip, Glass, Li, Live, Round, Seg, T, useKit } from '@/aura/kit';
+import { Btn, Chip, Glass, Li, Live, Round, T, useKit } from '@/aura/kit';
 import { useTabOpenings } from '@/aura/motion';
 import type { TabOpenings } from '@/lib/tabOpenings';
 import { Reveal } from '@/aura/Reveal';
 import { VenueThumb } from '@/aura/VenueThumb';
 import { EmptyState } from '@/components/EmptyState';
-import { TabPane, useBuiltTabs } from '@/components/TabPane';
+import { Wordmark } from '@/components/Wordmark';
 import { SearchField } from '@/components/Field';
-import { PullScroll } from '@/components/PullScroll';
 import { Sheet } from '@/components/Sheet';
 import { useTabBarOverMap, useTabBarSpace } from '@/components/TabBar';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
@@ -48,7 +39,8 @@ import { useDistrictState } from '@/features/district/queries';
 import { ExploreMap } from '@/features/explore/ExploreMap';
 import { useExplorePlace } from '@/features/explore/placeStore';
 import { shortVenueName } from '@/features/explore/shortName';
-import { TICKET_PICTURE, VenueTicket } from '@/features/explore/VenueTicket';
+import { VenuePill } from '@/features/explore/VenuePill';
+import { TICKET_PICTURE } from '@/features/explore/VenueTicket';
 import { ownTicketPicture } from '@/features/explore/venuePictures';
 import { Bucket } from '@/features/explore/Bucket';
 import { kindLabel } from '@/features/explore/kindLabel';
@@ -62,14 +54,19 @@ import { haptic } from '@/lib/haptics';
 import { useNow } from '@/lib/useNow';
 import { type VenueType, venueType } from '@/lib/venueType';
 import { useNarrow } from '@/lib/useNarrow';
-import { LargeTitle, ScrollFade, ScrollScreen, SlideFrom, StickyGroup, Tap } from '@/motion';
-import { LiveDot } from '@/motion/LiveDot';
+import { ScrollScreen, SlideFrom, StickyGroup, Tap } from '@/motion';
 import { StickyGroupStatusBand } from '@/motion/StickyGroup';
 import { ScrollViewport, useContentHeightFeed, useScrollOffset } from '@/motion/ScrollScreen';
-import { ACTIVITIES } from '@/theme/activities';
+import { VENUE } from '@/theme/venue';
+import { ViewSwitch } from '@/features/venue/ViewSwitch';
+import { type PagerControl, TabPager, usePagerControl } from '@/motion/TabPager';
+import { usePagerScreen } from '@/lib/usePagerScreen';
+import { PageScroll } from '@/components/PageScroll';
 import { AURA } from '@/theme/aura';
 import { KIT, KIT_TYPE, VENUE_THUMB } from '@/theme/auraKit';
+import { LogoPattern } from '@/motion/LogoPattern';
 import { EXPLORE } from '@/theme/explore';
+import { WORDMARK_BOX } from '@/theme/wordmark';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
 import { openVenue } from '@/features/explore/openVenue';
@@ -77,12 +74,10 @@ import { openVenue } from '@/features/explore/openVenue';
 type View_ = 'list' | 'map';
 // The tabs under the title (the owner's call, 26 Kasım): the venues, or the district chat.
 type Tab = 'venues' | 'district';
-const TABS: readonly Tab[] = ['venues', 'district'];
 
 type Here = { name: string; spot: string | null };
 
 const L = EXPLORE.list;
-const HIDDEN = { display: 'none' } as const;
 // The search and its round are a form field's height (`.sr .field`, `.mp`: 48).
 const FIELD = KIT.size.field;
 
@@ -121,9 +116,9 @@ export function ExploreView({ start }: { start?: ExploreStart }) {
   const searching = query.length > 0;
   // Mekan or Semt.
   const [tab, setTab] = useState<Tab>('venues');
+  const pager = usePagerControl(tab === 'district' ? 1 : 0);
+  usePagerScreen(pager, tab === 'district' ? 1 : 0, () => setTab('venues'));
   const shownTab: Tab = tab;
-  // Both tabs stay built once built (TabPane): a switch only shows one.
-  const built = useBuiltTabs(shownTab, TABS);
   const [kind, setKind] = useState<ExploreKind>('all');
   // A kind chosen plays the list's arrival again (hareket.json → dissolve).
   const [kindRuns, setKindRuns] = useState(0);
@@ -277,61 +272,64 @@ export function ExploreView({ start }: { start?: ExploreStart }) {
             </View>
           </>
         ) : (
-          <ScrollViewport>
-            <ListBody
-              y={y}
-              ready={ready}
-              failed={failed}
-              now={now}
-              openings={openings}
-              search={search}
-              chips={chips}
-              here={hereCard}
-              tab={shownTab}
-              built={built}
-              onTab={setTab}
-              district={<DistrictCard />}
-              searching={searching}
-              bottomSpace={barSpace}
-              onRefresh={() => Promise.all([venues.refetch(), cities.refetch()])}
-            >
-              {failed ? (
-                <EmptyState
-                  kind="error"
-                  body={errorMessage(venues.error ?? cities.error)}
-                  error={venues.error ?? cities.error}
-                  action={{
-                    label: tr.checkin.retry,
-                    onPress: () => {
-                      void venues.refetch();
-                      void cities.refetch();
-                    },
-                    loading: venues.isRefetching || cities.isRefetching,
-                  }}
-                />
-              ) : !ready ? (
-                // YukleniyorListe (OrtakKurallar C3): the meeting capsules alone.
-                <EmptyState kind="loading" body={tr.common.loading} />
-              ) : (
-                <VenueList
-                  venues={ordered}
-                  listed={listed}
-                  empty={empty}
-                  kind={kind}
-                  place={place}
-                  searching={searching}
-                  replay={kindRuns}
-                  openings={openings}
-                  nameOrder={nameOrder}
-                  canSort={canSort}
-                  onSort={() => {
-                    haptic('selection');
-                    setByName((on) => !on);
-                  }}
-                />
-              )}
-            </ListBody>
-          </ScrollViewport>
+          <>
+            <ExploreTop tab={tab} onTab={setTab} pager={pager} />
+            <ScrollViewport>
+              <ListBody
+                pager={pager}
+                y={y}
+                ready={ready}
+                failed={failed}
+                now={now}
+                openings={openings}
+                search={search}
+                chips={chips}
+                here={hereCard}
+                tab={shownTab}
+                onTab={setTab}
+                district={<DistrictCard />}
+                searching={searching}
+                bottomSpace={barSpace}
+                onRefresh={() => Promise.all([venues.refetch(), cities.refetch()])}
+              >
+                {failed ? (
+                  <EmptyState
+                    kind="error"
+                    body={errorMessage(venues.error ?? cities.error)}
+                    error={venues.error ?? cities.error}
+                    action={{
+                      label: tr.checkin.retry,
+                      onPress: () => {
+                        void venues.refetch();
+                        void cities.refetch();
+                      },
+                      loading: venues.isRefetching || cities.isRefetching,
+                    }}
+                  />
+                ) : !ready ? (
+                  // YukleniyorListe (OrtakKurallar C3): the meeting capsules alone.
+                  <EmptyState kind="loading" body={tr.common.loading} />
+                ) : (
+                  <VenueList
+                    venues={ordered}
+                    listed={listed}
+                    empty={empty}
+                    kind={kind}
+                    place={place}
+                    searching={searching}
+                    replay={kindRuns}
+                    openings={openings}
+                    nameOrder={nameOrder}
+                    canSort={canSort}
+                    onSort={() => {
+                      haptic('selection');
+                      setByName((on) => !on);
+                    }}
+                  />
+                )}
+              </ListBody>
+            </ScrollViewport>
+          </>
         )}
         {showMap ? null : <StickyGroupStatusBand />}
       </SafeAreaView>
@@ -344,6 +342,7 @@ export function ExploreView({ start }: { start?: ExploreStart }) {
 // chips, then the body. Pulled down at its top it fetches the list again (v46's `.ptr-ind`); its
 // offset is the screen's.
 function ListBody({
+  pager,
   y,
   ready,
   failed,
@@ -353,7 +352,6 @@ function ListBody({
   chips,
   here,
   tab,
-  built,
   onTab,
   district,
   searching,
@@ -361,6 +359,7 @@ function ListBody({
   onRefresh,
   children,
 }: {
+  pager: PagerControl;
   y: ReturnType<typeof useScrollOffset>;
   ready: boolean;
   failed: boolean;
@@ -370,7 +369,6 @@ function ListBody({
   chips: ReactNode;
   here: Here | null;
   tab: Tab;
-  built: ReadonlySet<Tab>;
   onTab: (tab: Tab) => void;
   // The Semt tab's body (Semte Git); `children` is the Mekan tab's.
   district: ReactNode;
@@ -380,158 +378,139 @@ function ListBody({
   children: ReactNode;
 }) {
   const onContentSizeChange = useContentHeightFeed();
+  // Kesfet `.content`: 20 from the sides; at least 124 under the list (U13; the bar's room is 92
+  // without a safe area).
+  const content = {
+    flexGrow: 1,
+    paddingHorizontal: L.side,
+    paddingTop: 0,
+    paddingBottom: SPACING[8] + bottomSpace,
+  };
+  // Mekan and Semt side by side, each with its own scroll (the owner's call, 2 Aralık); while
+  // searching, Mekan only. Pulled down at its top a page fetches the list again.
   return (
-    <PullScroll
-      onRefresh={onRefresh}
-      scrollY={y}
-      onContentSizeChange={onContentSizeChange}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      contentContainerStyle={{
-        // Kesfet `.content`: 20 from the sides, 13 under the status bar.
-        paddingHorizontal: L.side,
-        paddingTop: L.top,
-        // At least 124 under the list (U13; the bar's room is 92 without a safe area).
-        paddingBottom: SPACING[8] + bottomSpace,
-      }}
-      // The question, the search and the chips stay while the list is pulled (PF-40).
-      head={
-        <>
-          {searching ? null : (
-            <View testID="explore-head">
-              <Reveal index={0} openings={openings}>
-                {/* The page's title, as Mesajlar's and Aktiviteler's; it fades as a tab's large
-                    title. Under it the Mekan | Semt tabs and the tab's own heading (26 Kasım). */}
-                <LargeTitle kind="buyukBaslik">
-                  {/* In a row as tall as Mesajlar's (its rounds, 40), the words in its middle: the
-                      title and the tabs stand where Mesajlar's do. */}
-                  <View style={{ minHeight: KIT.size.round, justifyContent: 'center' }}>
-                    <T v="display" accessibilityRole="header">
-                      {tr.tabs.explore}
-                    </T>
-                  </View>
-                </LargeTitle>
-                <View style={{ marginTop: L.tabsTop }}>
-                  <ExploreTabs tab={tab} onTab={onTab} />
-                </View>
-                <View style={{ marginTop: L.headTop }}>
-                  <TabPane built={built.has('district')} shown={tab === 'district'}>
-                    <DistrictHead />
-                  </TabPane>
-                  <TabPane built={built.has('venues')} shown={tab === 'venues'}>
-                    {here ? (
-                      // Checked in: the question is answered; the way back to Mekan comes first.
-                      <HereNow here={here} />
-                    ) : (
-                      <View>
-                        <Question now={now} />
-                        {/* Kesfet `.sr .kk`: the buddies look over the search's top edge, under the
-                          field; they scroll with the content and fade and shrink toward their foot
-                          over EXPLORE.peek.fade as the page goes up, not left half-cut at its top. */}
-                        {ready ? (
-                          <ScrollFade
-                            fade={EXPLORE.peek.fade}
-                            shrink={EXPLORE.peek.fade}
-                            scaleTo={AURA.topBar.stickyScale}
-                            origin="center bottom"
-                          >
-                            <Image
-                              source={PEEK}
-                              fadeDuration={0}
-                              resizeMode="contain"
-                              accessible={false}
-                              style={{
-                                position: 'absolute',
-                                right: EXPLORE.peek.right,
-                                bottom: -(L.fieldTop + FIELD - EXPLORE.peek.bottom),
-                                width: EXPLORE.peek.width,
-                                height: EXPLORE.peek.height,
-                              }}
-                            />
-                          </ScrollFade>
-                        ) : null}
-                      </View>
-                    )}
-                  </TabPane>
-                </View>
-              </Reveal>
-            </View>
-          )}
-          {ready && built.has('venues') ? (
-            // Over what scrolls under it once pinned: the search and the chips pin together. Kept
-            // built while the Semt tab shows (TabPane's way).
-            <View
-              style={[
-                {
+    <TabPager
+      index={tab === 'district' ? 1 : 0}
+      onChange={(i) => onTab(i === 1 ? 'district' : 'venues')}
+      look={VENUE.pager}
+      control={pager}
+    >
+      <PageScroll
+        page={0}
+        onRefresh={onRefresh}
+        style={content}
+        onContentSizeChange={onContentSizeChange}
+        // The question, the search and the chips stay while the list is pulled (PF-40).
+        head={
+          <>
+            {searching ? null : (
+              <View testID="explore-head">
+                <Reveal index={0} openings={openings}>
+                  {here ? (
+                    // Checked in: the question is answered; the way back to Mekan comes first.
+                    <HereNow here={here} />
+                  ) : (
+                    // The question alone, larger; the riso buddies over the search went (the
+                    // owner's call, 2 Aralık).
+                    <Question now={now} />
+                  )}
+                </Reveal>
+              </View>
+            )}
+            {ready ? (
+              // Over what scrolls under it once pinned: the search and the chips pin together.
+              <View
+                style={{
                   zIndex: 1,
                   marginTop: searching ? L.searchTop : here ? L.hereBelow : L.fieldTop,
-                },
-                tab === 'venues' ? null : HIDDEN,
-              ]}
-            >
-              <StickyGroup side={L.side}>
-                <Reveal index={1} openings={openings}>
-                  {search}
-                </Reveal>
-                <View style={{ marginTop: L.chipsTop }}>
-                  <Reveal index={2} openings={openings}>
-                    {chips}
+                }}
+              >
+                <StickyGroup side={L.side}>
+                  <Reveal index={1} openings={openings}>
+                    {search}
                   </Reveal>
-                </View>
-              </StickyGroup>
-            </View>
-          ) : null}
-        </>
-      }
-    >
-      {/* The place line 20 under the chips, or Semte Git 16 under the Semt tab's heading; the
-          body's own spacing in VenueList (Kesfet). */}
-      <View style={{ marginTop: tab === 'district' ? L.hereBelow : searching ? 0 : L.districtTop }}>
-        <TabPane built={built.has('venues')} shown={tab === 'venues'}>
-          {children}
-        </TabPane>
-        <TabPane built={built.has('district')} shown={tab === 'district'}>
-          {district}
-        </TabPane>
-      </View>
-    </PullScroll>
+                  <View style={{ marginTop: L.chipsTop }}>
+                    <Reveal index={2} openings={openings}>
+                      {chips}
+                    </Reveal>
+                  </View>
+                </StickyGroup>
+              </View>
+            ) : null}
+          </>
+        }
+      >
+        {/* The place line 20 under the chips; the body's own spacing in VenueList (Kesfet). */}
+        <View style={{ marginTop: searching ? 0 : L.districtTop }}>{children}</View>
+      </PageScroll>
+      {searching ? null : (
+        <PageScroll page={1} onRefresh={onRefresh} style={content}>
+          <DistrictHead />
+          {/* Semte Git 16 under the Semt tab's heading. */}
+          <View style={{ marginTop: L.hereBelow }}>{district}</View>
+        </PageScroll>
+      )}
+    </TabPager>
   );
 }
 
-// The Mekan | Semt tabs (the owner's call, 26 Kasım): Aktiviteler's and Mesajlar's tabs, their
-// glass and the chosen part's shadow (ACTIVITIES), one look for the app's tabs.
-function ExploreTabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
-  const { scheme } = useKit();
-  const a = ACTIVITIES;
+// The Mekan | Semt tabs (the owner's call, 26 Kasım), as title words since 2 Aralık (Mekan · Masalar
+// / Akış anahtarı, C): the live dot before Semt.
+function ExploreTabs({
+  tab,
+  onTab,
+  pager,
+}: {
+  tab: Tab;
+  onTab: (tab: Tab) => void;
+  pager: PagerControl;
+}) {
   return (
-    <Seg<Tab>
-      board={{
-        item: a.tabs.item,
-        radius: a.tabs.radius,
-        pad: a.tabs.pad,
-        type: 'btnSm',
-        face: a[scheme].tabsGlass,
-        onShadow: a[scheme].tabOnShadow || undefined,
-      }}
+    <ViewSwitch<Tab>
       value={tab}
       onChange={onTab}
+      position={pager.position}
+      onReselect={() => pager.toTop(tab === 'district' ? 1 : 0)}
       accessibilityLabel={tr.explore.tabs}
+      line
       options={[
         { value: 'venues', label: tr.explore.tabVenues, testID: 'explore-tab-venues' },
         {
           value: 'district',
           label: tr.explore.tabDistrict,
           testID: 'explore-tab-district',
-          lead: <SemtDot />,
+          // The district chat is live: the word shines (canlılık noktası M, 2 Aralık).
+          live: true,
         },
       ]}
     />
   );
 }
 
-// The live dot before "Semt": the district chat is live (motion/LiveDot).
-function SemtDot() {
-  return <LiveDot />;
+// The page's title and the Mekan | Semt tabs, standing at the top while the page scrolls under them
+// (the owner's call, 2 Aralık; as Mesajlar's and Aktiviteler's). In a row as tall as Mesajlar's
+// (its rounds, 40), the words in its middle: the title and the tabs stand where Mesajlar's do.
+function ExploreTop({
+  tab,
+  onTab,
+  pager,
+}: {
+  tab: Tab;
+  onTab: (tab: Tab) => void;
+  pager: PagerControl;
+}) {
+  return (
+    <View style={{ paddingHorizontal: L.side, paddingTop: L.top, paddingBottom: L.headTop }}>
+      <View style={{ minHeight: KIT.size.round, justifyContent: 'center' }}>
+        <T v="display" accessibilityRole="header">
+          {tr.tabs.explore}
+        </T>
+      </View>
+      <View style={{ marginTop: L.tabsTop }}>
+        <ExploreTabs tab={tab} onTab={onTab} pager={pager} />
+      </View>
+    </View>
+  );
 }
 
 // The line of the day from the phone's clock ("CUMARTESİ AKŞAMI", `.eyebrow`) 4 over the question
@@ -549,7 +528,7 @@ function Question({ now }: { now: number }) {
       <Text
         accessibilityRole="header"
         maxFontSizeMultiplier={MAX_FONT_SCALE}
-        style={[KIT_TYPE.title, { color: c.ink }]}
+        style={[KIT_TYPE.kesfetTitle, { color: c.ink }]}
       >
         {tr.explore.question[dayPart(now)]}
         <Text style={{ color: colors.accent }}>{tr.explore.questionEnd}</Text>
@@ -573,7 +552,7 @@ function DistrictHead() {
       <Text
         accessibilityRole="header"
         maxFontSizeMultiplier={MAX_FONT_SCALE}
-        style={[KIT_TYPE.title, { color: c.ink }]}
+        style={[KIT_TYPE.kesfetTitle, { color: c.ink }]}
       >
         {tr.district.card.headTitle}
         <Text style={{ color: colors.accent }}>{tr.district.card.headTitleEnd}</Text>
@@ -707,15 +686,14 @@ function HereNow({ here }: { here: Here }) {
   // A thin row: the live dot, the venue and the spot on the whole width, "Mekana dön" as the round
   // arrow at the right, in the words' middle (the owner's report, 2 Kasım, 1.1, 1.2: the written
   // button squeezed a long name into four lines). Without a spot no line under the name (1.3).
+  // No card: no edge and no fill, on the page's ground at its sides (the owner's call, 2 Aralık).
   return (
-    <Glass
-      sm
+    <View
       testID="explore-here"
       style={{
         flexDirection: 'row',
         alignItems: 'center',
         paddingVertical: KIT.size.liPadY,
-        paddingHorizontal: KIT.size.liPadX,
         gap: KIT.size.liGap,
       }}
     >
@@ -734,7 +712,7 @@ function HereNow({ here }: { here: Here }) {
           onPress={() => router.navigate('/venue')}
         />
       </View>
-    </Glass>
+    </View>
   );
 }
 
@@ -940,7 +918,6 @@ function VenueList({
 }
 
 // The board's riso buddies over the search (`.kk`).
-const PEEK = require('../../../../assets/riso/peek-explore.webp') as ImageSourcePropType;
 
 // KesfetBos, KesfetAraBos `.emp`: the drawn scene (BosHepsi: the map, the magnifier), its title 12 under it and the sentence 4 under that,
 // centred, 10 under the place line, 24 from the sides.
@@ -1001,10 +978,10 @@ function ListEmpty({
 // How lively a venue is, at the row's right (`.stt`): the bucket in words (K-41, never a count),
 // in the accent with its dot when there are tables, muted when quiet.
 function Liveliness({ bucket }: { bucket: CityVenue['bucket'] }) {
-  const { c } = useKit();
-  const { colors } = useTheme();
+  const { scheme } = useKit();
   const r = EXPLORE.row;
   const on = bucket !== 'calm';
+  const ink = r.pill.tone[bucket][scheme].ink;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: r.statusGap, flexShrink: 0 }}>
       {on ? (
@@ -1013,21 +990,63 @@ function Liveliness({ bucket }: { bucket: CityVenue['bucket'] }) {
             width: r.dot,
             height: r.dot,
             borderRadius: r.dot / 2,
-            backgroundColor: colors.accent,
+            backgroundColor: ink,
           }}
         />
       ) : null}
-      <T v="kesfetStatus" color={on ? colors.accent : c.muted}>
+      <T v="kesfetStatus" color={ink}>
         {tr.explore.legend[bucket]}
       </T>
     </View>
   );
 }
 
-// A venue's row as a cinema ticket (the owner's ask, 20 Kasım: the map card's shape, VenueTicket):
-// the type's picture on the stub, the perforation, then the name (wrapping, never cut) over the
-// type and district and how lively, and the arrow. The tickets lie on the ground `ticketGap` apart,
-// the page's side from the edges.
+// Skall Üniversitesi's label: the logo, scaled down whole (Wordmark draws no smaller than its
+// own least height), on a thin pill.
+function SkallLabel() {
+  const { c } = useKit();
+  const B = EXPLORE.special.badge;
+  const k = B.logo / WORDMARK_DRAWN;
+  const w = (WORDMARK_DRAWN * WORDMARK_BOX.w) / WORDMARK_BOX.h;
+  return (
+    <View
+      style={{
+        height: B.height,
+        paddingHorizontal: B.padX,
+        borderRadius: B.height / 2,
+        backgroundColor: c.placeholder,
+        justifyContent: 'center',
+      }}
+    >
+      <View style={{ width: w * k, height: B.logo }}>
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            transformOrigin: [0, 0, 0],
+            transform: [{ scale: k }],
+          }}
+        >
+          <Wordmark height={WORDMARK_DRAWN} />
+        </View>
+      </View>
+    </View>
+  );
+}
+// Skall Üniversitesi's picture: its logo pattern in the scheme's colours.
+function SkallPattern() {
+  const { scheme } = useKit();
+  const p = EXPLORE.special.pattern;
+  return <LogoPattern look={{ ...p, ground: p.ground[scheme], ink: p.ink[scheme] }} />;
+}
+// The height Wordmark draws the label's logo at before it is scaled down.
+const WORDMARK_DRAWN = 20;
+
+// A venue's row as a pill (the owner's pick, 2 Aralık, K · Hap; the ticket before, 20 Kasım):
+// the venue's picture in a round, the name over the type and district and how lively, the pill
+// filled from the left as far as it is lively (VenuePill). The pills lie on the ground
+// `ticketGap` apart, the page's side from the edges.
 function PlaceRow({
   testID,
   accessibilityLabel,
@@ -1036,6 +1055,7 @@ function PlaceRow({
   name,
   sub,
   bucket,
+  special,
 }: {
   testID: string;
   accessibilityLabel: string;
@@ -1044,9 +1064,13 @@ function PlaceRow({
   name: string;
   sub: string;
   bucket: CityVenue['bucket'];
+  // Skall Üniversitesi (entered from anywhere): the same ticket with its holographic sheen, the
+  // skall logo by its name and "Her yerden girilir" for its line (the owner's pick, 2 Aralık, E).
+  special?: boolean;
 }) {
   const { c } = useKit();
   const r = EXPLORE.row;
+  const B = EXPLORE.special.badge;
   return (
     <Tap
       testID={testID}
@@ -1054,26 +1078,39 @@ function PlaceRow({
       onPress={onPress}
       style={{ marginHorizontal: r.padX, marginVertical: r.ticketGap / 2 }}
     >
-      <VenueTicket compact picture={ownTicketPicture(name) ?? TICKET_PICTURE[kind]}>
-        {/* Every ticket alike: the name on one line (shortVenueName, shrinking as a last resort),
-            under it the type and district on one line at the left and how lively at the right. */}
+      <VenuePill
+        bucket={bucket}
+        art={special ? <SkallPattern /> : undefined}
+        picture={ownTicketPicture(name) ?? TICKET_PICTURE[kind]}
+      >
+        {/* Every pill alike: the name on one line (shortVenueName, shrinking as a last resort),
+            under it the type and district and how lively, the latter going under when they do not
+            fit side by side. */}
         <View style={{ flex: 1, minWidth: 0, gap: r.lineGap }}>
-          <T v="kesfetName" lines={1} fit>
-            {shortVenueName(name)}
-          </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: r.ticket.gap }}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <T v="kesfetSub" color={c.muted} lines={1} fit>
-                {sub}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: B.gap }}>
+            <View style={{ flexShrink: 1, minWidth: 0 }}>
+              <T v="kesfetName" lines={1} fit>
+                {shortVenueName(name)}
               </T>
             </View>
+            {special ? <SkallLabel /> : null}
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              columnGap: r.pillSubGap,
+              rowGap: r.lineGap,
+            }}
+          >
+            <T v="kesfetSub" color={c.muted}>
+              {sub}
+            </T>
             <Liveliness bucket={bucket} />
           </View>
         </View>
-        <View style={{ marginLeft: r.chevronIn }}>
-          <CapIcon name="chevron" color={c.muted} size={r.chevron} />
-        </View>
-      </VenueTicket>
+      </VenuePill>
     </Tap>
   );
 }
@@ -1087,8 +1124,11 @@ function VenueRow({ venue: v, onPress }: { venue: CityVenue; onPress: () => void
       onPress={onPress}
       kind={type}
       name={v.name}
-      sub={tr.explore.venueSub(kindLabel(v.kind), v.district)}
+      sub={
+        v.openCheckin ? tr.explore.openAnywhere : tr.explore.venueSub(kindLabel(v.kind), v.district)
+      }
       bucket={v.bucket}
+      special={v.openCheckin}
     />
   );
 }

@@ -28,6 +28,7 @@ const post = (over: Partial<VenuePost> = {}): VenuePost => ({
   quotes: 0,
   lastReply: null,
   quote: null,
+  answer: null,
   ...over,
 });
 

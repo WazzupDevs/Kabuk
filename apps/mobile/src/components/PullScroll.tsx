@@ -47,6 +47,20 @@ type Props = Pick<
   // scrolls with the list, but the pull moves only what is under it, and the indicator comes out
   // between the two (the owner's call, 13 Kasım; docs/denetim/pano-fark-2026-11.md → PF-40).
   head?: ReactNode;
+  // Given the list's way to its top (a paged screen's page, PageScroll).
+  topRef?: { current: (() => void) | null };
+  // A long list drawn by its caller (Akış's rows, PageList) in place of the scroll view: it takes
+  // these props (the pull's hold on it, the offset) and moves down as one with the pull.
+  renderList?: (props: PullListProps) => ReactNode;
+};
+
+export type PullListProps = {
+  ref: AnimatedRef<Animated.ScrollView>;
+  // The list's own scroll, run with the pull: the list must be this gesture's direct child.
+  native: ReturnType<typeof Gesture.Native>;
+  onScroll: ReturnType<typeof useAnimatedScrollHandler>;
+  scrollEventThrottle: number;
+  overScrollMode: 'never';
 };
 
 const p = PULL;
@@ -77,6 +91,20 @@ function useHoldAtTop(scroller: AnimatedRef<Animated.ScrollView>) {
   }, [scroller]);
 }
 
+// The list's way to its top, for its page (PageScroll → `topRef`).
+function useTopRef(
+  scroller: AnimatedRef<Animated.ScrollView>,
+  topRef: { current: (() => void) | null } | undefined,
+) {
+  useEffect(() => {
+    if (!topRef) return undefined;
+    topRef.current = () => scroller.current?.scrollTo({ y: 0, animated: true });
+    return () => {
+      topRef.current = null;
+    };
+  }, [scroller, topRef]);
+}
+
 export function PullScroll({
   onRefresh,
   children,
@@ -84,11 +112,14 @@ export function PullScroll({
   scrollY,
   indicatorTop = 0,
   head,
+  topRef,
+  renderList,
   ...scroll
 }: Props) {
   const [headHeight, setHeadHeight] = useState(0);
   const reduce = useReduceMotion();
   const scroller = useAnimatedRef<Animated.ScrollView>();
+  useTopRef(scroller, topRef);
   const atTop = useSharedValue(true);
   const pulling = useSharedValue(false);
   const busy = useSharedValue(false);
@@ -186,34 +217,46 @@ export function PullScroll({
     <View style={{ flex: 1 }}>
       <GestureDetector gesture={pan}>
         <View style={{ flex: 1 }} collapsable={false}>
-          <GestureDetector gesture={native}>
-            <Animated.ScrollView
-              showsHorizontalScrollIndicator={false}
-              ref={scroller}
-              onScroll={onScroll}
-              scrollEventThrottle={16}
-              // v46's list does not stretch at its ends; the pull is the only overscroll.
-              overScrollMode="never"
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={contentContainerStyle}
-              {...scroll}
-            >
-              {/* The list moves as one view; the screen's gaps are between its children, so they
+          {renderList ? (
+            <Animated.View style={[{ flex: 1 }, listStyle]}>
+              {renderList({
+                ref: scroller,
+                native,
+                onScroll,
+                scrollEventThrottle: 16,
+                overScrollMode: 'never',
+              })}
+            </Animated.View>
+          ) : (
+            <GestureDetector gesture={native}>
+              <Animated.ScrollView
+                showsHorizontalScrollIndicator={false}
+                ref={scroller}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+                // v46's list does not stretch at its ends; the pull is the only overscroll.
+                overScrollMode="never"
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={contentContainerStyle}
+                {...scroll}
+              >
+                {/* The list moves as one view; the screen's gaps are between its children, so they
                   go on it (the content's own gap would sit around this one view only). */}
-              {head ? (
-                <View
-                  // Over the list: a pinned field in it is drawn above what scrolls under it.
-                  style={[gaps, { zIndex: 1 }]}
-                  onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)}
-                >
-                  {head}
-                </View>
-              ) : null}
-              {/* It takes the room left under the head: a part that fills the screen (an empty or
+                {head ? (
+                  <View
+                    // Over the list: a pinned field in it is drawn above what scrolls under it.
+                    style={[gaps, { zIndex: 1 }]}
+                    onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)}
+                  >
+                    {head}
+                  </View>
+                ) : null}
+                {/* It takes the room left under the head: a part that fills the screen (an empty or
                   loading state, Screen → fills) centres in it rather than collapsing at the top. */}
-              <Animated.View style={[gaps, { flexGrow: 1 }, listStyle]}>{children}</Animated.View>
-            </Animated.ScrollView>
-          </GestureDetector>
+                <Animated.View style={[gaps, { flexGrow: 1 }, listStyle]}>{children}</Animated.View>
+              </Animated.ScrollView>
+            </GestureDetector>
+          )}
         </View>
       </GestureDetector>
       <View

@@ -26,6 +26,10 @@ export const VENUE = {
   titleGap: 8,
   here: { height: 28, padLeft: 12, padRight: 12, gap: 6, dot: 7 },
   hereRowGap: 8,
+  // The feed's one line (Akış · sıkı üst): 4 between the dot and "Mekandasın", 4 between wrapped
+  // lines.
+  compactHereGap: 4,
+  compactRowGap: 4,
   // Scrolled (`.sbar .sv`): the name small on one line and "Mekandasın" 2 under it, its dot 7 and 6
   // from the words; it takes the wordmark's place once the name has gone under the bar.
   bar: { lineGap: 2, dot: 7, dotGap: 6 },
@@ -235,6 +239,19 @@ export const VENUE = {
   // parts 8 apart, 24 under the last strip (its shadow's room: cut at 8 it drew a line across the
   // ground, the owner's report, 27 Kasım) and a 24 fade to the page under it.
   pinned: { padTop: 8, padBottom: 24, gap: 8, fadeUnder: 24 },
+  // "Masalar  Akış" as title words (Mekan · Masalar / Akış anahtarı, C; 2 Aralık): 36 high, 18
+  // apart, the other one at 55 %.
+  // A dot before a word, a count after it, 6 from it.
+  // Following the swipe, the other word is the ink at 40 % (as quiet as the muted at 55 %).
+  viewSwitch: { height: 36, gap: 18, quiet: 0.55, quietInk: 0.4, inner: 6 },
+  // Mekan's switch as words over a line (Mekan · Masalar / Akış anahtarı, A; the owner's pick,
+  // 2 Aralık): 15 words 24 apart, 10 over and 9 under them, the shown one's 2 green line on the
+  // hairline under both; 40 high with the hairline.
+  viewSwitchLine: { height: 40, gap: 24, padTop: 10, line: 2 },
+  // The views side by side (TabPager): a sideways run of 24 takes the swipe (12 up or down leaves
+  // it to the scroll), past 30 % of the page or a 500 px/s flick turns it, the row settles in 260
+  // ms, and past the first or the last page it follows the finger at 30 %.
+  pager: { start: 24, failY: 12, turnShare: 0.3, flick: 500, settleMs: 260, edge: 0.3 },
   // The request's notice over the tab bar (`.snk`): 16 above it, its loader 22.
   notice: { above: 16, lead: 22 },
   // The menu's first row: 14 / 16 / 12 inside, 8 between its line and its bar; the bar 5 high.

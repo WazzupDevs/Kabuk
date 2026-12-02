@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { CapIcon } from '@/aura/CapIcon';
-import { Av, T, useKit } from '@/aura/kit';
+import { Av, T, Tag, useKit } from '@/aura/kit';
 import { tr } from '@/i18n/tr';
 import { Menu, type MenuAnchor, MenuItem, measureMenuAnchor, Tap } from '@/motion';
 import { KIT } from '@/theme/auraKit';
@@ -12,6 +12,36 @@ import { VENUE_FEED_COLORS, VENUE_FEED_LOOK } from '@/theme/venueFeed';
 
 import { FeedFace, FeedLine } from '@/components/FeedArt';
 import { feedAge } from './feedLogic';
+
+// The feed's time in words, without "önce" (ifade tuvali, Akış · sıkı üst, 2 Aralık: "22 saat").
+export function midAge(createdAt: string, now: number): string {
+  const age = feedAge(createdAt, now);
+  switch (age.unit) {
+    case 'now':
+      return tr.venueFeed.ageNow;
+    case 'minutes':
+      return tr.venueFeed.ageMinutesMid(age.n);
+    case 'hours':
+      return tr.venueFeed.ageHoursMid(age.n);
+    case 'days':
+      return tr.venueFeed.ageDaysMid(age.n);
+  }
+}
+
+// The time in words (the replies' page, ifade tuvali AkisYanit: "20 saat önce").
+export function longAge(createdAt: string, now: number): string {
+  const age = feedAge(createdAt, now);
+  switch (age.unit) {
+    case 'now':
+      return tr.venueFeed.ageNowLong;
+    case 'minutes':
+      return tr.venueFeed.ageMinutesLong(age.n);
+    case 'hours':
+      return tr.venueFeed.ageHoursLong(age.n);
+    case 'days':
+      return tr.venueFeed.ageDaysLong(age.n);
+  }
+}
 
 export function ageLabel(createdAt: string, now: number): string {
   const age = feedAge(createdAt, now);
@@ -29,11 +59,11 @@ export function ageLabel(createdAt: string, now: number): string {
 
 // One post of the feed (yeni arayüz tuvali, MekanAkis `.po`; ifade tuvali C1 · D1, alıntı, 6A): the
 // author's face (the profile photo, or the name's first letter), the name and the age on one row
-// with the ⋮ at the right, the words, the quoted post's card, the newest reply's box, then one row:
+// with the ⋮ at the right, the words, the quoted post's card (no reply under it in the feed: the
+// owner's call, 2 Aralık; a reply and a quote looked alike), then one row:
 // the reader's reaction by name ("Beğen", or the face and name given; a long press opens the seven
 // faces), the reply and the quote with their counts, and at the right the three most given faces
-// with the total. A post opens its replies; a reply (`reply`) has no replies, no quote and no
-// box. The face and the name open the author's profile (`onProfile`, §4.Y; not on one's own post):
+// with the total. A post opens its replies; a reply (`reply`) has no replies and no quote. The face and the name open the author's profile (`onProfile`, §4.Y; not on one's own post):
 // the feed carries no profile id (rule 4).
 export function PostRow({
   post,
@@ -41,6 +71,7 @@ export function PostRow({
   first,
   reply,
   onOpen,
+  onReply,
   onOpenQuote,
   onProfile,
   onReact,
@@ -50,6 +81,10 @@ export function PostRow({
   onReport,
   onMute,
   likeDisabled,
+  thread,
+  lineBelow,
+  place,
+  onAnswer,
 }: {
   post: VenuePost;
   now: number;
@@ -57,8 +92,10 @@ export function PostRow({
   // A reply in a post's replies.
   reply?: boolean;
   onOpen?: (post: VenuePost) => void;
-  // The quoted post, opened from its card.
-  onOpenQuote?: (postId: string) => void;
+  // The reply button where the post is already open (its replies' page): the page to reply.
+  onReply?: (post: VenuePost) => void;
+  // The quoted post, opened from its card (its id and its time).
+  onOpenQuote?: (postId: string, at: string) => void;
   // The author's profile, through the post (not one's own).
   onProfile?: (post: VenuePost) => void;
   // A short press: "Beğen", or the reader's own one taken back.
@@ -70,6 +107,16 @@ export function PostRow({
   onReport: (post: VenuePost) => void;
   onMute: (post: VenuePost) => void;
   likeDisabled?: boolean;
+  // A post's replies' page (ifade tuvali, AkisYanit): `lead`, the post on top (its face 48, the name
+  // over the time and `place`, larger words under them); `reply`, one of its replies (its face 32,
+  // no hairline, `lineBelow` joins it to the next one). On both "sen" by one's own name, the time
+  // in words, and at the right the reactions only when someone else gave one.
+  thread?: 'lead' | 'reply';
+  lineBelow?: boolean;
+  place?: string;
+  // A reply's "Yanıtla" (ifade tuvali, Akış · Yanıta yanıt): the field at the page's foot answers
+  // this reply. Over the words of a reply that answers another, which one (or that it is gone).
+  onAnswer?: (post: VenuePost) => void;
 }) {
   const { c, scheme, tags } = useKit();
   const { colors } = useTheme();
@@ -85,22 +132,235 @@ export function PostRow({
       setMenu(true);
     });
   const openProfile = !!onProfile && !post.fromMe;
+  const R = L.thread;
+  const lead = thread === 'lead';
+  const age = thread ? longAge(post.createdAt, now) : midAge(post.createdAt, now);
+  const faceSize = lead ? 'row' : thread === 'reply' ? 'sm' : 'list';
   const words = (
-    <T v="body" ink style={{ marginTop: L.head.textTop }}>
+    <T
+      v={lead ? 'postLead' : 'body'}
+      ink
+      style={{
+        marginTop: lead
+          ? R.lead.textTop
+          : thread === 'reply' && post.answer
+            ? L.thread.answer.textTop
+            : L.head.textTop,
+      }}
+    >
       {post.body}
     </T>
+  );
+  const face = openProfile ? (
+    <Tap
+      testID="venue-feed-face"
+      accessibilityLabel={tr.venueFeed.openProfile(name)}
+      onPress={() => onProfile?.(post)}
+    >
+      <Av name={name} photoUrl={post.photoUrl} size={faceSize} />
+    </Tap>
+  ) : (
+    <Av name={name} photoUrl={post.photoUrl} size={faceSize} />
+  );
+  const nameText = (
+    <T v={lead ? 'postLeadName' : 'body'} ink strong={!lead}>
+      {name}
+    </T>
+  );
+  const nameEl = openProfile ? (
+    <Tap
+      testID="venue-feed-name"
+      sink={false}
+      accessibilityLabel={tr.venueFeed.openProfile(name)}
+      onPress={() => onProfile?.(post)}
+    >
+      {nameText}
+    </Tap>
+  ) : (
+    nameText
+  );
+  const mine = post.fromMe ? <Tag label={tr.venueFeed.mine} tone="green" height={R.tag} /> : null;
+  const more = (
+    <View ref={moreRef} collapsable={false}>
+      <Tap
+        testID="venue-feed-more"
+        accessibilityLabel={tr.venueFeed.postOptions}
+        onPress={openMenu}
+        hitSlop={L.head.more / 2}
+        style={{
+          width: L.head.more,
+          height: L.head.more,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <CapIcon name="more" color={c.muted} size={L.head.moreIcon} />
+      </Tap>
+    </View>
+  );
+  const A = R.answer;
+  const answerStrip =
+    thread === 'reply' && post.answer ? (
+      <View
+        testID="venue-feed-answer"
+        style={{
+          marginTop: A.top,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: A.gap,
+          paddingVertical: A.padY,
+          paddingHorizontal: A.padX,
+          borderRadius: A.radius,
+          borderLeftWidth: A.bar,
+          borderLeftColor: colors.violet,
+          backgroundColor: VENUE_FEED_COLORS[scheme].answerBg,
+        }}
+      >
+        {post.answer.gone ? (
+          <T v="fine">{tr.venueFeed.answerGone}</T>
+        ) : (
+          <>
+            <T v="fine" strong color={colors.violet}>
+              {post.answer.displayName ?? tr.venueFeed.someone}
+            </T>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T v="fine" lines={1}>
+                {post.answer.body}
+              </T>
+            </View>
+          </>
+        )}
+      </View>
+    ) : null;
+  const body = (
+    <>
+      {answerStrip}
+      {onOpen ? (
+        <Tap
+          testID="venue-feed-open"
+          sink={false}
+          accessibilityLabel={`${name}: ${post.body}`}
+          onPress={() => onOpen(post)}
+        >
+          {words}
+        </Tap>
+      ) : (
+        words
+      )}
+      {reply || !post.quote ? null : (
+        <QuoteCard quote={post.quote} now={now} scheme={scheme} onOpenQuote={onOpenQuote} />
+      )}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: L.actions.gap,
+          marginTop: lead
+            ? R.lead.actionsTop
+            : thread
+              ? R.reply.actionsTop
+              : post.quote
+                ? L.actions.afterQuote
+                : L.actions.top,
+        }}
+      >
+        <View ref={likeRef} collapsable={false}>
+          <ReactButton
+            reaction={post.reaction}
+            disabled={likeDisabled}
+            ink={post.reaction ? tags.pink.fg : c.muted}
+            onPress={() => onReact(post, post.reaction ? null : 'like')}
+            onLongPress={() => onHold(post, likeRef.current)}
+          />
+        </View>
+        {onAnswer ? (
+          <Tap
+            testID="venue-feed-answer-button"
+            accessibilityLabel={tr.venueFeed.answerTo(name)}
+            hitSlop={L.actions.gap / 2}
+            onPress={() => onAnswer(post)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: L.actions.iconGap,
+              height: L.actions.height,
+            }}
+          >
+            <FeedLine name="answer" color={c.muted} size={L.actions.icon} />
+            <T v="fine" strong color={c.muted}>
+              {tr.venueFeed.answer}
+            </T>
+          </Tap>
+        ) : null}
+        {reply || !(onReply ?? onOpen) ? null : (
+          <CountButton
+            testID="venue-feed-reply"
+            label={tr.venueFeed.replyCount(post.replies)}
+            icon="reply"
+            ink={c.muted}
+            count={post.replies}
+            onPress={() => (onReply ?? onOpen)?.(post)}
+          />
+        )}
+        {reply || !onQuote ? null : (
+          <CountButton
+            testID="venue-feed-quote"
+            label={tr.venueFeed.quoteCount(post.quotes)}
+            icon="quote"
+            ink={c.muted}
+            count={post.quotes}
+            onPress={() => onQuote(post)}
+          />
+        )}
+        {post.likes > (post.reaction ? 1 : 0) ? (
+          <View
+            accessible
+            accessibilityLabel={tr.venueFeed.reactionCount(post.likes)}
+            style={{
+              marginLeft: 'auto',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: L.stack.gap,
+            }}
+          >
+            <View style={{ flexDirection: 'row' }}>
+              {post.topReactions.map((kind, i) => (
+                <View
+                  key={kind}
+                  style={{
+                    marginLeft: i === 0 ? 0 : -L.stack.overlap,
+                    borderRadius: L.stack.face / 2 + L.stack.ring,
+                    borderWidth: L.stack.ring,
+                    borderColor: colors.canvas,
+                  }}
+                >
+                  <FeedFace kind={kind} size={L.stack.face} />
+                </View>
+              ))}
+            </View>
+            <T v="fine" strong tabular>
+              {post.reaction ? tr.venueFeed.youAnd(post.likes - 1) : String(post.likes)}
+            </T>
+          </View>
+        ) : null}
+      </View>
+    </>
   );
 
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        gap: L.post.gap,
-        paddingTop: L.post.padTop,
-        paddingBottom: L.post.padBottom,
-      }}
+      style={
+        lead
+          ? { paddingTop: R.lead.padTop, paddingBottom: R.lead.padBottom }
+          : {
+              flexDirection: 'row',
+              gap: thread ? R.reply.gap : L.post.gap,
+              paddingTop: thread ? R.reply.padTop : L.post.padTop,
+              paddingBottom: thread ? R.reply.padBottom : L.post.padBottom,
+            }
+      }
     >
-      {first ? null : (
+      {first || thread ? null : (
         <View
           pointerEvents="none"
           style={{
@@ -113,193 +373,76 @@ export function PostRow({
           }}
         />
       )}
-      {openProfile ? (
-        <Tap
-          testID="venue-feed-face"
-          accessibilityLabel={tr.venueFeed.openProfile(name)}
-          onPress={() => onProfile?.(post)}
-        >
-          <Av name={name} photoUrl={post.photoUrl} size="list" />
-        </Tap>
-      ) : (
-        <Av name={name} photoUrl={post.photoUrl} size="list" />
-      )}
-      <View style={{ flex: 1, minWidth: 0 }}>
+      {lineBelow ? (
         <View
+          pointerEvents="none"
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: L.head.gap,
-            minHeight: L.head.height,
+            position: 'absolute',
+            left: (KIT.size.av.sm - R.line.width) / 2,
+            top: R.reply.padTop + KIT.size.av.sm + R.line.under,
+            bottom: R.line.under - R.reply.padTop,
+            width: R.line.width,
+            borderRadius: R.line.width / 2,
+            backgroundColor: VENUE_FEED_COLORS[scheme].threadLine,
           }}
-        >
-          <View
-            style={{
-              flex: 1,
-              minWidth: 0,
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              columnGap: L.head.gap,
-            }}
-          >
-            {openProfile ? (
-              <Tap
-                testID="venue-feed-name"
-                sink={false}
-                accessibilityLabel={tr.venueFeed.openProfile(name)}
-                onPress={() => onProfile?.(post)}
+        />
+      ) : null}
+      {lead ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: R.lead.gap }}>
+            {face}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  columnGap: L.head.gap,
+                }}
               >
-                <T v="body" ink strong>
-                  {name}
-                </T>
-              </Tap>
-            ) : (
-              <T v="body" ink strong>
-                {name}
-              </T>
-            )}
-            <T v="fine">{`· ${ageLabel(post.createdAt, now)}`}</T>
-          </View>
-          <View ref={moreRef} collapsable={false}>
-            <Tap
-              testID="venue-feed-more"
-              accessibilityLabel={tr.venueFeed.postOptions}
-              onPress={openMenu}
-              hitSlop={L.head.more / 2}
-              style={{
-                width: L.head.more,
-                height: L.head.more,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <CapIcon name="more" color={c.muted} size={L.head.moreIcon} />
-            </Tap>
-          </View>
-        </View>
-        {onOpen ? (
-          <Tap
-            testID="venue-feed-open"
-            sink={false}
-            accessibilityLabel={`${name}: ${post.body}`}
-            onPress={() => onOpen(post)}
-          >
-            {words}
-          </Tap>
-        ) : (
-          words
-        )}
-        {reply || !post.quote ? null : (
-          <QuoteCard quote={post.quote} now={now} scheme={scheme} onOpenQuote={onOpenQuote} />
-        )}
-        {reply || !post.lastReply || !onOpen ? null : (
-          <Tap
-            testID="venue-feed-last-reply"
-            sink={false}
-            accessibilityLabel={tr.venueFeed.allReplies(post.replies)}
-            onPress={() => onOpen(post)}
-            style={{
-              marginTop: L.lastReply.top,
-              paddingVertical: L.lastReply.padY,
-              paddingHorizontal: L.lastReply.padX,
-              borderRadius: L.lastReply.radius,
-              backgroundColor: VENUE_FEED_COLORS[scheme].replyBg,
-            }}
-          >
-            <View style={{ flexDirection: 'row', gap: L.lastReply.gap }}>
-              <Av
-                name={post.lastReply.displayName ?? tr.venueFeed.someone}
-                photoUrl={post.lastReply.photoUrl}
-                size="roomFace"
-              />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <T v="fine">
-                  <T v="fine" ink strong>
-                    {post.lastReply.displayName ?? tr.venueFeed.someone}
-                  </T>
-                  {` · ${ageLabel(post.lastReply.createdAt, now)}`}
-                </T>
-                <T v="body" ink lines={1}>
-                  {post.lastReply.body}
-                </T>
+                {nameEl}
+                {mine}
               </View>
+              <T v="fine" style={{ marginTop: R.lead.subTop }}>
+                {place ? `${age} · ${place}` : age}
+              </T>
             </View>
-            <T v="fine" strong color={c.link} style={{ marginTop: L.lastReply.allTop }}>
-              {tr.venueFeed.allReplies(post.replies)}
-            </T>
-          </Tap>
-        )}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: L.actions.gap,
-            marginTop: L.actions.top,
-          }}
-        >
-          <View ref={likeRef} collapsable={false}>
-            <ReactButton
-              reaction={post.reaction}
-              disabled={likeDisabled}
-              ink={post.reaction ? tags.pink.fg : c.muted}
-              onPress={() => onReact(post, post.reaction ? null : 'like')}
-              onLongPress={() => onHold(post, likeRef.current)}
-            />
+            {more}
           </View>
-          {reply || !onOpen ? null : (
-            <CountButton
-              testID="venue-feed-reply"
-              label={tr.venueFeed.replyCount(post.replies)}
-              icon="reply"
-              ink={c.muted}
-              count={post.replies}
-              onPress={() => onOpen(post)}
-            />
-          )}
-          {reply || !onQuote ? null : (
-            <CountButton
-              testID="venue-feed-quote"
-              label={tr.venueFeed.quoteCount(post.quotes)}
-              icon="quote"
-              ink={c.muted}
-              count={post.quotes}
-              onPress={() => onQuote(post)}
-            />
-          )}
-          {post.likes > 0 ? (
+          {body}
+        </>
+      ) : (
+        <>
+          {face}
+          <View style={{ flex: 1, minWidth: 0 }}>
             <View
-              accessible
-              accessibilityLabel={tr.venueFeed.reactionCount(post.likes)}
               style={{
-                marginLeft: 'auto',
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: L.stack.gap,
+                gap: L.head.gap,
+                minHeight: L.head.height,
               }}
             >
-              <View style={{ flexDirection: 'row' }}>
-                {post.topReactions.map((kind, i) => (
-                  <View
-                    key={kind}
-                    style={{
-                      marginLeft: i === 0 ? 0 : -L.stack.overlap,
-                      borderRadius: L.stack.face / 2 + L.stack.ring,
-                      borderWidth: L.stack.ring,
-                      borderColor: colors.canvas,
-                    }}
-                  >
-                    <FeedFace kind={kind} size={L.stack.face} />
-                  </View>
-                ))}
+              <View
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  columnGap: L.head.gap,
+                }}
+              >
+                {nameEl}
+                {mine}
+                <T v="fine">{`· ${age}`}</T>
               </View>
-              <T v="fine" strong tabular>
-                {String(post.likes)}
-              </T>
+              {more}
             </View>
-          ) : null}
-        </View>
-      </View>
+            {body}
+          </View>
+        </>
+      )}
       {anchor ? (
         <Menu anchor={anchor} visible={menu} onClose={() => setMenu(false)}>
           {post.fromMe ? (
@@ -346,7 +489,7 @@ export function QuoteCard({
   quote: VenuePostQuote;
   now: number;
   scheme: 'light' | 'dark';
-  onOpenQuote?: (postId: string) => void;
+  onOpenQuote?: (postId: string, at: string) => void;
 }) {
   const L = VENUE_FEED_LOOK.quote;
   const colors = VENUE_FEED_COLORS[scheme];
@@ -374,7 +517,7 @@ export function QuoteCard({
         <T v="fine" ink strong>
           {name}
         </T>
-        <T v="fine">{`· ${ageLabel(quote.createdAt, now)}`}</T>
+        <T v="fine">{`· ${midAge(quote.createdAt, now)}`}</T>
       </View>
       <T v="body" ink style={{ marginTop: L.textTop }}>
         {quote.body}
@@ -386,7 +529,7 @@ export function QuoteCard({
       testID="venue-feed-quote-card"
       sink={false}
       accessibilityLabel={tr.venueFeed.quoteOpen(name)}
-      onPress={() => onOpenQuote(quote.id)}
+      onPress={() => onOpenQuote(quote.id, quote.createdAt)}
       style={box}
     >
       {body}
@@ -424,10 +567,11 @@ function ReactButton({
       hitSlop={L.gap / 2}
       onPress={onPress}
       onLongPress={onLongPress}
+      holdMs={L.holdMs}
       style={{ flexDirection: 'row', alignItems: 'center', gap: L.iconGap, height: L.height }}
     >
       {reaction ? (
-        <FeedFace kind={reaction} size={L.face} alive />
+        <FeedFace kind={reaction} size={L.face} />
       ) : (
         <FeedLine name="heart" color={ink} size={L.icon} />
       )}

@@ -142,6 +142,7 @@ describe('venue feed: who reads and writes', () => {
         quotes: 0,
         lastReply: null,
         quote: null,
+        answer: null,
       },
     ]);
     expect((await page(a))[0]?.fromMe).toBe(true);
@@ -362,6 +363,127 @@ describe('venue feed: quotes and the last reply', () => {
     const after = await page(b);
     expect(after.map((p) => p.id)).toEqual([quoteId]);
     expect(after[0]?.quote).toEqual({ gone: true });
+  });
+
+  // docs/SPEC_V4.md §4.Y (2 Aralık): a reply names the reply of the same post it answers.
+  it('answers a reply of the same post only, and says when it is gone', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const original = await post(a, 'Bu akşam kim var?');
+    const other = await post(a, 'Başka gönderi');
+    const first = await post(b, 'Ben', original);
+    const elsewhere = await post(b, 'Orada', other);
+    const answer = async (client: Client, extra: Record<string, unknown>) => {
+      await sql`update public.venue_post_rate set last_sent_at = '-infinity', count = 0`;
+      return feed(client, { action: 'post', venueId: venue[V], body: 'Ben de', ...extra });
+    };
+    const sent = await answer(c, { replyTo: original, answerOf: first });
+    expect(sent.status, JSON.stringify(sent.body)).toBe(200);
+    const answering = (sent.body as { postId: string }).postId;
+
+    // The replies stay one list; the answering one names the answered reply, nothing more.
+    const listed = await replies(a, original);
+    expect(listed.map((r) => [r.id, r.answer])).toEqual([
+      [answering, { gone: false, id: first, displayName: 'Burak', body: 'Ben' }],
+      [first, null],
+    ]);
+    expect(JSON.stringify(listed)).not.toContain(await userIdOf(b));
+    expect(await replies(a, original)).toEqual(listed);
+
+    // Never a reply of another post, the post itself, an unknown one, or without replyTo.
+    for (const target of [elsewhere, original, randomUUID()]) {
+      expect(await answer(c, { replyTo: original, answerOf: target })).toEqual({
+        status: 409,
+        body: errorBody('reply_unavailable'),
+      });
+    }
+    expect((await answer(c, { answerOf: first })).status).toBe(400);
+
+    // Muted by the reader: gone for them only. Deleted: gone for everyone.
+    expect((await feed(c, { action: 'mute', postId: first })).status).toBe(200);
+    expect((await replies(c, original)).map((r) => [r.id, r.answer])).toEqual([
+      [answering, { gone: true }],
+    ]);
+    expect((await replies(a, original))[0]?.answer).toEqual(
+      expect.objectContaining({ gone: false, id: first }),
+    );
+    expect(await feed(b, { action: 'delete', postId: first })).toEqual(OK);
+    expect((await replies(a, original)).map((r) => [r.id, r.answer])).toEqual([
+      [answering, { gone: true }],
+    ]);
+  });
+
+  it('hides an answered reply behind a block either way or a hide, and is the same sent twice', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const original = await post(a, 'Bu akşam kim var?');
+    const first = await post(b, 'Ben', original);
+    const answer = async (client: Client, extra: Record<string, unknown>) => {
+      await sql`update public.venue_post_rate set last_sent_at = '-infinity', count = 0`;
+      return feed(client, {
+        action: 'post',
+        venueId: venue[V],
+        body: 'Ben de',
+        replyTo: original,
+        ...extra,
+      });
+    };
+
+    // The same clientId with the same answer: the same reply; with another or none, reused.
+    const clientId = randomUUID();
+    const sent = await answer(c, { answerOf: first, clientId });
+    expect(sent.status, JSON.stringify(sent.body)).toBe(200);
+    const answering = (sent.body as { postId: string }).postId;
+    expect(await answer(c, { answerOf: first, clientId })).toEqual({
+      status: 200,
+      body: { postId: answering },
+    });
+    const second = await post(a, 'Ben yokum', original);
+    for (const extra of [{ answerOf: second, clientId }, { clientId }]) {
+      expect(await answer(c, extra)).toEqual({
+        status: 409,
+        body: errorBody('client_id_reused'),
+      });
+    }
+
+    // Hidden: its writer still sees it, everyone else only that it is gone; no one answers it.
+    await sql`update public.venue_posts set hidden_at = now() where id = ${first}`;
+    const answerOf = async (client: Client) =>
+      (await replies(client, original)).find((r) => r.id === answering)?.answer;
+    expect(await answerOf(a)).toEqual({ gone: true });
+    expect(await answerOf(b)).toEqual({
+      gone: false,
+      id: first,
+      displayName: 'Burak',
+      body: 'Ben',
+    });
+    expect(await answer(a, { answerOf: first })).toEqual({
+      status: 409,
+      body: errorBody('reply_unavailable'),
+    });
+    await sql`update public.venue_posts set hidden_at = null where id = ${first}`;
+
+    // A block either way: gone for the reader, and not answerable by them.
+    for (const [blocker, blocked] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      await sql`
+        insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+        values (${await userIdOf(blocker)}, ${await userIdOf(blocked)}, 'x')
+      `;
+      expect(await answerOf(a)).toEqual({ gone: true });
+      expect(await answer(a, { answerOf: first })).toEqual({
+        status: 409,
+        body: errorBody('reply_unavailable'),
+      });
+      await sql`delete from public.blocks`;
+    }
+
+    // Muted by the writer: not answerable by them.
+    expect((await feed(a, { action: 'mute', postId: first })).status).toBe(200);
+    expect(await answer(a, { answerOf: first })).toEqual({
+      status: 409,
+      body: errorBody('reply_unavailable'),
+    });
   });
 
   it('carries the newest reply the reader may see', async () => {

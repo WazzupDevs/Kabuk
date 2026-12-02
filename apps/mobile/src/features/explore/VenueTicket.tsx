@@ -4,6 +4,8 @@ import Svg, { Circle, Defs, Line, Path, Pattern } from 'react-native-svg';
 
 import { useKit } from '@/aura/kit';
 import type { venueType } from '@/lib/venueType';
+import { HoloSheen } from '@/motion/HoloSheen';
+import { AURA } from '@/theme/aura';
 import { EXPLORE } from '@/theme/explore';
 import { RISO_PAPER, TICKET, TICKET_TONE } from '@/theme/profileCover';
 
@@ -15,23 +17,35 @@ export const TICKET_PICTURE: Record<ReturnType<typeof venueType>, ImageSourcePro
   kampus: require('../../../assets/riso/venue-kampus.webp') as ImageSourcePropType,
 };
 
+// The drawings are made this much larger than the ticket, their shapes drawn at the ticket's own
+// size: Android drew them a pixel or two short at the right and the foot, so the picture and the
+// sheen, laid out to the full box, showed under the edge there (the owner's catch, 2 Aralık).
+const SVG_SLACK = 4;
+
 // A venue as a cinema ticket, the map's card as the board draws it (KesfetHarita `.vc`) and, since
 // 20 Kasım (the owner's ask), each venue of Keşfet's list. The picture's block at the left
 // edge, a notch at the top and foot of the perforation 104 in with a dashed line between them, then
 // the 56 picture, the words and the round; the face white (the dark scheme's #121614) with the
 // shape cut out of it, so the map shows through the notches. Since 23 Kasım (the owner's ask) it
 // stands as the profile's capsule ticket does (IdentityTicket): the riso paper, the 2 edge and the
-// scheme's print 4 right and 5 down under it, the dashed perforation in the edge's ink.
+// dashed perforation in the edge's ink. No print under it (the owner's call, 2 Aralık: the purple
+// under the ticket went; the green edge stays).
 export function VenueTicket({
   testID,
   picture,
   compact,
+  holo,
+  art,
   children,
 }: {
   testID?: string;
   picture: ImageSourcePropType;
   // The list's lower ticket (theme/explore.ts → row.ticket); the map's card is the full one.
   compact?: boolean;
+  // Skall Üniversitesi's own: the holographic sheen over the ground (the owner's pick, 2 Aralık).
+  holo?: boolean;
+  // A drawn picture in place of `picture` (Skall Üniversitesi's logo pattern).
+  art?: ReactNode;
   children: ReactNode;
 }) {
   const { scheme } = useKit();
@@ -47,8 +61,6 @@ export function VenueTicket({
   const r = compact ? small.radius : m.cardRadius;
   const n = k.notch;
   const e = TICKET.edgeWidth / 2;
-  const ox = TICKET.printX;
-  const oy = TICKET.printY;
   const cell = RISO_PAPER.cell;
   // Clockwise from the top left, the notches bitten into the top and foot edges; inset by the
   // edge's half so its stroke stays inside, moved by (x, y) for the print.
@@ -73,8 +85,6 @@ export function VenueTicket({
         // Every ticket of a kind is one height: the list's and the map's (the owner's ask, 24
         // Kasım: the map's cards were each their own size).
         height: minHeight,
-        // Room for the print at the right (as the profile's ticket).
-        marginRight: ox,
         flexDirection: 'row',
         alignItems: 'center',
         gap,
@@ -85,8 +95,8 @@ export function VenueTicket({
     >
       {w > 0 ? (
         <Svg
-          width={w + ox}
-          height={h + oy}
+          width={w + SVG_SLACK}
+          height={h + SVG_SLACK}
           style={{ position: 'absolute', left: 0, top: 0 }}
           importantForAccessibility="no-hide-descendants"
         >
@@ -97,10 +107,12 @@ export function VenueTicket({
               <Circle cx={(3 * cell) / 4} cy={(3 * cell) / 4} r={RISO_PAPER.dot} fill={tone.dots} />
             </Pattern>
           </Defs>
-          <Path d={shape(ox, oy)} fill={tone.print} />
           <Path d={shape(0, 0)} fill={tone.paper} />
           <Path d={shape(0, 0)} fill="url(#venue-tram)" />
         </Svg>
+      ) : null}
+      {holo ? (
+        <HoloSheen css={EXPLORE.special.sheen} radius={r} ms={EXPLORE.special.sheenMs} />
       ) : null}
       <View
         pointerEvents="none"
@@ -115,23 +127,32 @@ export function VenueTicket({
           overflow: 'hidden',
         }}
       >
-        <Image
-          source={picture}
-          fadeDuration={0}
-          resizeMode="cover"
-          accessible={false}
-          style={{ width: k.block, height: '100%' }}
-        />
+        {art ?? (
+          <Image
+            source={picture}
+            fadeDuration={0}
+            resizeMode="cover"
+            accessible={false}
+            style={{ width: k.block, height: '100%' }}
+          />
+        )}
       </View>
       {/* The edge and the perforation over the picture's block, as the profile ticket's. */}
       {w > 0 ? (
         <Svg
-          width={w}
-          height={h}
+          width={w + SVG_SLACK}
+          height={h + SVG_SLACK}
           pointerEvents="none"
           style={{ position: 'absolute', left: 0, top: 0 }}
           importantForAccessibility="no-hide-descendants"
         >
+          {/* The sheen is a rounded box: the notches show the page again over it. */}
+          {holo ? (
+            <>
+              <Circle cx={k.cut} cy={e} r={n} fill={AURA[scheme].ground} />
+              <Circle cx={k.cut} cy={h - e} r={n} fill={AURA[scheme].ground} />
+            </>
+          ) : null}
           <Path d={shape(0, 0)} fill="none" stroke={tone.edge} strokeWidth={TICKET.edgeWidth} />
           <Line
             x1={k.cut}
