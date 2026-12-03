@@ -6,6 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { APP_NAME } from './brand.ts';
 import {
   dmContent,
+  FEED_REACTION_NAMES,
+  feedQuoteContent,
+  feedReactionContent,
+  feedReplyContent,
   friendMatchContent,
   friendRequestContent,
   inviteContent,
@@ -23,6 +27,7 @@ import {
   joinRequestPush,
   PUSH_ICONS,
 } from './push.ts';
+import { VENUE_POST_REACTIONS } from './venueFeed.ts';
 
 describe('isExpoPushToken', () => {
   it('accepts Expo push tokens only', () => {
@@ -82,8 +87,11 @@ describe('push icons (Aura BildirimSimgeleri)', () => {
     invitePush(),
   ];
 
-  it('gives every push its own kind', () => {
-    expect(pushes.map((p) => p.kind).sort()).toEqual([...PUSH_ICONS].sort());
+  it('gives every push its own kind (the feed has none for an older app)', () => {
+    const feed = ['akis_yanit', 'akis_alinti', 'akis_ifade'];
+    expect(pushes.map((p) => p.kind).sort()).toEqual(
+      PUSH_ICONS.filter((k) => !feed.includes(k)).sort(),
+    );
   });
 
   it('has a drawing and a PNG in every density for every kind, and nothing else', () => {
@@ -240,7 +248,33 @@ describe('format 2: who and what (docs/SPEC_V4.md §4.AB)', () => {
         requester: { kind: 'anonymous', nick: 'n' },
       }),
       joinAcceptedContent({ requestId: 'j', tableName: 'G' }),
-    ];
+      feedReplyContent({
+        replyId: 'r',
+        postId: 'p',
+        ownerPostId: 'p',
+        onReply: false,
+        name: 'Ece',
+        photoPath: null,
+        text: 'x',
+        ownerText: 'y',
+      }),
+      feedQuoteContent({
+        quoteId: 'q',
+        ownerPostId: 'p',
+        name: 'Z',
+        photoPath: null,
+        text: 'x',
+        ownerText: 'y',
+      }),
+      feedReactionContent({
+        ownerPostId: 'p',
+        postId: 'p',
+        onReply: false,
+        reactors: [{ name: 'E', photoPath: null, kind: 'haha' }],
+        total: 1,
+        ownerText: 'y',
+      }),
+    ].flatMap((c) => (c ? [c] : []));
     for (const c of all) {
       expect(c.title).not.toContain(APP_NAME);
       expect(PUSH_ICONS).toContain(c.kind);
@@ -272,5 +306,85 @@ describe('format 2: who and what (docs/SPEC_V4.md §4.AB)', () => {
     expect(isDeviceKey('A'.repeat(43))).toBe(true);
     expect(isDeviceKey('A'.repeat(42))).toBe(false);
     expect(isDeviceKey(`${'A'.repeat(42)}=`)).toBe(false);
+  });
+});
+
+describe('the feed (docs/SPEC_V4.md §4.Y)', () => {
+  const reply = (onReply: boolean) =>
+    feedReplyContent({
+      replyId: 'r1',
+      postId: 'p1',
+      ownerPostId: onReply ? 'r0' : 'p1',
+      onReply,
+      name: 'Mert',
+      photoPath: 'u/1.jpg',
+      text: 'ben de oradayım, bekliyorum',
+      ownerText: 'kapıda sıra var mı?',
+    });
+
+  it('says who replied to a post or to a reply, with the owner text under it', () => {
+    expect(reply(false).title).toBe('Mert gönderine yanıt verdi');
+    expect(reply(false).context).toBe('kapıda sıra var mı?');
+    expect(reply(true).title).toBe('Mert yanıtına yanıt verdi');
+    expect(reply(true).context).toBe('Sen: kapıda sıra var mı?');
+    expect(reply(true).body).toBe('ben de oradayım, bekliyorum');
+  });
+
+  it('answers the reply from the shade and opens the post', () => {
+    const c = reply(true);
+    expect(c.actions).toEqual(['reply']);
+    expect(c.ref).toBe('r1');
+    expect(c.open).toBe('post');
+    expect(c.post).toBe('p1');
+    expect(c.channel).toBe('feed');
+    expect(c.group).toBe('feed:r0');
+  });
+
+  it('says who quoted, and opens the quote', () => {
+    const c = feedQuoteContent({
+      quoteId: 'q1',
+      ownerPostId: 'p1',
+      name: 'Zeynep',
+      photoPath: null,
+      text: 'bunu herkes sormuş',
+      ownerText: 'Bu akşam canlı müzik var mı?',
+    });
+    expect(c.title).toBe('Zeynep gönderini alıntıladı');
+    expect(c.post).toBe('q1');
+    expect(c.actions).toEqual([]);
+  });
+
+  const reactors = [
+    { name: 'Mert', photoPath: 'm.jpg', kind: 'love' },
+    { name: 'Ece', photoPath: null, kind: 'haha' },
+  ];
+  const reaction = (n: number, total: number, onReply = false) =>
+    feedReactionContent({
+      ownerPostId: 'p1',
+      postId: 'p1',
+      onReply,
+      reactors: reactors.slice(0, n),
+      total,
+      ownerText: 'Bu akşam canlı müzik var mı?',
+    });
+
+  it('names one reaction, two people, or two and a count', () => {
+    expect(reaction(1, 1)?.title).toBe('Mert gönderine Bayıldım bıraktı');
+    expect(reaction(1, 1, true)?.title).toBe('Mert yanıtına Bayıldım bıraktı');
+    expect(reaction(2, 2)?.title).toBe('Mert ve Ece gönderine ifade bıraktı');
+    expect(reaction(2, 5)?.title).toBe('Mert, Ece ve 3 kişi gönderine ifade bıraktı');
+    expect(reaction(1, 4)?.title).toBe('Mert ve 3 kişi gönderine ifade bıraktı');
+    expect(reaction(0, 0)).toBeNull();
+  });
+
+  it('keeps one card per post, with the newest reactor and no venue', () => {
+    const c = reaction(2, 5);
+    expect(c?.group).toBe('reaction:p1');
+    expect(c?.person?.name).toBe('Mert');
+    expect(c?.lock).toEqual({ title: 'Akış', body: 'Gönderine ifade bırakıldı' });
+  });
+
+  it('names every reaction of the bar', () => {
+    expect(Object.keys(FEED_REACTION_NAMES).sort()).toEqual([...VENUE_POST_REACTIONS].sort());
   });
 });

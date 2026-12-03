@@ -22,6 +22,16 @@ export type PushAckRequest = Keyed & { action: 'ack'; ids: string[] };
 export type PushReplyRequest = Keyed & { action: 'reply'; threadId: string; body: string };
 export type PushReplyResponse = { ok: true; messageId: string; createdAt: string };
 
+// "Yanıtla" on a feed reply: an answer to it, written as venue-feed/post writes it (the same checks,
+// rule 7; at the writer's live check-in). The same clientId again is the same post.
+export type PushFeedReplyRequest = Keyed & {
+  action: 'reply';
+  postId: string;
+  body: string;
+  clientId?: string;
+};
+export type PushFeedReplyResponse = { ok: true; postId: string };
+
 // "Okundu" on a message: as dm/read.
 export type PushReadRequest = Keyed & { action: 'read'; threadId: string };
 
@@ -34,6 +44,11 @@ export type PushRespondRequest = Keyed &
   );
 
 export type PushRequest =
-  PushFetchRequest | PushAckRequest | PushReplyRequest | PushReadRequest | PushRespondRequest;
+  | PushFetchRequest
+  | PushAckRequest
+  | PushReplyRequest
+  | PushFeedReplyRequest
+  | PushReadRequest
+  | PushRespondRequest;
 
 export type PushOkResponse = { ok: true };

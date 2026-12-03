@@ -2,35 +2,33 @@
 // campus of a university, §4.Q), each with its author's profile. Length and profanity are checked
 // here; the check-in, the photo, the rate limits and the writes in SQL (20261219090000_venue_feed).
 // Others learn of a change from a data-free broadcast on the venue chat's topics and read the page
-// again; the page signs the authors' photos. No push. Likes are counted, never named; nothing here
-// carries an account id, a profile id, a nick or a table (rules 4 and 5).
+// again; the page signs the authors' photos. A reply, a quote and a reaction notify the owner of the
+// post they are on (feedPush.ts). Reactions are counted for everyone; who left which only its owner
+// reads (`reactions`, rule 4). Nothing here carries an account id, a profile id, a nick or a table
+// (rules 4 and 5).
 import { requireUser, serviceClient } from '../_shared/auth.ts';
-import { inBackground } from '../_shared/background.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
+import { notifyFeedReaction } from '../_shared/feedPush.ts';
 import { handle } from '../_shared/http.ts';
 import { signPhotos } from '../_shared/photos.ts';
-import { loadProfanity } from '../_shared/profanity.ts';
 import type {
   VenueFeedMineResponse,
   VenueFeedMuteResponse,
   VenueFeedPageResponse,
   VenueFeedPostResponse,
+  VenueFeedReactionsResponse,
   VenueFeedRequest,
 } from '../_shared/pure/api/venueFeed.ts';
 import { REPORT_REASONS } from '../_shared/pure/chat.ts';
-import { AppError } from '../_shared/pure/errors.ts';
-import { containsProfanity } from '../_shared/pure/profanity.ts';
 import {
   isVenuePostReaction,
-  prepareVenuePost,
   VENUE_FEED,
-  VENUE_FEED_BROADCAST,
   VENUE_POST_REACTIONS,
   type VenuePost,
   type VenuePostReaction,
 } from '../_shared/pure/venueFeed.ts';
-import { broadcastVenueChat } from '../_shared/venueChatBroadcast.ts';
+import { announceFeed, postToFeed } from '../_shared/venueFeedPost.ts';
 
 const before = z.iso.datetime({ offset: true }).optional();
 
@@ -56,14 +54,15 @@ const Body: z.ZodType<VenueFeedRequest> = z.discriminatedUnion('action', [
   z.object({ action: z.literal('delete'), postId: z.uuid() }),
   z.object({ action: z.literal('report'), postId: z.uuid(), reason: z.enum(REPORT_REASONS) }),
   z.object({ action: z.literal('mute'), postId: z.uuid() }),
+  z.object({ action: z.literal('reactions'), postId: z.uuid() }),
 ]);
 
 const db = serviceClient();
 
-// Every campus of the feed hears it (docs/SPEC_V4.md §4.Q); no data.
-function announce(venueId: string): void {
-  inBackground(broadcastVenueChat(db, venueId, VENUE_FEED_BROADCAST));
-}
+const announce = (venueId: string) => announceFeed(db, venueId);
+
+// The most reactions the owner's list shows (newest first).
+const REACTIONS_MAX = 200;
 
 type Row = {
   id: string;
@@ -172,6 +171,7 @@ Deno.serve(
       | VenueFeedPageResponse
       | VenueFeedMineResponse
       | VenueFeedMuteResponse
+      | VenueFeedReactionsResponse
       | { ok: true }
     > => {
       const body = Body.parse(raw);
@@ -228,8 +228,40 @@ Deno.serve(
         });
         if (error) throw dbError('venue_feed_like', error);
         const row = data[0];
-        if (row?.changed) announce(row.post_venue_id);
+        if (row?.changed) {
+          announce(row.post_venue_id);
+          if (body.action === 'like') notifyFeedReaction(db, body.postId, user.id);
+        }
         return { ok: true };
+      }
+      // Who left which reaction on the caller's own post or reply: only its author, only while
+      // checked in at the feed (rule 4); empty for anyone else. No account id goes.
+      if (body.action === 'reactions') {
+        const { data, error } = await db.rpc('venue_feed_reactions_for', {
+          target_user_id: user.id,
+          target_post_id: body.postId,
+          page_size: REACTIONS_MAX,
+        });
+        if (error) throw dbError('venue_feed_reactions_for', error);
+        const urls = await signPhotos(db, [
+          ...new Set(data.flatMap((r) => (r.photo_path ? [r.photo_path] : []))),
+        ]);
+        return {
+          reactions: data.flatMap((r) => {
+            const kind = reaction(r.kind);
+            return kind
+              ? [
+                  {
+                    displayName: r.display_name,
+                    photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
+                    reaction: kind,
+                    createdAt: r.created_at,
+                  },
+                ]
+              : [];
+          }),
+          total: data[0]?.total ?? 0,
+        };
       }
       if (body.action === 'delete') {
         const { data, error } = await db.rpc('venue_feed_delete', {
@@ -267,31 +299,15 @@ Deno.serve(
         return { ok: true };
       }
 
-      const text = prepareVenuePost(body.body);
-      if (text === null) {
-        throw new AppError('message_invalid', 'Post must be 1 to 280 characters.');
-      }
-      // Rejected, not masked (rule 7).
-      if (containsProfanity(text, await loadProfanity(db))) {
-        throw new AppError('profanity_rejected', 'Post contains inappropriate language.');
-      }
-      const { data, error } = await db.rpc('venue_feed_post_once', {
-        target_user_id: user.id,
-        target_venue_id: body.venueId,
-        new_body: text,
-        min_interval_ms: VENUE_FEED.minIntervalMs,
-        window_seconds: VENUE_FEED.windowSeconds,
-        window_max: VENUE_FEED.windowMax,
-        ...(body.replyTo ? { reply_to: body.replyTo } : {}),
-        ...(body.quoteOf ? { quote_of: body.quoteOf } : {}),
-        ...(body.answerOf ? { answer_of: body.answerOf } : {}),
-        ...(body.clientId ? { new_client_id: body.clientId } : {}),
+      const postId = await postToFeed(db, user.id, {
+        venueId: body.venueId,
+        body: body.body,
+        ...(body.replyTo ? { replyTo: body.replyTo } : {}),
+        ...(body.quoteOf ? { quoteOf: body.quoteOf } : {}),
+        ...(body.answerOf ? { answerOf: body.answerOf } : {}),
+        ...(body.clientId ? { clientId: body.clientId } : {}),
       });
-      if (error) throw dbError('venue_feed_post_once', error);
-      const [sent] = data;
-      if (!sent) throw new AppError('internal', 'venue_feed_post_once returned no row.');
-      if (!sent.replayed) announce(body.venueId);
-      return { postId: sent.post_id };
+      return { postId };
     },
   ),
 );
