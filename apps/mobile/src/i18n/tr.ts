@@ -168,6 +168,25 @@ function numberPossessive(n: number): string {
 }
 
 export const tr = {
+  // The phone's notification code draws with these (modules/skall-push; docs/SPEC_V4.md §4.AB):
+  // its channels in the phone's settings, the shade's buttons, a post's gathered replies.
+  pushNative: {
+    channel_messages: 'Mesajlar',
+    channel_friends: 'Arkadaşlık',
+    channel_table: 'Masa',
+    channel_feed: 'Akış',
+    channel_district: 'Semt',
+    action_reply: 'Yanıtla',
+    action_read: 'Okundu',
+    action_join: 'Katıl',
+    action_decline: 'Reddet',
+    action_accept: 'Kabul et',
+    action_reject: 'Reddet',
+    action_open_table: 'Masayı aç',
+    reply_hint: 'Yanıt yaz',
+    you: 'Sen',
+    feed_replies: 'Gönderine {n} yeni yanıt',
+  },
   update: {
     title: 'Güncelleme gerekli',
     body: `${inflectTr(APP_NAME, 'genitive')} bu sürümü artık çalışmıyor. Devam etmek için yeni sürümü yükle, hesabın ve arkadaşların olduğu gibi kalır.`,
@@ -3094,8 +3113,11 @@ export const tr = {
     messagesSection: 'Mesajlar',
     dmTitle: 'Birebir mesajlar',
     dmNote: 'Arkadaşlarından gelen mesajlar',
+    feedSection: 'Akış',
+    feedTitle: 'Yanıt, alıntı ve ifadeler',
+    feedNote: 'Gönderine ya da yanıtına gelenler, yalnız mekandayken',
     notifyFootnote:
-      'Masa daveti bildiriminde kişi, masa ve mekân adı yazmaz: "Bir arkadaşın seni masasına çağırıyor." Mekân sohbeti bildirim göndermez.',
+      'Bildirimlerde mekân adı yazmaz; kilit ekranında kimin yazdığı ve ne yazdığı görünmez. Mekân sohbeti bildirim göndermez.',
     blocked: 'Engellenenler',
     muted: 'Sessize alınanlar',
     capsules: 'Kapsül karakterler',
