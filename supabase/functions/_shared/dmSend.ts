@@ -48,7 +48,7 @@ export async function sendDm(
   notify(db, sent.other_user_id, {
     preference: PUSH_PREFERENCE.dm,
     legacy: dmPush(),
-    content: () => dmNotice(db, userId, threadId, text),
+    content: () => dmNotice(db, userId, threadId, sent.message_id, text),
   });
   return { messageId: sent.message_id, createdAt: sent.created_at };
 }

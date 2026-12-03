@@ -1714,6 +1714,7 @@ export type Database = {
           group_key: string;
           id: string;
           kind: string;
+          subject: Json;
           user_id: string;
         };
         Insert: {
@@ -1723,6 +1724,7 @@ export type Database = {
           group_key: string;
           id?: string;
           kind: string;
+          subject?: Json;
           user_id: string;
         };
         Update: {
@@ -1732,6 +1734,7 @@ export type Database = {
           group_key?: string;
           id?: string;
           kind?: string;
+          subject?: Json;
           user_id?: string;
         };
         Relationships: [];
@@ -4026,7 +4029,11 @@ export type Database = {
         }[];
       };
       push_device_register: {
-        Args: { daily_max: number; new_key_hash: string; target_user_id: string };
+        Args: {
+          daily_max: number;
+          new_key_hash: string;
+          target_user_id: string;
+        };
         Returns: undefined;
       };
       reaction_rate_hit: {

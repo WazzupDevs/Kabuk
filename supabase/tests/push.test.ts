@@ -311,6 +311,68 @@ describe('what a format-2 phone draws (§4.AB)', () => {
   });
 });
 
+describe('checked again at push/fetch (§4.AB)', () => {
+  it('drops a deleted DM, shows an edited one’s new text, and no longer signs a photo hidden since', async () => {
+    const [a, b] = await Promise.all([at(0), at(1)]);
+    await setTestPhoto(a.client);
+    const thread = await befriend(a, b);
+    const key = await deviceOf(b, 1);
+    const send = async (body: string) => {
+      const res = await invoke(a.client, 'dm', { action: 'send', threadId: thread, body });
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      return (res.body as { messageId: string }).messageId;
+    };
+    const gone = await send('silinecek');
+    const edited = await send('ilk hâli');
+    await waitForOutbox(b, 2);
+    let items = (await fetched(b, key)).items;
+    expect(items.map((i) => i.body)).toEqual(['silinecek', 'ilk hâli']);
+    expect(items[0]?.person?.photoUrl).toEqual(expect.any(String));
+    // The outbox keeps who and which message on the server only.
+    expect(JSON.stringify(items)).not.toContain(gone);
+
+    expect((await invoke(a.client, 'dm', { action: 'delete', messageId: gone })).status).toBe(200);
+    expect(
+      (await invoke(a.client, 'dm', { action: 'edit', messageId: edited, body: 'son hâli' }))
+        .status,
+    ).toBe(200);
+    await sql`update public.profiles set photo_hidden_at = now() where id = ${a.userId}`;
+    items = (await fetched(b, key)).items;
+    expect(items.map((i) => i.body)).toEqual(['son hâli']);
+    expect(items[0]?.person?.photoUrl).toBeNull();
+    expect(JSON.stringify(await outboxOf(b))).not.toContain('silinecek');
+  });
+
+  it('drops a join request once the reader no longer owns the table', async () => {
+    const [owner, other, asker] = await Promise.all([at(0), at(1), at(2)]);
+    const key = await deviceOf(owner, 0);
+    const roomId = await tableWith(owner, [other]);
+    const requestId = await ask(asker, roomId);
+    await waitForOutbox(owner);
+    expect((await fetched(owner, key)).items.map((i) => i.ref)).toEqual([requestId]);
+    await sql`update public.rooms set owner_session_id = ${other.sessionId} where id = ${roomId}`;
+    expect((await fetched(owner, key)).items).toHaveLength(0);
+  });
+
+  it('drops a match once a block stands between them', async () => {
+    const [a, b] = await Promise.all([at(0), at(1)]);
+    await befriend(a, b);
+    const key = await deviceOf(a, 0);
+    await sql`
+      insert into public.push_outbox (user_id, kind, group_key, content, subject, expires_at)
+      values (${a.userId}, 'arkadas_oldunuz', 'match:x',
+              ${sql.json({ kind: 'arkadas_oldunuz', ref: null, person: { name: b.name, photoPath: null, anonymous: false } })},
+              ${sql.json({ personId: b.userId })}, now() + interval '1 hour')
+    `;
+    const shown = (await fetched(a, key)).items;
+    expect(shown).toHaveLength(1);
+    expect(JSON.stringify(shown)).not.toContain(b.userId);
+    await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+              values (${b.userId}, ${a.userId}, 'x')`;
+    expect((await fetched(a, key)).items).toHaveLength(0);
+  });
+});
+
 describe('the shade’s buttons (§4.AB)', () => {
   it('replies through dm/send’s checks, reads the conversation, and refuses profanity', async () => {
     const [a, b] = await Promise.all([at(0), at(1)]);

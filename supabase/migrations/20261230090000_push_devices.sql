@@ -65,6 +65,9 @@ create table public.push_outbox (
   kind text not null check (kind ~ '^[a-z_]{1,32}$'),
   group_key text not null check (length(group_key) between 1 and 100),
   content jsonb not null,
+  -- Server only, never sent to a phone: the account shown and the DM carried (_shared/push.ts →
+  -- PushSubject), checked again at push/fetch (a deleted or edited message, a hidden photo, a block).
+  subject jsonb not null default '{}'::jsonb,
   expires_at timestamptz not null,
   created_at timestamptz not null default now()
 );

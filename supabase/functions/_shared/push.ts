@@ -49,10 +49,15 @@ async function sendDataPush(token: string, kind: PushIcon, ttlSeconds: number): 
 // A notification for one account: read against its setting (null: the join request and its accept,
 // which have none), then to its phone in the format it registered. `content` is built only for a
 // format-2 phone, and may say null when there is nothing to draw any more. Sent after the response.
+// Kept beside the content and checked again at push/fetch, never sent to a phone: the account the
+// notification shows (its photo, a block, a friendship) and the DM it carries (deleted, edited).
+export type PushSubject = { personId?: string; messageId?: string };
+export type PushDraft = { content: PushContent; subject: PushSubject };
+
 export type Notice = {
   preference: PushPreference | null;
   legacy: PushMessage;
-  content: () => Promise<PushContent | null>;
+  content: () => Promise<PushDraft | null>;
   // When it stops meaning anything (an invite, a join request); otherwise PUSH_OUTBOX_HOURS.
   expiresAt?: string;
 };
@@ -84,8 +89,9 @@ async function deliver(db: Db, userId: string, notice: Notice): Promise<void> {
     await sendPush(token, notice.legacy);
     return;
   }
-  const content = await notice.content();
-  if (!content) return;
+  const draft = await notice.content();
+  if (!draft) return;
+  const { content, subject } = draft;
   const now = Date.now();
   const expiresAt = notice.expiresAt ?? new Date(now + PUSH_OUTBOX_HOURS * 3600_000).toISOString();
   const ttl = Math.floor((Date.parse(expiresAt) - now) / 1000);
@@ -96,6 +102,7 @@ async function deliver(db: Db, userId: string, notice: Notice): Promise<void> {
     kind: content.kind,
     group_key: content.group,
     content,
+    subject,
     expires_at: expiresAt,
   });
   if (error) throw dbError('push_outbox', error);
