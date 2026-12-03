@@ -326,7 +326,11 @@ Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapıl
 
 - **Uygulama simgesi A · gece parlak** (proje sahibi, 3 Aralık; logo paketi 27 Kasım, `docs/decisions/uygulama-simgesi.md`): launcher bugün hâlâ v78 yeşil riso PNG'leri. `pnpm icons` (`scripts/icon/mark.ts` → `storeIconSvg`, `adaptiveForegroundSvg`, `adaptiveBackgroundSvg`, `adaptiveMonochromeSvg`, `splashSvg`) ile adaptive ön ve arka katman, temalı tek renk, Play 512 ve açılış (#14112B) yeniden üretilir; tema `logoA`/`logoB` yeşilden #7B5CFF/#FF4F8B'ye.
 - **Bildirimler P3** (`docs/decisions/bildirimler.md`): `modules/skall-push`, D takımı simgeleri.
-- Proje sahibinin cevabını bekleyen adaylar: Süsle kasması (önbellek mi sade görünüş mü), Android kenardan geri kaydırma, simgeye basılı tutunca kısayollar, simgede okunmamış sayısı, Android 14 geri hareketi önizlemesi.
+- **Tek build** (proje sahibi, 3 Aralık): P1 sunucu ve OTA ile önce gider; build P3 hazır olunca bütün maddelerle birlikte. Expo 58 bu build'e girmez.
+- **Geri hareketi önizlemesi (predictive back) açık** (proje sahibi, 3 Aralık; Android 16 hedefinde Google'ın varsayılanı; iOS tarzı parmakla sürüklenen geri yok): her ekranın, alt sayfanın ve menünün geri davranışı yeniden denenir.
+- **Simge kısayolları** (proje sahibi, 3 Aralık; sabit kısayollar): Mesajlar, Keşfet, Kapsülünü süsle, Aktiviteler.
+- **Simgede okunmamış:** ayrı iş yok; P3'te bildirimlerin sayısı (`setNumber`) ve Android'in bildirim noktası.
+- **Süsle kasması** (proje sahibi, 3 Aralık: hâlâ kasıyor): önce ölçülür (`performans`); native önbellek ayarı gerekiyorsa bu build'e, gerekmiyorsa OTA.
 
 ## Devir notu (8 Kasım 2026, Semte Git)
 
