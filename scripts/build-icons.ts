@@ -10,6 +10,8 @@ import { resolve } from 'node:path';
 import sharp from 'sharp';
 
 import {
+  adaptiveBackgroundSvg,
+  adaptiveForegroundSvg,
   adaptiveMonochromeSvg,
   notificationSvg,
   SPLASH,
@@ -26,6 +28,13 @@ import {
   TABLE_AVATARS,
 } from './icon/glyphs.ts';
 import { previewHtml } from './icon/preview.ts';
+import {
+  SHORTCUT_ADAPTIVE,
+  SHORTCUT_IDS,
+  SHORTCUT_LEGACY,
+  shortcutForegroundSvg,
+  shortcutLegacySvg,
+} from './icon/shortcuts.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const assets = resolve(root, 'apps/mobile/assets/icon');
@@ -42,9 +51,14 @@ mkdirSync(glyph, { recursive: true });
 // Source drawing, for designers and the store.
 writeFileSync(resolve(assets, 'mark.svg'), `${storeIconSvg(1024)}\n`);
 
-// The Android 13 themed (monochrome) layer. The launcher icon itself (icon.png, play-512.png and
-// the adaptive foreground and background) is the riso C drawing of Aura v78 (UygulamaSimgesi; the
-// owner's call, 3 Kasım): halftone PNGs from the design, committed as they came, not drawn here.
+// The launcher and store icon: A · gece parlak of the 27 Kasım logo pack (the owner's call,
+// 3 Aralık, docs/decisions/uygulama-simgesi.md), in place of the riso C PNGs. The adaptive layers
+// (foreground: the lit mark; background: the night ground), the Android 13 themed (monochrome)
+// layer, the 1024 store icon and Play's 512.
+await png(adaptiveForegroundSvg(1024), assets, 'adaptive-foreground.png');
+await png(adaptiveBackgroundSvg(1024), assets, 'adaptive-background.png');
+await png(storeIconSvg(1024), assets, 'icon.png');
+await png(storeIconSvg(512), assets, 'play-512.png');
 await png(adaptiveMonochromeSvg(1024), assets, 'adaptive-monochrome.png');
 // Splash image: the 288 dp canvas at xxxhdpi (4×; the plugin draws the night colour, the same in
 // light and dark), and the notification icon (white on transparent; 96 px is the xxxhdpi size of
@@ -73,6 +87,25 @@ for (const file of readdirSync(bildirim)
       .toFile(resolve(dir, `ic_bildirim_${file.slice(0, -4)}.png`));
   }
   console.log(`apps/mobile/assets/notification/drawable-*/ic_bildirim_${file.slice(0, -4)}.png`);
+}
+
+// The launcher shortcuts (scripts/icon/shortcuts.ts): per density the adaptive foreground
+// (ic_kisayol_<id>_fg, Android 8+) and the flat disc (ic_kisayol_<id>, Android 7.1).
+// app.config.ts → withShortcuts copies assets/shortcuts into res/.
+const shortcutRes = resolve(root, 'apps/mobile/assets/shortcuts');
+const DENSITY_SCALE = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 } as const;
+for (const id of SHORTCUT_IDS) {
+  for (const [density, k] of Object.entries(DENSITY_SCALE)) {
+    const dir = resolve(shortcutRes, `drawable-${density}`);
+    mkdirSync(dir, { recursive: true });
+    await sharp(Buffer.from(shortcutForegroundSvg(id, SHORTCUT_ADAPTIVE * k)))
+      .png()
+      .toFile(resolve(dir, `ic_kisayol_${id}_fg.png`));
+    await sharp(Buffer.from(shortcutLegacySvg(id, SHORTCUT_LEGACY * k)))
+      .png()
+      .toFile(resolve(dir, `ic_kisayol_${id}.png`));
+  }
+  console.log(`apps/mobile/assets/shortcuts/drawable-*/ic_kisayol_${id}{,_fg}.png`);
 }
 
 // The icon family (scripts/icon/glyphs.ts), white, tinted by the app. React Native picks the

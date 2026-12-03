@@ -7,7 +7,7 @@ import { THEME } from '../theme/theme';
 
 // Aura v65 (U1): the violet family (OKLCH hue 278–325) leaves the interface: the palettes, the
 // shadows, the kit, the aura and the glass (beside the style guard, src/theme/styleGuard.test.ts;
-// here because the kit's types load React Native's, which the root typecheck leaves out). The brand's mark (BRAND, AURA.mark, the confetti),
+// here because the kit's types load React Native's, which the root typecheck leaves out). The brand's mark (BRAND, AURA.mark, the palettes' logoA and logoB, the confetti),
 // the scenes and the art keep their own colours.
 describe('no violet in the interface tokens', () => {
   const channel = (v: number) => {
@@ -41,8 +41,12 @@ describe('no violet in the interface tokens', () => {
       })
       .map((m) => m[0]);
   const { mark: _mark, confetti: _confetti, scene: _scene, ...aura } = AURA;
+  // The wordmark's capsules are the mark's (the app icon's purple and pink, 3 Aralık).
+  const palettes = Object.fromEntries(
+    Object.entries(THEME.palettes).map(([k, { logoA: _a, logoB: _b, ...rest }]) => [k, rest]),
+  );
   it.each([
-    ['THEME.palettes', THEME.palettes],
+    ['THEME.palettes', palettes],
     ['THEME.shadows', THEME.shadows],
     ['KIT', KIT],
     ['AURA', aura],

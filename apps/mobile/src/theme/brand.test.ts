@@ -24,12 +24,12 @@ describe('logo colours', () => {
     expect(THEME.palettes.dark.overlap).toBe(BRAND.white);
   });
 
-  // Aura v78 (the owner's call, 3 Kasım): the wordmark's l capsules, green back and pink front.
-  it('give the wordmark its v78 capsules', () => {
-    expect(THEME.palettes.light.logoA).toBe('#0E8745');
-    expect(THEME.palettes.dark.logoA).toBe('#3DDC84');
-    expect(THEME.palettes.light.logoB).toBe('#FF3478');
-    expect(THEME.palettes.dark.logoB).toBe('#FF3478');
+  // The wordmark's l capsules are the app icon's (A · gece parlak, the owner's call, 3 Aralık).
+  it('give the wordmark the app icon’s capsules', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      expect(THEME.palettes[scheme].logoA).toBe(COLORS.purple);
+      expect(THEME.palettes[scheme].logoB).toBe(COLORS.pink);
+    }
   });
 });
 

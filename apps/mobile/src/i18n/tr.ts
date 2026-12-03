@@ -168,6 +168,15 @@ function numberPossessive(n: number): string {
 }
 
 export const tr = {
+  // The launcher's shortcuts (long press on the app icon). Android draws them from res/, so
+  // app.config.ts → SHORTCUTS writes them there; shortcuts.test.ts keeps the two equal. The popup
+  // shows `long`; a shortcut pinned to the home screen `short`.
+  shortcuts: {
+    messages: { short: 'Mesajlar', long: 'Mesajlar' },
+    explore: { short: 'Keşfet', long: 'Keşfet' },
+    capsule: { short: 'Süsle', long: 'Kapsülünü süsle' },
+    activities: { short: 'Aktiviteler', long: 'Aktiviteler' },
+  },
   // The phone's notification code draws with these (modules/skall-push; docs/SPEC_V4.md §4.AB):
   // its channels in the phone's settings, the shade's buttons, a post's gathered replies.
   pushNative: {

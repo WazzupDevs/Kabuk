@@ -54,8 +54,8 @@ export type Palette = {
   featureMuted: string;
   // Where the two capsules of the mark meet: orange in the light scheme, white in the dark one.
   overlap: string;
-  // The wordmark's two l capsules (Aura v78 `--logo-a` back, `--logo-b` front; the owner's call,
-  // 3 Kasım): green and pink like the app icon. The mark, the loaders and the launch keep BRAND.
+  // The wordmark's two l capsules (`--logo-a` back, `--logo-b` front): purple and pink like the
+  // app icon (A · gece parlak, the owner's call, 3 Aralık). The mark, the loaders and the launch keep BRAND.
   logoA: string;
   logoB: string;
   // The focus ring (the code box that takes the next digit).
