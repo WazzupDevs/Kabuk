@@ -37,9 +37,20 @@ export type VenueFeedRequest =
   | { action: 'report'; postId: string; reason: ReportReason }
   // The author's profiled identity, muted in the feed and in the venue and district chats. The
   // list and unmute are the venue chat's (venue-chat/mutes, unmute).
-  | { action: 'mute'; postId: string };
+  | { action: 'mute'; postId: string }
+  // Who left which reaction on the caller's own post or reply, newest first (docs/SPEC_V4.md §4.Y):
+  // only its author reads it, only while checked in at the feed; empty for anyone else. Not the
+  // caller's own, not across a block, not a muted identity. `total` counts them all.
+  | { action: 'reactions'; postId: string };
 
 export type VenueFeedPostResponse = { postId: string };
 export type VenueFeedPageResponse = { posts: VenuePost[] };
 export type VenueFeedMuteResponse = { muteId: string };
 export type VenueFeedMineResponse = { posts: OwnVenuePost[] };
+export type VenueFeedReaction = {
+  displayName: string;
+  photoUrl: string | null;
+  reaction: VenuePostReaction;
+  createdAt: string;
+};
+export type VenueFeedReactionsResponse = { reactions: VenueFeedReaction[]; total: number };

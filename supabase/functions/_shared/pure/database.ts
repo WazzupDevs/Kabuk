@@ -1598,6 +1598,7 @@ export type Database = {
           location_consent_version: string | null;
           notifications_seen_at: string | null;
           notify_dm: boolean;
+          notify_feed: boolean;
           notify_friend_requests: boolean;
           notify_invites: boolean;
           photo_hidden_at: string | null;
@@ -1632,6 +1633,7 @@ export type Database = {
           location_consent_version?: string | null;
           notifications_seen_at?: string | null;
           notify_dm?: boolean;
+          notify_feed?: boolean;
           notify_friend_requests?: boolean;
           notify_invites?: boolean;
           photo_hidden_at?: string | null;
@@ -1666,6 +1668,7 @@ export type Database = {
           location_consent_version?: string | null;
           notifications_seen_at?: string | null;
           notify_dm?: boolean;
+          notify_feed?: boolean;
           notify_friend_requests?: boolean;
           notify_invites?: boolean;
           photo_hidden_at?: string | null;
@@ -1702,6 +1705,24 @@ export type Database = {
           issued_count?: number;
           issued_on?: string;
           key_hash?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      push_marks: {
+        Row: {
+          group_key: string;
+          sent_at: string;
+          user_id: string;
+        };
+        Insert: {
+          group_key: string;
+          sent_at?: string;
+          user_id: string;
+        };
+        Update: {
+          group_key?: string;
+          sent_at?: string;
           user_id?: string;
         };
         Relationships: [];
@@ -4036,6 +4057,36 @@ export type Database = {
         };
         Returns: undefined;
       };
+      push_feed_people_hidden: {
+        Args: { people: string[]; target_user_id: string };
+        Returns: string[];
+      };
+      push_feed_posts_shown: {
+        Args: { target_post_ids: string[]; target_user_id: string };
+        Returns: string[];
+      };
+      push_feed_reaction_target: {
+        Args: { actor_id: string; target_post_id: string };
+        Returns: {
+          is_reply: boolean;
+          open_post_id: string;
+          owner_body: string;
+          recipient_id: string;
+        }[];
+      };
+      push_feed_targets: {
+        Args: { target_post_id: string };
+        Returns: {
+          owner_body: string;
+          owner_post_id: string;
+          recipient_id: string;
+          role: string;
+        }[];
+      };
+      push_mark_due: {
+        Args: { min_seconds: number; target_group: string; target_user_id: string };
+        Returns: boolean;
+      };
       reaction_rate_hit: {
         Args: {
           target_user_id: string;
@@ -4073,6 +4124,7 @@ export type Database = {
           location_consent_version: string | null;
           notifications_seen_at: string | null;
           notify_dm: boolean;
+          notify_feed: boolean;
           notify_friend_requests: boolean;
           notify_invites: boolean;
           photo_hidden_at: string | null;
@@ -6101,6 +6153,17 @@ export type Database = {
         Returns: {
           post_id: string;
           replayed: boolean;
+        }[];
+      };
+      venue_feed_reactions_for: {
+        Args: { page_size: number; target_post_id: string; target_user_id: string };
+        Returns: {
+          created_at: string;
+          display_name: string;
+          kind: string;
+          photo_path: string;
+          reactor_id: string;
+          total: number;
         }[];
       };
       venue_feed_replies_for: {

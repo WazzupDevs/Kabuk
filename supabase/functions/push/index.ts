@@ -2,8 +2,9 @@
 // notification code calls this with its device key (account/register-push), not a session: the
 // app may be closed. `fetch` gives what to draw (names and messages never pass through Expo or
 // Google), `ack` takes what was drawn off the outbox, and the shade's buttons go through the same
-// paths as the app's: `reply` and `read` as dm/send and dm/read, `respond` as rooms/answer-invite
-// (decline only) and friends/respond. A decline reaches nobody (rule 5).
+// paths as the app's: `reply` and `read` as dm/send and dm/read (`reply` with a post as
+// venue-feed/post), `respond` as rooms/answer-invite (decline only) and friends/respond. A decline
+// reaches nobody (rule 5).
 import { serviceClient } from '../_shared/auth.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
@@ -13,12 +14,14 @@ import { handle } from '../_shared/http.ts';
 import { signPhotos } from '../_shared/photos.ts';
 import { dropFromOutbox, type PushSubject, requireDevice } from '../_shared/push.ts';
 import type {
+  PushFeedReplyResponse,
   PushFetchResponse,
   PushOkResponse,
   PushReplyResponse,
   PushRequest,
 } from '../_shared/pure/api/push.ts';
 import { isDeviceKey, lockSummary, type PushContent, type PushItem } from '../_shared/pure/push.ts';
+import { replyFromShade } from '../_shared/venueFeedPost.ts';
 
 const DeviceKey = z.string().refine(isDeviceKey);
 
@@ -34,6 +37,13 @@ const Body: z.ZodType<PushRequest> = z.union([
     deviceKey: DeviceKey,
     threadId: z.uuid(),
     body: z.string().max(2000),
+  }),
+  z.strictObject({
+    action: z.literal('reply'),
+    deviceKey: DeviceKey,
+    postId: z.uuid(),
+    body: z.string().max(2000),
+    clientId: z.uuid().optional(),
   }),
   z.strictObject({ action: z.literal('read'), deviceKey: DeviceKey, threadId: z.uuid() }),
   z.strictObject({
@@ -165,6 +175,39 @@ async function stillFriends(userId: string, people: string[]): Promise<Set<strin
   );
 }
 
+const FEED_KINDS = new Set(['akis_yanit', 'akis_alinti', 'akis_ifade']);
+
+// The feed's notifications still to be drawn: the post still seen by the reader (checked in at the
+// feed, not deleted or hidden, no block with its writer, not muted), and nobody it names blocked or
+// muted since.
+async function feedOpen(userId: string, rows: Row[]): Promise<Set<string>> {
+  const feed = rows.filter((r) => FEED_KINDS.has(r.content.kind) && r.subject.postId);
+  if (feed.length === 0) return new Set();
+  const named = (r: Row) => [
+    ...(r.subject.people ?? []),
+    ...(r.subject.personId ? [r.subject.personId] : []),
+  ];
+  const [posts, hidden] = await Promise.all([
+    db.rpc('push_feed_posts_shown', {
+      target_user_id: userId,
+      target_post_ids: [...new Set(feed.map((r) => r.subject.postId ?? ''))],
+    }),
+    db.rpc('push_feed_people_hidden', {
+      target_user_id: userId,
+      people: [...new Set(feed.flatMap(named))],
+    }),
+  ]);
+  if (posts.error) throw dbError('push_feed_posts_shown', posts.error);
+  if (hidden.error) throw dbError('push_feed_people_hidden', hidden.error);
+  const shown = new Set(posts.data);
+  const gone = new Set(hidden.data);
+  return new Set(
+    feed
+      .filter((r) => shown.has(r.subject.postId ?? '') && !named(r).some((id) => gone.has(id)))
+      .map((r) => r.id),
+  );
+}
+
 // The photos still to be shown: the same file the notification named, not hidden since.
 async function shownPhotos(rows: Row[]): Promise<Map<string, string>> {
   const people = [
@@ -191,13 +234,13 @@ async function shownPhotos(rows: Row[]): Promise<Map<string, string>> {
 
 // What is still worth drawing: a message not deleted (with its text now), a friend request still
 // waiting, an invite still open, a join request the reader still owns, a match with a friend still
-// unblocked. The rest leaves the outbox (a withdrawn request, a removed friendship, an answered
+// unblocked, a feed notification the reader may still see. The rest leaves the outbox (a withdrawn request, a removed friendship, an answered
 // invite, a handed-over table).
 async function stillOpen(
   userId: string,
   rows: Row[],
 ): Promise<{ open: Set<string>; texts: Map<string, string> }> {
-  const [texts, requests, invites, joins, friends] = await Promise.all([
+  const [texts, requests, invites, joins, friends, feed] = await Promise.all([
     liveMessages(rows),
     pendingIds('friend_requests', refsOf(rows, 'arkadas_istegi')),
     pendingIds('table_invites', refsOf(rows, 'masa_daveti')),
@@ -208,6 +251,7 @@ async function stillOpen(
         r.content.kind === 'arkadas_oldunuz' && r.subject.personId ? [r.subject.personId] : [],
       ),
     ),
+    feedOpen(userId, rows),
   ]);
   const keep = (r: Row): boolean => {
     const ref = r.content.ref ?? '';
@@ -222,6 +266,10 @@ async function stillOpen(
         return joins.has(ref);
       case 'arkadas_oldunuz':
         return !!r.subject.personId && friends.has(r.subject.personId);
+      case 'akis_yanit':
+      case 'akis_alinti':
+      case 'akis_ifade':
+        return feed.has(r.id);
       default:
         return true;
     }
@@ -269,51 +317,61 @@ async function fetchItems(userId: string): Promise<PushFetchResponse> {
 }
 
 Deno.serve(
-  handle(async (_req, raw): Promise<PushFetchResponse | PushReplyResponse | PushOkResponse> => {
-    const body = Body.parse(raw);
-    const userId = await requireDevice(db, body.deviceKey);
+  handle(
+    async (
+      _req,
+      raw,
+    ): Promise<PushFetchResponse | PushReplyResponse | PushFeedReplyResponse | PushOkResponse> => {
+      const body = Body.parse(raw);
+      const userId = await requireDevice(db, body.deviceKey);
 
-    switch (body.action) {
-      case 'fetch':
-        return await fetchItems(userId);
+      switch (body.action) {
+        case 'fetch':
+          return await fetchItems(userId);
 
-      case 'ack': {
-        if (body.ids.length > 0) {
-          const { error } = await db
-            .from('push_outbox')
-            .delete()
-            .eq('user_id', userId)
-            .in('id', body.ids);
-          if (error) throw dbError('push_outbox', error);
+        case 'ack': {
+          if (body.ids.length > 0) {
+            const { error } = await db
+              .from('push_outbox')
+              .delete()
+              .eq('user_id', userId)
+              .in('id', body.ids);
+            if (error) throw dbError('push_outbox', error);
+          }
+          return { ok: true };
         }
-        return { ok: true };
-      }
 
-      // A reply from the shade reads the conversation, as answering in the app does.
-      case 'reply': {
-        const sent = await sendDm(db, userId, body.threadId, body.body);
-        await readDm(db, userId, body.threadId);
-        return { ok: true, ...sent };
-      }
-
-      case 'read':
-        await readDm(db, userId, body.threadId);
-        return { ok: true };
-
-      case 'respond': {
-        if ('inviteId' in body) {
-          const { error } = await db.rpc('rooms_answer_invite', {
-            target_user_id: userId,
-            target_invite_id: body.inviteId,
-            accept: false,
-          });
-          if (error) throw dbError('rooms_answer_invite', error);
-          await dropFromOutbox(db, userId, `invite:${body.inviteId}`);
-        } else {
-          await answerFriendRequest(db, userId, body.requestId, body.accept);
+        // A reply from the shade reads the conversation, as answering in the app does. On a feed
+        // notification it answers that reply (or replies to that post), as the app's replies page.
+        case 'reply': {
+          if ('postId' in body) {
+            const postId = await replyFromShade(db, userId, body.postId, body.body, body.clientId);
+            return { ok: true, postId };
+          }
+          const sent = await sendDm(db, userId, body.threadId, body.body);
+          await readDm(db, userId, body.threadId);
+          return { ok: true, ...sent };
         }
-        return { ok: true };
+
+        case 'read':
+          await readDm(db, userId, body.threadId);
+          return { ok: true };
+
+        case 'respond': {
+          if ('inviteId' in body) {
+            const { error } = await db.rpc('rooms_answer_invite', {
+              target_user_id: userId,
+              target_invite_id: body.inviteId,
+              accept: false,
+            });
+            if (error) throw dbError('rooms_answer_invite', error);
+            await dropFromOutbox(db, userId, `invite:${body.inviteId}`);
+          } else {
+            await answerFriendRequest(db, userId, body.requestId, body.accept);
+          }
+          return { ok: true };
+        }
       }
-    }
-  }),
+    },
+  ),
 );
