@@ -1854,4 +1854,5 @@ Pano `Bildirimler.dc.html` bölüm 2 ve 3. Bu bölüm P1'in ve P2'nin (akış) s
 - Var olan hesapların nick'i önekten sonrasını korur, yalnız önek değişir (`kapsul-ab12` → `luna-ab12`). Mesajlar, masa koltukları ve oyun geçmişi yazıldıkları nick'i taşır.
 - Önek veritabanında konur: nick ya da cinsiyet her yazıldığında (kayıt, "Yenile", cinsiyeti boş hesaba sonradan sorulması, `admin:set-gender`). Önekten sonrası benzersizdir ve emekli nick'lerle önekten bağımsız karşılaştırılır: `terra-ab12` ile `luna-ab12` aynı nick'tir.
 - Kabul edilen artık risk: cinsiyet sonradan sorulunca ya da `admin:set-gender` ile düzeltilince önek değişir, önekten sonrası aynı kalır; aynı kişinin eski ve yeni mesajlarını karşılaştıran biri cinsiyetin değiştiğini görebilir. Eski mesajlar yazıldıkları nick'i taşıdığı için bu geri alınmaz.
+- `CURRENT_KVKK_VERSION` `2026-12-03`'e çıkar: herkes yeni metni bir kez onaylar (proje sahibinin kararı, 3 Aralık).
 - Kayıt ekranındaki "Kimseye gösterilmez" ve cinsiyet sorusunun açıklaması, önekin cinsiyete bağlı olduğunu söyler.
