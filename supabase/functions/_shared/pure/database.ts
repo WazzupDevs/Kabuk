@@ -4084,7 +4084,11 @@ export type Database = {
         }[];
       };
       push_mark_due: {
-        Args: { min_seconds: number; target_group: string; target_user_id: string };
+        Args: {
+          min_seconds: number;
+          target_group: string;
+          target_user_id: string;
+        };
         Returns: boolean;
       };
       reaction_rate_hit: {
@@ -6156,7 +6160,11 @@ export type Database = {
         }[];
       };
       venue_feed_reactions_for: {
-        Args: { page_size: number; target_post_id: string; target_user_id: string };
+        Args: {
+          page_size: number;
+          target_post_id: string;
+          target_user_id: string;
+        };
         Returns: {
           created_at: string;
           display_name: string;
