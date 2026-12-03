@@ -208,8 +208,8 @@ internal object PushDrawer {
               .build(),
           )
         }
-        "join" -> b.addAction(0, label, activity(c, "masa:///notifications", request))
-        "open_table" -> b.addAction(0, label, activity(c, "masa:///venue", request))
+        "join" -> b.addAction(0, label, activity(c, "masa:///push-open?open=notifications", request))
+        "open_table" -> b.addAction(0, label, activity(c, "masa:///push-open?open=table", request))
         else -> {
           val action = NotificationCompat.Action.Builder(
             0,
@@ -223,15 +223,18 @@ internal object PushDrawer {
     }
   }
 
-  // Where a tap opens (the app's own routes, scheme `masa`): the conversation, the post's replies,
-  // the table (Mekan), the bell.
-  private fun link(item: JSONObject): String = when (item.optString("open")) {
-    "dm" -> "masa:///messages/${Uri.encode(item.optString("ref"))}"
-    "messages" -> "masa:///messages"
-    "table" -> "masa:///venue"
-    "post" -> "masa:///venue-feed/${Uri.encode(item.optString("post"))}"
-    else -> "masa:///notifications"
-  }
+  // Where a tap opens: the app's push-open route reads the screen's own params (a DM's friend, a
+  // post's feed) and opens the conversation, the post's replies, the table (Mekan) or the bell.
+  private fun link(item: JSONObject): String =
+    Uri.Builder()
+      .scheme("masa")
+      .authority("")
+      .path("/push-open")
+      .appendQueryParameter("open", item.optString("open"))
+      .appendQueryParameter("ref", item.optString("ref"))
+      .appendQueryParameter("post", item.optString("post"))
+      .build()
+      .toString()
 
   private fun activity(c: Context, uri: String, request: Int): PendingIntent {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
