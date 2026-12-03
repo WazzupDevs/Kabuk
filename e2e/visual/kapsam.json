@@ -2616,6 +2616,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 778,
+        "sebep": "tokens.ts’te yalnız logoA/logoB yorumu değişti; hiçbir ekranda kullanılmayan yazı logosu tokenı, harita görünüşü değişmiyor."
       }
     ]
   },
@@ -2640,6 +2644,10 @@
       {
         "pr": 762,
         "sebep": "Var olan parçalarla küçük ekleme, 27 Kasım kararı: Semte Git kartı üretimde de görünür, Skall Semti satırı, Geçit retryAt, açık mekanda konumsuz check-in; ekranların görünüşü aynı"
+      },
+      {
+        "pr": 778,
+        "sebep": "tokens.ts’te yalnız logoA/logoB yorumu değişti; hiçbir ekranda kullanılmayan yazı logosu tokenı, harita görünüşü değişmiyor."
       }
     ]
   },
