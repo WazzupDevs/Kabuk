@@ -10,3 +10,14 @@ export function motionLimitsOff(): boolean {
 export function setMotionLimitsOff(value: boolean): void {
   off = value;
 }
+
+// Measuring: the capsules' pictures drawn as images (components/RasterSvg.tsx), `&resim=1`.
+let raster = false;
+
+export function rasterOn(): boolean {
+  return raster;
+}
+
+export function setRasterOn(value: boolean): void {
+  raster = value;
+}

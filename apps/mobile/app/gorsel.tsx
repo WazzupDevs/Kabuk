@@ -5,7 +5,7 @@ import { OverlayHost } from '@/components/OverlayHost';
 import { GateState } from '@/features/design/gorsel/GateState';
 import { dropMenu, MenuHost } from '@/motion/Menu';
 import { MenuLayer } from '@/motion/menuLayer';
-import { setMotionLimitsOff } from '@/lib/motionLimits';
+import { setMotionLimitsOff, setRasterOn } from '@/lib/motionLimits';
 import { designPickerEnabled } from '@/theme/ThemeProvider';
 
 // The visual gate's route (CLAUDE.md → Görsel kapı): masa:///gorsel?durum=<key>&tema=light|dark
@@ -32,9 +32,11 @@ export default function GorselScreen() {
     genislik?: string;
     n?: string;
     sinir?: string;
+    resim?: string;
   }>();
   // Measuring: the chat's motion limits off (lib/motionLimits.ts), before the state mounts.
   setMotionLimitsOff(p.sinir === '0');
+  setRasterOn(p.resim === '1');
   // A menu the shot before opened (its store outlives the route) is not this shot's.
   useEffect(() => {
     dropMenu();

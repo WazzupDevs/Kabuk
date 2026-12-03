@@ -47,7 +47,7 @@ import { AppIcon } from './AppIcon';
 import { useChatKind } from './chatKind';
 import { useChatMetaRef } from './chatMeta';
 import { useChatScrolling } from './chatScrolling';
-import { CachedSvg } from './CachedSvg';
+import { FxPicture } from './RasterSvg';
 import { FxSvg } from './FxSvg';
 import { HOLD_MS } from '@/motion/Tap';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -841,7 +841,7 @@ export function ChatBubble({
               >
                 {skin ? (
                   <View style={{ width: SKIN_MARK, height: SKIN_MARK }}>
-                    <CachedSvg xml={skin.name.mark} width={SKIN_MARK} height={SKIN_MARK} />
+                    <FxPicture xml={skin.name.mark} width={SKIN_MARK} height={SKIN_MARK} />
                   </View>
                 ) : null}
                 <RNText
@@ -1053,7 +1053,7 @@ function SkinFrame({
         }}
       >
         <View style={{ width: s.w * tiles, height: s.h }}>
-          <CachedSvg xml={xml} width={s.w * tiles} height={s.h} />
+          <FxPicture xml={xml} width={s.w * tiles} height={s.h} />
         </View>
       </View>
     ) : null;

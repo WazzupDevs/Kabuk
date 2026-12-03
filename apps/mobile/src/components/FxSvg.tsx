@@ -27,7 +27,8 @@ import {
   stillSvg,
 } from '@/theme/capsuleFx';
 
-import { CachedSvg, readAhead } from './CachedSvg';
+import { readAhead } from './CachedSvg';
+import { FxPicture } from './RasterSvg';
 
 // A drawing whose pack accessories move (theme/capsuleFx.ts; docs/SPEC_V4.md §4.U): it is cut into
 // layers once, each drawn once; a moving layer is a picture moved on the native driver (as the
@@ -203,7 +204,7 @@ export function FxSvg({
   if (idle) return null;
   // A still drawing holds no focus or app state subscription (useLoopActive); only a moving one.
   // A drawing with no motion's mark in it (a capsule with no moving accessory) is still as well.
-  if (!moving) return <CachedSvg xml={stillOf(xml)} width={width} height={height} />;
+  if (!moving) return <FxPicture xml={stillOf(xml)} width={width} height={height} />;
   return (
     <MovingSvg
       xml={xml}
@@ -261,7 +262,7 @@ function WholeSvg({
       fallback={
         !cut ? (
           still !== null ? (
-            <CachedSvg xml={still} width={width} height={height} />
+            <FxPicture xml={still} width={width} height={height} />
           ) : null
         ) : (
           <MovingSvg
@@ -380,7 +381,7 @@ function MovingSvg({
     () => (tree ? placeOf(tree.box, width, height) : null),
     [tree, width, height],
   );
-  if (!tree || !place) return <CachedSvg xml={xml} width={width} height={height} />;
+  if (!tree || !place) return <FxPicture xml={xml} width={width} height={height} />;
   return (
     <View style={{ width, height }}>
       <Layers
@@ -417,7 +418,7 @@ function Layers({
   return layers.map((l, i) =>
     l.kind === 'still' ? (
       <View key={i} style={StyleSheet.absoluteFill} pointerEvents="none">
-        <CachedSvg xml={l.xml} width={width} height={height} />
+        <FxPicture xml={l.xml} width={width} height={height} />
       </View>
     ) : l.kind === 'inside' ? (
       <Painter key={i} layer={l} place={place} on={on} lane={lane} />
@@ -552,7 +553,7 @@ export function Inside({ layer, place, on, lane }: InsideProps) {
         opacity: shown[i] ?? 0,
       }}
     >
-      <CachedSvg xml={f.xml} width={f.crop.width} height={f.crop.height} />
+      <FxPicture xml={f.xml} width={f.crop.width} height={f.crop.height} />
     </Animated.View>
   ));
 }
