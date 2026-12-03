@@ -4,8 +4,9 @@
 
 - Karar `docs/decisions/bildirimler.md`, pano `docs/design/yeni-arayuz/project/Bildirimler.dc.html` (simgeler D takımı). Kural 4'ün ifade cümlesinin değişmesini proje sahibi kabul etti; kuralı değiştiren PR yine sohbetteki "onaylandı"yla birleşir. Yalnız Android; anonim istekçide fotoğraf yerine yalnız simge (kapsül Kotlin'de çizilemez).
 - P1 sunucu temeli **tamamlandı** (WazzupDevs/Kabuk#773, 3 Aralık; main'de ve dev projesinde, §4.AB): `push_devices` (cihaz anahtarı, hash), `push_outbox`, yeni `push` fonksiyonu (`fetch`, `ack`, `reply`, `read`, `respond`), `_shared/push.ts` v2 cihaza içeriksiz veri yükü `{v:2, kind}` ve eski cihaza bugünkü push, `pure/push.ts` metinleri (kim ve ne, kilit metni), `inbox.ts` ve `rooms` yeni yola; `guvenlik`.
-- P2 akış (P1'den sonra): `venue-feed` yanıt, yanıta yanıt, alıntı, ifade sıraya (sahip mekandayken; sessize alınan, engel ve kendisi elenir; ifade 15 dk'da bir), sahibe özel `reactions` listesi; SPEC §4.Y ve CLAUDE.md kural 4 ile kural 9 ("push yükü içerik taşımaz") burada değişir; `guvenlik`.
-- P3 native (P1'den sonra, P2 ile paralel): yeni modül `modules/skall-push` (expo'nun FirebaseMessagingService'ini genişletir: beş kanal, MessagingStyle, largeIcon, RemoteInput, publicVersion, timeoutAfter, düğmeler), 10 D simgesi PNG, `version` artar, tek build. P4 JS (yönlendirme, perdeden silme, "Akış" tercihi, ifade listesi Atölye'den); P5 zorunlu güncellemeden sonra eski push yolu kalkar.
+- P2 akış: WazzupDevs/Kabuk#775, `ci` yeşil, kural 4 ve 10'u değiştirdiği için proje sahibinin "onaylandı"sını bekliyor. Yanıt, yanıta yanıt, alıntı ve ifade sahibine (mekandayken; sessize alınan, engel ve kendisi elenir; ifade kartı 15 dk'da bir, öncekinin yerine), sahibe özel `venue-feed/reactions`; engel iki yönlü ifadeleri siler (ertelenmiş tetikleyici); `guvenlik` bulguları kapandı.
+- P3 native: WazzupDevs/Kabuk#776, `modules/skall-push` (beş kanal, MessagingStyle, InboxStyle, publicVersion, timeoutAfter, RemoteInput ve düğmeler), D takımı simgeleri, `version` 0.13.0. expo-notifications hazır paket geldiği için Maven koordinatından bağlanır. Build proje sahibinin.
+- P4 JS: WazzupDevs/Kabuk#777 (P2 ve P3 üstüne yığılı): `skallPush.ts` (format 2 kaydı, cihaz anahtarı), `push-open` yönlendirmesi, açık DM ve gönderinin grubu bastırılır, Ayarlar'da "Akış". Açık: ifade listesi ekranı Atölye'de taslak ve onay bekliyor (sunucusu P2'de hazır). P5 zorunlu güncellemeden sonra eski push yolu kalkar.
 
 ## Devir notu (28 Kasım 2026): oyun yeniden tasarımları, sıra Krot'ta
 
@@ -325,7 +326,6 @@ Proje sahibinin "bitti"sine kadar toplanan hata ve revizeler; "bitti"de paketler
 Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapılmamış işler. Build alınacağı zaman hepsi tek PR'da yapılır (`app.json` → `version` artar, `.claude/skills/yayin`), yapılan madde buradan silinir.
 
 - **Uygulama simgesi A · gece parlak** (proje sahibi, 3 Aralık; logo paketi 27 Kasım, `docs/decisions/uygulama-simgesi.md`): launcher bugün hâlâ v78 yeşil riso PNG'leri. `pnpm icons` (`scripts/icon/mark.ts` → `storeIconSvg`, `adaptiveForegroundSvg`, `adaptiveBackgroundSvg`, `adaptiveMonochromeSvg`, `splashSvg`) ile adaptive ön ve arka katman, temalı tek renk, Play 512 ve açılış (#14112B) yeniden üretilir; tema `logoA`/`logoB` yeşilden #7B5CFF/#FF4F8B'ye.
-- **Bildirimler P3** (`docs/decisions/bildirimler.md`): `modules/skall-push`, D takımı simgeleri.
 - **Tek build** (proje sahibi, 3 Aralık): P1 sunucu ve OTA ile önce gider; build P3 hazır olunca bütün maddelerle birlikte. Expo 58 bu build'e girmez.
 - **Geri hareketi önizlemesi (predictive back) açık** (proje sahibi, 3 Aralık; Android 16 hedefinde Google'ın varsayılanı; iOS tarzı parmakla sürüklenen geri yok): her ekranın, alt sayfanın ve menünün geri davranışı yeniden denenir.
 - **Simge kısayolları** (proje sahibi, 3 Aralık; sabit kısayollar): Mesajlar, Keşfet, Kapsülünü süsle, Aktiviteler.

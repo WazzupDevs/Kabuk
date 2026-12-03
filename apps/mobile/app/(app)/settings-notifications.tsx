@@ -11,6 +11,7 @@ import { tr } from '@/i18n/tr';
 import { profileApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { patchProfile } from '@/features/account/patchProfile';
+import { hasNativePush } from '@/features/push/skallPush';
 import {
   Eyebrow,
   Group,
@@ -24,11 +25,17 @@ import { KIT } from '@/theme/auraKit';
 import { SETTINGS } from '@/theme/settings';
 import { SPACING } from '@/theme/tokens';
 
-type Changes = { notifyDm?: boolean; notifyFriendRequests?: boolean; notifyInvites?: boolean };
+type Changes = {
+  notifyDm?: boolean;
+  notifyFriendRequests?: boolean;
+  notifyInvites?: boolean;
+  notifyFeed?: boolean;
+};
 
 // Bildirim ayarları (yeni arayüz tuvali: AyarBildirim, AyarBildirimKapali; docs/SPEC_V4.md §4.G,
 // K-53, K-62): whether the phone lets them through (a card with the way to its settings when not;
-// the kinds below it dim and wait), then the three kinds as rows on the ground. Read again when the
+// the kinds below it dim and wait), then the kinds as rows on the ground; "Akış" only where the
+// phone draws the feed's notifications (0.13.0 on, docs/SPEC_V4.md §4.AB). Read again when the
 // app comes back from the phone's settings. The board's "Mesajı bildirimde göster" is its own
 // proposal (ÖNERİ) and is not here.
 export default function NotificationSettingsScreen() {
@@ -55,6 +62,7 @@ export default function NotificationSettingsScreen() {
           ? { notify_friend_requests: changes.notifyFriendRequests }
           : {}),
         ...(changes.notifyInvites !== undefined ? { notify_invites: changes.notifyInvites } : {}),
+        ...(changes.notifyFeed !== undefined ? { notify_feed: changes.notifyFeed } : {}),
       }),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ['profile'] }),
   });
@@ -155,6 +163,19 @@ export default function NotificationSettingsScreen() {
             onChange={(v) => update.mutate({ notifyDm: v })}
             testID="notify-dm"
           />
+          {hasNativePush ? (
+            <>
+              <Eyebrow label={tr.settings.feedSection} />
+              <SwitchRow
+                label={tr.settings.feedTitle}
+                hint={tr.settings.feedNote}
+                value={value('notifyFeed', p?.notify_feed)}
+                disabled={!p || update.isPending}
+                onChange={(v) => update.mutate({ notifyFeed: v })}
+                testID="notify-feed"
+              />
+            </>
+          ) : null}
         </View>
         <View style={{ marginTop: SPACING[4] + SPACING[0.5], gap: SETTINGS.note.gap }}>
           {update.isError ? <Note color={c.warn}>{errorMessage(update.error)}</Note> : null}

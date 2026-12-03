@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { FeedLine } from '@/components/FeedArt';
 import { useLoaderHold } from '@/components/Loader';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
+import { clearPushGroup, setVisibleGroup } from '@/features/push/skallPush';
 import { SettingsPage } from '@/features/settings/SettingsParts';
 import { PostRow } from '@/features/venueFeed/PostRow';
 import { useVenueFeed, useVenueFeedLive, useVenueFeedReplies } from '@/features/venueFeed/queries';
@@ -66,6 +67,12 @@ export default function VenueFeedRepliesScreen() {
   const gone = !feed.query.isPending && !feedError && !parent && !chase;
   // A reply being answered is this page's only: let go when the page closes.
   useEffect(() => () => useAnswerTarget.getState().set(null), []);
+  // On screen, the post's reply and reaction cards leave the shade; new replies draw none (§4.AB).
+  useEffect(() => {
+    setVisibleGroup(`feed:${postId}`);
+    clearPushGroup(`reaction:${postId}`);
+    return () => setVisibleGroup(null);
+  }, [postId]);
   // The server pages newest first; the page reads oldest first.
   const thread = [...replies.posts].reverse();
   const name = parent?.displayName ?? tr.venueFeed.someone;

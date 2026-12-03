@@ -20,6 +20,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { MenuItem, openMenu } from '@/components/Menu';
 import { Loader } from '@/components/Loader';
 import { useHideTabBar } from '@/components/TabBar';
+import { setVisibleGroup } from '@/features/push/skallPush';
 import { quoteJump, toChatQuote, useReplyTarget } from '@/features/chat/messageExtras';
 import { ReportModal } from '@/features/chat/ReportModal';
 import { ConfirmWithReport } from '@/features/friends/ConfirmWithReport';
@@ -125,6 +126,12 @@ export function DmThread({
   useEffect(() => {
     visibleNow.current = visible;
   });
+  // On screen, the conversation's card leaves the shade and new messages draw none (§4.AB).
+  useEffect(() => {
+    if (!visible) return undefined;
+    setVisibleGroup(`dm:${threadId}`);
+    return () => setVisibleGroup(null);
+  }, [visible, threadId]);
   const queryClient = useQueryClient();
   const friend = useFriends().data?.find((f) => f.publicId === publicId);
   const photoUrl = friend?.photoUrl ?? null;

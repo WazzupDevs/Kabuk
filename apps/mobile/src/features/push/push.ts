@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { DISTRICT_NOTICE_TARGET } from '@/features/district/continueNotice';
+import { configureNativePush, hasNativePush, setDeviceKey } from '@/features/push/skallPush';
 import { callAccount } from '@/lib/api';
 
 // In the app, requests and answers show in the UI; system banners are for the background.
@@ -50,6 +51,14 @@ export async function registerForPush({ ask = true }: { ask?: boolean } = {}): P
     if (!granted) return;
 
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+    // With the phone's own notification code (0.13.0 on): format 2, the content comes from our
+    // server with the device key, never through Expo or Google (docs/SPEC_V4.md §4.AB).
+    if (hasNativePush) {
+      configureNativePush();
+      const res = await callAccount({ action: 'register-push', token, format: 2 });
+      setDeviceKey(res.deviceKey ?? null);
+      return;
+    }
     await callAccount({ action: 'register-push', token });
   } catch {
     // Optional feature: ignore.
@@ -58,6 +67,8 @@ export async function registerForPush({ ask = true }: { ask?: boolean } = {}): P
 
 // On sign-out the token must stop receiving this account's pushes.
 export async function unregisterPush(): Promise<void> {
+  // The key is revoked on the server too; this phone forgets it and empties the shade.
+  setDeviceKey(null);
   try {
     await callAccount({ action: 'register-push', token: null });
   } catch {
