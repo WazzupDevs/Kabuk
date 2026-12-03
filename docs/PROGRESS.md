@@ -2,6 +2,7 @@
 
 ## Devir notu (3 Aralık 2026): telefon bildirimleri, beş paket
 
+- **0.13.0 build alındı** (3 Aralık, preview, versionCode 28): bildirimler P1–P4, uygulama simgesi A, simge kısayolları, geri hareketi önizlemesi (#778, SPEC §4.AC). Telefonda denenecek: bildirimlerin görünüşü ve düğmeleri, kısayollar, her ekranın geri davranışı. Eski sürümleri kapatmak (`MIN_APP_BUILD=28`) ve P5 proje sahibinin kararıyla.
 - Karar `docs/decisions/bildirimler.md`, pano `docs/design/yeni-arayuz/project/Bildirimler.dc.html` (simgeler D takımı). Kural 4'ün ifade cümlesinin değişmesini proje sahibi kabul etti; kuralı değiştiren PR yine sohbetteki "onaylandı"yla birleşir. Yalnız Android; anonim istekçide fotoğraf yerine yalnız simge (kapsül Kotlin'de çizilemez).
 - P1 sunucu temeli **tamamlandı** (WazzupDevs/Kabuk#773, 3 Aralık; main'de ve dev projesinde, §4.AB): `push_devices` (cihaz anahtarı, hash), `push_outbox`, yeni `push` fonksiyonu (`fetch`, `ack`, `reply`, `read`, `respond`), `_shared/push.ts` v2 cihaza içeriksiz veri yükü `{v:2, kind}` ve eski cihaza bugünkü push, `pure/push.ts` metinleri (kim ve ne, kilit metni), `inbox.ts` ve `rooms` yeni yola; `guvenlik`.
 - P2 akış: WazzupDevs/Kabuk#775, `ci` yeşil, kural 4 ve 10'u değiştirdiği için proje sahibinin "onaylandı"sını bekliyor. Yanıt, yanıta yanıt, alıntı ve ifade sahibine (mekandayken; sessize alınan, engel ve kendisi elenir; ifade kartı 15 dk'da bir, öncekinin yerine), sahibe özel `venue-feed/reactions`; engel iki yönlü ifadeleri siler (ertelenmiş tetikleyici); `guvenlik` bulguları kapandı.
@@ -325,7 +326,6 @@ Proje sahibinin "bitti"sine kadar toplanan hata ve revizeler; "bitti"de paketler
 
 Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapılmamış işler. Build alınacağı zaman hepsi tek PR'da yapılır (`app.json` → `version` artar, `.claude/skills/yayin`), yapılan madde buradan silinir.
 
-- **Tek build** (proje sahibi, 3 Aralık): P1 sunucu ve OTA ile önce gider; build P3 hazır olunca bütün maddelerle birlikte. Expo 58 bu build'e girmez.
 - **Süsle kasması** (proje sahibi, 3 Aralık: hâlâ kasıyor): `performans` (3 Aralık) native değişiklik gerekmediğine hükmetti, düzeltme OTA ile gider, build beklemez. Olası nedenler: çekmece ızgarası pencereli değil (`profile/capsule.tsx` → `OptionGrid`, `onScroll` her karede), bütün kapsül Skia çizimi UI iş parçacığında (`capsuleSkia.ts` → `CAPSULE_SKIA_WHOLE`), 17 Kasım'dan beri ölçülmedi; önce telefonda iz alınır.
 
 ## Devir notu (8 Kasım 2026, Semte Git)
