@@ -70,7 +70,7 @@ async function feedPost(db: Db, postId: string): Promise<void> {
                     text: body,
                     ownerText: t.owner_body,
                   }),
-            subject: { personId: authorId, postId },
+            subject: { personId: authorId, postId, ownerPostId: t.owner_post_id },
           }),
       }),
     ),

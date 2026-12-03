@@ -201,3 +201,40 @@ as $$
 $$;
 revoke all on function public.push_feed_people_hidden(uuid, uuid[]) from public, anon, authenticated;
 grant execute on function public.push_feed_people_hidden(uuid, uuid[]) to service_role;
+
+-- 6. A block takes away the reactions between the two -----------------------------------------------
+-- The owner now reads who reacted; a reaction left before a block would otherwise count on the page
+-- and be missing from the owner's list, telling the owner of the block (rule 5). Deferred to the end
+-- of the blocking transaction, after every lock its path took (rule 10: venue_post_likes comes late).
+create function private.drop_reactions_on_block()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.venue_post_likes l
+  using public.venue_posts p
+  where p.id = l.post_id
+    and (
+      (l.user_id = new.blocker_id and p.author_user_id = new.blocked_id)
+      or (l.user_id = new.blocked_id and p.author_user_id = new.blocker_id)
+    );
+  return null;
+end;
+$$;
+revoke all on function private.drop_reactions_on_block() from public, anon, authenticated;
+
+create constraint trigger blocks_drop_reactions
+after insert on public.blocks
+deferrable initially deferred
+for each row execute function private.drop_reactions_on_block();
+
+-- The blocks already there.
+delete from public.venue_post_likes l
+using public.venue_posts p, public.blocks b
+where p.id = l.post_id
+  and (
+    (l.user_id = b.blocker_id and p.author_user_id = b.blocked_id)
+    or (l.user_id = b.blocked_id and p.author_user_id = b.blocker_id)
+  );

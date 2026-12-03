@@ -177,9 +177,9 @@ async function stillFriends(userId: string, people: string[]): Promise<Set<strin
 
 const FEED_KINDS = new Set(['akis_yanit', 'akis_alinti', 'akis_ifade']);
 
-// The feed's notifications still to be drawn: the post still seen by the reader (checked in at the
-// feed, not deleted or hidden, no block with its writer, not muted), and nobody it names blocked or
-// muted since.
+// The feed's notifications still to be drawn: the post and the reader's own post under it still
+// seen by the reader (checked in at the feed, not deleted or hidden, no block with its writer, not
+// muted), nobody it names blocked or muted since, and every reaction it names still there.
 async function feedOpen(userId: string, rows: Row[]): Promise<Set<string>> {
   const feed = rows.filter((r) => FEED_KINDS.has(r.content.kind) && r.subject.postId);
   if (feed.length === 0) return new Set();
@@ -187,23 +187,44 @@ async function feedOpen(userId: string, rows: Row[]): Promise<Set<string>> {
     ...(r.subject.people ?? []),
     ...(r.subject.personId ? [r.subject.personId] : []),
   ];
-  const [posts, hidden] = await Promise.all([
+  const postsOf = (r: Row) => [
+    r.subject.postId ?? '',
+    ...(r.subject.ownerPostId ? [r.subject.ownerPostId] : []),
+  ];
+  const reacted = feed.filter((r) => r.content.kind === 'akis_ifade');
+  const [posts, hidden, likes] = await Promise.all([
     db.rpc('push_feed_posts_shown', {
       target_user_id: userId,
-      target_post_ids: [...new Set(feed.map((r) => r.subject.postId ?? ''))],
+      target_post_ids: [...new Set(feed.flatMap(postsOf))],
     }),
     db.rpc('push_feed_people_hidden', {
       target_user_id: userId,
       people: [...new Set(feed.flatMap(named))],
     }),
+    reacted.length === 0
+      ? Promise.resolve({ data: [], error: null })
+      : db
+          .from('venue_post_likes')
+          .select('post_id, user_id')
+          .in('post_id', [...new Set(reacted.map((r) => r.subject.postId ?? ''))]),
   ]);
   if (posts.error) throw dbError('push_feed_posts_shown', posts.error);
   if (hidden.error) throw dbError('push_feed_people_hidden', hidden.error);
+  if (likes.error) throw dbError('venue_post_likes', likes.error);
   const shown = new Set(posts.data);
   const gone = new Set(hidden.data);
+  const left = new Set(likes.data.map((l) => `${l.post_id}:${l.user_id}`));
+  const stillReacted = (r: Row) =>
+    r.content.kind !== 'akis_ifade' ||
+    (r.subject.people ?? []).every((id) => left.has(`${r.subject.postId ?? ''}:${id}`));
   return new Set(
     feed
-      .filter((r) => shown.has(r.subject.postId ?? '') && !named(r).some((id) => gone.has(id)))
+      .filter(
+        (r) =>
+          postsOf(r).every((id) => shown.has(id)) &&
+          !named(r).some((id) => gone.has(id)) &&
+          stillReacted(r),
+      )
       .map((r) => r.id),
   );
 }

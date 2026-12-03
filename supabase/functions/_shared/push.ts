@@ -56,6 +56,7 @@ export type PushSubject = {
   personId?: string;
   messageId?: string;
   postId?: string;
+  ownerPostId?: string;
   people?: string[];
 };
 export type PushDraft = { content: PushContent; subject: PushSubject };

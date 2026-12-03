@@ -284,6 +284,20 @@ describe('checked again at push/fetch (§4.AB)', () => {
     expect(await outboxOf(a)).toEqual([]);
   });
 
+  it('drops a reaction card once its reaction is taken back, or the own post went', async () => {
+    const [a, b, c] = await Promise.all([atVenue(0), atVenue(1), atVenue(2)]);
+    const root = await post(a, 'Soru');
+    await react(b, root, 'haha');
+    await waitForOutbox(a);
+    expect(await feed(b, { action: 'unlike', postId: root })).toEqual(OK);
+    expect((await fetched(a)).items).toEqual([]);
+
+    await post(c, 'yanıt', { replyTo: root });
+    await waitForOutbox(a);
+    expect(await feed(a, { action: 'delete', postId: root })).toEqual(OK);
+    expect((await fetched(a)).items).toEqual([]);
+  });
+
   it('drops a reaction card naming someone blocked since', async () => {
     const [a, b] = await Promise.all([atVenue(0), atVenue(1)]);
     const root = await post(a, 'Soru');
@@ -292,6 +306,28 @@ describe('checked again at push/fetch (§4.AB)', () => {
     await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias)
               values (${b.userId}, ${a.userId}, 'x')`;
     expect((await fetched(a)).items).toEqual([]);
+  });
+});
+
+describe('a block takes the reactions between the two away (rule 5)', () => {
+  it('leaves the page count and the owner list alike, telling the owner nothing', async () => {
+    const [a, b, c] = await Promise.all([atVenue(0), atVenue(1), atVenue(2)]);
+    const root = await post(a, 'Soru');
+    const bPost = await post(b, 'Benim');
+    await react(b, root, 'haha');
+    await react(c, root, 'love');
+    await react(a, bPost, 'like');
+    await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+              values (${b.userId}, ${a.userId}, 'x')`;
+    const list = (await feed(a, { action: 'reactions', postId: root }))
+      .body as VenueFeedReactionsResponse;
+    const page = await feed(a, { action: 'page', venueId: venue['at-anchor'] });
+    const mine = (page.body as { posts: { id: string; likes: number }[] }).posts.find(
+      (p) => p.id === root,
+    );
+    expect(list.total).toBe(1);
+    expect(mine?.likes).toBe(1);
+    expect(await sql`select 1 from public.venue_post_likes where post_id = ${bPost}`).toEqual([]);
   });
 });
 
