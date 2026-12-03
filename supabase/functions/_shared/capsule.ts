@@ -29,8 +29,9 @@ async function digits(db: Db) {
   return nickDigits(Number(data));
 }
 
-// complete-onboarding, after the age check: a nick and one of the ready looks, once. Never from the
-// gender (K-50): nothing about the person goes in. Check-in and the own profile call it too, for an
+// complete-onboarding, after the age check: a nick and one of the ready looks, once. The look is
+// never from the gender (K-50); the nick's prefix is, set by the database (profiles_nick_prefix,
+// rule 12). Check-in and the own profile call it too, for an
 // account left without one (signed up through an older function between the migration and the
 // functions' deploy, or after a failed assignment); an account with a nick costs one read.
 export async function assignCapsuleIdentity(db: Db, userId: string): Promise<void> {

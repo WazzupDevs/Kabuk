@@ -243,7 +243,7 @@ describe('what a format-2 phone draws (§4.AB)', () => {
     const [{ alias } = { alias: '' }] = await sql`
       select requester_alias as alias from public.join_requests where id = ${anonRequest}
     `;
-    expect(alias).toMatch(/^kapsul-/);
+    expect(alias).toMatch(/^(terra|luna|sol)-/);
     let items = (await fetched(owner, key)).items;
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({

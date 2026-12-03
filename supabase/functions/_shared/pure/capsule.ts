@@ -4,6 +4,7 @@
 // exclusions come from capsuleCatalog.ts, which `pnpm seed` generates from
 // content/capsule-catalog.json and content/profanity-tr.json → capsuleNick.
 import { CAPSULE_CATALOG, NICK_EXCLUSIONS } from './capsuleCatalog.ts';
+import type { Gender } from './gender.ts';
 
 export type CapsuleCatalog = {
   colors: readonly { id: string }[];
@@ -78,9 +79,16 @@ export function pickReadyLook(
   return look.code;
 }
 
-// The nick: "kapsul-" and two letters and two digits ("kapsul-xx55"); from half full on, three
-// digits ("kapsul-xx555").
-const NICK_PREFIX = 'kapsul-';
+// The nick: a prefix and two letters and two digits ("terra-ab12"); from half full on, three digits
+// ("terra-ab123"). The prefix follows the gender (the owner's call, 18 Kasım; rule 12: the nick tells
+// every reader the gender): male "terra-", female "luna-", unspecified or not yet asked "sol-". The
+// database sets it on every write of the nick or the gender (profiles_nick_prefix); generation
+// writes the rest, which is what is unique and never given again.
+export const NICK_PREFIXES = { male: 'terra-', female: 'luna-', unspecified: 'sol-' } as const;
+export function nickPrefix(gender: Gender | null): string {
+  return NICK_PREFIXES[gender ?? 'unspecified'];
+}
+const GENERATED_PREFIX = NICK_PREFIXES.unspecified;
 export const NICK_LETTERS = 'abcdefghkmnprstuvyz';
 export type NickDigits = 2 | 3;
 
@@ -99,7 +107,7 @@ export function nickRefreshAt(changedAt: string | null, now: Date): string | nul
 const NICK_FULL_SHARE = 0.5;
 
 // A nick ready for the database's check (the format only; the exclusions are a rule of generation).
-export const NICK_PATTERN = new RegExp(`^${NICK_PREFIX}[${NICK_LETTERS}]{2}[0-9]{2,3}$`);
+export const NICK_PATTERN = new RegExp(`^(terra|luna|sol)-[${NICK_LETTERS}]{2}[0-9]{2,3}$`);
 
 export function nickLetterPairs(exclusions: NickExclusions = NICK_EXCLUSIONS): string[] {
   const excluded = new Set(exclusions.letterPairs);
@@ -149,7 +157,8 @@ export function randomNick(
 ): string {
   const pick = (list: readonly string[]): string =>
     list[Math.min(Math.floor(random() * list.length), list.length - 1)] ?? '';
-  return `${NICK_PREFIX}${pick(nickLetterPairs(exclusions))}${pick(nickNumbers(digits, exclusions))}`;
+  // The database puts the person's own prefix in place of this one.
+  return `${GENERATED_PREFIX}${pick(nickLetterPairs(exclusions))}${pick(nickNumbers(digits, exclusions))}`;
 }
 
 // A nick generation could give: the format, and no excluded pair or number.
@@ -158,7 +167,7 @@ export function isGeneratedNick(
   exclusions: NickExclusions = NICK_EXCLUSIONS,
 ): boolean {
   if (!NICK_PATTERN.test(nick)) return false;
-  const rest = nick.slice(NICK_PREFIX.length);
+  const rest = nick.slice(nick.indexOf('-') + 1);
   const pair = rest.slice(0, 2);
   const number = rest.slice(2);
   if (exclusions.letterPairs.includes(pair)) return false;

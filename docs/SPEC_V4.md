@@ -104,7 +104,7 @@ Değişmez kabul edilir.
 3. **Masaya en çok 12 telefon.** Birden fazla masa katılabilir.
 4. **Oyunu yalnızca masa sahibi başlatır.** Oylar öneridir; sahip başka oyunu da başlatabilir. Gözlemci rolü vardır.
 5. **Herkes kendi telefonunda oynar.** Roller (anlatıcı, rakip, gözlemci, sahtekar) oyun başında sunucuda atanır; gizli bilgi role göre gider. Sunucu otoritesi (kural 3) aynen kalır.
-6. **Anonim kimlik:** kapsül avatar ve `kapsul-xx55` nick, hesaba sabit.
+6. **Anonim kimlik:** kapsül avatar ve nick (`luna-ab12`; önek cinsiyete göre, §4.AD), hesaba sabit.
    - Anonim ve profilli arasında check-in başına 1 değişiklik.
    - Değişiklikten önce yazılan mesajlar eski kimlikte kalır.
    - Kural 12 aynen: erkek ve belirtmeyende masaya giden anahtar yok. Mekan sohbetinde anonim yazabilirler; anonim seçimleri yalnızca mekan sohbetini etkiler (K-3, §4.D).
@@ -345,12 +345,12 @@ Değişmez kabul edilir.
   - Katalog (renkler, parçalar, raflar ve paketler) `content/` altında JSON'dur. 4.4 onu `docs/design/kaynak/kapsul/kapsul-katalogu.json`'dan üretir.
     - İstemci çizim için, sunucu doğrulama için aynı listeyi `pure/` altında üretilmiş bir dosyadan okur; ikisinin eşitliği testlidir (`pnpm seed` kalıbı).
     - Sunucu kodu katalogla doğrular, bilinmeyen parçayı atar.
-  - Nick: `kapsul-xx55` biçimi; iki harf (`abcdefghkmnprstuvyz`) ve iki rakam.
+  - Nick: önek ve iki harf (`abcdefghkmnprstuvyz`) ve iki rakam (`luna-ab12`). Önek cinsiyete göredir (§4.AD): erkek `terra-`, kadın `luna-`, belirtmeyen ve cinsiyeti boş hesap `sol-`. Benzersiz olan ve bir daha verilmeyen kısım önekten sonrasıdır (`ab12`).
 - **Hesaba sabittir** (§4.B-6) ve hesapla silinir; yalnızca nick metni, yeniden verilmesin diye emekli listesinde kalır (aşağıda). Profil'den 30 günde bir yenilenir (K-9). Nick yenileme ekranı görünüşün aynı kaldığını söyler: yalnızca nick değişir ("Yenilersen yeni bir ad alırsın; kapsülün aynı kalır.", v46).
 - **Atama sunucudadır ve saklanır.** v43'teki "aynı ad hep aynı kapsül" denemenin tohum davranışıdır; uygulamada değer atama anında yazılır: `profiles.capsule_nick` (benzersiz) ve `profiles.capsule_look` (K-46). Kayıtta (`account/complete-onboarding`) atanır; mevcut hesaplara 4.4'ün migration'ı atar.
 - Kaba kısaltmalar (`am`, `mk`, `sk`, `sg`, `gt`) ve sayılar (`31`, `69`) üretilmez. Liste `content/profanity-tr.json`'a taşınır; üretim `pure/capsule.ts`'tedir ve testlidir.
-- **Kapasite:** `kapsul-xx55` biçimi 19 × 19 × 100 = 36.100 nick verir; elenen kısaltma ve sayılar bunu azaltır. Nick benzersiz ve hesaba sabit olduğu için doluluk arttıkça rastgele üretim çakışmaya düşer.
-  - Doluluk (atanmış ve emekli nick'ler) biçimin kapasitesinin (elenenler çıkmış) yüzde 50'sini geçince yeni nick'ler 3 rakamlı biçimden üretilir (`kapsul-xx555`). Mevcut nick'ler değişmez. Kapasite, doluluk ve eşik `pure/capsule.ts`'tedir, testlidir.
+- **Kapasite:** önekten sonraki `ab12` biçimi 19 × 19 × 100 = 36.100 nick verir; elenen kısaltma ve sayılar bunu azaltır. Nick benzersiz ve hesaba sabit olduğu için doluluk arttıkça rastgele üretim çakışmaya düşer.
+  - Doluluk (atanmış ve emekli nick'ler) biçimin kapasitesinin (elenenler çıkmış) yüzde 50'sini geçince yeni nick'ler 3 rakamlı biçimden üretilir (`luna-ab123`). Mevcut nick'ler değişmez. Kapasite, doluluk ve eşik `pure/capsule.ts`'tedir, testlidir.
   - **Silinen hesabın nick'i yeniden kullanılmaz:** yeni sahibi eski kişiyle karıştırılırdı. Yenilenen nick de aynı işlemde emekliye ayrılır ve kimseye verilmez (K-9). Hesap silinirken nick `retired_capsule_nicks`'e yazılır: yalnızca nick metni; hesapla bağı ve tarihi yoktur (§4.H).
   - Nick, `complete-onboarding`'de 18 yaş denetiminden sonra atanır; 18 yaş altı beyanında nick atanmaz ve hiçbir şey kalmaz (kural 11).
 - **Görünüş yazıldığı anda saklanır** (nick gibi): anonim mesaj ve masadaki anonim kişi, o anki görünüşü kendi satırında taşır. Mekan sohbetinde `venue_chat_messages.sender_look`, masa sohbetinde `messages.sender_look`, masada `room_members.look`. Masadaki görünüş masa süresince sabittir (K-10 gibi). Görünüş değişince (süsleme, 4.4b) ya da nick yenilenince eski mesaj eski nick ve görünüşle döner; yeni görünüş yeni mesajlarda ve bir sonraki masada geçerlidir. Profilli mesajda ve profilli kişide kolon boştur: profilli kişinin görünüşü yazılmaz, anonim kimliğiyle eşleşirdi (kural 4).
@@ -1846,3 +1846,13 @@ Pano `Bildirimler.dc.html` bölüm 2 ve 3. Bu bölüm P1'in ve P2'nin (akış) s
 - Uygulama simgesi 27 Kasım logo paketinin A seçeneğidir (gece parlak): koyu mor zemin, mor ve pembe iki kapsül, kesişim beyaz; Android 13+ temalı simgede iki kapsülün tek renkli silueti. Yazı logosunun kapsülleri de mor ve pembedir.
 - Simgeye uzun basınca dört sabit kısayol: Mesajlar, Keşfet, Kapsülünü süsle (sabitlenince "Süsle"), Aktiviteler. Her biri o ekranı uygulamanın kendi bağlantısıyla açar; oturum yoksa uygulama girişe gider. Simgeleri uygulamanın sekme ikonlarıdır (Süsle'de yıldız), beyaz zeminde mor.
 - Android'in geri hareketi önizlemesi (predictive back) kapalıdır: 0.13.0'da açılınca Android 13–15'te geri tuşu her ekranda uygulamadan çıktı (proje sahibinin bildirimi, 3 Aralık; React Native o sürümlerde yeni geri yolunu kurmuyor); 0.14.0'da yeniden kapatıldı. Geri tuşu iç ekranda bir önceki ekrana döner, sekme kökünde uygulamadan çıkar.
+
+## 4.AD Anonim nick'in öneki cinsiyete göre (proje sahibinin kararı, 18 Kasım; `docs/decisions/yeni-tuval.md` → P2)
+
+- Anonim nick'in öneki kayıttaki cinsiyetten gelir: erkek `terra-`, kadın `luna-`, Belirtmek istemiyorum ve cinsiyeti boş eski hesap `sol-`; önekten sonrası bugünkü biçimdir (`ab12`, doluluk yarıyı geçince `ab123`). Proje sahibine nick'in cinsiyeti her okuyana söylediği ve rastgele önek seçeneği sunuldu; "cinsiyete göre" dedi.
+- Kural 12 değişir: cinsiyet alan olarak yine hiçbir yerde gösterilmez, ama nick'in öneki onu nick'i gören herkese söyler. Gizlilik politikası ve KVKK aydınlatma metni bunu yazar.
+- Var olan hesapların nick'i önekten sonrasını korur, yalnız önek değişir (`kapsul-ab12` → `luna-ab12`). Mesajlar, masa koltukları ve oyun geçmişi yazıldıkları nick'i taşır.
+- Önek veritabanında konur: nick ya da cinsiyet her yazıldığında (kayıt, "Yenile", cinsiyeti boş hesaba sonradan sorulması, `admin:set-gender`). Önekten sonrası benzersizdir ve emekli nick'lerle önekten bağımsız karşılaştırılır: `terra-ab12` ile `luna-ab12` aynı nick'tir.
+- Kabul edilen artık risk: cinsiyet sonradan sorulunca ya da `admin:set-gender` ile düzeltilince önek değişir, önekten sonrası aynı kalır; aynı kişinin eski ve yeni mesajlarını karşılaştıran biri cinsiyetin değiştiğini görebilir. Eski mesajlar yazıldıkları nick'i taşıdığı için bu geri alınmaz.
+- `CURRENT_KVKK_VERSION` `2026-12-03`'e çıkar: herkes yeni metni bir kez onaylar (proje sahibinin kararı, 3 Aralık).
+- Kayıt ekranındaki "Kimseye gösterilmez" ve cinsiyet sorusunun açıklaması, önekin cinsiyete bağlı olduğunu söyler.

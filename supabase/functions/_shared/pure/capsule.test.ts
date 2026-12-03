@@ -11,6 +11,7 @@ import {
   nickNumbers,
   NICK_LETTERS,
   NICK_PATTERN,
+  nickPrefix,
   nickRefreshAt,
   normalizeLook,
   pickReadyLook,
@@ -113,16 +114,25 @@ describe('nick', () => {
     }
   });
 
-  it('is "kapsul-" with two of the letters and two or three digits', () => {
+  it('is a prefix with two of the letters and two or three digits', () => {
     expect(NICK_LETTERS).toBe('abcdefghkmnprstuvyz');
-    expect(randomNick(2, () => 0)).toBe('kapsul-aa00');
-    expect(randomNick(3, () => 0)).toBe('kapsul-aa000');
-    expect(randomNick(2, () => 0.999999)).toBe('kapsul-zz99');
-    expect(NICK_PATTERN.test('kapsul-xx55')).toBe(false); // x is not one of the letters
-    expect(NICK_PATTERN.test('kapsul-zz555')).toBe(true);
-    expect(NICK_PATTERN.test('kapsul-zz5555')).toBe(false);
-    expect(isGeneratedNick('kapsul-am12')).toBe(false);
-    expect(isGeneratedNick('kapsul-ab69')).toBe(false);
+    expect(randomNick(2, () => 0)).toBe('sol-aa00');
+    expect(randomNick(3, () => 0)).toBe('sol-aa000');
+    expect(randomNick(2, () => 0.999999)).toBe('sol-zz99');
+    expect(NICK_PATTERN.test('terra-xx55')).toBe(false); // x is not one of the letters
+    expect(NICK_PATTERN.test('luna-zz555')).toBe(true);
+    expect(NICK_PATTERN.test('sol-zz5555')).toBe(false);
+    expect(NICK_PATTERN.test('kapsul-zz55')).toBe(false);
+    expect(isGeneratedNick('terra-am12')).toBe(false);
+    expect(isGeneratedNick('luna-ab69')).toBe(false);
+  });
+
+  // Rule 12, the owner's call (18 Kasım): the database sets the prefix of the person's gender.
+  it('takes the prefix of the gender, "sol-" when unspecified or not yet asked', () => {
+    expect(nickPrefix('male')).toBe('terra-');
+    expect(nickPrefix('female')).toBe('luna-');
+    expect(nickPrefix('unspecified')).toBe('sol-');
+    expect(nickPrefix(null)).toBe('sol-');
   });
 
   // §4.D: 19 × 19 × 100 = 36.100 before the exclusions.

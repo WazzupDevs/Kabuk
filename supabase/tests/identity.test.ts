@@ -103,6 +103,9 @@ describe('nick and look (§4.D, K-9, K-46, K-50, K-61)', () => {
       expect(c.capsule_nick_changed_at).toBeNull();
     }
     expect(ca.capsule_nick).not.toBe(cb.capsule_nick);
+    // The prefix follows the gender (rule 12, the owner's call of 18 Kasım).
+    expect(ca.capsule_nick).toMatch(/^luna-/);
+    expect(cb.capsule_nick).toMatch(/^terra-/);
 
     // A re-consent keeps them.
     const again = await invoke(a, 'account', {
@@ -256,14 +259,39 @@ describe('nick and look (§4.D, K-9, K-46, K-50, K-61)', () => {
     await expect(
       sql`select public.assign_capsule_identity(${uid}, ${other}, 'c:mor e:klasik')`,
     ).rejects.toMatchObject({ code: '23505' });
+    // The rest is the nick: another prefix on it is the same nick.
+    const otherRest = (other ?? '').split('-')[1] ?? '';
+    await expect(
+      sql`select public.assign_capsule_identity(${uid}, ${`sol-${otherRest}`}, 'c:mor e:klasik')`,
+    ).rejects.toMatchObject({ code: '23505' });
+    // A nick retired before the prefixes ("kapsul-zz99") is "zz99" in any of them.
     await sql`insert into public.retired_capsule_nicks (nick) values ('kapsul-zz99')
               on conflict do nothing`;
     await expect(
-      sql`select public.assign_capsule_identity(${uid}, 'kapsul-zz99', 'c:mor e:klasik')`,
+      sql`select public.assign_capsule_identity(${uid}, 'sol-zz99', 'c:mor e:klasik')`,
     ).rejects.toMatchObject({ message: 'nick_taken' });
     await sql`delete from public.retired_capsule_nicks where nick = 'kapsul-zz99'`;
     await sql`select public.assign_capsule_identity(${uid}, ${nick}, 'c:mor e:klasik')`;
     expect((await capsuleOf(a)).capsule_nick).toBe(nick);
+  });
+
+  // The database sets the prefix on every write of the nick or the gender: a nick written with
+  // another prefix, a gender asked later (account/set-gender) or corrected (admin:set-gender).
+  it('keeps the prefix of the gender, the rest unchanged', async () => {
+    const a = await onboarded(PHONES[0], { gender: 'unspecified' });
+    const uid = await userIdOf(a);
+    const nick = (await capsuleOf(a)).capsule_nick ?? '';
+    expect(nick).toMatch(/^sol-/);
+    const rest = nick.split('-')[1];
+    await sql`update public.profiles set capsule_nick = ${`terra-${rest}`} where id = ${uid}`;
+    expect((await capsuleOf(a)).capsule_nick).toBe(`sol-${rest}`);
+    await sql`update public.profiles set gender = null where id = ${uid}`;
+    expect((await capsuleOf(a)).capsule_nick).toBe(`sol-${rest}`);
+    const asked = await invoke(a, 'account', { action: 'set-gender', gender: 'male' });
+    expect(asked.status, JSON.stringify(asked.body)).toBe(200);
+    expect((await capsuleOf(a)).capsule_nick).toBe(`terra-${rest}`);
+    await sql`update public.profiles set gender = 'female' where id = ${uid}`;
+    expect((await capsuleOf(a)).capsule_nick).toBe(`luna-${rest}`);
   });
 });
 

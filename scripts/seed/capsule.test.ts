@@ -93,7 +93,13 @@ describe('supabase/migrations/20261103090000_identity.sql', () => {
     expect(textArray('excluded_pairs')).toEqual(NICK_EXCLUSIONS.letterPairs);
     expect(textArray('excluded_numbers')).toEqual(NICK_EXCLUSIONS.numbers);
     expect(textArray('looks')).toEqual(CAPSULE_CATALOG.readyLooks.map((l) => l.code));
-    // The nick column's check is the format of pure/capsule.ts.
-    expect(migration).toContain(`check (capsule_nick ~ '${NICK_PATTERN.source}')`);
+  });
+
+  it('checks the nick column with the format of pure/capsule.ts (the prefix migration)', () => {
+    const prefix = readFileSync(
+      resolve(root, 'supabase/migrations/20270101090000_nick_prefix.sql'),
+      'utf8',
+    );
+    expect(prefix).toContain(`check (capsule_nick ~ '${NICK_PATTERN.source}')`);
   });
 });
