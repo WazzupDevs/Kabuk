@@ -21,8 +21,11 @@ export type SetGenderRequest = { action: 'set-gender'; gender: Gender };
 
 export type DeleteAccountRequest = { action: 'delete' };
 
-// null clears the token (sign-out).
-export type RegisterPushRequest = { action: 'register-push'; token: string | null };
+// null clears the token (sign-out). `format: 2` (docs/SPEC_V4.md §4.AB): the phone draws its
+// notifications itself and is given a new device key for push/*; the server keeps only its hash, and
+// the key before it stops working. Without it (an older app) the phone gets today's pushes and a key
+// it had is revoked; a null token revokes it too.
+export type RegisterPushRequest = { action: 'register-push'; token: string | null; format?: 2 };
 
 // The bell's list was opened (docs/SPEC_V4.md §4.G): `seenAt` is the newest row's createdAt the
 // list showed; what came up to it is no longer new, a row that came after it still is.
@@ -35,4 +38,5 @@ export type AccountRequest =
   | RegisterPushRequest
   | NotificationsSeenRequest;
 
-export type AccountResponse = { ok: true };
+// `deviceKey`: only register-push with format 2 and a token.
+export type AccountResponse = { ok: true; deviceKey?: string };

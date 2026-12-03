@@ -1679,6 +1679,66 @@ export type Database = {
         };
         Relationships: [];
       };
+      push_devices: {
+        Row: {
+          created_at: string;
+          format: number;
+          issued_count: number;
+          issued_on: string;
+          key_hash: string | null;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          format: number;
+          issued_count: number;
+          issued_on: string;
+          key_hash?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          format?: number;
+          issued_count?: number;
+          issued_on?: string;
+          key_hash?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      push_outbox: {
+        Row: {
+          content: Json;
+          created_at: string;
+          expires_at: string;
+          group_key: string;
+          id: string;
+          kind: string;
+          subject: Json;
+          user_id: string;
+        };
+        Insert: {
+          content: Json;
+          created_at?: string;
+          expires_at: string;
+          group_key: string;
+          id?: string;
+          kind: string;
+          subject?: Json;
+          user_id: string;
+        };
+        Update: {
+          content?: Json;
+          created_at?: string;
+          expires_at?: string;
+          group_key?: string;
+          id?: string;
+          kind?: string;
+          subject?: Json;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       reaction_rate: {
         Row: {
           count: number;
@@ -3967,6 +4027,14 @@ export type Database = {
           public_id: string;
           user_id: string;
         }[];
+      };
+      push_device_register: {
+        Args: {
+          daily_max: number;
+          new_key_hash: string;
+          target_user_id: string;
+        };
+        Returns: undefined;
       };
       reaction_rate_hit: {
         Args: {

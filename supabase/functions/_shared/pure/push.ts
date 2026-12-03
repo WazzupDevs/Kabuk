@@ -88,3 +88,246 @@ export const PUSH_PREFERENCE: Record<PushKind, PushPreference> = {
 export function isExpoPushToken(token: string): boolean {
   return /^Expo(nent)?PushToken\[[^\]]+\]$/.test(token);
 }
+
+// ── Phone notifications v2 (docs/decisions/bildirimler.md, docs/SPEC_V4.md §4.AB) ─────────────────
+// A phone that registered with format 2 gets only `{ v: 2, kind }` through Expo and Google: no name,
+// no text. It then reads what to draw from our server (push/fetch, with its device key), so the
+// message and the names never pass through the push services. An older phone gets the push above.
+export const PUSH_FORMAT = 2;
+
+// The phone's channels (its notification settings): Mesajlar, Arkadaşlık, Masa, Akış, Semt.
+export type PushChannel = 'messages' | 'friends' | 'table' | 'feed' | 'district';
+
+// The buttons on the shade: "Yanıtla" and "Okundu" on a message, "Katıl" and "Reddet" on an invite,
+// "Kabul et" and "Reddet" on a friend request, only "Masayı aç" on a join request (the owner does not
+// accept a requester it has not seen).
+export type PushAction = 'reply' | 'read' | 'join' | 'decline' | 'accept' | 'reject' | 'open_table';
+
+// Where a tap opens: a DM opens its conversation (`ref` is the thread), the join request and its
+// accept the table.
+export type PushOpen = 'dm' | 'messages' | 'notifications' | 'table';
+
+// The one shown: as the app shows it at that moment. `anonymous`: an anonymous join requester,
+// drawn with the capsule icon and no photo. `photoPath` stays on the server; push/fetch signs it.
+export type PushPerson = { name: string; photoPath: string | null; anonymous: boolean };
+
+// What push_outbox keeps for one notification. `group`: notifications with the same key gather in
+// one card (a conversation's messages). `ref`: the thread, friend request, invite or join request the
+// buttons name (an id the app is already given for it). `lock`: the lock screen's text, no name and
+// no content.
+export type PushContent = {
+  kind: PushIcon;
+  channel: PushChannel;
+  group: string;
+  title: string;
+  body: string;
+  person: PushPerson | null;
+  actions: PushAction[];
+  ref: string | null;
+  open: PushOpen;
+  lock: { title: string; body: string };
+};
+
+// One row of push/fetch: the content with its photo signed.
+export type PushItem = Omit<PushContent, 'person'> & {
+  id: string;
+  person: { name: string; photoUrl: string | null; anonymous: boolean } | null;
+  createdAt: string;
+  expiresAt: string;
+};
+
+const LOCK = {
+  dm: { title: 'Yeni mesaj', body: '1 mesaj' },
+  friendRequest: { title: 'Arkadaşlık isteği', body: 'Yeni bir arkadaşlık isteğin var' },
+  match: { title: 'Arkadaşlık', body: 'Masada eklediğin biriyle arkadaş oldunuz' },
+  invite: { title: 'Masa daveti', body: 'Bir arkadaşın seni masasına çağırıyor' },
+  accepted: { title: 'İsteğin kabul edildi', body: 'Masaya katılabilirsin.' },
+} as const;
+
+// How long a notification waits in push_outbox for its phone at most.
+export const PUSH_OUTBOX_HOURS = 24;
+
+// A DM: the sender's name and the message itself; the conversation's messages gather in one card.
+export function dmContent(args: {
+  threadId: string;
+  senderName: string;
+  photoPath: string | null;
+  text: string;
+}): PushContent {
+  return {
+    kind: 'dm',
+    channel: 'messages',
+    group: `dm:${args.threadId}`,
+    title: args.senderName,
+    body: args.text,
+    person: { name: args.senderName, photoPath: args.photoPath, anonymous: false },
+    actions: ['reply', 'read'],
+    ref: args.threadId,
+    open: 'dm',
+    lock: LOCK.dm,
+  };
+}
+
+// A friend request, as the bell shows it (friends/notifications): from a chat or the feed, the
+// sender's name, age and photo (rule 4: the sender opened them); from a table's play history, only
+// the name it had at the table, no photo. Never the venue.
+export function friendRequestContent(args: {
+  requestId: string;
+  fromChat: boolean;
+  name: string;
+  age: number | null;
+  photoPath: string | null;
+}): PushContent {
+  const where = args.fromChat ? 'Sohbetten' : 'Masadan';
+  return {
+    kind: 'arkadas_istegi',
+    channel: 'friends',
+    group: `friend:${args.requestId}`,
+    title: `${args.name} arkadaşlık isteği gönderdi`,
+    body: args.fromChat && args.age !== null ? `${where} · ${args.age}` : where,
+    person: {
+      name: args.name,
+      photoPath: args.fromChat ? args.photoPath : null,
+      anonymous: false,
+    },
+    actions: ['accept', 'reject'],
+    ref: args.requestId,
+    open: 'notifications',
+    lock: LOCK.friendRequest,
+  };
+}
+
+// K-70: to the first presser only, once both pressed "Arkadaş ekle".
+export function friendMatchContent(args: {
+  key: string;
+  name: string;
+  photoPath: string | null;
+}): PushContent {
+  return {
+    kind: 'arkadas_oldunuz',
+    channel: 'friends',
+    group: `match:${args.key}`,
+    title: `${args.name} ile arkadaş oldunuz`,
+    body: 'Masada ikiniz de birbirinizi eklediniz. Artık yazışabilirsiniz',
+    person: { name: args.name, photoPath: args.photoPath, anonymous: false },
+    actions: [],
+    ref: null,
+    open: 'messages',
+    lock: LOCK.match,
+  };
+}
+
+// A friend's table invite (rule 4's exception): the table's name and phones as they were when it
+// went, never the venue. It leaves the shade when it runs out (expiresAt).
+export function inviteContent(args: {
+  inviteId: string;
+  name: string;
+  photoPath: string | null;
+  tableName: string | null;
+  phones: number;
+}): PushContent {
+  const table = `${args.phones} kişi · 2 dakika geçerli`;
+  return {
+    kind: 'masa_daveti',
+    channel: 'table',
+    group: `invite:${args.inviteId}`,
+    title: `${args.name} seni masasına çağırıyor`,
+    body: args.tableName ? `${args.tableName} · ${table}` : table,
+    person: { name: args.name, photoPath: args.photoPath, anonymous: false },
+    actions: ['join', 'decline'],
+    ref: args.inviteId,
+    open: 'notifications',
+    lock: LOCK.invite,
+  };
+}
+
+// A join request to the owner, as the request card shows it (docs/SPEC_V4.md §4.E): a table of
+// several by its name and phones; one person profiled by name, age and photo (rooms/request-profile);
+// one person anonymous by the nick, with the capsule icon and no photo. "Bu masadayım" says so.
+export type JoinRequester =
+  | { kind: 'table'; tableName: string; phones: number }
+  | { kind: 'profiled'; name: string; age: number | null; photoPath: string | null }
+  | { kind: 'anonymous'; nick: string };
+
+export function joinRequestContent(args: {
+  requestId: string;
+  asMember: boolean;
+  requester: JoinRequester;
+}): PushContent {
+  const r = args.requester;
+  const name = r.kind === 'table' ? r.tableName : r.kind === 'profiled' ? r.name : r.nick;
+  const note =
+    r.kind === 'table'
+      ? `${r.phones} kişi`
+      : r.kind === 'profiled'
+        ? r.age === null
+          ? null
+          : String(r.age)
+        : 'Anonim';
+  const phones = r.kind === 'table' ? r.phones : 1;
+  return {
+    kind: 'katilma_istegi',
+    channel: 'table',
+    group: `join:${args.requestId}`,
+    title: args.asMember ? `${name} masanda olduğunu söylüyor` : `${name} masana katılmak istiyor`,
+    body: note ? `${note} · Dokun, isteği gör` : 'Dokun, isteği gör',
+    person:
+      r.kind === 'table'
+        ? null
+        : r.kind === 'profiled'
+          ? { name: r.name, photoPath: r.photoPath, anonymous: false }
+          : { name: r.nick, photoPath: null, anonymous: true },
+    actions: ['open_table'],
+    ref: args.requestId,
+    open: 'table',
+    lock: { title: 'Katılma isteği', body: joinRequestPush(phones).body },
+  };
+}
+
+export function joinAcceptedContent(args: { requestId: string; tableName: string }): PushContent {
+  return {
+    kind: 'istek_kabul',
+    channel: 'table',
+    group: `accepted:${args.requestId}`,
+    title: `${args.tableName} seni kabul etti`,
+    body: 'Masaya katıldın. Dokun, masayı aç',
+    person: null,
+    actions: [],
+    ref: null,
+    open: 'table',
+    lock: LOCK.accepted,
+  };
+}
+
+// The lock screen's summary of a channel's waiting notifications: what and how many, no name
+// ("Yeni mesaj · 2 sohbette 4 mesaj").
+export function lockSummary(
+  items: readonly Pick<PushItem, 'channel' | 'group' | 'lock'>[],
+): Partial<Record<PushChannel, { title: string; body: string }>> {
+  const out: Partial<Record<PushChannel, { title: string; body: string }>> = {};
+  const channels = [...new Set(items.map((i) => i.channel))];
+  for (const channel of channels) {
+    const mine = items.filter((i) => i.channel === channel);
+    const first = mine[0];
+    if (!first) continue;
+    if (channel === 'messages') {
+      const chats = new Set(mine.map((i) => i.group)).size;
+      out.messages = {
+        title: LOCK.dm.title,
+        body: chats > 1 ? `${chats} sohbette ${mine.length} mesaj` : `${mine.length} mesaj`,
+      };
+    } else {
+      out[channel] =
+        mine.length > 1 ? { title: first.lock.title, body: `${mine.length} bildirim` } : first.lock;
+    }
+  }
+  return out;
+}
+
+// New device keys an account may be given a day (account/register-push with format 2).
+export const PUSH_DEVICE_KEYS_PER_DAY = 20;
+
+// A device key as account/register-push gives it: 32 random bytes, base64url.
+export function isDeviceKey(key: string): boolean {
+  return /^[A-Za-z0-9_-]{43}$/.test(key);
+}

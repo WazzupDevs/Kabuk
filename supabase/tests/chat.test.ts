@@ -668,6 +668,8 @@ describe('cleanup jobs', () => {
       // A closed table's game rows, old requests and invites (D9; its own test below).
       ['delete-old-game-rows', '23 * * * *'],
       ['delete-old-messages', '0 * * * *'],
+      // Phone notifications that ran out (push.test.ts checks what fetch gives).
+      ['delete-old-push-outbox', '*/10 * * * *'],
       ['delete-old-reports', '0 * * * *'],
       // The venue chat's own job (venueChat.test.ts checks its command).
       ['delete-old-venue-chat', '17 * * * *'],

@@ -13,8 +13,8 @@ import { broadcast } from '../_shared/broadcast.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
-import { notifyInbox, pushIfAllowed } from '../_shared/inbox.ts';
-import { loadProfanity } from '../_shared/profanity.ts';
+import { checkedDmText, readDm, sendDm } from '../_shared/dmSend.ts';
+import { notifyInbox } from '../_shared/inbox.ts';
 import { signPhotos } from '../_shared/photos.ts';
 import type {
   DmEditResponse,
@@ -31,10 +31,6 @@ import {
   DM_PIN_MAX,
   pinnedFirst,
 } from '../_shared/pure/dmManage.ts';
-import { AppError } from '../_shared/pure/errors.ts';
-import { DM_SEND_WINDOW, prepareDm } from '../_shared/pure/friends.ts';
-import { containsProfanity } from '../_shared/pure/profanity.ts';
-import { dmPush, PUSH_PREFERENCE } from '../_shared/pure/push.ts';
 import { REACTION_RATE, toReaction } from '../_shared/pure/reactions.ts';
 import { BROADCAST, dmChannel } from '../_shared/pure/rooms.ts';
 
@@ -101,16 +97,6 @@ async function inbox(userId: string): Promise<DmInboxResponse> {
   return { threads, archivedUnread: archivedUnread(threads) };
 }
 
-// The text of a send or an edit, by the same rules (rule 7).
-async function checkedText(raw: string): Promise<string> {
-  const text = prepareDm(raw);
-  if (text === null) throw new AppError('message_invalid', 'Message must be 1–500 characters.');
-  if (containsProfanity(text, await loadProfanity(db))) {
-    throw new AppError('profanity_rejected', 'Message rejected.');
-  }
-  return text;
-}
-
 Deno.serve(
   handle(
     async (req, raw): Promise<DmOkResponse | DmSendResponse | DmEditResponse | DmInboxResponse> => {
@@ -119,22 +105,8 @@ Deno.serve(
 
       switch (body.action) {
         case 'send': {
-          const text = await checkedText(body.body);
-          const { data, error } = await db.rpc('dm_send_message', {
-            target_user_id: user.id,
-            target_thread_id: body.threadId,
-            new_body: text,
-            window_seconds: DM_SEND_WINDOW.seconds,
-            window_max: DM_SEND_WINDOW.max,
-            ...(body.replyTo ? { reply_to: body.replyTo } : {}),
-          });
-          if (error) throw dbError('dm_send_message', error);
-          const sent = data[0];
-          if (!sent) throw new Error('dm_send_message returned no row');
-          inBackground(broadcast(dmChannel(body.threadId), BROADCAST.dmMessage));
-          notifyInbox([sent.other_user_id], BROADCAST.dm);
-          pushIfAllowed(db, sent.other_user_id, PUSH_PREFERENCE.dm, dmPush());
-          return { ok: true, messageId: sent.message_id, createdAt: sent.created_at };
+          const sent = await sendDm(db, user.id, body.threadId, body.body, body.replyTo);
+          return { ok: true, ...sent };
         }
 
         case 'react': {
@@ -159,15 +131,9 @@ Deno.serve(
           return { ok: true };
         }
 
-        case 'read': {
-          const { data: advanced, error } = await db.rpc('dm_mark_read', {
-            target_user_id: user.id,
-            target_thread_id: body.threadId,
-          });
-          if (error) throw dbError('dm_mark_read', error);
-          if (advanced) inBackground(broadcast(dmChannel(body.threadId), BROADCAST.dmStatus));
+        case 'read':
+          await readDm(db, user.id, body.threadId);
           return { ok: true };
-        }
 
         case 'inbox':
           return await inbox(user.id);
@@ -200,7 +166,7 @@ Deno.serve(
         }
 
         case 'edit': {
-          const text = await checkedText(body.body);
+          const text = await checkedDmText(db, body.body);
           // Every edit is a broadcast: a budget per account, asked alone (as reactions are).
           const limited = await db.rpc('dm_edit_rate_hit', {
             target_user_id: user.id,

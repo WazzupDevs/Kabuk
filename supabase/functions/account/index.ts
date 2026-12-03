@@ -22,7 +22,8 @@ import { type Gender, GENDERS } from '../_shared/pure/gender.ts';
 import { checkDisplayName } from '../_shared/pure/profile.ts';
 import { loadProfanity } from '../_shared/profanity.ts';
 import { seenMark } from '../_shared/pure/notifications.ts';
-import { isExpoPushToken } from '../_shared/pure/push.ts';
+import { isExpoPushToken, PUSH_DEVICE_KEYS_PER_DAY, PUSH_FORMAT } from '../_shared/pure/push.ts';
+import { hashDeviceKey, newDeviceKey } from '../_shared/push.ts';
 
 const Body: z.ZodType<AccountRequest> = z.discriminatedUnion('action', [
   z.object({
@@ -38,11 +39,21 @@ const Body: z.ZodType<AccountRequest> = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('register-push'),
     token: z.string().max(200).refine(isExpoPushToken).nullable(),
+    format: z.literal(PUSH_FORMAT).optional(),
   }),
   z.object({ action: z.literal('notifications-seen'), seenAt: z.iso.datetime({ offset: true }) }),
 ]);
 
 const db = serviceClient();
+
+// The accounts' device keys stop working and what waited for their phones goes.
+async function revokeDeviceKeys(userIds: string[]): Promise<void> {
+  if (userIds.length === 0) return;
+  const revoked = await db.from('push_devices').update({ key_hash: null }).in('user_id', userIds);
+  if (revoked.error) throw dbError('push_devices', revoked.error);
+  const dropped = await db.from('push_outbox').delete().in('user_id', userIds);
+  if (dropped.error) throw dbError('push_outbox', dropped.error);
+}
 
 // "Hesabımı sil", and sign-up under 18: end the table, delete the photos, delete the account (the
 // rest goes by cascade), then the PostHog person (and earlier ones that failed: analytics_deletions).
@@ -180,24 +191,39 @@ Deno.serve(
       }
 
       // A phone's token belongs to the account signed in on it now: another account that had it
-      // (signed out without the network, or a reinstall) loses it, so its pushes never reach
-      // this phone (audit AUTH-12).
+      // (signed out without the network, or a reinstall) loses it and its device key, so its pushes
+      // never reach this phone (audit AUTH-12). Format 2 (docs/SPEC_V4.md §4.AB) gives the phone a
+      // new device key, kept only as its hash; anything else revokes the account's key, and a
+      // sign-out (null) drops what waited for it. Each write takes its own table alone (rule 10).
       case 'register-push': {
         const user = await requireUser(req, db);
+        const deviceKey = body.token && body.format === PUSH_FORMAT ? newDeviceKey() : null;
+        if (deviceKey) {
+          const { error } = await db.rpc('push_device_register', {
+            target_user_id: user.id,
+            new_key_hash: await hashDeviceKey(deviceKey),
+            daily_max: PUSH_DEVICE_KEYS_PER_DAY,
+          });
+          if (error) throw dbError('push_device_register', error);
+        } else {
+          await revokeDeviceKeys([user.id]);
+        }
         if (body.token) {
           const cleared = await db
             .from('profiles')
             .update({ push_token: null })
             .eq('push_token', body.token)
-            .neq('id', user.id);
+            .neq('id', user.id)
+            .select('id');
           if (cleared.error) throw dbError('profiles', cleared.error);
+          await revokeDeviceKeys(cleared.data.map((p) => p.id));
         }
         const { error } = await db
           .from('profiles')
           .update({ push_token: body.token })
           .eq('id', user.id);
         if (error) throw dbError('profiles', error);
-        return { ok: true };
+        return deviceKey ? { ok: true, deviceKey } : { ok: true };
       }
 
       // The bell's list was opened (docs/SPEC_V4.md §4.G): the badge counts what came after the
