@@ -324,7 +324,9 @@ Proje sahibinin "bitti"sine kadar toplanan hata ve revizeler; "bitti"de paketler
 
 Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapılmamış işler. Build alınacağı zaman hepsi tek PR'da yapılır (`app.json` → `version` artar, `.claude/skills/yayin`), yapılan madde buradan silinir.
 
-Boş (0.10.0 build'i #546: C4, F3, SVG önbelleği).
+- **Uygulama simgesi A · gece parlak** (proje sahibi, 3 Aralık; logo paketi 27 Kasım, `docs/decisions/uygulama-simgesi.md`): launcher bugün hâlâ v78 yeşil riso PNG'leri. `pnpm icons` (`scripts/icon/mark.ts` → `storeIconSvg`, `adaptiveForegroundSvg`, `adaptiveBackgroundSvg`, `adaptiveMonochromeSvg`, `splashSvg`) ile adaptive ön ve arka katman, temalı tek renk, Play 512 ve açılış (#14112B) yeniden üretilir; tema `logoA`/`logoB` yeşilden #7B5CFF/#FF4F8B'ye.
+- **Bildirimler P3** (`docs/decisions/bildirimler.md`): `modules/skall-push`, D takımı simgeleri.
+- Proje sahibinin cevabını bekleyen adaylar: Süsle kasması (önbellek mi sade görünüş mü), Android kenardan geri kaydırma, simgeye basılı tutunca kısayollar, simgede okunmamış sayısı, Android 14 geri hareketi önizlemesi.
 
 ## Devir notu (8 Kasım 2026, Semte Git)
 
