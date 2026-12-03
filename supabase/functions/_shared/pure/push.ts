@@ -16,6 +16,9 @@ export const PUSH_ICONS = [
   'masa_daveti',
   'katilma_istegi',
   'istek_kabul',
+  'akis_yanit',
+  'akis_alinti',
+  'akis_ifade',
 ] as const;
 export type PushIcon = (typeof PUSH_ICONS)[number];
 export type PushMessage = { title: string; body: string; kind: PushIcon; target?: PushTarget };
@@ -73,9 +76,11 @@ export function invitePush(): PushMessage {
 }
 
 // The setting each push is read against before it goes (K-53, K-62): "Arkadaşlık istekleri" covers
-// the requests and the matches (K-70), "Masa davetleri" the invites, "Birebir mesajlar" the DMs. The
-// join request and its accept have no setting and always go.
-export type PushPreference = 'notify_dm' | 'notify_friend_requests' | 'notify_invites';
+// the requests and the matches (K-70), "Masa davetleri" the invites, "Birebir mesajlar" the DMs,
+// "Akış" the feed's replies, quotes and reactions (format 2 only). The join request and its accept
+// have no setting and always go.
+export type PushPreference =
+  'notify_dm' | 'notify_feed' | 'notify_friend_requests' | 'notify_invites';
 export type PushKind = 'dm' | 'friend_request' | 'friend_match' | 'table_invite';
 
 export const PUSH_PREFERENCE: Record<PushKind, PushPreference> = {
@@ -100,12 +105,12 @@ export type PushChannel = 'messages' | 'friends' | 'table' | 'feed' | 'district'
 
 // The buttons on the shade: "Yanıtla" and "Okundu" on a message, "Katıl" and "Reddet" on an invite,
 // "Kabul et" and "Reddet" on a friend request, only "Masayı aç" on a join request (the owner does not
-// accept a requester it has not seen).
+// accept a requester it has not seen), "Yanıtla" on a reply in the feed (it answers that reply).
 export type PushAction = 'reply' | 'read' | 'join' | 'decline' | 'accept' | 'reject' | 'open_table';
 
 // Where a tap opens: a DM opens its conversation (`ref` is the thread), the join request and its
-// accept the table.
-export type PushOpen = 'dm' | 'messages' | 'notifications' | 'table';
+// accept the table, a feed notification the replies of `post`.
+export type PushOpen = 'dm' | 'messages' | 'notifications' | 'table' | 'post';
 
 // The one shown: as the app shows it at that moment. `anonymous`: an anonymous join requester,
 // drawn with the capsule icon and no photo. `photoPath` stays on the server; push/fetch signs it.
@@ -126,6 +131,10 @@ export type PushContent = {
   ref: string | null;
   open: PushOpen;
   lock: { title: string; body: string };
+  // The feed's: the owner's own post or reply under the text ("Sen: …" for a reply), and the post
+  // whose replies a tap opens.
+  context?: string;
+  post?: string;
 };
 
 // One row of push/fetch: the content with its photo signed.
@@ -142,6 +151,9 @@ const LOCK = {
   match: { title: 'Arkadaşlık', body: 'Masada eklediğin biriyle arkadaş oldunuz' },
   invite: { title: 'Masa daveti', body: 'Bir arkadaşın seni masasına çağırıyor' },
   accepted: { title: 'İsteğin kabul edildi', body: 'Masaya katılabilirsin.' },
+  feedReply: { title: 'Akış', body: 'Gönderine yeni bir yanıt var' },
+  feedQuote: { title: 'Akış', body: 'Gönderin alıntılandı' },
+  feedReaction: { title: 'Akış', body: 'Gönderine ifade bırakıldı' },
 } as const;
 
 // How long a notification waits in push_outbox for its phone at most.
@@ -296,6 +308,119 @@ export function joinAcceptedContent(args: { requestId: string; tableName: string
     ref: null,
     open: 'table',
     lock: LOCK.accepted,
+  };
+}
+
+// ── The feed (docs/SPEC_V4.md §4.Y) ─────────────────────────────────────────────────────────────────
+// Only to the owner of the post or reply, only while the owner is checked in at the venue: the
+// writer's name and photo reach only the people there (rule 4). Never the venue.
+
+// The reactions' names, as the app's reaction bar says them (tr.ts → venueFeed.reactions).
+export const FEED_REACTION_NAMES: Record<string, string> = {
+  like: 'Beğen',
+  love: 'Bayıldım',
+  haha: 'Kahkaha',
+  wow: 'Vay be',
+  cute: 'Çok tatlı',
+  sad: 'Üzüldüm',
+  angry: 'Kızdım',
+};
+
+// A reaction's notification is updated at most once in this long.
+export const FEED_REACTION_PUSH_SECONDS = 15 * 60;
+
+// A reply to the owner's post ("gönderine") or reply ("yanıtına"). "Yanıtla" answers this reply
+// (`ref`); a tap opens the post's replies (`post`). A post's replies gather in one card.
+export function feedReplyContent(args: {
+  replyId: string;
+  postId: string;
+  ownerPostId: string;
+  onReply: boolean;
+  name: string;
+  photoPath: string | null;
+  text: string;
+  ownerText: string;
+}): PushContent {
+  return {
+    kind: 'akis_yanit',
+    channel: 'feed',
+    group: `feed:${args.ownerPostId}`,
+    title: args.onReply
+      ? `${args.name} yanıtına yanıt verdi`
+      : `${args.name} gönderine yanıt verdi`,
+    body: args.text,
+    person: { name: args.name, photoPath: args.photoPath, anonymous: false },
+    actions: ['reply'],
+    ref: args.replyId,
+    open: 'post',
+    lock: LOCK.feedReply,
+    context: args.onReply ? `Sen: ${args.ownerText}` : args.ownerText,
+    post: args.postId,
+  };
+}
+
+// A quote of the owner's post (only a post is quoted, never a reply); a tap opens the quote.
+export function feedQuoteContent(args: {
+  quoteId: string;
+  ownerPostId: string;
+  name: string;
+  photoPath: string | null;
+  text: string;
+  ownerText: string;
+}): PushContent {
+  return {
+    kind: 'akis_alinti',
+    channel: 'feed',
+    group: `feed:${args.ownerPostId}`,
+    title: `${args.name} gönderini alıntıladı`,
+    body: args.text,
+    person: { name: args.name, photoPath: args.photoPath, anonymous: false },
+    actions: [],
+    ref: args.quoteId,
+    open: 'post',
+    lock: LOCK.feedQuote,
+    context: args.ownerText,
+    post: args.quoteId,
+  };
+}
+
+// The reactions on the owner's post or reply (newest first), to the owner only: one names its
+// reaction ("Ece gönderine Kahkaha bıraktı"), more name the first two and count the rest ("Mert,
+// Ece ve 3 kişi gönderine ifade bıraktı"). One card per post, replaced when it is updated.
+export function feedReactionContent(args: {
+  ownerPostId: string;
+  postId: string;
+  onReply: boolean;
+  reactors: readonly { name: string; photoPath: string | null; kind: string }[];
+  total: number;
+  ownerText: string;
+}): PushContent | null {
+  const [first, second] = args.reactors;
+  if (!first) return null;
+  const total = Math.max(args.total, args.reactors.length);
+  const on = args.onReply ? 'yanıtına' : 'gönderine';
+  let title: string;
+  if (total === 1) {
+    title = `${first.name} ${on} ${FEED_REACTION_NAMES[first.kind] ?? 'ifade'} bıraktı`;
+  } else if (total === 2 && second) {
+    title = `${first.name} ve ${second.name} ${on} ifade bıraktı`;
+  } else if (second) {
+    title = `${first.name}, ${second.name} ve ${total - 2} kişi ${on} ifade bıraktı`;
+  } else {
+    title = `${first.name} ve ${total - 1} kişi ${on} ifade bıraktı`;
+  }
+  return {
+    kind: 'akis_ifade',
+    channel: 'feed',
+    group: `reaction:${args.ownerPostId}`,
+    title,
+    body: args.ownerText,
+    person: { name: first.name, photoPath: first.photoPath, anonymous: false },
+    actions: [],
+    ref: args.ownerPostId,
+    open: 'post',
+    lock: LOCK.feedReaction,
+    post: args.postId,
   };
 }
 

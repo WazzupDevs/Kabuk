@@ -62,6 +62,8 @@ export type ProfileRequest =
       notifyFriendRequests?: boolean;
       // "Masa davetleri" (docs/SPEC_V4.md §4.G, K-53, K-62).
       notifyInvites?: boolean;
+      // "Akış": replies, quotes and reactions in the feed (docs/SPEC_V4.md §4.AB).
+      notifyFeed?: boolean;
       // Ayarlar → "Oyunlara katılım": the identity a check-in starts with (§4.D).
       defaultParticipation?: 'anonymous' | 'profile';
     }

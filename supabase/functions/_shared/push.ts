@@ -50,27 +50,37 @@ async function sendDataPush(token: string, kind: PushIcon, ttlSeconds: number): 
 // which have none), then to its phone in the format it registered. `content` is built only for a
 // format-2 phone, and may say null when there is nothing to draw any more. Sent after the response.
 // Kept beside the content and checked again at push/fetch, never sent to a phone: the account the
-// notification shows (its photo, a block, a friendship) and the DM it carries (deleted, edited).
-export type PushSubject = { personId?: string; messageId?: string };
+// notification shows (its photo, a block, a friendship), the DM it carries (deleted, edited), the
+// feed's post (deleted, hidden, the owner no longer at the venue) and the people a reaction names.
+export type PushSubject = {
+  personId?: string;
+  messageId?: string;
+  postId?: string;
+  ownerPostId?: string;
+  people?: string[];
+};
 export type PushDraft = { content: PushContent; subject: PushSubject };
 
 export type Notice = {
   preference: PushPreference | null;
-  legacy: PushMessage;
+  // null: nothing for an older app (the feed's notifications are format 2 only).
+  legacy: PushMessage | null;
   content: () => Promise<PushDraft | null>;
   // When it stops meaning anything (an invite, a join request); otherwise PUSH_OUTBOX_HOURS.
   expiresAt?: string;
+  // The card is replaced, not added to (a reaction's summary): the group's waiting rows go first.
+  replace?: boolean;
 };
 
 export function notify(db: Db, userId: string, notice: Notice): void {
-  inBackground(deliver(db, userId, notice));
+  inBackground(deliverNotice(db, userId, notice));
 }
 
-async function deliver(db: Db, userId: string, notice: Notice): Promise<void> {
+export async function deliverNotice(db: Db, userId: string, notice: Notice): Promise<void> {
   const [profile, device] = await Promise.all([
     db
       .from('profiles')
-      .select('push_token, notify_dm, notify_friend_requests, notify_invites')
+      .select('push_token, notify_dm, notify_feed, notify_friend_requests, notify_invites')
       .eq('id', userId)
       .maybeSingle(),
     db
@@ -86,7 +96,7 @@ async function deliver(db: Db, userId: string, notice: Notice): Promise<void> {
   if (!profile.data || !token) return;
   if (notice.preference && !profile.data[notice.preference]) return;
   if (device.data?.format !== PUSH_FORMAT) {
-    await sendPush(token, notice.legacy);
+    if (notice.legacy) await sendPush(token, notice.legacy);
     return;
   }
   const draft = await notice.content();
@@ -96,6 +106,7 @@ async function deliver(db: Db, userId: string, notice: Notice): Promise<void> {
   const expiresAt = notice.expiresAt ?? new Date(now + PUSH_OUTBOX_HOURS * 3600_000).toISOString();
   const ttl = Math.floor((Date.parse(expiresAt) - now) / 1000);
   if (ttl <= 0) return;
+  if (notice.replace) await dropFromOutbox(db, userId, content.group);
   // Written alone, no other lock held (rule 10).
   const { error } = await db.from('push_outbox').insert({
     user_id: userId,

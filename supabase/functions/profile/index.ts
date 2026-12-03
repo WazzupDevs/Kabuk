@@ -52,6 +52,7 @@ const Body: z.ZodType<ProfileRequest> = z.union([
     notifyDm: z.boolean().optional(),
     notifyFriendRequests: z.boolean().optional(),
     notifyInvites: z.boolean().optional(),
+    notifyFeed: z.boolean().optional(),
     defaultParticipation: z.enum(['anonymous', 'profile']).optional(),
   }),
   z.object({ action: z.literal('photo-upload-url') }),
@@ -422,6 +423,7 @@ Deno.serve(
           notify_dm?: boolean;
           notify_friend_requests?: boolean;
           notify_invites?: boolean;
+          notify_feed?: boolean;
           default_participation?: 'anonymous' | 'profile';
         } = {};
         let name = me.display_name;
@@ -449,6 +451,7 @@ Deno.serve(
           changes.notify_friend_requests = body.notifyFriendRequests;
         }
         if (body.notifyInvites !== undefined) changes.notify_invites = body.notifyInvites;
+        if (body.notifyFeed !== undefined) changes.notify_feed = body.notifyFeed;
         // Ayarlar → "Oyunlara katılım": the identity each check-in starts with (start_table_session;
         // a profiled start needs a visible photo there). Rule 12 still decides the table seat.
         if (body.defaultParticipation !== undefined) {
