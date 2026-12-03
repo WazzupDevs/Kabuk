@@ -15,10 +15,11 @@ import { reachablePhotoUrl } from '../_shared/photos.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
-import { notifyInbox, pushIfAllowed } from '../_shared/inbox.ts';
+import { notifyInbox } from '../_shared/inbox.ts';
 import { AppError } from '../_shared/pure/errors.ts';
 import { lobbyChanged } from '../_shared/lobby.ts';
-import { sendPush } from '../_shared/push.ts';
+import { dropFromOutbox, notify } from '../_shared/push.ts';
+import { inviteNotice, joinAcceptedNotice, joinRequestNotice } from '../_shared/pushContent.ts';
 import { addTestBots, removeTestBots, testBots } from '../_shared/testBots.ts';
 import type {
   CreateRoomResponse,
@@ -170,16 +171,10 @@ async function requestProfile(userId: string, requestId: string): Promise<Reques
   };
 }
 
-async function pushTokenOfSession(sessionId: string): Promise<string | null> {
+async function userOfSession(sessionId: string): Promise<string> {
   const session = await db.from('table_sessions').select('user_id').eq('id', sessionId).single();
   if (session.error) throw dbError('table_sessions', session.error);
-  const profile = await db
-    .from('profiles')
-    .select('push_token')
-    .eq('id', session.data.user_id)
-    .maybeSingle();
-  if (profile.error) throw dbError('profiles', profile.error);
-  return profile.data?.push_token ?? null;
+  return session.data.user_id;
 }
 
 Deno.serve(
@@ -287,8 +282,13 @@ Deno.serve(
           const ownerSessionId = room.data.owner_session_id;
           inBackground(broadcast(sessionChannel(ownerSessionId), BROADCAST.joinRequest));
           inBackground(
-            pushTokenOfSession(ownerSessionId).then((token) =>
-              sendPush(token, joinRequestPush(data.requester_phones)),
+            userOfSession(ownerSessionId).then((owner) =>
+              notify(db, owner, {
+                preference: null,
+                legacy: joinRequestPush(data.requester_phones),
+                content: () => joinRequestNotice(db, data.id),
+                expiresAt: data.expires_at,
+              }),
             ),
           );
           return { requestId: data.id, expiresAt: data.expires_at };
@@ -301,6 +301,8 @@ Deno.serve(
             accept: body.accept,
           });
           if (error) throw dbError('rooms_respond', error);
+          // Answered: the request leaves the owner's waiting notifications.
+          inBackground(dropFromOutbox(db, user.id, `join:${body.requestId}`));
 
           // A decline sends nothing anywhere (rule 5): the requester learns at expires_at.
           if (data.status === 'accepted') {
@@ -315,8 +317,12 @@ Deno.serve(
               broadcast(sessionChannel(data.requester_session_id), BROADCAST.joinAccepted),
             );
             inBackground(
-              pushTokenOfSession(data.requester_session_id).then((token) =>
-                sendPush(token, joinAcceptedPush()),
+              userOfSession(data.requester_session_id).then((requester) =>
+                notify(db, requester, {
+                  preference: null,
+                  legacy: joinAcceptedPush(),
+                  content: () => joinAcceptedNotice(db, data.id, data.room_id),
+                }),
               ),
             );
             // A "Katıl" from a table moved its people in the same transaction (their joined_at is
@@ -450,7 +456,12 @@ Deno.serve(
           if (error) throw dbError('rooms_invite', error);
           for (const invite of data) {
             notifyInbox([invite.to_user_id], BROADCAST.tableInvite);
-            pushIfAllowed(db, invite.to_user_id, PUSH_PREFERENCE.table_invite, invitePush());
+            notify(db, invite.to_user_id, {
+              preference: PUSH_PREFERENCE.table_invite,
+              legacy: invitePush(),
+              content: () => inviteNotice(db, invite.id),
+              expiresAt: invite.expires_at,
+            });
           }
           return { ok: true };
         }
@@ -463,6 +474,7 @@ Deno.serve(
             accept: body.accept,
           });
           if (error) throw dbError('rooms_answer_invite', error);
+          inBackground(dropFromOutbox(db, user.id, `invite:${body.inviteId}`));
           const answered = data[0]?.invite;
           if (body.accept && answered) {
             const room = await db

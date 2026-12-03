@@ -18,6 +18,7 @@ import type {
   VampirRequest,
 } from './api/games.ts';
 import type { ProfileRequest } from './api/profile.ts';
+import type { PushRequest } from './api/push.ts';
 import type { VenueChatRequest } from './api/venueChat.ts';
 import type { VenueFeedRequest } from './api/venueFeed.ts';
 
@@ -39,7 +40,8 @@ type CallName =
   | `sahtekar/${SahtekarRequest['action']}`
   | `signum/${SignumRequest['action']}`
   | `sprengja/${SprengjaRequest['action']}`
-  | `gifts/${GiftsRequest['action']}`;
+  | `gifts/${GiftsRequest['action']}`
+  | `push/${PushRequest['action']}`;
 
 export const IDEMPOTENT_CALLS = [
   // updateGate.test "update gate, open": "answers the launch and foreground ping without a user"
@@ -122,6 +124,14 @@ export const IDEMPOTENT_CALLS = [
   // invites.test "the bell (§4.G, K-70)": "lists requests, accepted requests, matches and invites,
   // new until the list is opened"
   'account/notifications-seen',
+  // push.test "what a format-2 phone draws (§4.AB)": "fetches the same twice, takes drawn ones off
+  // with ack (twice alike), and drops a run-out one"
+  'push/fetch',
+  // push.test "what a format-2 phone draws (§4.AB)": "fetches the same twice, takes drawn ones off
+  // with ack (twice alike), and drops a run-out one"
+  'push/ack',
+  // push.test "the shade’s buttons (§4.AB)": "reads a conversation twice alike"
+  'push/read',
   // vampir.test "the clock (§4.F, IDEMPOTENT_CALLS)": "changes nothing with an early advance, and
   // the same with one sent twice"
   'vampir/advance',

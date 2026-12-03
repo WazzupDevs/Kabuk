@@ -3,7 +3,17 @@ import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { APP_NAME } from './brand.ts';
 import {
+  dmContent,
+  friendMatchContent,
+  friendRequestContent,
+  inviteContent,
+  isDeviceKey,
+  joinAcceptedContent,
+  joinRequestContent,
+  lockSummary,
+  PUSH_FORMAT,
   isExpoPushToken,
   dmPush,
   friendMatchPush,
@@ -90,5 +100,177 @@ describe('push icons (Aura BildirimSimgeleri)', () => {
   it('keeps kinds to the resource names the patched builder accepts', () => {
     // patches/expo-notifications@57.0.21.patch → [a-z_]{1,32}
     for (const kind of PUSH_ICONS) expect(kind).toMatch(/^[a-z_]{1,32}$/);
+  });
+});
+
+describe('format 2: who and what (docs/SPEC_V4.md §4.AB)', () => {
+  const photo = 'u/1/p.jpg';
+
+  it('names the sender of a DM and carries the message, gathered per conversation', () => {
+    const c = dmContent({
+      threadId: 't1',
+      senderName: 'Ece',
+      photoPath: photo,
+      text: 'geliyor musun?',
+    });
+    expect(c).toMatchObject({
+      kind: 'dm',
+      channel: 'messages',
+      group: 'dm:t1',
+      title: 'Ece',
+      body: 'geliyor musun?',
+      person: { name: 'Ece', photoPath: photo, anonymous: false },
+      actions: ['reply', 'read'],
+      ref: 't1',
+      open: 'dm',
+    });
+    // The lock screen: neither the name nor the message.
+    expect(c.lock).toEqual({ title: 'Yeni mesaj', body: '1 mesaj' });
+  });
+
+  it('shows a friend request as the bell does: from a chat with age and photo, from a table by its name only', () => {
+    const chat = friendRequestContent({
+      requestId: 'r1',
+      fromChat: true,
+      name: 'Zeynep',
+      age: 24,
+      photoPath: photo,
+    });
+    expect(chat).toMatchObject({
+      title: 'Zeynep arkadaşlık isteği gönderdi',
+      body: 'Sohbetten · 24',
+      actions: ['accept', 'reject'],
+      ref: 'r1',
+      person: { photoPath: photo },
+    });
+    const table = friendRequestContent({
+      requestId: 'r2',
+      fromChat: false,
+      name: 'kapsul-ab12',
+      age: 30,
+      photoPath: photo,
+    });
+    expect(table).toMatchObject({ body: 'Masadan', person: { photoPath: null } });
+  });
+
+  it('carries the invite’s table name and phones, never a venue, and both buttons', () => {
+    const c = inviteContent({
+      inviteId: 'i1',
+      name: 'Ece',
+      photoPath: null,
+      tableName: 'Gece Kuşları',
+      phones: 3,
+    });
+    expect(c.title).toBe('Ece seni masasına çağırıyor');
+    expect(c.body).toBe('Gece Kuşları · 3 kişi · 2 dakika geçerli');
+    expect(c.actions).toEqual(['join', 'decline']);
+    expect(c.lock).toEqual({ title: 'Masa daveti', body: 'Bir arkadaşın seni masasına çağırıyor' });
+  });
+
+  it('shows a join requester as the request card does; the anonymous one by the nick, without a photo', () => {
+    const profiled = joinRequestContent({
+      requestId: 'j1',
+      asMember: false,
+      requester: { kind: 'profiled', name: 'Can', age: 26, photoPath: photo },
+    });
+    expect(profiled).toMatchObject({
+      title: 'Can masana katılmak istiyor',
+      body: '26 · Dokun, isteği gör',
+      actions: ['open_table'],
+      open: 'table',
+    });
+    const anonymous = joinRequestContent({
+      requestId: 'j2',
+      asMember: false,
+      requester: { kind: 'anonymous', nick: 'kapsul-ab12' },
+    });
+    expect(anonymous).toMatchObject({
+      title: 'kapsul-ab12 masana katılmak istiyor',
+      body: 'Anonim · Dokun, isteği gör',
+      person: { name: 'kapsul-ab12', photoPath: null, anonymous: true },
+    });
+    const table = joinRequestContent({
+      requestId: 'j3',
+      asMember: false,
+      requester: { kind: 'table', tableName: 'Kuzey Masası', phones: 3 },
+    });
+    expect(table).toMatchObject({
+      title: 'Kuzey Masası masana katılmak istiyor',
+      body: '3 kişi · Dokun, isteği gör',
+      person: null,
+    });
+    expect(table.lock.body).toBe('3 kişilik bir masa masana katılmak istiyor.');
+    const member = joinRequestContent({
+      requestId: 'j4',
+      asMember: true,
+      requester: { kind: 'anonymous', nick: 'kapsul-ab12' },
+    });
+    expect(member.title).toBe('kapsul-ab12 masanda olduğunu söylüyor');
+    // No accept on the shade: the owner sees the requester first.
+    for (const c of [profiled, anonymous, table, member]) expect(c.actions).not.toContain('accept');
+  });
+
+  it('names the friend of a match and the table that accepted', () => {
+    expect(friendMatchContent({ key: 'k', name: 'Deniz', photoPath: null })).toMatchObject({
+      title: 'Deniz ile arkadaş oldunuz',
+      body: 'Masada ikiniz de birbirinizi eklediniz. Artık yazışabilirsiniz',
+    });
+    expect(joinAcceptedContent({ requestId: 'j', tableName: 'Gece Kuşları' })).toMatchObject({
+      title: 'Gece Kuşları seni kabul etti',
+      body: 'Masaya katıldın. Dokun, masayı aç',
+      open: 'table',
+    });
+  });
+
+  it('never repeats the app name in a title, and keeps every kind to an icon', () => {
+    const all = [
+      dmContent({ threadId: 't', senderName: 'Ece', photoPath: null, text: 'x' }),
+      friendRequestContent({
+        requestId: 'r',
+        fromChat: true,
+        name: 'Z',
+        age: null,
+        photoPath: null,
+      }),
+      friendMatchContent({ key: 'k', name: 'D', photoPath: null }),
+      inviteContent({ inviteId: 'i', name: 'E', photoPath: null, tableName: null, phones: 2 }),
+      joinRequestContent({
+        requestId: 'j',
+        asMember: false,
+        requester: { kind: 'anonymous', nick: 'n' },
+      }),
+      joinAcceptedContent({ requestId: 'j', tableName: 'G' }),
+    ];
+    for (const c of all) {
+      expect(c.title).not.toContain(APP_NAME);
+      expect(PUSH_ICONS).toContain(c.kind);
+    }
+    expect(all.map((c) => c.kind).sort()).toEqual([...PUSH_ICONS].sort());
+  });
+
+  it('sums up the lock screen without names: what and how many', () => {
+    const item = (group: string) =>
+      dmContent({ threadId: group, senderName: 'A', photoPath: null, text: 'x' });
+    const items = [item('a'), item('a'), item('b'), item('a')];
+    expect(lockSummary(items).messages).toEqual({
+      title: 'Yeni mesaj',
+      body: '2 sohbette 4 mesaj',
+    });
+    expect(lockSummary([item('a')]).messages).toEqual({ title: 'Yeni mesaj', body: '1 mesaj' });
+    const invite = inviteContent({
+      inviteId: 'i',
+      name: 'E',
+      photoPath: null,
+      tableName: 'G',
+      phones: 2,
+    });
+    expect(lockSummary([invite]).table).toEqual(invite.lock);
+  });
+
+  it('takes only a device key of 32 random bytes', () => {
+    expect(PUSH_FORMAT).toBe(2);
+    expect(isDeviceKey('A'.repeat(43))).toBe(true);
+    expect(isDeviceKey('A'.repeat(42))).toBe(false);
+    expect(isDeviceKey(`${'A'.repeat(42)}=`)).toBe(false);
   });
 });

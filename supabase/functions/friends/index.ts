@@ -7,7 +7,10 @@ import { requireUser, serviceClient } from '../_shared/auth.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
-import { notifyInbox, pushIfAllowed, requireDisplayName } from '../_shared/inbox.ts';
+import { announce as announceTo, answerFriendRequest } from '../_shared/friendsAnswer.ts';
+import { notifyInbox, requireDisplayName } from '../_shared/inbox.ts';
+import { notify } from '../_shared/push.ts';
+import { friendMatchNotice } from '../_shared/pushContent.ts';
 import { signPhotos } from '../_shared/photos.ts';
 import type {
   Friend,
@@ -26,7 +29,7 @@ import { REPORT_REASONS } from '../_shared/pure/chat.ts';
 import { AppError } from '../_shared/pure/errors.ts';
 import { matchPushRecipient, MUTUAL_FRIENDS_SHOWN } from '../_shared/pure/friends.ts';
 import { inviteState, isUnseen } from '../_shared/pure/notifications.ts';
-import { friendMatchPush, friendRequestPush, PUSH_PREFERENCE } from '../_shared/pure/push.ts';
+import { friendMatchPush, PUSH_PREFERENCE } from '../_shared/pure/push.ts';
 import { BROADCAST } from '../_shared/pure/rooms.ts';
 import { VENUE_CHAT } from '../_shared/pure/venueChat.ts';
 
@@ -53,19 +56,8 @@ const Body: z.ZodType<FriendsRequest> = z.union([
 ]);
 
 const db = serviceClient();
-
-type Outcome = { outcome: string; other_user_id: string | null };
-
-// A new friendship tells both inboxes; nothing else is broadcast from here but a new request.
-function announce(userId: string, result: Outcome | undefined): void {
-  if (!result?.other_user_id) return;
-  if (result.outcome === 'friendship_created') {
-    notifyInbox([userId, result.other_user_id], BROADCAST.friendshipChanged);
-  } else if (result.outcome === 'request_created') {
-    notifyInbox([result.other_user_id], BROADCAST.friendRequest);
-    pushIfAllowed(db, result.other_user_id, PUSH_PREFERENCE.friend_request, friendRequestPush());
-  }
-}
+const announce = (userId: string, result: Parameters<typeof announceTo>[2]) =>
+  announceTo(db, userId, result);
 
 // Requests from the venue chat: name, age and photo of the sender (S6); no public_id, no alias.
 async function incoming(userId: string): Promise<FriendsIncomingResponse> {
@@ -297,17 +289,9 @@ Deno.serve(
           return { ok: true };
         }
 
-        case 'respond': {
-          if (body.accept) await requireDisplayName(db, user.id);
-          const { data, error } = await db.rpc('friends_respond', {
-            target_user_id: user.id,
-            target_request_id: body.requestId,
-            accept: body.accept,
-          });
-          if (error) throw dbError('friends_respond', error);
-          announce(user.id, data[0]);
+        case 'respond':
+          await answerFriendRequest(db, user.id, body.requestId, body.accept);
           return { ok: true };
-        }
 
         case 'add-from-room': {
           await requireDisplayName(db, user.id);
@@ -322,7 +306,11 @@ Deno.serve(
           // friendship from before comes back as 'ok' (rule 4): an anonymous friend stays unnamed.
           const recipient = matchPushRecipient(result?.outcome, result?.other_user_id);
           if (recipient) {
-            pushIfAllowed(db, recipient, PUSH_PREFERENCE.friend_match, friendMatchPush());
+            notify(db, recipient, {
+              preference: PUSH_PREFERENCE.friend_match,
+              legacy: friendMatchPush(),
+              content: () => friendMatchNotice(db, user.id),
+            });
           }
           return {
             ok: true,

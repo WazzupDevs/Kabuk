@@ -530,3 +530,6 @@ verify_jwt = false
 
 [functions.dm]
 verify_jwt = false
+
+[functions.push]
+verify_jwt = false
