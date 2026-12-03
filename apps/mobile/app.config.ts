@@ -221,7 +221,12 @@ export const withShortcuts: ConfigPlugin = (config) => {
       },
     ]),
     (mod) => {
-      const activity = AndroidConfig.Manifest.getMainActivityOrThrow(mod.modResults);
+      // ManifestActivity's type lists no meta-data; the manifest's XML carries it like any element.
+      const activity = AndroidConfig.Manifest.getMainActivityOrThrow(
+        mod.modResults,
+      ) as AndroidConfig.Manifest.ManifestActivity & {
+        'meta-data'?: { $: Record<string, string> }[];
+      };
       const meta = (activity['meta-data'] ??= []);
       if (!meta.some((m) => m.$['android:name'] === 'android.app.shortcuts')) {
         meta.push({

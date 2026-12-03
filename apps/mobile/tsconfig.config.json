@@ -1,5 +1,6 @@
 {
-  // app.config.ts runs in Node at build time; kept apart so Node types do not leak into the app.
+  // app.config.ts runs in Node at build time; kept apart so Node types do not leak into the app
+  // (with shortcuts.test.ts, which reads it).
   // The 2 Kasım acceptance test (K1–K17) reads the kit, kinshiDeck.test.ts, krot.test.ts and
   // signum.test.ts the Kinshi, Krot and Signum themes;
   // both import React Native's types: they clash with the root tests' fetch, so they are checked
@@ -8,10 +9,15 @@
   "compilerOptions": {
     "types": ["node"],
     "module": "preserve",
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@shared/*": ["../../supabase/functions/_shared/pure/*"]
+    }
   },
   "include": [
     "app.config.ts",
+    "src/i18n/shortcuts.test.ts",
     "src/theme/kabul.test.ts",
     "src/theme/kinshiDeck.test.ts",
     "src/theme/krot.test.ts",
