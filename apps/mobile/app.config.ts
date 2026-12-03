@@ -12,6 +12,7 @@
 // - Android draws the app at the screen's highest refresh rate (withHighRefreshRate below).
 // - Android draws no shade of its own behind the navigation buttons (withClearNavigationBar).
 // - Android's status bar icon follows the push's kind (withNotificationIcons).
+// - The launcher's static shortcuts (withShortcuts).
 // This file imports no other .ts file: Node before 22.18 cannot load one (the Expo CLI and the EAS
 // build server read this config with plain Node). The app name therefore lives in app.json;
 // scripts/app-name.test.ts keeps it equal to APP_NAME (supabase/functions/_shared/pure/brand.ts).
@@ -139,6 +140,102 @@ export const withNotificationIcons: ConfigPlugin = (config) =>
     },
   );
 
+// The launcher's static shortcuts (long press on the app icon; the owner's call, 3 Aralık): each
+// opens its screen by the app's own link (masa:///…), like a notification does. The labels are
+// tr.ts → shortcuts (src/i18n/shortcuts.test.ts keeps them equal; this file imports no .ts file).
+// `pnpm icons` draws assets/shortcuts (scripts/icon/shortcuts.ts): an adaptive icon from Android 8,
+// the flat disc on Android 7.1.
+export const SHORTCUTS = [
+  { id: 'messages', path: 'messages', short: 'Mesajlar', long: 'Mesajlar' },
+  { id: 'explore', path: 'explore', short: 'Keşfet', long: 'Keşfet' },
+  { id: 'capsule', path: 'profile/capsule', short: 'Süsle', long: 'Kapsülünü süsle' },
+  { id: 'activities', path: 'activities', short: 'Aktiviteler', long: 'Aktiviteler' },
+] as const;
+const SHORTCUT_BACKGROUND = '#FFFFFF';
+const xml = (body: string) => `<?xml version="1.0" encoding="utf-8"?>
+${body}
+`;
+export const withShortcuts: ConfigPlugin = (config) => {
+  const pkg = config.android?.package;
+  const scheme = Array.isArray(config.scheme) ? config.scheme[0] : config.scheme;
+  if (!pkg || !scheme) throw new Error('app.json: android.package and scheme are needed');
+  return withAndroidManifest(
+    withDangerousMod(config, [
+      'android',
+      (mod) => {
+        const from = resolve(mod.modRequest.projectRoot, 'assets/shortcuts');
+        const res = join(mod.modRequest.platformProjectRoot, 'app/src/main/res');
+        for (const dir of readdirSync(from)) {
+          mkdirSync(join(res, dir), { recursive: true });
+          for (const file of readdirSync(join(from, dir))) {
+            copyFileSync(join(from, dir, file), join(res, dir, file));
+          }
+        }
+        const adaptive = join(res, 'drawable-anydpi-v26');
+        mkdirSync(adaptive, { recursive: true });
+        for (const s of SHORTCUTS) {
+          writeFileSync(
+            join(adaptive, `ic_kisayol_${s.id}.xml`),
+            xml(
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' +
+                '<background android:drawable="@color/skall_shortcut_background"/>' +
+                `<foreground android:drawable="@drawable/ic_kisayol_${s.id}_fg"/>` +
+                '</adaptive-icon>',
+            ),
+          );
+        }
+        mkdirSync(join(res, 'values'), { recursive: true });
+        writeFileSync(
+          join(res, 'values', 'skall_shortcuts.xml'),
+          xml(
+            '<resources>' +
+              `<color name="skall_shortcut_background">${SHORTCUT_BACKGROUND}</color>` +
+              SHORTCUTS.map(
+                (s) =>
+                  `<string name="kisayol_${s.id}_short">${s.short}</string>` +
+                  `<string name="kisayol_${s.id}_long">${s.long}</string>`,
+              ).join('') +
+              '</resources>',
+          ),
+        );
+        mkdirSync(join(res, 'xml'), { recursive: true });
+        writeFileSync(
+          join(res, 'xml', 'skall_shortcuts.xml'),
+          xml(
+            '<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">' +
+              SHORTCUTS.map(
+                (s) =>
+                  `<shortcut android:shortcutId="${s.id}" android:enabled="true" ` +
+                  `android:icon="@drawable/ic_kisayol_${s.id}" ` +
+                  `android:shortcutShortLabel="@string/kisayol_${s.id}_short" ` +
+                  `android:shortcutLongLabel="@string/kisayol_${s.id}_long">` +
+                  `<intent android:action="android.intent.action.VIEW" ` +
+                  `android:targetPackage="${pkg}" android:targetClass="${pkg}.MainActivity" ` +
+                  `android:data="${scheme}:///${s.path}"/>` +
+                  '</shortcut>',
+              ).join('') +
+              '</shortcuts>',
+          ),
+        );
+        return mod;
+      },
+    ]),
+    (mod) => {
+      const activity = AndroidConfig.Manifest.getMainActivityOrThrow(mod.modResults);
+      const meta = (activity['meta-data'] ??= []);
+      if (!meta.some((m) => m.$['android:name'] === 'android.app.shortcuts')) {
+        meta.push({
+          $: {
+            'android:name': 'android.app.shortcuts',
+            'android:resource': '@xml/skall_shortcuts',
+          },
+        });
+      }
+      return mod;
+    },
+  );
+};
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
   const hasGoogleServices = existsSync(resolve(__dirname, googleServicesFile));
@@ -148,30 +245,32 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   // stay as they are.
   const webPreview = process.env.SKALL_WEB_ONIZLEME === '1';
 
-  return withNotificationIcons(
-    withClearNavigationBar(
-      withHighRefreshRate(
-        withGwpAsanOff({
-          ...config,
-          name: config.name,
-          slug: config.slug ?? 'masa',
-          ...(webPreview
-            ? {
-                platforms: [...(config.platforms ?? []), 'web'],
-                web: { bundler: 'metro', output: 'single' },
-              }
-            : {}),
-          android: {
-            ...config.android,
-            ...(hasGoogleServices ? { googleServicesFile } : {}),
-          },
-          extra: {
-            ...config.extra,
-            eas: { projectId: EAS_PROJECT_ID },
-          },
-          runtimeVersion: { policy: 'appVersion' },
-          updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}`, enabled: true },
-        }),
+  return withShortcuts(
+    withNotificationIcons(
+      withClearNavigationBar(
+        withHighRefreshRate(
+          withGwpAsanOff({
+            ...config,
+            name: config.name,
+            slug: config.slug ?? 'masa',
+            ...(webPreview
+              ? {
+                  platforms: [...(config.platforms ?? []), 'web'],
+                  web: { bundler: 'metro', output: 'single' },
+                }
+              : {}),
+            android: {
+              ...config.android,
+              ...(hasGoogleServices ? { googleServicesFile } : {}),
+            },
+            extra: {
+              ...config.extra,
+              eas: { projectId: EAS_PROJECT_ID },
+            },
+            runtimeVersion: { policy: 'appVersion' },
+            updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}`, enabled: true },
+          }),
+        ),
       ),
     ),
   );

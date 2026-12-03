@@ -28,6 +28,13 @@ import {
   TABLE_AVATARS,
 } from './icon/glyphs.ts';
 import { previewHtml } from './icon/preview.ts';
+import {
+  SHORTCUT_ADAPTIVE,
+  SHORTCUT_IDS,
+  SHORTCUT_LEGACY,
+  shortcutForegroundSvg,
+  shortcutLegacySvg,
+} from './icon/shortcuts.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const assets = resolve(root, 'apps/mobile/assets/icon');
@@ -80,6 +87,25 @@ for (const file of readdirSync(bildirim)
       .toFile(resolve(dir, `ic_bildirim_${file.slice(0, -4)}.png`));
   }
   console.log(`apps/mobile/assets/notification/drawable-*/ic_bildirim_${file.slice(0, -4)}.png`);
+}
+
+// The launcher shortcuts (scripts/icon/shortcuts.ts): per density the adaptive foreground
+// (ic_kisayol_<id>_fg, Android 8+) and the flat disc (ic_kisayol_<id>, Android 7.1).
+// app.config.ts → withShortcuts copies assets/shortcuts into res/.
+const shortcutRes = resolve(root, 'apps/mobile/assets/shortcuts');
+const DENSITY_SCALE = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 } as const;
+for (const id of SHORTCUT_IDS) {
+  for (const [density, k] of Object.entries(DENSITY_SCALE)) {
+    const dir = resolve(shortcutRes, `drawable-${density}`);
+    mkdirSync(dir, { recursive: true });
+    await sharp(Buffer.from(shortcutForegroundSvg(id, SHORTCUT_ADAPTIVE * k)))
+      .png()
+      .toFile(resolve(dir, `ic_kisayol_${id}_fg.png`));
+    await sharp(Buffer.from(shortcutLegacySvg(id, SHORTCUT_LEGACY * k)))
+      .png()
+      .toFile(resolve(dir, `ic_kisayol_${id}.png`));
+  }
+  console.log(`apps/mobile/assets/shortcuts/drawable-*/ic_kisayol_${id}{,_fg}.png`);
 }
 
 // The icon family (scripts/icon/glyphs.ts), white, tinted by the app. React Native picks the
