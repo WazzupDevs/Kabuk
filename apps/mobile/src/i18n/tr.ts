@@ -313,8 +313,7 @@ export const tr = {
     genderPrivate: 'Kimseye gösterilmez; yalnız anonim adının başı ona göredir.',
     genderLocked: 'Sonradan değiştirilemez.',
     genderGateTitle: 'Cinsiyetini seç',
-    genderGateBody:
-      'Masalara nasıl katılacağın ve anonim adının başı buna bağlı. Bir kez sorulur.',
+    genderGateBody: 'Masalara nasıl katılacağın ve anonim adının başı buna bağlı. Bir kez sorulur.',
     genderSave: 'Kaydet',
     continue: 'Devam',
     photoTitle: 'Profil fotoğrafın',
