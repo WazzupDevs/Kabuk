@@ -308,7 +308,7 @@ describe('the room chat', () => {
     const seen = (await page(b.c)).messages;
     expect(seen.map((m) => m.body)).toEqual(['merhaba']);
     expect(seen[0]).toMatchObject({ id, profiled: false, displayName: null, fromMe: false });
-    expect(seen[0]?.senderAlias).toMatch(/^kapsul-/);
+    expect(seen[0]?.senderAlias).toMatch(/^(terra|luna|sol)-/);
 
     // Someone with no session reads nothing and cannot write.
     const outsider = await onboarded(TABLE_PHONES[2] as string);

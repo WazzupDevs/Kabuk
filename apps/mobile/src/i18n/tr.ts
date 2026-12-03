@@ -826,7 +826,7 @@ export const tr = {
     galleryTitle: 'Kapsül karakterler',
     gallerySub: (n: number) => `${n} anonim karakter`,
     galleryBody:
-      'Anonim katılan kişi masada bu karakterlerden biriyle ve kapsul-xx55 biçiminde bir adla görünür. Kapsülün ölçüsü hep aynı; renk ve aksesuar değişir.',
+      'Anonim katılan kişi masada bu karakterlerden biriyle ve luna-ab12 gibi bir adla görünür. Kapsülün ölçüsü hep aynı; renk ve aksesuar değişir.',
     threeStates: 'Üç durum',
     statePhoto: 'Fotoğraflı profil',
     stateHidden: 'Fotoğrafı kaldırılmış profil',
@@ -2965,7 +2965,7 @@ export const tr = {
       sampleCampus: 'Gelişim Üniversitesi Kamp Kulübü',
       sampleNow: 'Canlı müzik',
       sampleLater: 'Kapsül Anlat gecesi: ikinci çay bizden, kazanan masaya tatlı',
-      sampleName: 'kapsul-ab12',
+      sampleName: 'luna-ab12',
       sampleTheirs: 'Masa kurduk, gelir misiniz?',
       sampleMine: 'Geliyoruz, iki kişiyiz',
     },
@@ -3004,7 +3004,7 @@ export const tr = {
       chat: 'Mekan sohbeti, 100 mesaj',
       table: 'Masa, 12 kişi',
       name: (i: number) =>
-        `kapsul-${String.fromCharCode(97 + (i % 19))}${String.fromCharCode(98 + ((i * 3) % 19))}${String(10 + (i % 90))}`,
+        `${['terra', 'luna', 'sol'][i % 3]}-${String.fromCharCode(97 + (i % 19))}${String.fromCharCode(98 + ((i * 3) % 19))}${String(10 + (i % 90))}`,
       message: (i: number) =>
         i % 3 === 0
           ? 'Masa kurduk, gelir misiniz?'
