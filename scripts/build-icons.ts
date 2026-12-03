@@ -10,6 +10,8 @@ import { resolve } from 'node:path';
 import sharp from 'sharp';
 
 import {
+  adaptiveBackgroundSvg,
+  adaptiveForegroundSvg,
   adaptiveMonochromeSvg,
   notificationSvg,
   SPLASH,
@@ -42,9 +44,14 @@ mkdirSync(glyph, { recursive: true });
 // Source drawing, for designers and the store.
 writeFileSync(resolve(assets, 'mark.svg'), `${storeIconSvg(1024)}\n`);
 
-// The Android 13 themed (monochrome) layer. The launcher icon itself (icon.png, play-512.png and
-// the adaptive foreground and background) is the riso C drawing of Aura v78 (UygulamaSimgesi; the
-// owner's call, 3 Kasım): halftone PNGs from the design, committed as they came, not drawn here.
+// The launcher and store icon: A · gece parlak of the 27 Kasım logo pack (the owner's call,
+// 3 Aralık, docs/decisions/uygulama-simgesi.md), in place of the riso C PNGs. The adaptive layers
+// (foreground: the lit mark; background: the night ground), the Android 13 themed (monochrome)
+// layer, the 1024 store icon and Play's 512.
+await png(adaptiveForegroundSvg(1024), assets, 'adaptive-foreground.png');
+await png(adaptiveBackgroundSvg(1024), assets, 'adaptive-background.png');
+await png(storeIconSvg(1024), assets, 'icon.png');
+await png(storeIconSvg(512), assets, 'play-512.png');
 await png(adaptiveMonochromeSvg(1024), assets, 'adaptive-monochrome.png');
 // Splash image: the 288 dp canvas at xxxhdpi (4×; the plugin draws the night colour, the same in
 // light and dark), and the notification icon (white on transparent; 96 px is the xxxhdpi size of
