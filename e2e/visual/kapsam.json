@@ -426,6 +426,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -454,6 +458,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -477,6 +485,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -500,6 +512,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -530,6 +546,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -560,6 +580,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -585,6 +609,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -610,6 +638,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -639,6 +671,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -668,6 +704,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -1214,6 +1254,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Var olan SwitchRow ile Akış satırı ve dipnot metni (yalnız 0.13.0 build’de görünür, görsel kapı sürümünde yok); görünüş doğrulanmıyor."
       }
     ]
   },
@@ -1252,6 +1296,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Var olan SwitchRow ile Akış satırı ve dipnot metni (yalnız 0.13.0 build’de görünür, görsel kapı sürümünde yok); görünüş doğrulanmıyor."
       }
     ]
   },
@@ -6087,6 +6135,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Var olan SwitchRow ile Akış satırı ve dipnot metni (yalnız 0.13.0 build’de görünür, görsel kapı sürümünde yok); görünüş doğrulanmıyor."
       }
     ]
   },
@@ -6122,6 +6174,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Var olan SwitchRow ile Akış satırı ve dipnot metni (yalnız 0.13.0 build’de görünür, görsel kapı sürümünde yok); görünüş doğrulanmıyor."
       }
     ]
   },
@@ -7418,6 +7474,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -7448,6 +7508,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -8625,6 +8689,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -8650,6 +8718,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -8675,6 +8747,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -8700,6 +8776,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -8971,6 +9051,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -9002,6 +9086,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -9310,6 +9398,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -9342,6 +9434,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -9374,6 +9470,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -9406,6 +9506,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -9456,6 +9560,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
@@ -9484,6 +9592,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 777,
+        "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
       }
     ]
   },
