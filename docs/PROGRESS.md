@@ -324,7 +324,13 @@ Proje sahibinin "bitti"sine kadar toplanan hata ve revizeler; "bitti"de paketler
 
 Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapılmamış işler. Build alınacağı zaman hepsi tek PR'da yapılır (`app.json` → `version` artar, `.claude/skills/yayin`), yapılan madde buradan silinir.
 
-Boş (0.10.0 build'i #546: C4, F3, SVG önbelleği).
+- **Uygulama simgesi A · gece parlak** (proje sahibi, 3 Aralık; logo paketi 27 Kasım, `docs/decisions/uygulama-simgesi.md`): launcher bugün hâlâ v78 yeşil riso PNG'leri. `pnpm icons` (`scripts/icon/mark.ts` → `storeIconSvg`, `adaptiveForegroundSvg`, `adaptiveBackgroundSvg`, `adaptiveMonochromeSvg`, `splashSvg`) ile adaptive ön ve arka katman, temalı tek renk, Play 512 ve açılış (#14112B) yeniden üretilir; tema `logoA`/`logoB` yeşilden #7B5CFF/#FF4F8B'ye.
+- **Bildirimler P3** (`docs/decisions/bildirimler.md`): `modules/skall-push`, D takımı simgeleri.
+- **Tek build** (proje sahibi, 3 Aralık): P1 sunucu ve OTA ile önce gider; build P3 hazır olunca bütün maddelerle birlikte. Expo 58 bu build'e girmez.
+- **Geri hareketi önizlemesi (predictive back) açık** (proje sahibi, 3 Aralık; Android 16 hedefinde Google'ın varsayılanı; iOS tarzı parmakla sürüklenen geri yok): her ekranın, alt sayfanın ve menünün geri davranışı yeniden denenir.
+- **Simge kısayolları** (proje sahibi, 3 Aralık; sabit kısayollar): Mesajlar, Keşfet, Kapsülünü süsle, Aktiviteler.
+- **Simgede okunmamış:** ayrı iş yok; P3'te bildirimlerin sayısı (`setNumber`) ve Android'in bildirim noktası.
+- **Süsle kasması** (proje sahibi, 3 Aralık: hâlâ kasıyor): önce ölçülür (`performans`); native önbellek ayarı gerekiyorsa bu build'e, gerekmiyorsa OTA.
 
 ## Devir notu (8 Kasım 2026, Semte Git)
 
