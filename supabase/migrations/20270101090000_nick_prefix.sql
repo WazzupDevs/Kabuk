@@ -12,16 +12,6 @@ create unique index profiles_capsule_nick_rest on public.profiles ((split_part(c
   where capsule_nick is not null;
 create index retired_capsule_nicks_rest on public.retired_capsule_nicks ((split_part(nick, '-', 2)));
 
-create function private.capsule_nick_prefix(g text)
-returns text
-language sql
-immutable
-set search_path = ''
-as $$
-  select case g when 'male' then 'terra-' when 'female' then 'luna-' else 'sol-' end;
-$$;
-revoke all on function private.capsule_nick_prefix(text) from public, anon, authenticated;
-
 create function private.set_capsule_nick_prefix()
 returns trigger
 language plpgsql
@@ -29,7 +19,10 @@ set search_path = ''
 as $$
 begin
   if new.capsule_nick is not null then
-    new.capsule_nick := private.capsule_nick_prefix(new.gender) || split_part(new.capsule_nick, '-', 2);
+    -- Inline, no helper function: the trigger runs as the writer (service_role), which has no
+    -- right to call the private schema's functions.
+    new.capsule_nick := case new.gender when 'male' then 'terra-' when 'female' then 'luna-' else 'sol-' end
+      || split_part(new.capsule_nick, '-', 2);
   end if;
   return new;
 end;

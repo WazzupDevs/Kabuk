@@ -41,7 +41,7 @@ Verileriniz, uygulamaya sizin girdiğiniz bilgilerden ve uygulamayı kullanırke
 
 **Yetkili makamlar.** Kanunen yetkili kamu kurumlarına ve yargı mercilerine, usulüne uygun talepleri hâlinde ve talebin kapsamıyla sınırlı olarak bilgi verilir (m. 5/2-ç).
 
-**Diğer kullanıcılar.** Hizmetin doğası gereği bazı bilgileriniz, sizin seçiminize göre diğer kullanıcılara gösterilir: masada oturduğunuz kimliğin adı; profilinizle oturduysanız ya da yazdıysanız profiliniz (görünen ad, yaş, fotoğraf, kapak, tanıtım yazısı, rozetler); anonimken kapsül adınız (başı cinsiyetinize göre) ve görünüşünüz. Telefon numaranız, doğum tarihiniz, cinsiyetiniz, konumunuz ve semtiniz hiçbir kullanıcıya gösterilmez. Ayrıntılar [Gizlilik Politikası](gizlilik-politikasi.html)'nın "Diğer kullanıcılar neyi görür" bölümündedir.
+**Diğer kullanıcılar.** Hizmetin doğası gereği bazı bilgileriniz, sizin seçiminize göre diğer kullanıcılara gösterilir: masada oturduğunuz kimliğin adı; profilinizle oturduysanız ya da yazdıysanız profiliniz (görünen ad, yaş, fotoğraf, kapak, tanıtım yazısı, rozetler); anonimken kapsül adınız (başı cinsiyetinize göre) ve görünüşünüz. Telefon numaranız, doğum tarihiniz, konumunuz ve semtiniz hiçbir kullanıcıya gösterilmez; cinsiyetiniz alan olarak gösterilmez, ancak anonim kapsül adınızın başı (kadın "luna-", erkek "terra-", belirtmeyen "sol-") onu adı gören herkese söyler. Ayrıntılar [Gizlilik Politikası](gizlilik-politikasi.html)'nın "Diğer kullanıcılar neyi görür" bölümündedir.
 
 Verileriniz satılmaz, reklam amacıyla kullanılmaz ve yukarıdakiler dışında kimseye aktarılmaz.
 

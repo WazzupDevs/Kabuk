@@ -300,7 +300,8 @@ export const tr = {
     birthConfirm: 'Evet, doğru',
     birthFix: 'Düzelt',
     // The gender (docs/SPEC_V3.md §23.D; canvas: Faz 3 · 23.2): asked at sign-up, and once on a
-    // separate screen for an account from before the step. Shown to nobody (rule 12).
+    // separate screen for an account from before the step. Shown to nobody as a field; the anonymous
+    // nick's prefix follows it (rule 12, §4.AD).
     genderLabel: 'Cinsiyetin',
     genders: { female: 'Kadın', male: 'Erkek', unspecified: 'Belirtmek istemiyorum' },
     // KayitCinsiyet: what each answer means for the tables, and the two lines under them.
@@ -309,10 +310,11 @@ export const tr = {
       male: 'Masalara profilinle katılırsın.',
       unspecified: 'Masalara profilinle katılırsın.',
     },
-    genderPrivate: 'Kimseye gösterilmez.',
+    genderPrivate: 'Kimseye gösterilmez; yalnız anonim adının başı ona göredir.',
     genderLocked: 'Sonradan değiştirilemez.',
     genderGateTitle: 'Cinsiyetini seç',
-    genderGateBody: 'Masalara nasıl katılacağın buna bağlı. Bir kez sorulur.',
+    genderGateBody:
+      'Masalara nasıl katılacağın ve anonim adının başı buna bağlı. Bir kez sorulur.',
     genderSave: 'Kaydet',
     continue: 'Devam',
     photoTitle: 'Profil fotoğrafın',
