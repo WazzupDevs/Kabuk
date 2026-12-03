@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Takes Firebase's messages before expo-notifications' service (priority -1): a format-2
+         message is fetched and drawn here, any other goes on to expo-notifications. -->
+    <service
+      android:name="expo.modules.skallpush.SkallMessagingService"
+      android:exported="false">
+      <intent-filter android:priority="1">
+        <action android:name="com.google.firebase.MESSAGING_EVENT" />
+      </intent-filter>
+    </service>
+    <!-- The shade's buttons (Yanıtla, Okundu, Reddet, Kabul et). -->
+    <receiver
+      android:name="expo.modules.skallpush.PushActionReceiver"
+      android:exported="false" />
+  </application>
+</manifest>

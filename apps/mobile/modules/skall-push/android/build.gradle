@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.skallpush'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.skallpush"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // The phone's push service extends expo-notifications' own (tokens and older pushes go on as
+  // before); the same Firebase and AndroidX versions it uses.
+  implementation project(':expo-notifications')
+  implementation 'com.google.firebase:firebase-messaging:25.0.1'
+  implementation 'androidx.core:core:1.17.0'
+}
