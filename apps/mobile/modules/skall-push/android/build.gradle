@@ -16,8 +16,17 @@ android {
 
 dependencies {
   // The phone's push service extends expo-notifications' own (tokens and older pushes go on as
-  // before); the same Firebase and AndroidX versions it uses.
-  implementation project(':expo-notifications')
+  // before); the same Firebase and AndroidX versions it uses. Autolinking ships expo-notifications
+  // prebuilt (host.exp.exponent, its local Maven repository), a Gradle project only when built
+  // from source.
+  if (findProject(':expo-notifications') != null) {
+    implementation project(':expo-notifications')
+  } else {
+    def notificationsPackage = ['node', '--print', "require.resolve('expo-notifications/package.json')"]
+      .execute(null, projectDir).text.trim()
+    def notificationsVersion = new groovy.json.JsonSlurper().parse(new File(notificationsPackage)).version
+    implementation "host.exp.exponent:expo.modules.notifications:${notificationsVersion}"
+  }
   implementation 'com.google.firebase:firebase-messaging:25.0.1'
   implementation 'androidx.core:core:1.17.0'
 }
