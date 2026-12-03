@@ -9,10 +9,12 @@ import org.json.JSONObject
 internal object PushFetch {
   private val lock = Any()
 
-  fun run(c: Context) = synchronized(lock) {
-    val res = PushApi.call(c, JSONObject().put("action", "fetch")) ?: return
-    val done = PushDrawer.draw(c, res)
-    if (done.isEmpty()) return
-    PushApi.call(c, JSONObject().put("action", "ack").put("ids", JSONArray(done)))
+  fun run(c: Context) {
+    synchronized(lock) {
+      val res = PushApi.call(c, JSONObject().put("action", "fetch")) ?: return
+      val done = PushDrawer.draw(c, res)
+      if (done.isEmpty()) return
+      PushApi.call(c, JSONObject().put("action", "ack").put("ids", JSONArray(done)))
+    }
   }
 }
