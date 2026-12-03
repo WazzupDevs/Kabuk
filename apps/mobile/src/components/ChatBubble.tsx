@@ -52,6 +52,7 @@ import { FxSvg } from './FxSvg';
 import { HOLD_MS } from '@/motion/Tap';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { gradientStyle } from '@/theme/gradient';
+import { motionLimitsOff } from '@/lib/motionLimits';
 import { CHAT_LOOK } from '@/theme/chatLook';
 import { DM } from '@/theme/dm';
 import type { BalloonCorner, SetBalloon } from '@/theme/setBalloons';
@@ -971,7 +972,7 @@ export function skinMovers<R extends { key: string; first: boolean; last: boolea
 ): ReadonlySet<string> {
   const keys = new Set<string>();
   for (const row of rows) {
-    if (keys.size >= SKIN_MOVERS) break;
+    if (keys.size >= SKIN_MOVERS && !motionLimitsOff()) break;
     if ((row.first || row.last) && skinned(row)) keys.add(row.key);
   }
   return keys;

@@ -4,6 +4,7 @@ import { PREVIEW_SETS } from '../previews';
 
 import { DmFixture } from './dmFixture';
 import { KayitFixture } from './kayitFixture';
+import { KalabalikFixture } from './kalabalikFixture';
 import { KesfetFixture } from './kesfetFixture';
 import { MasaFixture } from './masaFixture';
 import { MekanFixture } from './mekanFixture';
@@ -32,7 +33,8 @@ import { SignumFixture } from './signumFixture';
 import { VampirFixture } from './vampirFixture';
 
 // `full`: the state draws the whole screen itself (a game's stage), one page, no side padding.
-export type GateEntry = { render: () => ReactNode; full?: boolean };
+// `live`: its motion runs (a measuring state, never photographed).
+export type GateEntry = { render: () => ReactNode; full?: boolean; live?: boolean };
 
 // Every state the visual gate can open (CLAUDE.md → Görsel kapı; e2e/visual/states.json picks
 // which ones it photographs). Keys:
@@ -98,6 +100,18 @@ export const GATE_STATES: Record<string, GateEntry> = {
   // Mekan and the table: the routes themselves over a Saturday evening's sample (mekanFixture.tsx,
   // masaFixture.tsx); Vampir Köylü's pre-game page and its day vote (vampirFixture.tsx).
   'ekran/mekan': { full: true, render: () => <MekanFixture /> },
+  // Measuring (docs/decisions/kapsul-hareket-yontemi.md): not photographed by the gate.
+  'olcum/kalabalik': { full: true, live: true, render: () => <KalabalikFixture /> },
+  'olcum/kalabalik-yuz': {
+    full: true,
+    live: true,
+    render: () => <KalabalikFixture crowd="faces" />,
+  },
+  'olcum/kalabalik-sade': {
+    full: true,
+    live: true,
+    render: () => <KalabalikFixture crowd="plain" />,
+  },
   'ekran/mekan/masali': { full: true, render: () => <MekanFixture withTable /> },
   'ekran/masa': { full: true, render: () => <MasaFixture /> },
   'oyun/vampir/lobi': { full: true, render: () => <VampirFixture phase="lobi" /> },
