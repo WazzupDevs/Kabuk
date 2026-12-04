@@ -1,3 +1,4 @@
+import { anonymousAtTables } from '@shared/seatRule.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { View } from 'react-native';
@@ -53,20 +54,21 @@ export function IdentitySheet({
       onClose();
     },
   });
-  const female = photo.gender === 'female';
+  // Anonymous at the table too, or in the venue chat only (@shared/seatRule.ts).
+  const atTables = anonymousAtTables(photo.gender, photo.anonymousTables);
   const needsPhoto = !toAnonymous && photo.known && !photo.has;
   const title = toAnonymous
-    ? female
+    ? atTables
       ? tr.identity.anonTitle
       : tr.identity.chatAnonTitle
     : tr.identity.profileTitle;
   const body = toAnonymous
-    ? (female ? tr.identity.anonBody : tr.identity.chatAnonBody)(photo.nick)
+    ? (atTables ? tr.identity.anonBody : tr.identity.chatAnonBody)(photo.nick)
     : needsPhoto
       ? tr.identity.photoNeeded
       : tr.identity.profileBody + (atTable ? tr.identity.onceTable : '');
   const confirmLabel = toAnonymous
-    ? female
+    ? atTables
       ? tr.identity.anonConfirm
       : tr.identity.chatAnonConfirm
     : tr.identity.profileConfirm;

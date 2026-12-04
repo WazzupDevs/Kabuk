@@ -72,7 +72,7 @@ Kaynak: `docs/decisions/karar-belgesi.md` → Y-01, Y-02, Y-03. `MIN_APP_BUILD` 
 
 Aynı yayında gidenler (tek PR, tek sunucu yayını):
 
-1. Anonimlik kuralı (AN-01/02/03): `private.table_seat` migration'ı ve `_shared/pure/gender.ts` (cinsiyet masada anonim/profilli yetkisini belirlemez), `gender.test.ts` ve entegrasyon testleri.
+1. Anonimlik kuralı (AN-01/02/03): `private.table_seat` migration'ı ve `_shared/pure/gender.ts` (cinsiyet masada anonim/profilli yetkisini belirlemez), `gender.test.ts` ve entegrasyon testleri. Aynı yayında `profile/get` kişinin kendi profilinde `anonymousTables: true` döner: uygulama (`_shared/pure/seatRule.ts`) yeni kuralı ancak bu alanı görünce gösterir, alan gelmeden önce bugünkü kuralla davranır. Sonra uygulamadan `seatRule.ts`'in eski kolu ve alan okuması kalkar; kayıttaki cinsiyet açıklamaları (`tr.ts` → "Masalara profilinle katılırsın") ve `anonymous_not_allowed` metni OTA ile güncellenir.
 2. Cinsiyeti boş hesap yolu (Y-04): `gender_required` kontrolü, `account/set-gender` ve uygulamadaki tek seferlik cinsiyet ekranı silinir. Kayıtta cinsiyet sorusu zorunlu kalır (Y-03).
 3. K-15: İbre, Harf, Şarkı, Sohbet'in sunucu uç noktaları, RPC'leri ve grant'leri silinir; ortak `say.ts` ve paylaşılan parçalar kalır.
 4. Belgeler: `docs/SPEC_V4.md`, CLAUDE.md değişmez kural 4 ve 12, hukuki metinler (`docs/legal/`; "masadaki anonimlik kuralı" ve "kadın güvenliği" gerekçeleri çıkar, cinsiyetin tek işleme amacı nick önekidir).

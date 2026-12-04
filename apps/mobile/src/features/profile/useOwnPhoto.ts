@@ -28,6 +28,9 @@ export function useOwnPhoto() {
     // The anonymous nick: closed to the client's reads, only in its own profile/get (§4.D).
     nick: view.data?.capsuleNick ?? '',
     gender: view.isSuccess ? (view.data.gender ?? null) : undefined,
+    // The server seats everyone as the check-in chose (AN-01/02/03; @shared/seatRule.ts): false
+    // until it says so in the own profile.
+    anonymousTables: view.data?.anonymousTables === true,
     // The own profile is still on its way (not failed): the game flow's sheets wait for it rather
     // than show a choice that may turn into the profile a moment later.
     loading: view.isPending && view.fetchStatus !== 'idle',

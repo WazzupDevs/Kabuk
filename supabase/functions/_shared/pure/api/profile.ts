@@ -23,6 +23,10 @@ export type ProfileView = {
   capsuleNick?: string | null;
   capsuleLook?: string | null;
   nickRefreshAt?: string | null;
+  // Only on the caller's own profile, and only once the server seats everyone as the check-in
+  // chose (AN-01/02/03, docs/decisions/karar-belgesi.md → Y-02): absent before, so an app never
+  // promises an anonymous seat the server would give with the profile (seatRule.ts).
+  anonymousTables?: boolean;
 };
 
 // The profile behind a profiled venue chat message (docs/SPEC_V3.md §7.5): no public_id; it opens
@@ -36,6 +40,7 @@ export type ChatProfileView = Omit<
   | 'capsuleNick'
   | 'capsuleLook'
   | 'nickRefreshAt'
+  | 'anonymousTables'
 > & {
   // Only when the sender is the viewer's friend (friends see each other's public_id, rule 4).
   friendPublicId?: string;
