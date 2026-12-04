@@ -17,6 +17,7 @@ import {
   OwnProfileFixture,
   ProfileLoadingFixture,
   SenderProfileFixture,
+  SusleFixture,
 } from './profilFixture';
 import { SemtEmptyFixture } from './semtEmptyFixture';
 import { SemtSheetFixture } from './semtFixture';
@@ -77,6 +78,7 @@ export const GATE_STATES: Record<string, GateEntry> = {
   'ekran/profil/baskasi': { full: true, render: () => <PersonFixture /> },
   // The Profil family: the routes themselves over the boards' sample (profilFixture.tsx).
   'ekran/profil/ben': { full: true, render: () => <OwnProfileFixture /> },
+  'ekran/profil/susle': { full: true, render: () => <SusleFixture /> },
   'ekran/profil/duzenle': { full: true, render: () => <EditProfileFixture /> },
   'ekran/profil/duzenle-bos': { full: true, render: () => <EditProfileFixture empty /> },
   'ekran/profil/mekan': { full: true, render: () => <SenderProfileFixture /> },

@@ -1,4 +1,5 @@
 import type { Friend } from '@shared/api/friends.ts';
+import { GIFT_CATALOG } from '@shared/giftCatalog.ts';
 import type { GiftState } from '@shared/api/gifts.ts';
 import type { ChatProfileView, ProfileView } from '@shared/api/profile.ts';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import { profileViewKeys } from '@/features/profile/queries';
 import { SenderProfileScreen } from '@/features/profile/SenderProfileScreen';
 import { goOffline } from '@/lib/offline';
 
+import CapsuleScreen from '../../../../app/(app)/(tabs)/profile/capsule';
 import EditProfileScreen from '../../../../app/(app)/(tabs)/profile/edit';
 import ProfileScreen from '../../../../app/(app)/(tabs)/profile';
 import PersonScreen from '../../../../app/(app)/people/[publicId]';
@@ -107,6 +109,30 @@ export function OwnProfileFixture() {
   return (
     <GateClient seed={seedOwn}>
       <ProfileScreen />
+    </GateClient>
+  );
+}
+
+// Süsle with every accessory owned (the heaviest drawer): measuring its scroll (Süsle kasması,
+// docs/PROGRESS.md → Sıradaki build).
+const ALL_OWNED: GiftState = {
+  ...NINJA,
+  owned: GIFT_CATALOG.accessories.map((a): GiftState['owned'][number] => ({
+    id: a.id,
+    tier: a.tier as GiftState['owned'][number]['tier'],
+    pack: 'bronz',
+  })),
+};
+
+export function SusleFixture() {
+  return (
+    <GateClient
+      seed={(c) => {
+        seedOwn(c);
+        c.setQueryData(giftKeys.state, ALL_OWNED);
+      }}
+    >
+      <CapsuleScreen />
     </GateClient>
   );
 }
