@@ -83,6 +83,7 @@ import { useFlash } from '@/lib/useFlash';
 import { nameInk } from '@/theme/nameInk';
 import { useTheme } from '@/theme/ThemeProvider';
 import { type ColorScheme, SPACING } from '@/theme/tokens';
+import { NativeFxScope } from '@/components/capsulePlayer/NativeFx';
 import { FxMoves } from '@/components/FxSvg';
 
 // The venue's chat room (docs/SPEC_V3.md §7; skall tuvali, Mekan sohbeti panoları): everyone with a
@@ -90,11 +91,14 @@ import { FxMoves } from '@/components/FxSvg';
 // the capsule and its nick, or the name and the photo. The toggle in the top bar says which,
 // and changes it once per check-in. A sender's face opens their card (profile, mute, report,
 // block); a held message its faces and actions (reply; report, or delete one's own).
-// The accessories move here (the owner's call, 7 Kasım; components/FxSvg.tsx → FxMoves).
+// The accessories move here (the owner's call, 7 Kasım; components/FxSvg.tsx → FxMoves), drawn by
+// the native player (4 Aralık; components/capsulePlayer/NativeFx.tsx).
 export default function VenueChatScreen() {
   return (
     <FxMoves>
-      <VenueChatScreenBody />
+      <NativeFxScope>
+        <VenueChatScreenBody />
+      </NativeFxScope>
     </FxMoves>
   );
 }

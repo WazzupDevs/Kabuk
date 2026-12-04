@@ -34,14 +34,14 @@ export function setGateMotionLive(value: boolean): void {
   gateLive = value;
 }
 
-// Measuring: capsules drawn by the native player (features/design/gorsel/stres/NativeCapsule.tsx;
-// `&yerel=1`), and its clock's mode (`&fps=60`, `&bir=1`: CapsuleSpriteView.kt → SpriteClock).
-let nativeCapsules = false;
+// Measuring: the native player (components/capsulePlayer/NativeFx.tsx) on every moving capsule,
+// not only in the chats (`&yerel=1`), or nowhere, the chats too (`&yerel=0`); null: as the app.
+let nativeCapsules: boolean | null = null;
 
-export function nativeCapsulesOn(): boolean {
+export function nativeCapsulesOn(): boolean | null {
   return nativeCapsules;
 }
 
-export function setNativeCapsulesOn(value: boolean): void {
+export function setNativeCapsulesOn(value: boolean | null): void {
   nativeCapsules = value;
 }

@@ -1,6 +1,7 @@
 import { type ComponentType, useMemo, useState } from 'react';
 import { Dimensions, ScrollView, View } from 'react-native';
 
+import { NativeFx } from '@/components/capsulePlayer/NativeFx';
 import { FxMoves, FxSvg } from '@/components/FxSvg';
 import { LookAvatar } from '@/components/LookAvatar';
 import { useSkiaKit } from '@/components/skiaInside';
@@ -8,7 +9,6 @@ import { lookSvg } from '@/theme/capsuleLook';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { lookOf } from '../kalabalikFixture';
-import { NativeCapsule } from './NativeCapsule';
 import type { Cell } from './StresCanvas';
 
 // Measuring (docs/decisions/kapsul-hareket-yontemi.md → Stres): `count` moving capsules in a grid
@@ -67,7 +67,9 @@ export function StresFixture({ way, count }: { way: StresWay; count: number }) {
 }
 
 function One({ way, look }: { way: StresWay; look: string }) {
-  if (way === 'yerel') return <NativeCapsule look={look} size={SIZE} />;
+  if (way === 'yerel') {
+    return <NativeFx xml={lookSvg(look, 'av')} width={SIZE} height={SIZE} round />;
+  }
   if (way === 'skia') return <SkiaOne look={look} />;
   return <LookAvatar look={look} size={SIZE} />;
 }

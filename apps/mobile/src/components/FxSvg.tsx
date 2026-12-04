@@ -125,6 +125,14 @@ export function FxMoves({ children, on = true }: { children: ReactNode; on?: boo
   return <FxMotion.Provider value={on}>{children}</FxMotion.Provider>;
 }
 
+// Whether a drawing here moves (FxMoves), with reduce motion off: the native player's choice
+// (capsulePlayer/NativeFx.tsx) between itself and the still picture.
+export function useFxMoving(xml: string): boolean {
+  const moves = useContext(FxMotion);
+  const reduceMotion = useReduceMotion();
+  return moves && !reduceMotion && xml.includes(' data-fx="');
+}
+
 // What draws a motion inside its clip: the pictures in turn (Inside) unless one is given (Skia's,
 // components/FxSkia.tsx; docs/decisions/skia-build-plani.md → P6).
 export type InsideProps = { layer: FxInside; place: FxPlace; on: boolean; lane: string };
@@ -281,7 +289,7 @@ function WholeSvg({
 
 // stillSvg's result for a text, made once.
 const stills = createLru<string>(600);
-function stillOf(xml: string): string {
+export function stillOf(xml: string): string {
   const hit = stills.get(xml);
   if (hit !== undefined) return hit;
   const made = stillSvg(xml);

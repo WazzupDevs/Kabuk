@@ -6,8 +6,17 @@ import { useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-
 import { lookSvg } from '@/theme/capsuleLook';
 import { moveMatrixAt, moveOpacityAt, type WholeMove } from '@/theme/capsuleSkia';
 
-import { spriteImage } from './raster';
-import { type SpriteNode, spriteScene } from './scene';
+import { spritePicture } from '@/components/capsulePlayer/NativeFx';
+import { type SpriteImage, type SpriteNode, spriteScene } from '@/components/capsulePlayer/scene';
+
+const pictures = new Map<string, SkImage | null>();
+function spriteImage(img: SpriteImage): SkImage | null {
+  const hit = pictures.get(img.key);
+  if (hit !== undefined) return hit;
+  const made = spritePicture(img);
+  pictures.set(img.key, made);
+  return made;
+}
 
 // Measuring (Stres → `tek`): every capsule of the grid on one Skia canvas, its pictures made once,
 // the canvas's picture recorded again on every frame on the UI thread with each layer's matrix
@@ -51,7 +60,7 @@ export function StresCanvas({
     const opsOf = (look: string): Op[] => {
       const hit = looks.get(look);
       if (hit) return hit;
-      const scene = spriteScene(lookSvg(look, 'av'), size, ratio);
+      const scene = spriteScene(lookSvg(look, 'av'), size, size, ratio);
       for (const img of scene.images) {
         if (at.has(img.key)) continue;
         const made = spriteImage(img);

@@ -25,15 +25,16 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.tan
 
-// Measuring (docs/decisions/kapsul-hareket-yontemi.md → Stres): a capsule drawn by the platform's
+// The native player (components/capsulePlayer/NativeFx.tsx; docs/decisions/kapsul-hareket-yontemi.md
+// → Stres testi): a moving drawing (a capsule, a set balloon's ornament) drawn by the platform's
 // own layers. Each picture (made once by the app, given here as PNG) is a bitmap shared by every
 // capsule; each moving layer is a RenderNode recorded once, and a frame only sets its matrix and
 // alpha (no recording again, nothing made); the render thread draws the bitmaps it already holds.
 // One clock (Choreographer) for every capsule on the screen; a capsule off the screen is skipped.
 object SpriteBitmaps {
-  // A picture, and the same cut to what it draws (its pixels with any alpha): `l, t` where the cut
-  // stands in it; null cut when it draws nothing.
-  class Sprite(val full: Bitmap, val cut: Bitmap?, val l: Int, val t: Int)
+  // A picture cut to what it draws (its pixels with any alpha): `l, t` where the cut stands in the
+  // whole picture of `w × h`; null cut when it draws nothing.
+  class Sprite(val cut: Bitmap?, val l: Int, val t: Int, val w: Int, val h: Int)
 
   val map = ConcurrentHashMap<String, Sprite>()
   // Runs of still pictures made one (`merge`), by what they are made of.
@@ -43,8 +44,13 @@ object SpriteBitmaps {
     if (map.containsKey(key)) return
     val bytes = Base64.decode(base64, Base64.DEFAULT)
     val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return
-    bitmap.prepareToDraw()
     map[key] = trimmed(bitmap)
+  }
+
+  // Pictures no drawing on the screen uses any more (a view already showing one keeps it).
+  fun drop(keys: List<String>) {
+    for (key in keys) map.remove(key)
+    merged.clear()
   }
 
   fun trimmed(bitmap: Bitmap): Sprite {
@@ -67,11 +73,23 @@ object SpriteBitmaps {
         }
       }
     }
-    if (r < 0) return Sprite(bitmap, null, 0, 0)
+    if (r < 0) return Sprite(null, 0, 0, w, h)
     val cut = if (l == 0 && t == 0 && r == w - 1 && b == h - 1) bitmap
       else Bitmap.createBitmap(bitmap, l, t, r - l + 1, b - t + 1)
     cut.prepareToDraw()
-    return Sprite(bitmap, cut, l, t)
+    return Sprite(cut, l, t, w, h)
+  }
+}
+
+// A scene's text read once, whatever number of views show it (every face of the same look).
+object SpriteScenes {
+  private val cache = object : android.util.LruCache<String, JSONArray>(96) {}
+
+  fun of(json: String): JSONArray {
+    cache.get(json)?.let { return it }
+    val nodes = JSONObject(json).getJSONArray("nodes")
+    cache.put(json, nodes)
+    return nodes
   }
 }
 
@@ -166,7 +184,9 @@ private class Move(o: JSONObject, private val d: Float) {
 
 class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   private val d = resources.displayMetrics.density
-  private var scene: JSONObject? = null
+  private var scene: JSONArray? = null
+  private var round = false
+  private var playing = true
   private var root: RenderNode? = null
   private val moves = ArrayList<MoveNodes>()
   private val windows = ArrayList<WindowNode>()
@@ -184,13 +204,25 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
         outline.setOval(0, 0, view.width, view.height)
       }
     }
-    clipToOutline = true
   }
 
   fun setScene(json: String) {
-    scene = JSONObject(json)
+    scene = SpriteScenes.of(json)
     root = null
     invalidate()
+  }
+
+  // Cut to the circle (a capsule's face).
+  fun setRound(value: Boolean) {
+    round = value
+    clipToOutline = value
+  }
+
+  // Moving (its screen on top, the app in front), or held where it stands.
+  fun setPlaying(value: Boolean) {
+    if (playing == value) return
+    playing = value
+    if (!value) SpriteClock.remove(this) else invalidate()
   }
 
   private fun build(): Boolean {
@@ -204,7 +236,7 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
     val node = RenderNode("capsule")
     node.setPosition(0, 0, w, h)
     val c = node.beginRecording()
-    val ok = record(c, s.getJSONArray("nodes"), w, h)
+    val ok = record(c, s, w, h)
     node.endRecording()
     if (!ok) return false
     root = node
@@ -212,16 +244,16 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
   }
 
   private fun drawSprite(c: Canvas, sprite: SpriteBitmaps.Sprite, dst: RectF) {
-    if (!SpriteClock.trim) {
-      c.drawBitmap(sprite.full, null, dst, paint)
-      return
-    }
+    drawCut(c, sprite, dst, paint)
+  }
+
+  private fun drawCut(c: Canvas, sprite: SpriteBitmaps.Sprite, dst: RectF, p: Paint) {
     val cut = sprite.cut ?: return
-    val sx = dst.width() / sprite.full.width
-    val sy = dst.height() / sprite.full.height
+    val sx = dst.width() / sprite.w
+    val sy = dst.height() / sprite.h
     val l = dst.left + sprite.l * sx
     val t = dst.top + sprite.t * sy
-    c.drawBitmap(cut, null, RectF(l, t, l + cut.width * sx, t + cut.height * sy), paint)
+    c.drawBitmap(cut, null, RectF(l, t, l + cut.width * sx, t + cut.height * sy), p)
   }
 
   private fun dstOf(n: JSONObject): RectF {
@@ -239,7 +271,7 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
     val p = Paint(Paint.FILTER_BITMAP_FLAG)
     for (n in run) {
       val sprite = SpriteBitmaps.map[n.getString("img")] ?: return null
-      c.drawBitmap(sprite.full, null, dstOf(n), p)
+      drawCut(c, sprite, dstOf(n), p)
     }
     val made = SpriteBitmaps.trimmed(bitmap)
     SpriteBitmaps.merged[key] = made
@@ -328,7 +360,7 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
   override fun onDraw(canvas: Canvas) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !canvas.isHardwareAccelerated) return
     if (root == null && !build()) return
-    if (moves.isNotEmpty() || windows.isNotEmpty()) SpriteClock.add(this)
+    if (playing && (moves.isNotEmpty() || windows.isNotEmpty())) SpriteClock.add(this)
     canvas.drawRenderNode(root!!)
   }
 
@@ -352,7 +384,6 @@ object SpriteClock : Choreographer.FrameCallback {
   private var posted = false
   @Volatile var fps = 0
   @Volatile var one = false
-  @Volatile var trim = false
   @Volatile var merge = false
   private var last = 0L
 

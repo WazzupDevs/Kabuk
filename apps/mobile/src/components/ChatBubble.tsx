@@ -48,6 +48,7 @@ import { useChatKind } from './chatKind';
 import { useChatMetaRef } from './chatMeta';
 import { useChatScrolling } from './chatScrolling';
 import { FxPicture } from './RasterSvg';
+import { NativeFx, useNativeFx } from './capsulePlayer/NativeFx';
 import { FxSvg } from './FxSvg';
 import { HOLD_MS } from '@/motion/Tap';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -1076,14 +1077,7 @@ function SkinFrame({
           transform: [...turn, ...flip],
         }}
       >
-        <FxSvg
-          xml={c.svg}
-          width={c.w}
-          height={c.h}
-          still={!moves}
-          paused={scrolling}
-          lane={SKIN_LANE}
-        />
+        <SkinOrnament xml={c.svg} width={c.w} height={c.h} moves={moves} scrolling={scrolling} />
       </View>
     );
   };
@@ -1116,6 +1110,35 @@ function SkinFrame({
 // The balloons' ornaments keep their own clocks: paused while the stream scrolls, apart from the
 // faces that move elsewhere on the screen.
 const SKIN_LANE = 'balloon';
+
+// A corner's ornament. Drawn by the native player (NativeFxScope) it always moves, also while the
+// stream scrolls; otherwise it moves only among the newest few balloons and holds still while the
+// stream scrolls.
+function SkinOrnament({
+  xml,
+  width,
+  height,
+  moves,
+  scrolling,
+}: {
+  xml: string;
+  width: number;
+  height: number;
+  moves: boolean;
+  scrolling: boolean;
+}) {
+  if (useNativeFx(xml)) return <NativeFx xml={xml} width={width} height={height} />;
+  return (
+    <FxSvg
+      xml={xml}
+      width={width}
+      height={height}
+      still={!moves}
+      paused={scrolling}
+      lane={SKIN_LANE}
+    />
+  );
+}
 
 // A run's last bubble and its tail as one outline, filled and lined once (Telegram Android's
 // bubble; the owner's report, 6 Kasım: the tail laid beside the box did not look part of it). The

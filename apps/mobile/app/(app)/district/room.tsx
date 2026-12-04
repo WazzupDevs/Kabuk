@@ -34,6 +34,7 @@ import { ChatRow, ChatScreen, DayLine, dayLabel } from '@/components/ChatScreen'
 import { ChatTopBar } from '@/components/ChatTopBar';
 import { DraftComposer } from '@/components/Composer';
 import { EmptyState } from '@/components/EmptyState';
+import { NativeFxScope } from '@/components/capsulePlayer/NativeFx';
 import { FxMoves } from '@/components/FxSvg';
 import { ChatEmptyCard, ChatSuggestions } from '@/components/ChatEmptyCard';
 import { IdentityToggle } from '@/components/IdentityToggle';
@@ -84,7 +85,9 @@ import { SPACING } from '@/theme/tokens';
 export default function DistrictRoomScreen() {
   return (
     <FxMoves>
-      <DistrictRoomBody />
+      <NativeFxScope>
+        <DistrictRoomBody />
+      </NativeFxScope>
     </FxMoves>
   );
 }

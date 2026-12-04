@@ -1,11 +1,12 @@
+import { createLru } from '@/lib/lru';
 import { textKey } from '@/lib/svgKey';
 import { FX, type FxLayer, fxTree, insideCuts, placeOf, stillSvg } from '@/theme/capsuleFx';
 import { type WholeMove, wholeMove } from '@/theme/capsuleSkia';
 
-// Measuring (docs/decisions/kapsul-hareket-yontemi.md → Stres): a capsule's drawing as sprites, the
-// same for every way that draws them from pictures (one Skia canvas, the native player): each
-// still layer and each picture of a motion inside a clip one picture made once, each moving layer
-// its pivot and curves (theme/capsuleSkia.ts → wholeMove, the picture way's own numbers).
+// A moving drawing (a capsule, a set balloon's ornament) as sprites, for the native player
+// (NativeFx.tsx) and the stress test's one Skia canvas (docs/decisions/kapsul-hareket-yontemi.md):
+// each still layer and each picture of a motion inside a clip one picture made once, each moving
+// layer its pivot and curves (theme/capsuleSkia.ts → wholeMove, the picture way's own numbers).
 
 export type SpriteImage = { key: string; xml: string; w: number; h: number };
 
@@ -22,7 +23,12 @@ export type SpriteNode =
     }
   | { k: 'move'; move: WholeMove; kids: SpriteNode[] };
 
-export type SpriteScene = { size: number; nodes: SpriteNode[]; images: SpriteImage[] };
+export type SpriteScene = {
+  width: number;
+  height: number;
+  nodes: SpriteNode[];
+  images: SpriteImage[];
+};
 
 function imageOf(images: Map<string, SpriteImage>, xml: string, w: number, h: number): string {
   const key = `${Math.round(w * 100)}x${Math.round(h * 100)}:${textKey(xml)}`;
@@ -30,10 +36,15 @@ function imageOf(images: Map<string, SpriteImage>, xml: string, w: number, h: nu
   return key;
 }
 
-const scenes = new Map<string, SpriteScene>();
+const scenes = createLru<SpriteScene>(400);
 
-export function spriteScene(xml: string, size: number, ratio: number): SpriteScene {
-  const id = `${size}|${ratio}|${xml}`;
+export function spriteScene(
+  xml: string,
+  width: number,
+  height: number,
+  ratio: number,
+): SpriteScene {
+  const id = `${width}x${height}|${ratio}|${xml}`;
   const hit = scenes.get(id);
   if (hit) return hit;
   const images = new Map<string, SpriteImage>();
@@ -43,27 +54,27 @@ export function spriteScene(xml: string, size: number, ratio: number): SpriteSce
     nodes = [
       {
         k: 'img',
-        img: imageOf(images, stillSvg(xml), size, size),
+        img: imageOf(images, stillSvg(xml), width, height),
         x: 0,
         y: 0,
-        w: size,
-        h: size,
+        w: width,
+        h: height,
         win: null,
       },
     ];
   } else {
-    const place = placeOf(tree.box, size, size);
+    const place = placeOf(tree.box, width, height);
     const walk = (layers: readonly FxLayer[]): SpriteNode[] =>
       layers.flatMap((l): SpriteNode[] => {
         if (l.kind === 'still') {
           return [
             {
               k: 'img',
-              img: imageOf(images, l.xml, size, size),
+              img: imageOf(images, l.xml, width, height),
               x: 0,
               y: 0,
-              w: size,
-              h: size,
+              w: width,
+              h: height,
               win: null,
             },
           ];
@@ -86,7 +97,7 @@ export function spriteScene(xml: string, size: number, ratio: number): SpriteSce
       });
     nodes = walk(tree.layers);
   }
-  const scene = { size, nodes, images: [...images.values()] };
+  const scene = { width, height, nodes, images: [...images.values()] };
   scenes.set(id, scene);
   return scene;
 }

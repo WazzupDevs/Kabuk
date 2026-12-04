@@ -48,21 +48,26 @@ class SkallGlassModule : Module() {
       }
     }.runOnQueue(Queues.MAIN)
 
-    // Measuring (CapsuleSpriteView.kt): the sprites' pictures, decoded off the main thread.
+    // The native player (CapsuleSpriteView.kt): the sprites' pictures, decoded and cut off the
+    // main thread; let go when no drawing uses them.
     AsyncFunction("putSprites") { sprites: Map<String, String> ->
       for ((key, base64) in sprites) SpriteBitmaps.put(key, base64)
     }
 
-    Function("setSpriteMode") { fps: Int, one: Boolean, trim: Boolean, merge: Boolean ->
+    Function("dropSprites") { keys: List<String> -> SpriteBitmaps.drop(keys) }
+
+    // Measuring: the clock's steps and the still pictures made one.
+    Function("setSpriteMode") { fps: Int, one: Boolean, merge: Boolean ->
       SpriteClock.fps = fps
       SpriteClock.one = one
-      SpriteClock.trim = trim
       SpriteClock.merge = merge
     }
 
     View(CapsuleSpriteView::class) {
       Name("CapsuleSpriteView")
       Prop("scene") { view: CapsuleSpriteView, json: String -> view.setScene(json) }
+      Prop("round") { view: CapsuleSpriteView, value: Boolean -> view.setRound(value) }
+      Prop("playing") { view: CapsuleSpriteView, value: Boolean -> view.setPlaying(value) }
     }
 
     View(GlassTargetView::class) {

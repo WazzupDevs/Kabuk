@@ -1,4 +1,4 @@
-# Kapsül hareketinin çizim yöntemi (sürüyor)
+# Kapsül hareketinin çizim yöntemi
 
 **Soru (proje sahibi, 3–4 Aralık 2026):** sohbetlerde hareketli kapsül yüzleri ve süslü balonlar için konan sınırlar (ekranda en çok 4 hareketli yüz, `lib/faceMovers.ts`; en çok 6 hareketli balon, `ChatBubble.tsx` → `SKIN_MOVERS`; kaydırırken hepsi durur, `chatScrolling.ts`) görünüşü bozuyor. Hedef: ekrandaki her yüz ve balon, kaydırırken de hareket etsin ve akıcı olsun. Yöntem ne gerekiyorsa o: başka modüle geçmek dahil ("bir yöntemin fanatiği olmaya gerek yok").
 
@@ -135,3 +135,21 @@ Gerçek sohbet ekranı (kalabalık, sınırlar kapalı `&sinir=0`, 30 kişi, ana
 - Balonlar henüz bugünkü yolda. Kalan 40–53 ms onların.
 
 **Sonuç:** en iyi yol yerel oynatıcı (RenderNode). Kapsül sayısından bağımsız olarak ana iş parçacığını 16 ms'nin çok altında tutan tek yol bu. Skia (kapsül başına ya da tek tuval), hazır resim ve SVG 10–25 kapsülde bütçeyi aşıyor. Sıradaki adım: balonları ve profil/Süsle kapsülünü aynı oynatıcıya almak, kurulum işini ana iş parçacığından çıkarmak, telefonda (120 Hz) GPU ve pil ölçümü.
+
+## Karar: sohbetlerde yerel oynatıcı (4 Aralık, proje sahibinin kararı: "bağla")
+
+- Oynatıcı ölçüm klasöründen `src/components/capsulePlayer/` altına taşındı (`NativeFx.tsx`, `scene.ts`); Kotlin tarafı `CapsuleSpriteView.kt`.
+- Bağlandığı yerler: mekan sohbeti, semt sohbeti ve masa sohbeti (`NativeFxScope`). Orada yüzler (`ChatLookAvatar`, `LookAvatar`) ve süslü balonların köşe süsleri (`ChatBubble` → `SkinOrnament`) oynatıcıyla çizilir ve sınır olmadan, kaydırırken de hareket eder: oynatıcı yalnız ekrandakini oynatır. Başka ekranlar (profil, Süsle, hediye, oyunlar) bugünkü yolda; taşınmaları ayrı karar.
+- Oynatıcı Android 10 (API 29) ve üstünde çalışır. Android 7–9'da ve iOS'ta, hareketi azalt açıkken ve ekran öne değilken (`useLoopActive`, oynatıcı durur) bugünkü yol ya da durgun resim geçerlidir.
+- Resimler kırpılmış tutulur (tam resim tutulmaz); ekranda hiçbir çizimin kullanmadığı resimler 240'ı aşınca bırakılır (`dropSprites`). Sahne metni yerelde bir kez okunur (`SpriteScenes`); resim gelene kadar durgun resim görünür.
+- Ölçüm yolu: `&yerel=1` oynatıcıyı her yerde açar, `&yerel=0` sohbetlerde de kapatır.
+- Bağlandıktan sonraki ölçüm (4 Aralık, release ölçüm derlemesi, emülatör, ana iş parçacığı ms, p50 / p90):
+
+  | Sahne           | Yol                 | Boşta     | Kaydırırken |
+  | --------------- | ------------------- | --------- | ----------- |
+  | `kalabalik`     | bugünkü (`yerel=0`) | 110 / 395 | 27 / 125    |
+  | `kalabalik`     | oynatıcı            | 13 / 185  | 15 / 47     |
+  | `kalabalik-yuz` | bugünkü             | 32 / 71   | 16 / 168    |
+  | `kalabalik-yuz` | oynatıcı            | 7 / 28    | 11 / 32     |
+
+  Hareket doğrulandı: stres ızgarasında 25/25 hücre, kalabalık sohbette yüzler ve süsler iki görüntü arasında değişiyor. Çizim iş parçacığı (emülatörün GPU'su) iki yolda da 120–190 ms'dir, telefonda ölçülmedi; 120 Hz telefonda, pilde ve iOS'ta ölçüm yok.
