@@ -62,7 +62,7 @@ import { ViewSwitch } from '@/features/venue/ViewSwitch';
 import { type PagerControl, TabPager, usePagerControl } from '@/motion/TabPager';
 import { usePagerScreen } from '@/lib/usePagerScreen';
 import { PageScroll } from '@/components/PageScroll';
-import { AURA } from '@/theme/aura';
+import { AURA, MOTION } from '@/theme/aura';
 import { KIT, KIT_TYPE, VENUE_THUMB } from '@/theme/auraKit';
 import { LogoPattern } from '@/motion/LogoPattern';
 import { EXPLORE } from '@/theme/explore';
@@ -74,6 +74,7 @@ import { openVenue } from '@/features/explore/openVenue';
 type View_ = 'list' | 'map';
 // The tabs under the title (the owner's call, 26 Kasım): the venues, or the district chat.
 type Tab = 'venues' | 'district';
+const SEMT_AFTER_MS = MOTION.stagger.max * MOTION.stagger.part + MOTION.dissolve.inMs;
 
 type Here = { name: string; spot: string | null };
 
@@ -378,6 +379,16 @@ function ListBody({
   children: ReactNode;
 }) {
   const onContentSizeChange = useContentHeightFeed();
+  // The Semt page out of sight is built once the screen's arrival has played (its last part's
+  // delay and its fade): built with it, its card's pattern and the rest made Keşfet's first frame
+  // some 100 ms longer (5 Aralık). Chosen, it is built at once.
+  const [semtBuilt, setSemtBuilt] = useState(tab === 'district');
+  if (tab === 'district' && !semtBuilt) setSemtBuilt(true);
+  useEffect(() => {
+    if (semtBuilt) return undefined;
+    const id = setTimeout(() => setSemtBuilt(true), SEMT_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [semtBuilt]);
   // Kesfet `.content`: 20 from the sides; at least 124 under the list (U13; the bar's room is 92
   // without a safe area).
   const content = {
@@ -443,7 +454,7 @@ function ListBody({
         {/* The place line 20 under the chips; the body's own spacing in VenueList (Kesfet). */}
         <View style={{ marginTop: searching ? 0 : L.districtTop }}>{children}</View>
       </PageScroll>
-      {searching ? null : (
+      {searching || !semtBuilt ? null : (
         <PageScroll page={1} onRefresh={onRefresh} style={content}>
           <DistrictHead />
           {/* Semte Git 16 under the Semt tab's heading. */}
