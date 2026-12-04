@@ -65,3 +65,22 @@ Tek seferlik kurulum (yukarıda) yapılmış bir projeye main'in güncel hâlini
 - Native dosya (`app.json`, `app.config.ts`, `assets/icon/`, `package.json` → `dependencies`) `version` artmadan değiştiyse sunucu yayınlanır, OTA bekletilir ve koşu kırmızı biter. Native ise `version` artır ve build al; yalnızca JS ise Actions → deploy-dev → Run workflow (`dry_run` kapalı, `force_ota` açık).
 - Kurulum (tek seferlik, repo sahibi): GitHub → Settings → Environments → New environment `dev` → Deployment branches and tags: Selected branches and tags → `main`. Environment secrets: `SUPABASE_ACCESS_TOKEN` (Supabase → Account → Access Tokens), `SUPABASE_DB_PASSWORD` (dev projesinin veritabanı parolası), `EXPO_TOKEN` (expo.dev → Account settings → Access tokens). Sonra Actions → deploy-dev → Run workflow (main, `dry_run` açık): bağlanır, uygulanacak migration'ları ve fonksiyonları listeler, preview ortamının adresini denetler, hiçbir şey yayınlamaz; çıktısı koşunun özet sayfasında. Yeşilse Settings → Secrets and variables → Actions → **Variables** → New repository variable: `DEPLOY_DEV_AUTO` = `true` (ortam değişkeni değil: işin `if`'i yalnızca repo değişkenini okur). Değişken yokken birleşme hiçbir şey yayınlamaz, koşu "skipped" biter.
 - Durdurmak: `DEPLOY_DEV_AUTO` değişkenini sil ya da `false` yap; elle koşu çalışmaya devam eder. Hepsini kapatmak: Actions → deploy-dev → ⋯ → Disable workflow. Elle koşu seçenekleri: `dry_run` (yalnızca kontrol), `everything` (son yayına bakmadan hepsi), `force_ota`.
+
+## Kapı sonrası tek sunucu yayını (Y-02)
+
+Kaynak: `docs/decisions/karar-belgesi.md` → Y-01, Y-02, Y-03. `MIN_APP_BUILD` ve `MIN_APP_BUILD_IOS` 0.15 build'ine yükselene kadar sunucu ve veritabanı değişiklikleri 0.12 ile uyumlu kalır; aşağıdakiler o zamana kadar yapılmaz. Başlatan proje sahibinin "kapı yükseldi" demesidir; üretim yayını her zaman proje sahibinin onayıyla ve elle yapılır.
+
+Aynı yayında gidenler (tek PR, tek sunucu yayını):
+
+1. Anonimlik kuralı (AN-01/02/03): `private.table_seat` migration'ı ve `_shared/pure/gender.ts` (cinsiyet masada anonim/profilli yetkisini belirlemez), `gender.test.ts` ve entegrasyon testleri. Aynı yayında `profile/get` kişinin kendi profilinde `anonymousTables: true` döner: uygulama (`_shared/pure/seatRule.ts`) yeni kuralı ancak bu alanı görünce gösterir, alan gelmeden önce bugünkü kuralla davranır. Sonra uygulamadan `seatRule.ts`'in eski kolu ve alan okuması kalkar; kayıttaki cinsiyet açıklamaları (`tr.ts` → "Masalara profilinle katılırsın") ve `anonymous_not_allowed` metni OTA ile güncellenir.
+2. Cinsiyeti boş hesap yolu (Y-04): `gender_required` kontrolü, `account/set-gender` ve uygulamadaki tek seferlik cinsiyet ekranı silinir. Kayıtta cinsiyet sorusu zorunlu kalır (Y-03).
+3. K-15: İbre, Harf, Şarkı, Sohbet'in sunucu uç noktaları, RPC'leri ve grant'leri silinir; ortak `say.ts` ve paylaşılan parçalar kalır.
+4. Belgeler: `docs/SPEC_V4.md`, CLAUDE.md değişmez kural 4 ve 12, hukuki metinler (`docs/legal/`; "masadaki anonimlik kuralı" ve "kadın güvenliği" gerekçeleri çıkar, cinsiyetin tek işleme amacı nick önekidir).
+
+Sıra:
+
+1. Kapının yükseldiğini doğrula: `pnpm supabase secrets list` (üretim projesi bağlıyken) `MIN_APP_BUILD` ve `MIN_APP_BUILD_IOS` 0.15 build numaralarını gösteriyor.
+2. PR: yukarıdaki dört iş birlikte; `ci` yeşil, `guvenlik` denetimi (değişmez kurala dokunur, proje sahibinin "onaylandı"sıyla birleşir).
+3. Birleşince dev projesine `deploy-dev` gider; cihazda dev ile kontrol.
+4. Proje sahibinin onayıyla üretim: "main'den dev projesine yayın" sırası üretim projesine bağlıyken (`db push --include-seed --skip-vault`, `pnpm functions:deploy`, `functions list`'te silinen uç noktalar elle `functions delete`).
+5. Sunucudan sonra istemci: gerekiyorsa `ota-production` ile OTA (sunucu önce, istemci sonra kuralı).

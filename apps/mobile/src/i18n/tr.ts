@@ -1571,40 +1571,6 @@ export const tr = {
     left: 'Oyundan çıktı',
     chat: 'Sohbet',
   },
-  // Harf Kapmaca and Şarkıda Geçsin (docs/SPEC_V3.md §20.3–20.4): say, then the other table may
-  // object within the window; a few objections per table (SAY_CONFIG).
-  say: {
-    category: 'Kategori',
-    word: 'Kelime',
-    letterClosed: (l: string) => `${l}, kapandı`,
-    said: 'Söyledik',
-    object: 'İtiraz',
-    objected: 'İtiraz!',
-    objectionsShort: (n: number) => `${n} hak`,
-    objectionsLeft: (n: number) => `${n} itiraz hakkı kaldı`,
-    window: (s: number) => `İtiraz penceresi · ${s} sn`,
-    windowLabel: (s: number) => `İtiraz için ${s} saniye`,
-    sayLine: 'Geçtiği bir şarkıdan bir dize söyleyin',
-  },
-  // İbre (docs/SPEC_V3.md §20.5): a two-ended scale, values 0–100.
-  ibre: {
-    scale: (l: string, r: string) => `${l} ile ${r} arasında ölçek`,
-    hold: 'Basılı tut, hedefi gör',
-    holdLabel: 'Hedefi görmek için basılı tut',
-    holdHint: 'Bırakınca hedef kapanır. Takımın görmesin.',
-    loading: 'Hedef geliyor…',
-    target: (v: number) => `Hedef: ${v}`,
-    targetLabel: (v: number, l: string, r: string) => `Hedef ${v}; ${l} 0, ${r} 100`,
-    needleLabel: (v: number, l: string, r: string) => `İbre ${v}; ${l} 0, ${r} 100`,
-    left: 'İbreyi sola al',
-    right: 'İbreyi sağa al',
-    moreLeft: '← Solunda',
-    moreRight: 'Sağında →',
-    revealLabel: (t: number, n: number | null) =>
-      n === null ? `Hedef ${t}, ibre onaylanmadı` : `Hedef ${t}, ibre ${n}`,
-    points: (n: number) => `+${n}`,
-    pointsWord: 'puan',
-  },
   // Sahtekar (docs/SPEC_V3.md §20.2): seats are game labels, never identities.
   sahtekar: {
     seatDone: (seat: string) => `${seat}, baktı`,

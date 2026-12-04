@@ -24,10 +24,8 @@ export const OLD_TEXT_ALLOWED: readonly string[] = [
   'src/features/games/GameBits.tsx',
   'src/features/games/TimeUpOverlay.tsx',
   'src/features/games/TurnReady.tsx',
-  'src/features/games/ibre/Ibre.tsx',
   'src/features/games/sahtekar/Sahtekar.tsx',
   'src/features/games/sahtekar/Seat.tsx',
-  'src/features/games/say/Say.tsx',
   'src/motion/Menu.tsx',
   'src/motion/TopBar.tsx',
 ];

@@ -3253,6 +3253,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; ortak parça (kit, ekran iskeleti) ayarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3302,6 +3306,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; ortak parça (kit, ekran iskeleti) ayarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3331,6 +3339,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3360,6 +3372,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3509,6 +3525,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3542,6 +3562,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3623,7 +3647,13 @@
     "acilis": "Mekan → ⋮ → Profiline geç",
     "tema": "acik",
     "durum": null,
-    "hal": "yazildi"
+    "hal": "yazildi",
+    "muaf": [
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      }
+    ]
   },
   {
     "pano": "25",
@@ -3637,7 +3667,13 @@
     "acilis": "Mekan → ⋮ → Profiline geç",
     "tema": "koyu",
     "durum": null,
-    "hal": "yazildi"
+    "hal": "yazildi",
+    "muaf": [
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      }
+    ]
   },
   {
     "pano": "25b",
@@ -3651,7 +3687,13 @@
     "acilis": "Mekan → ⋮ → Anonim görün",
     "tema": "acik",
     "durum": null,
-    "hal": "yazildi"
+    "hal": "yazildi",
+    "muaf": [
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      }
+    ]
   },
   {
     "pano": "25b",
@@ -3665,7 +3707,13 @@
     "acilis": "Mekan → ⋮ → Anonim görün",
     "tema": "koyu",
     "durum": null,
-    "hal": "yazildi"
+    "hal": "yazildi",
+    "muaf": [
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      }
+    ]
   },
   {
     "pano": "26",
@@ -3697,6 +3745,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3730,6 +3782,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3761,6 +3817,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; akışta yanıta yanıt ve ifadeler; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3792,6 +3852,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; akışta yanıta yanıt ve ifadeler; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3824,6 +3888,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; akışta yanıta yanıt ve ifadeler; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -3856,6 +3924,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; akışta yanıta yanıt ve ifadeler; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -9758,7 +9830,13 @@
     "acilis": "",
     "tema": "acik",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      }
+    ]
   },
   {
     "pano": "124",
@@ -9771,7 +9849,13 @@
     "acilis": "",
     "tema": "koyu",
     "durum": null,
-    "hal": "eski"
+    "hal": "eski",
+    "muaf": [
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      }
+    ]
   },
   {
     "pano": "125",
@@ -9804,6 +9888,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -9838,6 +9926,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -9871,6 +9963,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -9904,6 +10000,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -9997,6 +10097,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -10026,6 +10130,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; açık ve süren masa yokken \"açık masa yok\" bir kez; \"Henüz masan yok\" uzay sahnesi; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 782,
+        "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
       }
     ]
   },
@@ -11246,7 +11354,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/features/games/ibre/Ibre.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11263,7 +11370,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/features/games/ibre/Ibre.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11280,7 +11386,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/features/games/ibre/Ibre.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11297,7 +11402,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/features/games/ibre/Ibre.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11313,7 +11417,6 @@
     "dosya": "project/HarfTur.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/features/games/say/Say.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11329,7 +11432,6 @@
     "dosya": "project/HarfTur.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/features/games/say/Say.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11345,7 +11447,6 @@
     "dosya": "project/HarfSonuc.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/features/games/say/Say.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11361,7 +11462,6 @@
     "dosya": "project/HarfSonuc.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/features/games/say/Say.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
