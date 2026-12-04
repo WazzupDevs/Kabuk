@@ -7,8 +7,9 @@
 # (.claude/skills/yayin). The server side (db push, functions) is not done here; it goes out first,
 # by hand, when an update needs it.
 #
-# The EAS token is the account's one, kept in the "dev" GitHub environment (main only, as
-# deploy-dev). The bundle reads EXPO_PUBLIC_* from the EAS production environment; before sending,
+# The EAS token is the production one, kept in the "production" GitHub environment (main only,
+# owner's approval required; docs/decisions/karar-belgesi.md → Y-05). deploy-dev keeps its own token
+# in the "dev" environment. The bundle reads EXPO_PUBLIC_* from the EAS production environment; before sending,
 # the step checks that it points at a Supabase project and not at the dev project.
 name: ota-production
 
@@ -38,7 +39,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    environment: dev
+    environment: production
     env:
       NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
       FORCE_COLOR: '0'
