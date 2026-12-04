@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
+import { NativeCapsule } from '@/features/design/gorsel/stres/NativeCapsule';
 import { createLru } from '@/lib/lru';
+import { nativeCapsulesOn } from '@/lib/motionLimits';
 import { lookSvg } from '@/theme/capsuleLook';
 
 import { useChatMovers, useChatScrolling } from './chatScrolling';
@@ -53,7 +55,9 @@ export function LookAvatar({
       accessibilityLabel={accessibilityLabel}
       style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}
     >
-      {inside ? (
+      {nativeCapsulesOn() ? (
+        <NativeCapsule look={look} size={size} />
+      ) : inside ? (
         <FxSvg
           xml={xml}
           width={size}

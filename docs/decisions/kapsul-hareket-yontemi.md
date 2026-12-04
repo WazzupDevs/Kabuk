@@ -82,3 +82,56 @@ Görsel kapı hareketi durdurur (tutarlı görüntü için); ölçümde `&canli=
 ## Öneri
 
 Sınırlar ancak hareket React Native'in görünüm başına güncellemesinden çıkınca kalkar: her kapsülü (yüz ya da balon) tek bir yerel görünüm çizer; katmanların hazır resimlerini kendi `onDraw`'ında, her karede yalnız dönüşüm ve saydamlık hesaplayarak çizer, ekrandaki bütün çizimler tek saatle ilerler (Telegram'ın hareketli emoji yöntemi). Resimler bugünkü hazır resim yolundan gelir (dosyaya yazılıp paylaşılır). Aynı görünüm profil ve Süsle'deki Skia tuvalinin de yerini alır (kendi profilin). Telefonda doğrulanır.
+
+## Stres testi: çizim yolları yan yana (4–5 Aralık, emülatör, release ölçüm yapısı)
+
+Sahne `olcum/stres-<yol>-<adet>` (`features/design/gorsel/stres/`): 1, 10, 25, 50 ve 100 hareketli kapsül (kalabalık sahnenin görünüşleri, 56 dp), kayan ızgara. Yollar:
+
+- `svg`: bugünkü yol (FxSvg); `&resim=1` ile katmanlar hazır resim.
+- `skia`: her kapsül kendi Skia tuvali (profilin yolu, `SkiaWhole`).
+- `tek`: bütün kapsüller tek Skia tuvalinde, her karede UI iş parçacığında yeniden kaydedilir.
+- `yerel`: her kapsül bir yerel görünüm (`skall-glass` → `CapsuleSpriteView.kt`). Katman resimleri bir kez yapılıp paylaşılır; her hareketli katman kendi `RenderNode`'unda bir kez kaydedilir. Karede yalnız düğüm özellikleri (öteleme, dönme, ölçek, saydamlık) değişir. Eğme açık API'de olmadığından 2 × 2 kısım iki düğüme bölünür (döndür · ölçekle · döndür). Tek Choreographer saati var, ekran dışındaki kapsül atlanır.
+
+Ana iş parçacığının kendi işi, p90 (ms), boşta / kaydırırken:
+
+| Adet | svg            | svg + resim | skia      | tek       | yerel     |
+| ---- | -------------- | ----------- | --------- | --------- | --------- |
+| 1    | 15 / 12        | 9 / 13      | 60 / 70   | 70 / 66   | 2,7 / 5,8 |
+| 10   | 45 / 27        | 23 / 26     | 129 / 134 | 77 / 76   | 5,1 / 8,2 |
+| 25   | donar (3 kare) | 87 / 58     | 239 / 244 | 98 / 101  | 4,0 / 7,1 |
+| 50   | ekran açılmadı | 128 / 98    | 428 / 471 | 116 / 122 | 4,3 / 7,2 |
+| 100  | ekran açılmadı | açılmadı    | 0 kare    | 160 / 159 | 5,7 / 11  |
+
+- Yerel yolda maliyet kapsül sayısıyla neredeyse büyümüyor. Öteki her yol kapsül başına doğrusal büyüyor:
+  - Skia tuvali kapsül başına yaklaşık 8 ms.
+  - Tek tuval kapsül başına yaklaşık 1 ms ve 40 ms taban.
+  - SVG 25'te donuyor; 0,3 sn arayla iki karede 25 kapsülün hiçbiri değişmedi.
+- Hareket doğrulaması: yerelde 0,3 sn arayla 25 kapsülün 22–23'ü değişti (değişmeyenler o anda dinlenme anında).
+- Çizim iş parçacığı emülatörde GPU hattıdır, yalnız sıralama içindir. Yerelde 25 kapsülde 75–80 ms, 100'de 120 ms (taban yaklaşık 65 ms; tek tuvalde 20–30 ms, çünkü Skia kendi yüzeyini ana iş parçacığında çiziyor). Kapsül başına GPU maliyeti telefonda ölçülmeli.
+
+Yerel yolun ince ayarları (aynı yapı, p90, boşta / kaydırırken; çizim p50):
+
+| Ayar                                         | 25 kapsül, ana | 25, çizim | 100 kapsül, ana | 100, çizim |
+| -------------------------------------------- | -------------- | --------- | --------------- | ---------- |
+| Temel                                        | 3,4 / 6,4      | 80        | 6,2 / 12,7      | 119        |
+| `kirp`: saydam kenarı kırpılmış resim        | 4,5 / 5,1      | 75        | 5,5 / 10,3      | 90         |
+| `kirp` + `birles`: sabit katmanlar tek resim | 3,2 / 5,0      | 73        | 6,5 / 9,9       | 91         |
+| + `fps=60`: saat en çok 60                   | 3,7 / 5,3      | 72        | 5,6 / 7,1       | 91         |
+| + `bir`: karede tek görünüm geçersiz kılınır | 4,4 / 5,5      | 75        | 6,2 / 9,2       | 94         |
+
+- Kırpma, 100 kapsülde çizim iş parçacığını %25 hafifletiyor. Birleştirme ölçülebilir fark yapmıyor.
+- `fps=60` bu emülatörün ekranı 60 Hz olduğundan yalnız 120 Hz telefonda anlam taşır.
+- `bir` ana iş parçacığında fark yapmıyor: görünüm başına geçersiz kılma zaten ucuz.
+
+Gerçek sohbet ekranı (kalabalık, sınırlar kapalı `&sinir=0`, 30 kişi, ana iş parçacığı p90, boşta / kaydırırken):
+
+| Sahne                                   | Bugünkü yol | Yüzler yerel (`&yerel=1&kirp=1&birles=1`) |
+| --------------------------------------- | ----------- | ----------------------------------------- |
+| Hareketsiz kapsüller (karşılaştırma)    | 3,1 / 8,8   |                                           |
+| Hareketli yüzler                        | 72 / 30     | **4,0 / 15,7**                            |
+| Yüzler ve süslü balonlar (balonlar SVG) | 152 / 124   | 53 / 40                                   |
+
+- Yerelde kalan kaydırma maliyeti, ekrana giren satırın kapsülünün o karede kurulmasıdır: JSON okuma, düğümlerin kaydı, birleştirmede yazılımla çizim. Bu iş arka plana ve önceden okumaya alınacak.
+- Balonlar henüz bugünkü yolda. Kalan 40–53 ms onların.
+
+**Sonuç:** en iyi yol yerel oynatıcı (RenderNode). Kapsül sayısından bağımsız olarak ana iş parçacığını 16 ms'nin çok altında tutan tek yol bu. Skia (kapsül başına ya da tek tuval), hazır resim ve SVG 10–25 kapsülde bütçeyi aşıyor. Sıradaki adım: balonları ve profil/Süsle kapsülünü aynı oynatıcıya almak, kurulum işini ana iş parçacığından çıkarmak, telefonda (120 Hz) GPU ve pil ölçümü.

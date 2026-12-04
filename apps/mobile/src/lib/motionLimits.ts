@@ -33,3 +33,15 @@ export function gateMotionLive(): boolean {
 export function setGateMotionLive(value: boolean): void {
   gateLive = value;
 }
+
+// Measuring: capsules drawn by the native player (features/design/gorsel/stres/NativeCapsule.tsx;
+// `&yerel=1`), and its clock's mode (`&fps=60`, `&bir=1`: CapsuleSpriteView.kt → SpriteClock).
+let nativeCapsules = false;
+
+export function nativeCapsulesOn(): boolean {
+  return nativeCapsules;
+}
+
+export function setNativeCapsulesOn(value: boolean): void {
+  nativeCapsules = value;
+}

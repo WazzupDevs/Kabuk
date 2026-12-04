@@ -52,7 +52,7 @@ const BODIES = [
 // `full`: faces and set balloons; `faces`: moving faces, no set; `plain`: nothing moves.
 export type Crowd = 'full' | 'faces' | 'plain';
 
-function lookOf(n: number, crowd: Crowd): string {
+export function lookOf(n: number, crowd: Crowd): string {
   const color = `c:${COLORS[n % COLORS.length]} e:klasik`;
   if (crowd === 'plain') return `${color} h:korsan`;
   if (crowd === 'full' && n % 3 === 0) return `${color} ${SETS[(n / 3) % SETS.length]}`;
