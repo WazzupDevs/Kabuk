@@ -37,14 +37,16 @@ export function feedOver(body: string): boolean {
 // order; taking one back leaves them (others may have given it too).
 export function withReaction(post: VenuePost, reaction: VenuePostReaction | null): VenuePost {
   if (post.reaction === reaction) return post;
+  // A post with no kinds read (a list from the older server) has none.
+  const shownTop = post.topReactions ?? [];
   const had = post.reaction !== null;
   const likes = Math.max(0, post.likes + (reaction && !had ? 1 : !reaction && had ? -1 : 0));
   // Each shown kind has at least one reaction; when the total is no more than the kinds shown,
   // every kind has exactly one, so the reader's previous kind leaves with the reader.
   const kept =
-    post.reaction !== null && post.likes <= post.topReactions.length
-      ? post.topReactions.filter((k) => k !== post.reaction)
-      : post.topReactions;
+    post.reaction !== null && post.likes <= shownTop.length
+      ? shownTop.filter((k) => k !== post.reaction)
+      : shownTop;
   const top =
     reaction && !kept.includes(reaction) && kept.length < 3
       ? [...kept, reaction].sort(
