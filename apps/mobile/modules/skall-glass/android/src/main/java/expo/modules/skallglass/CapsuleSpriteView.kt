@@ -2,7 +2,6 @@ package expo.modules.skallglass
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.Paint
@@ -10,7 +9,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.RenderNode
 import android.os.Build
-import android.util.Base64
 import android.view.Choreographer
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -18,7 +16,9 @@ import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
 import org.json.JSONArray
 import org.json.JSONObject
+import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.atan2
@@ -27,7 +27,7 @@ import kotlin.math.tan
 
 // The native player (components/capsulePlayer/NativeFx.tsx; docs/decisions/kapsul-hareket-yontemi.md
 // → Stres testi): a moving drawing (a capsule, a set balloon's ornament) drawn by the platform's
-// own layers. Each picture (made once by the app, given here as PNG) is a bitmap shared by every
+// own layers. Each picture (made once by the app, given here as its pixels) is a bitmap shared by every
 // capsule; each moving layer is a RenderNode recorded once, and a frame only sets its matrix and
 // alpha (no recording again, nothing made); the render thread draws the bitmaps it already holds.
 // One clock (Choreographer) for every capsule on the screen; a capsule off the screen is skipped.
@@ -40,11 +40,39 @@ object SpriteBitmaps {
   // Runs of still pictures made one (`merge`), by what they are made of.
   val merged = ConcurrentHashMap<String, Sprite>()
 
-  fun put(key: String, base64: String) {
-    if (map.containsKey(key)) return
-    val bytes = Base64.decode(base64, Base64.DEFAULT)
-    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return
-    map[key] = trimmed(bitmap)
+  // Cutting runs on one thread of its own; `settled` waits for what was given before it.
+  private val worker = Executors.newSingleThreadExecutor()
+
+  // A picture's pixels (RGBA, premultiplied, as Skia reads them; the platform's own order), copied
+  // at once (the buffer is the app's for this call only), cut off the calling thread.
+  fun putPixels(key: String, w: Int, h: Int, pixels: ByteBuffer) {
+    if (map.containsKey(key) || w <= 0 || h <= 0 || pixels.capacity() < w * h * 4) return
+    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    pixels.rewind()
+    bitmap.copyPixelsFromBuffer(pixels)
+    worker.execute {
+      map.putIfAbsent(key, trimmed(bitmap))
+      main.post(::wake)
+    }
+  }
+
+  // Views whose pictures were not all here when they drew: drawn again when more arrive.
+  private val main = android.os.Handler(android.os.Looper.getMainLooper())
+  private val waiting = java.util.WeakHashMap<CapsuleSpriteView, Boolean>()
+
+  fun wait(view: CapsuleSpriteView) {
+    waiting[view] = true
+  }
+
+  private fun wake() {
+    if (waiting.isEmpty()) return
+    val views = waiting.keys.toList()
+    waiting.clear()
+    for (v in views) v.invalidate()
+  }
+
+  fun settled() {
+    worker.submit {}.get()
   }
 
   // Pictures no drawing on the screen uses any more (a view already showing one keeps it).
@@ -359,7 +387,10 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
 
   override fun onDraw(canvas: Canvas) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !canvas.isHardwareAccelerated) return
-    if (root == null && !build()) return
+    if (root == null && !build()) {
+      SpriteBitmaps.wait(this)
+      return
+    }
     if (playing && (moves.isNotEmpty() || windows.isNotEmpty())) SpriteClock.add(this)
     canvas.drawRenderNode(root!!)
   }

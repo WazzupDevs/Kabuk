@@ -1,12 +1,17 @@
 import type { SkImage } from '@shopify/react-native-skia';
 import { requireNativeView, requireOptionalNativeModule } from 'expo';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PixelRatio, Platform, View } from 'react-native';
+import {
+  createWorkletRuntime,
+  runOnRuntimeAsync,
+  type WorkletRuntime,
+} from 'react-native-worklets';
 
 import { useLoopActive } from '@/components/Loader';
 import { nativeCapsulesOn } from '@/lib/motionLimits';
 
-import { stillOf, useFxMoving } from '../FxSvg';
+import { stillOf, useFxMoving } from '../fxMotion';
 import { FxPicture } from '../RasterSvg';
 import { type SpriteImage, type SpriteScene, spriteScene } from './scene';
 
@@ -23,7 +28,8 @@ type NativeProps = {
   style: { width: number; height: number };
 };
 type SpriteModule = {
-  putSprites?: (sprites: Record<string, string>) => Promise<void>;
+  putSpritePixels?: (key: string, width: number, height: number, pixels: Uint8Array) => void;
+  spritesSettled?: () => Promise<void>;
   dropSprites?: (keys: string[]) => void;
   setSpriteMode?: (fps: number, one: boolean, merge: boolean) => void;
 };
@@ -33,7 +39,7 @@ type SpriteModule = {
 function playerModule(): Required<SpriteModule> | null {
   if (Platform.OS !== 'android' || Number(Platform.Version) < 29) return null;
   const m = requireOptionalNativeModule<SpriteModule>('SkallGlass');
-  if (!m?.putSprites || !m.dropSprites || !m.setSpriteMode) return null;
+  if (!m?.putSpritePixels || !m.spritesSettled || !m.dropSprites || !m.setSpriteMode) return null;
   return m as Required<SpriteModule>;
 }
 const native = playerModule();
@@ -51,23 +57,14 @@ export function setSpriteMode(fps: number, one: boolean, merge: boolean): void {
   native?.setSpriteMode(fps, one, merge);
 }
 
-// Where the player draws the moving drawings (the owner's call, 4 Aralık: the chats first).
-const PlayerHere = createContext(false);
-
-export function NativeFxScope({ children }: { children: ReactNode }) {
-  return <PlayerHere.Provider value>{children}</PlayerHere.Provider>;
-}
-
-// Whether `xml` is drawn by the player here: a moving drawing inside NativeFxScope where the player
-// is (the measuring route: every one with `&yerel=1`, none with `&yerel=0`).
+// Whether `xml` is drawn by the player: every moving drawing where the player is (the owner's call,
+// 4 Aralık; the measuring route turns it off with `&yerel=0`).
 export function useNativeFx(xml: string): boolean {
-  const here = useContext(PlayerHere);
   const moving = useFxMoving(xml);
-  const measuring = nativeCapsulesOn();
-  return !!NativeView && moving && (measuring ?? here);
+  return !!NativeView && moving && nativeCapsulesOn() !== false;
 }
 
-// A picture at the screen's pixels as PNG text, made by Skia off the screen.
+// A picture at the screen's pixels, made by Skia off the screen.
 type SkiaLib = typeof import('@shopify/react-native-skia');
 let lib: SkiaLib | null | undefined;
 export function skia(): SkiaLib | null {
@@ -99,12 +96,78 @@ export function spritePicture(img: SpriteImage): SkImage | null {
   return made;
 }
 
-function spritePng(img: SpriteImage): string | null {
-  const made = spritePicture(img);
-  if (!made) return null;
-  const png = made.encodeToBase64();
-  made.dispose();
-  return png;
+// The pictures are drawn on a thread of their own (a worklet runtime; Skia draws there as it does
+// for its own video loading), the JavaScript thread only hands their pixels on: a new look never
+// holds it (Telegram makes its stickers' frames off the frame's thread too). Where that thread
+// cannot be made, they are drawn here.
+type Job = { xml: string; w: number; h: number; pw: number; ph: number };
+type Drawn = { w: number; h: number; px: Uint8Array } | null;
+
+function drawJobs(
+  sk: SkiaLib['Skia'],
+  jobs: readonly Job[],
+  colorType: number,
+  alphaType: number,
+): Drawn[] {
+  'worklet';
+  return jobs.map((j) => {
+    const svg = sk.SVG.MakeFromString(j.xml);
+    const surface = sk.Surface.Make(j.pw, j.ph);
+    if (!svg || !surface) return null;
+    const canvas = surface.getCanvas();
+    canvas.scale(j.pw / j.w, j.ph / j.h);
+    canvas.drawSvg(svg, j.w, j.h);
+    const image = surface.makeImageSnapshot();
+    const px = image.readPixels(0, 0, { width: j.pw, height: j.ph, colorType, alphaType });
+    image.dispose();
+    surface.dispose();
+    return px instanceof Uint8Array ? { w: j.pw, h: j.ph, px } : null;
+  });
+}
+
+let runtime: WorkletRuntime | null | undefined;
+function drawThread(): WorkletRuntime | null {
+  if (runtime !== undefined) return runtime;
+  try {
+    runtime = createWorkletRuntime({ name: 'capsule-sprites' });
+  } catch {
+    runtime = null;
+  }
+  return runtime;
+}
+
+function drawn(jobs: Job[]): Promise<Drawn[]> {
+  const l = skia();
+  if (!l) return Promise.resolve(jobs.map(() => null));
+  const at = drawThread();
+  const colorType = l.ColorType.RGBA_8888 as number;
+  const alphaType = l.AlphaType.Premul as number;
+  if (at) {
+    return runOnRuntimeAsync(at, drawJobs, l.Skia, jobs, colorType, alphaType).catch(() =>
+      drawJobs(l.Skia, jobs, colorType, alphaType),
+    );
+  }
+  return Promise.resolve(drawJobs(l.Skia, jobs, colorType, alphaType));
+}
+
+// Measuring (gorsel route → olcum/buyuk): how long making a drawing's pictures and giving them
+// takes on the JavaScript thread, nothing kept: [drawing, reading and giving] in ms.
+export function spriteCost(xml: string, width: number, height: number): [number, number] {
+  const l = skia();
+  const start = performance.now();
+  const made = spriteScene(xml, width, height, PixelRatio.get()).images.map(spritePicture);
+  const drawn = performance.now();
+  for (const m of made) {
+    if (!m || !l) continue;
+    m.readPixels(0, 0, {
+      width: m.width(),
+      height: m.height(),
+      colorType: l.ColorType.RGBA_8888,
+      alphaType: l.AlphaType.Premul,
+    });
+    m.dispose();
+  }
+  return [drawn - start, performance.now() - drawn];
 }
 
 // The pictures the player holds: each given once, kept while a drawing on the screen uses it, the
@@ -113,6 +176,18 @@ const KEEP = 240;
 const sent = new Map<string, Promise<void>>();
 const done = new Set<string>();
 const users = new Map<string, number>();
+
+// After a second: a screen built again lets its old drawings go before its new ones take the same
+// pictures (React runs every cleanup before the new effects).
+let letting = false;
+function letGoSoon(): void {
+  if (letting || sent.size <= KEEP) return;
+  letting = true;
+  setTimeout(() => {
+    letting = false;
+    letGo();
+  }, 1000);
+}
 
 function letGo(): void {
   if (sent.size <= KEEP) return;
@@ -142,25 +217,38 @@ function given(scene: SpriteScene): boolean {
   return scene.images.every((img) => done.has(img.key));
 }
 
+// A drawing's pictures the player does not hold yet: drawn off this thread, their pixels given (the
+// player cuts them off this thread too), ready once it holds them all.
 function give(scene: SpriteScene): Promise<void> {
-  const out: Record<string, string> = {};
   const waits: Promise<void>[] = [];
+  const mine: SpriteImage[] = [];
   for (const img of scene.images) {
     const hit = sent.get(img.key);
-    if (hit) {
-      waits.push(hit);
-      continue;
-    }
-    const png = spritePng(img);
-    if (png) out[img.key] = png;
+    if (hit) waits.push(hit);
+    else if (native) mine.push(img);
   }
-  const keys = Object.keys(out);
-  if (keys.length > 0) {
-    if (!native) return Promise.resolve();
-    const p = native.putSprites(out).then(() => {
-      for (const key of keys) done.add(key);
-    });
-    for (const key of keys) sent.set(key, p);
+  if (mine.length > 0 && native) {
+    const player = native;
+    const ratio = PixelRatio.get();
+    const jobs = mine.map((img) => ({
+      xml: img.xml,
+      w: img.w,
+      h: img.h,
+      pw: Math.max(1, Math.round(img.w * ratio)),
+      ph: Math.max(1, Math.round(img.h * ratio)),
+    }));
+    const p = drawn(jobs)
+      .then((out) => {
+        out.forEach((d, i) => {
+          const img = mine[i];
+          if (d && img) player.putSpritePixels(img.key, d.w, d.h, d.px);
+        });
+        return player.spritesSettled();
+      })
+      .then(() => {
+        for (const img of mine) done.add(img.key);
+      });
+    for (const img of mine) sent.set(img.key, p);
     waits.push(p);
   }
   return Promise.all(waits).then(() => undefined);
@@ -206,7 +294,7 @@ export function NativeFx({
     return () => {
       live = false;
       use(scene, -1);
-      letGo();
+      letGoSoon();
     };
   }, [scene]);
   if (!NativeView) return <View style={{ width, height }} />;

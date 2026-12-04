@@ -1,7 +1,7 @@
-import { createLru } from '@/lib/lru';
-import { textKey } from '@/lib/svgKey';
-import { FX, type FxLayer, fxTree, insideCuts, placeOf, stillSvg } from '@/theme/capsuleFx';
-import { type WholeMove, wholeMove } from '@/theme/capsuleSkia';
+import { createLru } from '../../lib/lru';
+import { textKey } from '../../lib/svgKey';
+import { FX, type FxLayer, fxTree, insideCuts, placeOf, stillSvg } from '../../theme/capsuleFx';
+import { type WholeMove, wholeMove } from '../../theme/capsuleSkia';
 
 // A moving drawing (a capsule, a set balloon's ornament) as sprites, for the native player
 // (NativeFx.tsx) and the stress test's one Skia canvas (docs/decisions/kapsul-hareket-yontemi.md):

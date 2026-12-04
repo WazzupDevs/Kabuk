@@ -83,7 +83,6 @@ import { useFlash } from '@/lib/useFlash';
 import { nameInk } from '@/theme/nameInk';
 import { useTheme } from '@/theme/ThemeProvider';
 import { type ColorScheme, SPACING } from '@/theme/tokens';
-import { NativeFxScope } from '@/components/capsulePlayer/NativeFx';
 import { FxMoves } from '@/components/FxSvg';
 
 // The venue's chat room (docs/SPEC_V3.md §7; skall tuvali, Mekan sohbeti panoları): everyone with a
@@ -96,9 +95,7 @@ import { FxMoves } from '@/components/FxSvg';
 export default function VenueChatScreen() {
   return (
     <FxMoves>
-      <NativeFxScope>
-        <VenueChatScreenBody />
-      </NativeFxScope>
+      <VenueChatScreenBody />
     </FxMoves>
   );
 }

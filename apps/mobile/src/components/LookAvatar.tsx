@@ -77,7 +77,7 @@ export function LookAvatar({
 // Its own clocks: the chat faces pause while the stream scrolls without holding the other faces'.
 const CHAT_LANE = 'chatface';
 
-// A face beside a chat message (ChatList's streams). Drawn by the native player (NativeFxScope) it
+// A face beside a chat message (ChatList's streams). Drawn by the native player (Android 10 and later) it
 // always moves, also while the stream scrolls (the player moves only what is on the screen).
 // Otherwise it moves only while its row is on the screen and among the newest few of them, and
 // holds still while the stream scrolls. `id` is the row's key.

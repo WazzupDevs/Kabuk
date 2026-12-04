@@ -136,20 +136,21 @@ Gerçek sohbet ekranı (kalabalık, sınırlar kapalı `&sinir=0`, 30 kişi, ana
 
 **Sonuç:** en iyi yol yerel oynatıcı (RenderNode). Kapsül sayısından bağımsız olarak ana iş parçacığını 16 ms'nin çok altında tutan tek yol bu. Skia (kapsül başına ya da tek tuval), hazır resim ve SVG 10–25 kapsülde bütçeyi aşıyor. Sıradaki adım: balonları ve profil/Süsle kapsülünü aynı oynatıcıya almak, kurulum işini ana iş parçacığından çıkarmak, telefonda (120 Hz) GPU ve pil ölçümü.
 
-## Karar: sohbetlerde yerel oynatıcı (4 Aralık, proje sahibinin kararı: "bağla")
+## Karar: yerel oynatıcı her yerde (4 Aralık, proje sahibinin kararı: önce "bağla" sohbetlere, sonra "bu yolla başla" her yere)
 
-- Oynatıcı ölçüm klasöründen `src/components/capsulePlayer/` altına taşındı (`NativeFx.tsx`, `scene.ts`); Kotlin tarafı `CapsuleSpriteView.kt`.
-- Bağlandığı yerler: mekan sohbeti, semt sohbeti ve masa sohbeti (`NativeFxScope`). Orada yüzler (`ChatLookAvatar`, `LookAvatar`) ve süslü balonların köşe süsleri (`ChatBubble` → `SkinOrnament`) oynatıcıyla çizilir ve sınır olmadan, kaydırırken de hareket eder: oynatıcı yalnız ekrandakini oynatır. Başka ekranlar (profil, Süsle, hediye, oyunlar) bugünkü yolda; taşınmaları ayrı karar.
-- Oynatıcı Android 10 (API 29) ve üstünde çalışır. Android 7–9'da ve iOS'ta, hareketi azalt açıkken ve ekran öne değilken (`useLoopActive`, oynatıcı durur) bugünkü yol ya da durgun resim geçerlidir.
-- Resimler kırpılmış tutulur (tam resim tutulmaz); ekranda hiçbir çizimin kullanmadığı resimler 240'ı aşınca bırakılır (`dropSprites`). Sahne metni yerelde bir kez okunur (`SpriteScenes`); resim gelene kadar durgun resim görünür.
-- Ölçüm yolu: `&yerel=1` oynatıcıyı her yerde açar, `&yerel=0` sohbetlerde de kapatır.
-- Bağlandıktan sonraki ölçüm (4 Aralık, release ölçüm derlemesi, emülatör, ana iş parçacığı ms, p50 / p90):
+- Oynatıcı `src/components/capsulePlayer/` altındadır (`NativeFx.tsx`, `scene.ts`); Kotlin tarafı `CapsuleSpriteView.kt`.
+- Android 10 (API 29) ve üstünde hareketli her çizim oynatıcıyladır: `FxSvg` hareketli çizimi kendisi oynatıcıya verir (sohbet yüzleri, balon süsleri, masa, Profil'in kimlik kartı, Süsle'nin büyük kapsülü, hediye kartı). Hangi ekranda hareket olduğu değişmedi (`FxMoves`, `fxMotion.tsx`). Oynatıcıda sınır yoktur, kaydırırken de oynar; yalnız ekrandakini oynatır, ekran öne değilken durur (`useLoopActive`).
+- Android 7–9'da, iOS'ta, hareketi azalt açıkken ve kurulu derlemede modül yokken (OTA güvenliği) bugünkü yol ya da durgun resim geçerlidir.
+- Katalogdaki her hareketli aksesuar ve balon süsü oynatıcıda hareket eder (`src/theme/capsulePlayer.test.ts`).
+- Resimler: Skia ayrı bir worklet iş parçacığında çizer (`capsule-sprites`), pikseller (PNG değil) JS'ten yerel tarafa geçer (`putSpritePixels`), kırpma yerelin kendi iş parçacığındadır. İlk denemede resimler JS'te çizilip PNG'ye çevriliyordu: yeni görünüşte JS 56 dp'de ortalama 85 ms, 240 dp'de 647 ms (en kötü 1,4 sn) kilitleniyordu (`olcum/buyuk`). Şimdi JS kilitlenmez; 25 farklı kapsül 1,8 sn'de hazır, o arada durgun resim görünür. Resim gelmeden çizilen görünüm resim gelince kendini yeniden çizer; kullanılmayan resimler bir saniye sonra, 240'ı aşınca bırakılır.
+- Ölçüm yolu: `&yerel=0` oynatıcıyı kapatır.
+- Ölçüm (4 Aralık, release ölçüm derlemesi, emülatör yeni başlatılmış; çizim iş parçacığı ms, p50 / p90; zemin başta ve sonda ölçüldü, ikisi aynı):
 
-  | Sahne           | Yol                 | Boşta     | Kaydırırken |
-  | --------------- | ------------------- | --------- | ----------- |
-  | `kalabalik`     | bugünkü (`yerel=0`) | 110 / 395 | 27 / 125    |
-  | `kalabalik`     | oynatıcı            | 13 / 185  | 15 / 47     |
-  | `kalabalik-yuz` | bugünkü             | 32 / 71   | 16 / 168    |
-  | `kalabalik-yuz` | oynatıcı            | 7 / 28    | 11 / 32     |
+  | Sahne                          | Zemin (`kalabalik-sade`) | Önceki hâl | Oynatıcı |
+  | ------------------------------ | ------------------------ | ---------- | -------- |
+  | yalnız yüzler, beklerken       | 15 / 16                  | 25 / 36    | 24 / 26  |
+  | yalnız yüzler, kaydırırken     | 25 / 27                  | 25 / 39    | 24 / 26  |
+  | yüz + süslü balon, beklerken   | 15 / 16                  | 40 / 46    | 24 / 35  |
+  | yüz + süslü balon, kaydırırken | 25 / 27                  | 41 / 56    | 29 / 40  |
 
-  Hareket doğrulandı: stres ızgarasında 25/25 hücre, kalabalık sohbette yüzler ve süsler iki görüntü arasında değişiyor. Çizim iş parçacığı (emülatörün GPU'su) iki yolda da 120–190 ms'dir, telefonda ölçülmedi; 120 Hz telefonda, pilde ve iOS'ta ölçüm yok.
+  Ana iş parçacığı oynatıcıyla her sahnede p90 ≤ 5 ms (önceki hâlde 8–10). Kaydırırken yüzlerin payı sıfırdır; süslü balonlarla +5 / +13 ms kalır (önceki +16 / +29). Hiçbir şey hareket etmeyen sohbet bu emülatörde kaydırırken 25 ms'dir: 16 ms'ye kalan fark kapsüllerden değil, ekranın geri kalanından ya da emülatörün çeviri katmanından gelir. Telefonda, 120 Hz'de, pilde ve iOS'ta ölçüm yok; Süsle ve hediye ekranı emülatörde açılamadığı için görüntüyle doğrulanmadı.

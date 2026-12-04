@@ -7,6 +7,7 @@ import android.view.WindowInsetsController
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.typedarray.Uint8Array
 
 // skall's glass: a tab screen records what it draws (GlassTargetView), the tab bar and the message
 // bar draw that record under themselves, frosted (LiquidGlassView; frosted since 29 Ekim, the
@@ -48,11 +49,13 @@ class SkallGlassModule : Module() {
       }
     }.runOnQueue(Queues.MAIN)
 
-    // The native player (CapsuleSpriteView.kt): the sprites' pictures, decoded and cut off the
-    // main thread; let go when no drawing uses them.
-    AsyncFunction("putSprites") { sprites: Map<String, String> ->
-      for ((key, base64) in sprites) SpriteBitmaps.put(key, base64)
+    // The native player (CapsuleSpriteView.kt): a sprite's pixels, copied here and cut off the
+    // JavaScript thread; `spritesSettled` resolves once every one given before it is cut and held.
+    Function("putSpritePixels") { key: String, width: Int, height: Int, pixels: Uint8Array ->
+      SpriteBitmaps.putPixels(key, width, height, pixels.toDirectBuffer())
     }
+
+    AsyncFunction("spritesSettled") { SpriteBitmaps.settled() }
 
     Function("dropSprites") { keys: List<String> -> SpriteBitmaps.drop(keys) }
 

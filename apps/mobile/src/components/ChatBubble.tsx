@@ -1111,7 +1111,7 @@ function SkinFrame({
 // faces that move elsewhere on the screen.
 const SKIN_LANE = 'balloon';
 
-// A corner's ornament. Drawn by the native player (NativeFxScope) it always moves, also while the
+// A corner's ornament. Drawn by the native player (Android 10 and later) it always moves, also while the
 // stream scrolls; otherwise it moves only among the newest few balloons and holds still while the
 // stream scrolls.
 function SkinOrnament({

@@ -1,11 +1,4 @@
-import {
-  type ComponentType,
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useMemo,
-} from 'react';
+import { type ComponentType, type ReactNode, useContext, useEffect, useMemo } from 'react';
 import { Animated, Easing, PixelRatio, StyleSheet, View } from 'react-native';
 
 import { useLoopActive } from '@/components/Loader';
@@ -24,11 +17,14 @@ import {
   placeKey,
   placeOf,
   sampled,
-  stillSvg,
 } from '@/theme/capsuleFx';
 
 import { readAhead } from './CachedSvg';
+import { NativeFx, useNativeFx } from './capsulePlayer/NativeFx';
+import { FxMotion, stillOf } from './fxMotion';
 import { FxPicture } from './RasterSvg';
+
+export { FxMoves, stillOf, useFxMoving } from './fxMotion';
 
 // A drawing whose pack accessories move (theme/capsuleFx.ts; docs/SPEC_V4.md §4.U): it is cut into
 // layers once, each drawn once; a moving layer is a picture moved on the native driver (as the
@@ -116,23 +112,6 @@ function useClock(ms: number, on: boolean, lane: string): Animated.Value {
   return clockOf(ms, lane).value;
 }
 
-// Where the accessories move (the owner's call, 7 Kasım): the opened card, the profile's capsule,
-// Kapsülünü süsle's big capsule, the venue chat, the table and its games. Everywhere else (lists,
-// Süsle's small capsules, the pack's card under the rip) a drawing is still, as the boards draw it.
-const FxMotion = createContext(false);
-
-export function FxMoves({ children, on = true }: { children: ReactNode; on?: boolean }) {
-  return <FxMotion.Provider value={on}>{children}</FxMotion.Provider>;
-}
-
-// Whether a drawing here moves (FxMoves), with reduce motion off: the native player's choice
-// (capsulePlayer/NativeFx.tsx) between itself and the still picture.
-export function useFxMoving(xml: string): boolean {
-  const moves = useContext(FxMotion);
-  const reduceMotion = useReduceMotion();
-  return moves && !reduceMotion && xml.includes(' data-fx="');
-}
-
 // What draws a motion inside its clip: the pictures in turn (Inside) unless one is given (Skia's,
 // components/FxSkia.tsx; docs/decisions/skia-build-plani.md → P6).
 export type InsideProps = { layer: FxInside; place: FxPlace; on: boolean; lane: string };
@@ -192,6 +171,10 @@ export function FxSvg({
   const moves = useContext(FxMotion);
   const reduceMotion = useReduceMotion();
   const moving = moves && !reduceMotion && !still && xml.includes(' data-fx="');
+  // Android 10 and later: a moving drawing is the native player's (capsulePlayer/NativeFx.tsx;
+  // the owner's call, 4 Aralık), whatever painter it was given.
+  const player = useNativeFx(xml) && !still && !idle;
+  if (player) return <NativeFx xml={xml} width={width} height={height} />;
   // The whole canvas at one place in the tree whatever the drawing (still or moving, idle): a new
   // look keeps the canvas there.
   if (Whole) {
@@ -285,16 +268,6 @@ function WholeSvg({
       }
     />
   );
-}
-
-// stillSvg's result for a text, made once.
-const stills = createLru<string>(600);
-export function stillOf(xml: string): string {
-  const hit = stills.get(xml);
-  if (hit !== undefined) return hit;
-  const made = stillSvg(xml);
-  stills.set(xml, made);
-  return made;
 }
 
 // fxTree's result for a text, made once: the same drawing mounted again (the old look fading out

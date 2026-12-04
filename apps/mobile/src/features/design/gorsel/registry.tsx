@@ -5,6 +5,7 @@ import { PREVIEW_SETS } from '../previews';
 import { DmFixture } from './dmFixture';
 import { KayitFixture } from './kayitFixture';
 import { KalabalikFixture } from './kalabalikFixture';
+import { CostFixture } from './stres/CostFixture';
 import { StresFixture, type StresWay } from './stres/StresFixture';
 import { KesfetFixture } from './kesfetFixture';
 import { MasaFixture } from './masaFixture';
@@ -113,6 +114,7 @@ export const GATE_STATES: Record<string, GateEntry> = {
     live: true,
     render: () => <KalabalikFixture crowd="plain" />,
   },
+  'olcum/buyuk': { full: true, live: true, render: () => <CostFixture /> },
   // The stress grid (stres/StresFixture.tsx): each way with 1, 10, 25, 50 and 100 capsules.
   ...Object.fromEntries(
     (['svg', 'skia', 'tek', 'yerel'] as const satisfies readonly StresWay[]).flatMap((way) =>

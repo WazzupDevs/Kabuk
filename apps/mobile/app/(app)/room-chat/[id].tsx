@@ -14,7 +14,6 @@ import { useRoomMemberProfiles } from '@/features/profile/queries';
 import { useRoom, useTablePeople } from '@/features/rooms/queries';
 import { TABLE_CARD_TALL } from '@/features/rooms/tableIconImages';
 import { tr } from '@/i18n/tr';
-import { NativeFxScope } from '@/components/capsulePlayer/NativeFx';
 import { FxMoves } from '@/components/FxSvg';
 import { EmptyState } from '@/components/EmptyState';
 
@@ -28,9 +27,7 @@ export { RouteError as ErrorBoundary } from '@/components/RouteError';
 export default function RoomChatScreen() {
   return (
     <FxMoves>
-      <NativeFxScope>
-        <RoomChatScreenBody />
-      </NativeFxScope>
+      <RoomChatScreenBody />
     </FxMoves>
   );
 }
