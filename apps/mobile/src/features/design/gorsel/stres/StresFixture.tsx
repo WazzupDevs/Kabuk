@@ -5,6 +5,7 @@ import { FxMoves, FxSvg } from '@/components/FxSvg';
 import { LookAvatar } from '@/components/LookAvatar';
 import { useSkiaKit } from '@/components/skiaInside';
 import { lookSvg } from '@/theme/capsuleLook';
+import { useTheme } from '@/theme/ThemeProvider';
 
 import { lookOf } from '../kalabalikFixture';
 import { NativeCapsule } from './NativeCapsule';
@@ -38,10 +39,16 @@ function cellsOf(count: number, width: number): { cells: Cell[]; height: number 
 }
 
 export function StresFixture({ way, count }: { way: StresWay; count: number }) {
+  const theme = useTheme();
   const width = Dimensions.get('window').width;
   const { cells, height } = useMemo(() => cellsOf(count, width), [count, width]);
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#F4F1EC' }} testID="stres">
+    <ScrollView
+      style={{ flex: 1, backgroundColor: theme.colors.canvas }}
+      showsVerticalScrollIndicator={false}
+      showsHorizontalScrollIndicator={false}
+      testID="stres"
+    >
       <FxMoves>
         <View style={{ width, height }}>
           {way === 'tek' ? (
