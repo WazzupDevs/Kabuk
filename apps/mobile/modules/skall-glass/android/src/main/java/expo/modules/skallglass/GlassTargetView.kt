@@ -6,8 +6,11 @@ import android.graphics.Rect
 import android.graphics.RenderNode
 import android.os.Build
 import android.view.View
+import android.view.ViewTreeObserver
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.WeakHashMap
 
 // A screen whose drawing a glass may show (Android 12 and later): its children are drawn into a
@@ -44,12 +47,47 @@ class GlassTargetView(context: Context, appContext: AppContext) : ExpoView(conte
   // frame, the largest part of each frame on the Mekan screen). The changed view's place counts with
   // its transforms and without them (where it moves from and to), and a margin around it. A glass
   // is never inside its screen, so this cannot come back here.
+  // The changes are gathered through the frame and weighed once, just before it is drawn: a
+  // screen with many moving pictures (the chat's capsules, 4 Aralık) changes dozens of views on
+  // every frame, and finding each one's place in the window was most of the frame's main thread.
   override fun onDescendantInvalidated(child: View, target: View) {
     super.onDescendantInvalidated(child, target)
     if (glasses.isEmpty()) return
-    val reach = changedArea(target)
-    glasses.keys.toList().forEach { if (reach == null || it.samples(reach)) it.invalidate() }
+    changed.add(target)
+    if (!weighing) {
+      weighing = true
+      viewTreeObserver.addOnPreDrawListener(weigh)
+    }
   }
+
+  private val changed: MutableSet<View> = Collections.newSetFromMap(IdentityHashMap())
+  private var weighing = false
+  private val weigh =
+    object : ViewTreeObserver.OnPreDrawListener {
+      override fun onPreDraw(): Boolean {
+        viewTreeObserver.removeOnPreDrawListener(this)
+        weighing = false
+        // A glass already drawing again this frame needs no more looking at.
+        val waiting = glasses.keys.filter { !it.isDirty }
+        if (waiting.isNotEmpty()) {
+          val left = waiting.toMutableList()
+          for (view in changed) {
+            val reach = changedArea(view)
+            val iterator = left.iterator()
+            while (iterator.hasNext()) {
+              val glass = iterator.next()
+              if (reach == null || glass.samples(reach)) {
+                glass.invalidate()
+                iterator.remove()
+              }
+            }
+            if (left.isEmpty()) break
+          }
+        }
+        changed.clear()
+        return true
+      }
+    }
 
   private val moved = Rect()
   private val laidOut = IntArray(2)
@@ -85,6 +123,11 @@ class GlassTargetView(context: Context, appContext: AppContext) : ExpoView(conte
   }
 
   override fun onDetachedFromWindow() {
+    if (weighing) {
+      viewTreeObserver.removeOnPreDrawListener(weigh)
+      weighing = false
+    }
+    changed.clear()
     targetId?.let { GlassTargets.unregister(it, this) }
     content?.discardDisplayList()
     super.onDetachedFromWindow()

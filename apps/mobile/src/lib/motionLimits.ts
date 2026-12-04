@@ -21,3 +21,15 @@ export function rasterOn(): boolean {
 export function setRasterOn(value: boolean): void {
   raster = value;
 }
+
+// Measuring: every gate state with its motion running, as the app shows it (`&canli=1`); the
+// gate otherwise holds motion still for steady shots (GateState.tsx).
+let gateLive = false;
+
+export function gateMotionLive(): boolean {
+  return gateLive;
+}
+
+export function setGateMotionLive(value: boolean): void {
+  gateLive = value;
+}

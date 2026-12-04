@@ -41,6 +41,44 @@ Her katman bir kez resme çevrilir (Skia ekransız yüzeyde, `makeImageSnapshot`
 - Görüntü: yüzler, şimşek gibi yanıp sönen katmanlar ve set balonları doğru çiziliyor (expo-image saydamlığı hareket eden üst görünümde göstermedi; RN `Image` gösteriyor).
 - Açık kalanlar: resim ilk açılışta bir kare geç gelir (boş yer, sonra resim; önceden okuma `readFxAhead` bu yola bağlanmadı); kırpık içi hareketin kareleri de ayrı resim; resmin yapılma süresi gerçek telefonda ölçülmeli. Akıcılık (kare süresi) emülatörde ölçülemiyor.
 
+## Kare süresi (4 Aralık, `scripts/perf/olcum-kare.ps1`)
+
+Hedef her ekranda kare başına en çok 16 ms (proje sahibi). Bu emülatörün tabanı: Android'in Ayarlar uygulaması kaydırırken ortanca 18 ms; altına inilemez, karşılaştırma ona göredir.
+
+| Sahne (10 sn dokunmadan)        | Kare | Ortanca | GPU ortanca | Yavaş UI karesi |
+| ------------------------------- | ---- | ------- | ----------- | --------------- |
+| Hareketsiz kapsüller            | 608  | 23 ms   | 18 ms       | 0               |
+| Hareketli yüzler, bugünkü sınır | 271  | 85 ms   | 12 ms       | 266             |
+| Tam sahne, resim, sınırsız      | 62   | 350 ms  | 16 ms       | 62              |
+
+- Hareketsiz sahne de saniyede 60 kare çizer: üst bardaki canlılık noktası (`motion/LiveDot.tsx`) sürekli döner; kare tabana yakındır.
+- Hareketli sahnelerde GPU değil UI iş parçacığı geç kalır (simpleperf): zamanın %58'i cam hedefinin (`GlassTargetView.onDescendantInvalidated`) her değişen görünüm için penceredeki yeri baştan bulmasıdır; geri kalanı React Native'in native sürücüsünün her hareketli görünümü her karede tek tek güncellemesi (`PropsAnimatedNode.updateView` → `ViewManager.updateProperties`, dönüşümün bütün alanlarını yeniden yazar). Geliştirme yapısı hata ayıklanabilir olduğundan Java büyük ölçüde yorumlayıcıda çalışır; mutlak süreler release'te daha kısadır, oranlar aynı kalır.
+- Cam düzeltmesi: değişiklikler kare boyunca toplanır, kare çizilmeden önce bir kez tartılır; o karede yeniden çizilecek cam kalmadıysa hiç bakılmaz.
+
+## Release ölçümü (4 Aralık, `scripts/perf/olcum-release.ps1`)
+
+Yerel release yapısı (`app.kabuk.mobile.olcum`, cam düzeltmesi içinde; ayrı kimlik, geliştirme uygulamasına dokunmaz). Çizim iş parçacığının süresi emülatörde çoğunlukla GPU'nun ana makineye giden hattıdır (`goldfish_pipe`, profilin üçte ikisi) ve telefonu temsil etmez; ana iş parçacığının kendi işi (kareye başlamasından çizime devrine) gerçek işlemcidedir:
+
+| Sahne                           | Boşta p50 / p90 | Kaydırırken p50 / p90 |
+| ------------------------------- | --------------- | --------------------- |
+| Hareketsiz kapsüller            | 0,6 / 1,3 ms    | 2,0 / 3,9 ms          |
+| Hareketli yüzler, bugünkü sınır | 2,6 / 4,2 ms    | 4,9 / 14,5 ms         |
+| Her şey hareketli, SVG          | 17 / 54 ms      | 19 / 39 ms            |
+| Her şey hareketli, hazır resim  | 11 / 16 ms      | 15 / 30 ms            |
+
+16 ms'lik karede ana iş parçacığına düşen pay yaklaşık yarısıdır. Hazır resim görünüm sayısını düşürür ama her hareketli katman yine ayrı bir görünümdür ve React Native her karede her birini ayrı günceller; sınırlar kalkınca bu yük bütçeyi aşar.
+
+## Bütün ekranlar (4 Aralık, 78 kapı durumu, hareket açık: `&canli=1`)
+
+Görsel kapı hareketi durdurur (tutarlı görüntü için); ölçümde `&canli=1` ekranı uygulamadaki gibi oynatır. Ana iş parçacığının kendi işi, en kötü %10:
+
+- 70 ekran boşta 5 ms'nin, kaydırırken 6 ms'nin altında: bütçe içinde.
+- Kendi profilin: boşta 79 ms, kaydırırken 21 ms. Yükün üçte ikisi büyük kapsülün Skia tuvalinin her karede ana iş parçacığında yeniden çizilmesi (`RNSkPictureView` → `renderToCanvas`).
+- Sohbet, hareketli yüzler (bugünkü sınırla): kaydırırken 43 ms.
+- DM, tepkili: kaydırırken 9 ms.
+- Ekranların çoğu boşta da her kare çizer (sürekli dönen döngüler); çizim süresi emülatörde telefonu temsil etmez, sıralama için: DM (230–270 ms), kayıt/telefon (330), kayıt/cinsiyet (170) ve kendi profilin (160) öteki ekranların (35–50) birkaç katı.
+- Sekiz durum (form ve alt sayfalar) hiç kare çizmedi: durgun ve kaymıyor.
+
 ## Öneri
 
-Hazır resim yolu kalıcı yol olsun ve sohbetteki sınırlar (`FACE_MOVERS`, `SKIN_MOVERS`, kaydırırken durma) kalksın; önce gerçek telefonda kaydırırken kare süresi ve ilk açılış gecikmesi ölçülür. Kalıcı hâle gelirken: önceden okuma resim yoluna bağlanır, resimler dosyaya yazılıp (base64 yerine) paylaşılır.
+Sınırlar ancak hareket React Native'in görünüm başına güncellemesinden çıkınca kalkar: her kapsülü (yüz ya da balon) tek bir yerel görünüm çizer; katmanların hazır resimlerini kendi `onDraw`'ında, her karede yalnız dönüşüm ve saydamlık hesaplayarak çizer, ekrandaki bütün çizimler tek saatle ilerler (Telegram'ın hareketli emoji yöntemi). Resimler bugünkü hazır resim yolundan gelir (dosyaya yazılıp paylaşılır). Aynı görünüm profil ve Süsle'deki Skia tuvalinin de yerini alır (kendi profilin). Telefonda doğrulanır.
