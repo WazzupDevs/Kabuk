@@ -88,7 +88,65 @@ Neden B'de kalınmıyor: Bugün en ucuzu, ama anonim masa herkese açıldıktan 
 - Gizlilik testleri (G-02) bu modelle yazılır.
 - Sunucuya ve 0.12 uyumuna dokunduğu için Y-02 sonrasına ya da 0.12 ile uyumlu bir sıraya göre planlanmalı.
 
-## 6. Karar için sorular
+## 6. Beş model yan yana
+
+C, proje sahibinin tanımındaki hibrittir: görünürlük kimlik bazlı ve iki yönlü, temas hesap bazlı. C+ ise önerilen hâldir: görünürlük yalnız engelleyen tarafta.
+
+Örnek: Ali, Ece'nin anonim kimliğini (`luna-k3`) engelledi. Ece'nin profilli kimliği "Ece".
+
+| Konu                                          | A                            | B (bugün)                  | C                                                              | D                      | C+                         |
+| --------------------------------------------- | ---------------------------- | -------------------------- | -------------------------------------------------------------- | ---------------------- | -------------------------- |
+| Ali `luna-k3`'ün içeriğini görür mü           | Hayır                        | Hayır                      | Hayır                                                          | Hayır                  | Hayır                      |
+| Ali "Ece"nin içeriğini görür mü               | Evet                         | **Hayır**                  | Evet                                                           | Evet                   | Evet                       |
+| Ece (iki kimlikte) Ali'nin içeriğini görür mü | `luna-k3` görmez             | **İki kimlikte de görmez** | `luna-k3` görmez                                               | `luna-k3` görmez       | Evet, hiçbir şey kaybolmaz |
+| "Ece" Ali'nin masasına katılabilir mi         | **Evet**                     | Hayır (sessiz)             | Hayır (sessiz)                                                 | **Evet**               | Hayır (sessiz)             |
+| "Ece" Ali'ye davet, arkadaşlık isteği, DM     | **Gider**                    | Sessizce yutulur           | Sessizce yutulur                                               | **Gider**              | Sessizce yutulur           |
+| Masa lobisinde birbirinin masası              | Görünür                      | Görünmez                   | Görünmez                                                       | Görünür                | Görünmez                   |
+| Ali iki kimliği bağlayabilir mi (S2)          | Hayır                        | **Evet**                   | Hayır                                                          | Hayır                  | Hayır                      |
+| Ece engeli sezebilir mi (S3)                  | Evet (`luna-k3`'te kaybolma) | **Evet** (her yerde)       | Evet (`luna-k3`'te)                                            | Evet (`luna-k3`'te)    | Hayır                      |
+| Kimlik değiştirerek engeli aşma (S1)          | **Tek dokunuş**              | Mümkün değil               | Mümkün değil                                                   | **Tek dokunuş**        | Mümkün değil               |
+| Nick yenilenince (S5)                         | Satır nick'e bağlıysa düşer  | Sürer                      | Sürer                                                          | Sürer                  | Sürer                      |
+| Şikâyet ve ban (S6)                           | Kimliğe bölünür              | Hesapta                    | Hesapta                                                        | Hesapta                | Hesapta                    |
+| Engellenenler listesi                         | Kimlik başına                | Çift başına tek satır      | Kimlik başına                                                  | Kimlik başına          | Kimlik başına              |
+| Bir satırı kaldırmak                          | O kimliği açar               | İki kimliği birden açar    | O kimliğin görünürlüğünü açar, temas diğer satır varken kapalı | O kimliği tamamen açar | C ile aynı                 |
+| Anonimlik koruması                            | Yüksek                       | **Düşük**                  | Orta                                                           | Yüksek                 | Yüksek                     |
+| Fiziksel güvenlik                             | **Düşük**                    | Yüksek                     | Yüksek                                                         | **Düşük**              | Yüksek                     |
+| Teknik maliyet                                | Yüksek                       | Yok                        | Orta                                                           | Orta-yüksek            | Orta                       |
+
+C ile C+ arasındaki tek fark üçüncü ve sekizinci satırlarda: C'de engellenen kimlik engelleyenin içeriğini kaybettiği için engeli sezer; C+'da engellenen tarafta hiçbir şey kaybolmaz.
+
+## 7. Akış ve semt sohbetinde modeller (soru 2 ve 3)
+
+Bugün akış gönderisinden ve semt sohbeti mesajından engel yok, yalnız sessize alma var. Akışta herkes profilliyle yazar (anonim yazılmaz); semt sohbetinde anonim de yazılır.
+
+### 7.1 Engelin nereden konduğu (soru 2)
+
+| Engel konan yer                              | A                                                    | B                                                      | C                                                           | D               | C+                                               |
+| -------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- | --------------- | ------------------------------------------------ |
+| Akış gönderisi ya da yanıtı (yazar profilli) | Profilli kimlik engellenir                           | Hesap engellenir                                       | Profilli kimlik; temas hesapta                              | Profilli kimlik | Profilli kimlik; temas hesapta                   |
+| Semt sohbeti mesajı                          | Mesajın kimliği                                      | Hesap                                                  | Mesajın kimliği; temas hesapta                              | Mesajın kimliği | Mesajın kimliği; temas hesapta                   |
+| Semt Odadakiler, profilli satır              | Profilli kimlik                                      | Hesap                                                  | Profilli kimlik                                             | Profilli kimlik | Profilli kimlik                                  |
+| Semt Odadakiler, anonim satır                | Konmaz: satır hesaba ve nick'e bağlanmıyor (kural 4) | Konmaz                                                 | Konmaz                                                      | Konmaz          | Konmaz                                           |
+| Odadakiler listesi engelle süzülür mü        | Hayır                                                | **Bugün süzülmüyor**, çünkü süzmek nick'i ada bağlardı | Engellenen kimliğin satırı yalnız engelleyenden süzülebilir | C ile aynı      | Engelleyenden süzülebilir; engellenende değişmez |
+
+Not: Akışta yalnız profilli kimlik yazdığı için, A ve D'de akıştan konan engel kişinin anonim masalarına ve semt sohbetindeki anonim mesajlarına hiç etki etmez. C ve C+'da temas hesap bazlı olduğundan, akıştan engellenen kişi anonimken de engelleyenin masasına gelemez.
+
+### 7.2 Engellenen, engelleyenin gönderisine yanıt verirse (soru 3)
+
+Ece (engellenen kimlik) Ali'nin akış gönderisine yanıt ya da ifade bırakmak istiyor.
+
+| Davranış                                 | A                                                          | B                          | C                                | D                 | C+                                                             |
+| ---------------------------------------- | ---------------------------------------------------------- | -------------------------- | -------------------------------- | ----------------- | -------------------------------------------------------------- |
+| Ece Ali'nin gönderisini görür mü         | `luna-k3` görmez (akışa zaten anonim giremez); "Ece" görür | **Görmez**                 | "Ece" görür                      | "Ece" görür       | Görür                                                          |
+| Ece yanıt yazabilir mi                   | "Ece" olarak evet                                          | Hayır (gönderiyi görmez)   | "Ece" olarak evet                | "Ece" olarak evet | Evet                                                           |
+| Yanıt Ali'ye görünür mü                  | Evet                                                       | —                          | Evet                             | Evet              | **Hayır**, yalnız Ali'den gizli; başkaları görür               |
+| Ali'ye bildirim gider mi                 | Evet                                                       | —                          | **Hayır** (hesapta temas kapalı) | Evet              | Hayır                                                          |
+| Ece engeli sezer mi                      | Hayır                                                      | Evet (gönderiler kaybolur) | Hayır                            | Hayır             | Hayır                                                          |
+| Ali'nin kendi yanıtlar sayfasında boşluk | Yok                                                        | Yok                        | Yok, ama yanıt görünür           | Yok               | Var: Ece'nin yanıtına verilen yanıtlarda "Bu yanıt artık yok." |
+
+Soru 3'teki seçenek, yani "yanıt yazılmasın" yaklaşımı, beş modelin hepsinde engeli sezdirir: Ece "Yanıtla"ya basar ve hata alır. Bu yüzden önerim C+'daki gibi yazılabilsin ama Ali'ye görünmesin ve bildirim gitmesin. Ali gizlenen yanıtı başkalarının yanıtlarındaki "Bu yanıt artık yok." şeridinden ancak dolaylı fark eder; bugün silinmiş ve sessize alınmış yanıt için de aynı şerit gösterildiğinden kimlik ya da engel söylemez.
+
+## 8. Karar için sorular
 
 1. C+ kabul mü? Değilse hangi model?
 2. Akış gönderisinden ve semt sohbeti mesajından engel eklenecek mi? Bugün ikisinde yalnız sessize alma var.
