@@ -1,7 +1,14 @@
 import * as Updates from 'expo-updates';
 import { create } from 'zustand';
 
-import { type DrawPart, DRAW_STEPS, type LabParts, partsOff, togglePart } from './drawLabParts';
+import {
+  DRAW_PARTS,
+  type DrawPart,
+  DRAW_STEPS,
+  type LabParts,
+  partsOff,
+  togglePart,
+} from './drawLabParts';
 
 export { CHAT_PARTS, DRAW_PARTS, PROFILE_PARTS, DRAW_STEPS, SWITCH_PARTS } from './drawLabParts';
 export type { DrawPart, DrawStep, DrawStepKey } from './drawLabParts';
@@ -13,7 +20,9 @@ export type { DrawPart, DrawStep, DrawStepKey } from './drawLabParts';
 // by hand, each on its own, while tabs are switched; each switch's frames are measured (Geçiş
 // ölçümü, DrawLabPanel). Preview builds and development only; production never turns anything off
 // (useLabOff and labOff are false there and the store never changes).
-export const DRAW_LAB = Updates.channel === 'preview' || __DEV__;
+// Also the measuring build (EXPO_PUBLIC_APP_ENV=e2e): the gate's `&kapat=` turns parts off there.
+export const DRAW_LAB =
+  Updates.channel === 'preview' || __DEV__ || process.env.EXPO_PUBLIC_APP_ENV === 'e2e';
 
 type LabState = LabParts & {
   open: boolean;
@@ -61,6 +70,16 @@ export const useDrawLab = create<LabState>(() => ({
 
 export function useLabOff(part: DrawPart): boolean {
   return useDrawLab((s) => DRAW_LAB && partsOff(s).includes(part));
+}
+
+// Measuring (the gate's `&kapat=`, app/gorsel.tsx): the parts named, comma separated, off by hand;
+// an empty text turns none off. Only when it changes (the gate calls it as it renders).
+export function setPartsOff(list: string): void {
+  if (!DRAW_LAB) return;
+  const named = list.split(',');
+  const manual = DRAW_PARTS.filter((p) => named.includes(p));
+  if (manual.join(',') === useDrawLab.getState().manual.join(',')) return;
+  useDrawLab.setState({ manual });
 }
 
 // The same outside a render (a listener reads it when it runs).

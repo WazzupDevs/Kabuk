@@ -13,6 +13,7 @@ import {
   setRasterOn,
 } from '@/lib/motionLimits';
 import { designPickerEnabled } from '@/theme/ThemeProvider';
+import { setPartsOff } from '@/lib/drawLab';
 
 // The visual gate's route (CLAUDE.md → Görsel kapı): masa:///gorsel?durum=<key>&tema=light|dark
 // &sayfa=<0…>&sayfalar=<n>[&genislik=<dp>]&n=<shot>, opened by the gate's Maestro flows
@@ -44,6 +45,7 @@ export default function GorselScreen() {
     fps?: string;
     bir?: string;
     birles?: string;
+    kapat?: string;
   }>();
   // Measuring: the chat's motion limits off (lib/motionLimits.ts), before the state mounts.
   setMotionLimitsOff(p.sinir === '0');
@@ -51,6 +53,8 @@ export default function GorselScreen() {
   setGateMotionLive(p.canli === '1');
   setNativeCapsulesOn(p.yerel === '1' ? true : p.yerel === '0' ? false : null);
   setSpriteMode(Number(p.fps ?? 0), p.bir === '1', p.birles === '1');
+  // Measuring: parts turned off (lib/drawLab.ts → Çizim ölçümü's parts), e.g. `&kapat=golge,buzlu`.
+  setPartsOff(p.kapat ?? '');
   // A menu the shot before opened (its store outlives the route) is not this shot's.
   useEffect(() => {
     dropMenu();
