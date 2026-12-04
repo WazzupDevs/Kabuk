@@ -11246,7 +11246,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/features/games/ibre/Ibre.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11263,7 +11262,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/features/games/ibre/Ibre.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11280,7 +11278,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/features/games/ibre/Ibre.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11297,7 +11294,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/features/games/ibre/Ibre.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11313,7 +11309,6 @@
     "dosya": "project/HarfTur.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/features/games/say/Say.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11329,7 +11324,6 @@
     "dosya": "project/HarfTur.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/features/games/say/Say.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11345,7 +11339,6 @@
     "dosya": "project/HarfSonuc.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/features/games/say/Say.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
@@ -11361,7 +11354,6 @@
     "dosya": "project/HarfSonuc.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/features/games/say/Say.tsx",
       "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
