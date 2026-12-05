@@ -138,11 +138,16 @@ export function colorClass(key: PaletteKey): string {
   return key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 }
 
-// Font family names as registered with expo-font (the @expo-google-fonts export names). Only these
-// four weights of Plus Jakarta Sans are bundled (src/theme/fonts.ts maps each to its file), the ones
-// v45 loads, and Roboto 700 for what v46 sets in system-ui (Android's system face; the owner's
-// decision, docs/decisions/ci-gorsel-kapi.md); no other weight is added.
+// Font family names as registered with expo-font (src/theme/fonts.ts maps each to its file): Inter
+// 400 to 800 for the app (the owner's call, 5 Aralık), Plus Jakarta Sans 500 to 800 for the games,
+// and Roboto 700 for what v46 sets in system-ui (Android's system face; the owner's decision,
+// docs/decisions/ci-gorsel-kapi.md).
 export type FontName =
+  | 'Inter_400Regular'
+  | 'Inter_500Medium'
+  | 'Inter_600SemiBold'
+  | 'Inter_700Bold'
+  | 'Inter_800ExtraBold'
   | 'PlusJakartaSans_500Medium'
   | 'PlusJakartaSans_600SemiBold'
   | 'PlusJakartaSans_700Bold'
@@ -153,6 +158,8 @@ export type FontSet = {
   display: FontName; // hero, display, alias, word, score
   displayBold: FontName; // title, heading, mark, gameName, initials
   regular: FontName; // body, subtitle, fine
+  // 500, loaded for what is drawn at it outside the set's roles (the games, the kit's `light`).
+  medium: FontName;
   semibold: FontName; // bodyStrong only
   bold: FontName; // eyebrow, label, buttons, tag, caption, overline
   system: FontName; // what v46 sets in system-ui: notice (v46: .toast)

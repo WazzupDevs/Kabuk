@@ -394,7 +394,11 @@ function DistrictRoomBody() {
                     time: tr.chat.time(out.at ?? new Date().toISOString()),
                     delivery: 'sending' as const,
                   }
-                : { state: 'failed' as const })}
+                : {
+                    state: 'failed' as const,
+                    // Its time stays, the red mark in the ticks' place (docs/decisions/balon-tik.md).
+                    time: tr.chat.time(out.at ?? new Date().toISOString()),
+                  })}
               failedText={
                 out.status === 'failed' && out.errorCode ? tr.errors[out.errorCode] : undefined
               }

@@ -16,7 +16,6 @@ describe("the app's tabs", () => {
     // The kit's bar (iskelet.md → 3.3), folded by the tabs' scroll (TabBarMotion), over its edge.
     expect(tabs).toMatch(/TabBar as FloatingTabBar,[\s\S]*from '@\/motion\/TabBar'/);
     expect(tabs).toMatch(/<TabBarMotion>\{children\}<\/TabBarMotion>/);
-    expect(tabs).toMatch(/\{overMap \? null : <TabBarEdge \/>\}/);
     expect(tabs).toMatch(/bottom: insets\.bottom \+ AURA\.tabBar\.bottom/);
     // The room the bar takes at the bottom of a tab screen: the bar, its distance, a little more.
     expect(tabs).toMatch(/t\.height \+ t\.bottom \+ insets\.bottom \+ SPACING\[4\]/);

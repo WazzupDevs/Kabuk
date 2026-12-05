@@ -41,7 +41,7 @@ import { tr } from '@/i18n/tr';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { withAlpha } from '@/theme/contrast';
 import { useTheme } from '@/theme/ThemeProvider';
-import { type ColorScheme, ICON, SPACING } from '@/theme/tokens';
+import { ICON, SPACING } from '@/theme/tokens';
 
 import { type WallpaperCanvas, wallpaperCanvas } from '@/theme/chatWallpaper';
 
@@ -1331,44 +1331,19 @@ export function ChatScreen<T extends ChatListItem>({
                       endRef={end}
                       keyboardOffset={bottomPad}
                       band={
-                        bandUnderBar &&
-                        banded &&
-                        canvas &&
-                        (wall === 'semt' || wall === 'mekan' || wall === 'dm') ? (
-                          // SemtSohbet, MekanSohbet, DmSohbet `.band`: the chat's ground, not
-                          // the picture.
-                          <View
-                            pointerEvents="none"
-                            style={{
-                              position: 'absolute',
-                              left: 0,
-                              right: 0,
-                              top: 0,
-                              height: topHeight + CHAT_LOOK.band.fade,
-                              ...gradientStyle(
-                                chatBand(
-                                  wall,
-                                  scheme,
-                                  // Solid to the bar's foot, then fading: the bar's pills are not
-                                  // frosted (the live glass is off, docs/decisions/cam-kapali.md),
-                                  // so the messages under them showed through and read over its
-                                  // words (the owner's report, 25 Kasım).
-                                  topHeight / (topHeight + CHAT_LOOK.band.fade),
-                                ),
-                              ),
-                            }}
-                          />
-                        ) : bandUnderBar && banded && canvas ? (
+                        bandUnderBar && banded && canvas ? (
                           <WallBand
                             kind={banded}
                             canvas={canvas}
                             source={wallSource}
                             top={0}
-                            // U29 (DmArkadaslik `.msgs`; MekanSohbet and SemtSohbet `.band` the
-                            // same): the messages fade from 4 above the header's pill to 24
-                            // under it (104–132 on the board).
-                            height={topHeight - SPACING[2.5]}
-                            fade={SPACING[7]}
+                            // The wallpaper itself, in line with the one behind, down to the
+                            // bar's foot: the picture goes on over the whole screen and the
+                            // messages go under the bar on a clean edge (the owner's call, 5
+                            // Aralık: a band of the chat's ground cut the wallpaper, and the
+                            // fades blurred the screen).
+                            height={topHeight}
+                            fade={0}
                             direction="down"
                           />
                         ) : null
@@ -1478,14 +1453,6 @@ export function ChatScreen<T extends ChatListItem>({
       </ChatEndContext.Provider>
     </ChatAwake.Provider>
   );
-}
-
-// The band under the venue and the district chat's top bar (`.band`): the chat's ground to `solid`
-// of it (a share), then fading out.
-function chatBand(wall: 'semt' | 'mekan' | 'dm', scheme: ColorScheme, solidTo: number): string {
-  const ground = CHAT_LOOK.band[wall][scheme];
-  const solid = Math.round(solidTo * 100);
-  return `linear-gradient(180deg, ${ground} 0%, ${ground} ${solid}%, ${withAlpha(ground, 0)} 100%)`;
 }
 
 // "Bugün" or "3 Ekim" over a day's first message; fresh: "Yeni mesajlar" over the first message

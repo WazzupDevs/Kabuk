@@ -61,8 +61,8 @@ describe('K2: the chat top bar', () => {
 describe('K3: the message field and send button', () => {
   const composer = code('src/components/Composer.tsx');
   it('52 high, 26 round (`.fld`, `.snd`)', () => {
-    expect(KIT.size.composerField).toBe(52);
-    expect(KIT.size.composerSend).toBe(52);
+    expect(KIT.size.composerField).toBe(40);
+    expect(KIT.size.composerSend).toBe(40);
     expect(composer).toMatch(/const SIZE = KIT\.size\.composerField/);
     expect(composer).toMatch(/const SEND = KIT\.size\.composerSend/);
     expect(composer).toMatch(/borderRadius: SIZE \/ 2/);

@@ -766,6 +766,7 @@ export const tr = {
       sent: 'Gönderildi',
       delivered: 'İletildi',
       read: 'Okundu',
+      failed: 'Gönderilemedi',
     },
     typing: 'yazıyor',
     // Under the name in the DM's top bar (iskelet.md → 5.5).
@@ -2668,7 +2669,10 @@ export const tr = {
     leaveFirst: 'Başka bir masaya geçmek için önce masandan ayrıl.',
     needsPhoto: 'Masalara katılmak için profil fotoğrafı ekle.',
     bringsTable: (n: number) => `Katılırsan masandaki ${n} kişi de seninle gelir.`,
-    waiting: (seconds: number) => `İsteğin gönderildi. Yanıt bekleniyor (${seconds} sn).`,
+    // The notice's words and, at its end, the seconds left (the owner's pick B, 5 Aralık).
+    waitingTitle: 'Yanıt bekleniyor',
+    waitingLeft: (seconds: number) => `${seconds} sn`,
+    waiting: (seconds: number) => `Yanıt bekleniyor, ${seconds} saniye`,
     // A refusal and a time-out look the same (rule 5).
     unavailable: 'Masa şu an müsait değil.',
     accepted: (table: string) => `Kabul edildi, ${table} masasının yanına git.`,

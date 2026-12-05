@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
 import { TabOpeningsContext } from '@/aura/motion';
-import { TabBar as FloatingTabBar, TabBarEdge, TabBarMotion, type TabItem } from '@/motion/TabBar';
+import { TabBar as FloatingTabBar, TabBarMotion, type TabItem } from '@/motion/TabBar';
 import { markTabSwitch } from '@/lib/drawLab';
 import { haptic } from '@/lib/haptics';
 import { createTabActivity, TabActivityContext } from '@/lib/tabActivity';
@@ -299,7 +299,6 @@ export function TabBar({
         />
       ) : null}
       {/* Over the map nothing scrolls under the bar. */}
-      {overMap ? null : <TabBarEdge />}
       <View
         pointerEvents="box-none"
         style={{

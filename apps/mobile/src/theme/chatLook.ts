@@ -21,8 +21,8 @@ export const CHAT_LOOK = {
   },
   // The message bar's field (`.fld` over `.glass`): a plain surface, its edge and shadow the DM's.
   composer: {
-    light: { ...DM.light.composer, fill: '#FFFFFF' },
-    dark: { ...DM.dark.composer, fill: '#121614' },
+    light: DM.light.composer,
+    dark: DM.dark.composer,
   },
   // Another's bubble's shadow in the chat's colour (`.msg.them.mekan`, `.msg.them.masa`); the dark
   // draws none.

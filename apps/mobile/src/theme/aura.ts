@@ -21,7 +21,9 @@ export const AURA = {
     // tuval Kesfet, Harita (`.glass` of the bar): white 60 %, a white 90 % edge, the 95 % top light
     // and a soft ink shadow; `solid` with "reduce transparency" or over the map.
     tab: {
-      fill: 'rgba(255, 255, 255, 0.60)',
+      // White 80 %: with the fades gone what scrolls under it showed through too much at 60 %
+      // (the owner's call, 5 Aralık).
+      fill: 'rgba(255, 255, 255, 0.80)',
       solid: '#EFF7F1',
       edge: 'rgba(255, 255, 255, 0.90)',
       inset: 'inset 0px 1px 0px rgba(255, 255, 255, 0.95)',
@@ -111,7 +113,6 @@ export const AURA = {
     iconLabelled: 20,
     labelGap: 3,
     pillHeight: 50,
-    edgeHeight: 150,
   },
   // iskelet.md → 3.1: the top bar. Its band 118 high (status bar included), the foot `bandFade`
   // of it fading out; a `sayfa` page's large title fades over `pageTitleFade` while the band comes
@@ -120,7 +121,8 @@ export const AURA = {
   // the bar over its last `largeBarTitlePx`. A part over a sticky field shrinks to `stickyScale`.
   topBar: {
     bandHeight: 118,
-    bandFade: 0.28,
+    // No fade at its foot (the owner's call, 5 Aralık): the band ends on a clean edge.
+    bandFade: 0,
     pageTitleFade: [5, 50],
     pageBarTitle: [40, 70],
     largeTitleScale: 0.94,
@@ -327,18 +329,12 @@ export const AURA = {
 
 // The top bar's band drawn `height` tall (taller under a pinned field, iskelet.md → 3.2): the ground
 // at 84 % down to its foot, whose last 28 % of the band's own height fades out (no hard line).
+// The band is the screen's own ground down to a clean foot: no fade under the bar, so what scrolls
+// stays sharp until it goes under it (the owner's call, 5 Aralık: the fades blurred the screen, as
+// neither X nor Facebook does). `height` is kept for its callers.
 export function barBandCss(scheme: AuraScheme, height: number): string {
-  const b = AURA[scheme].bar;
-  const t = AURA.topBar;
-  const solid = Math.round(((height - t.bandHeight * t.bandFade) / height) * 1000) / 10;
-  return `linear-gradient(180deg, ${b.band} 0%, ${b.band} ${solid}%, ${b.clear} 100%)`;
-}
-
-// The tab bar's bottom edge (iskelet.md → 3.3; yeni arayüz tuvali Kesfet `.fade`): from clear to
-// the solid ground 70 % down, solid to the foot.
-export function barEdgeCss(scheme: AuraScheme): string {
-  const b = AURA[scheme].bar;
-  return `linear-gradient(180deg, ${b.clear} 0%, ${b.edge} 70%, ${b.edge} 100%)`;
+  const ground = AURA[scheme].bar.edge;
+  return height > 0 ? `linear-gradient(180deg, ${ground} 0%, ${ground} 100%)` : ground;
 }
 
 // The motion standard (docs/design/aura/project/hareket.json, played by the film

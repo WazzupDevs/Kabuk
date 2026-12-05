@@ -30,7 +30,7 @@ export const DM = {
   // The time (`.s`): in the words' last line at the right, 4 over it, the ticks 16, 2 from it.
   // Alone on the last line (`.msg` wraps it: 8 under the words, 4 over its 14 line), its line 5
   // taller than a line of words (21).
-  time: { right: 12, bottom: 7, gap: 2, ticks: 16, aloneExtra: 5 },
+  time: { right: 12, bottom: 7, gap: 2, ticks: 16 },
   // The reactions under the bubble (`.rxs`, `.rx`): 4 under it and 6 over the next, 6 apart; a
   // pill 30 high, 4 in at its left and 10 at its right, the face 22 and its count 4 apart; the
   // viewer's own in a 2 ring of the ink.
@@ -88,7 +88,7 @@ export const DM = {
   // emoji, which the app has not: the app's own); the send 52, its paper plane 22; the edit's tick
   // 18. With nothing to send there is no send (DmSohbet: the field across the bar). The board's
   // emoji, attachment, camera and voice buttons are not drawn: the DM has none of them.
-  composer: { side: 12, bottom: 12, gap: 8, padLeft: 20, send: 52, plane: 22, arrow: 18 },
+  composer: { side: 12, bottom: 12, gap: 8, padLeft: 16, send: 40, plane: 20, arrow: 18 },
   // The strip over it (`.eb`, answering and editing): 20 round, 8 above and under, 14 in at its
   // left and 6 at its right, 10 between its parts, the icon 20; its × 36 (icon 18); 8 over the bar.
   strip: { radius: 20, padY: 8, padLeft: 14, padRight: 6, gap: 10, icon: 20, close: 36, x: 18 },
@@ -162,16 +162,21 @@ export const DM = {
     freshLine: 'rgba(3, 27, 11, 0.07)',
     // The message bar (`.fld`): `.glass`; the hint (`--placeholder`); the send (`.snd`): the ink
     // round, the white plane, its shadow.
+    // The floating bar (the owner's pick, 5 Aralık: variant 6's arrow in variant 2's colours): a
+    // frosted white 40 on a soft shadow; the send apart from it, the ink round with the green arrow,
+    // a pale grey with nothing to send.
     composer: {
-      fill: 'linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.54))',
-      edge: 'rgba(255, 255, 255, 0.86)',
+      fill: 'linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.80))',
+      edge: 'rgba(255, 255, 255, 0.90)',
       inset: 'inset 0px 1px 0px #FFFFFF',
-      shadow: '0px 18px 44px rgba(4, 73, 35, 0.10), 0px 2px 6px rgba(4, 73, 35, 0.05)',
+      shadow: '0px 3px 10px rgba(3, 27, 11, 0.08)',
     },
     hint: '#56785E',
     send: '#031B0B',
-    sendInk: '#FFFFFF',
-    sendShadow: '0px 4px 12px rgba(3, 27, 11, 0.18)',
+    sendInk: '#3DDC84',
+    sendOff: '#E3EAE5',
+    sendOffInk: '#8FA597',
+    sendShadow: '0px 4px 12px rgba(3, 27, 11, 0.22)',
     // The strip over the bar (`.eb`): `.glass`, the title in the ink, the words muted.
     strip: {
       fill: 'linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.54))',
@@ -246,7 +251,9 @@ export const DM = {
     composer: { fill: '#121614', edge: 'rgba(255, 255, 255, 0.09)', inset: '', shadow: '' },
     hint: '#8F9A94',
     send: 'rgba(255, 255, 255, 0.94)',
-    sendInk: '#0B0E0D',
+    sendInk: '#0E8745',
+    sendOff: '#232A27',
+    sendOffInk: '#6F7B75',
     sendShadow: '',
     strip: { fill: '#121614', edge: 'rgba(255, 255, 255, 0.08)', inset: '', shadow: '' },
     stripMuted: '#A3AEA8',

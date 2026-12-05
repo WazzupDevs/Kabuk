@@ -4,7 +4,7 @@ Proje sahibinin onayladığı kararlar (12 Kasım 2026; `docs/decisions/iskelet.
 
 Bölüm numaraları iş paketinin numaralarıdır (2 ile 6); atıflar bu numaralarladır.
 
-Değişmeyenler: veri, sunucu, mantık ve navigasyon yapısı; renk paleti, Plus Jakarta Sans (20 Kasım'ın Bricolage ve telefon yazısı denemesi 21 Kasım'da geri alındı; `docs/decisions/temel.md`), riso çizimler, kapsül kankiler, masa kartları ve skall logosu; mesaj balonu renkleri (DM'de karşı taraf #2670E0, mekan sohbeti #17834D, masa sohbeti #C2185B, kendi balonun beyaz; okundu tiki #2C63D6); package id, slug, `masa` şeması ve repo adı.
+Değişmeyenler: veri, sunucu, mantık ve navigasyon yapısı; renk paleti, yazı tipi (5 Aralık'tan beri Inter, oyunlar Plus Jakarta Sans; `docs/decisions/yazi-inter.md`), riso çizimler, kapsül kankiler, masa kartları ve skall logosu; mesaj balonu renkleri (DM'de karşı taraf #2670E0, mekan sohbeti #17834D, masa sohbeti #C2185B, kendi balonun beyaz; okundu tiki #2C63D6); package id, slug, `masa` şeması ve repo adı.
 
 ## 2. Bileşen kuralları
 
@@ -23,7 +23,7 @@ Yeni arayüz tuvali (16 Kasım, `docs/decisions/yeni-tuval.md`; `skall.css` → 
 - Yazı 600 16/20, küçük buton 600 14/18. Üst çubuktaki Kaydet'in değişiklik varken yazısı 800.
 - Yeşil (`--primary`) anahtar, rozet, canlı nokta ve gönder yuvarlağı için kalır (`buttonGlass.ts` → `green`).
 - Basma: Tap davranışı (2.3).
-- Yükseklikler (ortak temel, proje sahibinin kararı, 19 ve 20 Kasım, `docs/decisions/temel.md`; 16 ve 18 Kasım'ın boylarının yerine): ana buton ve form alanı 44, küçük buton ve çip 32, Süsle süzgeç çipi 28, yuvarlak ikon ve üst çubuk butonları 40, üst satırdaki yazılı buton 36, satır butonları 28, 32 ya da 36, sohbet yazma alanı 52. Büyük buton (56) yoktur: uzun ve büyük buton ana butonun boyundadır. Boylar panodan okunmaz; kaynağı `KIT.size` ve temel kararıdır. Alt sayfada kapat (X) düğmesi yoktur (18 Kasım; sayfa dışarı dokununca, kaydırınca ve geri tuşuyla kapanır).
+- Yükseklikler (ortak temel, proje sahibinin kararı, 19 ve 20 Kasım, `docs/decisions/temel.md`; 16 ve 18 Kasım'ın boylarının yerine): ana buton ve form alanı 44, küçük buton ve çip 32, Süsle süzgeç çipi 28, yuvarlak ikon ve üst çubuk butonları 40, üst satırdaki yazılı buton 36, satır butonları 28, 32 ya da 36, sohbet yazma alanı ve gönder düğmesi 40 (5 Aralık). Büyük buton (56) yoktur: uzun ve büyük buton ana butonun boyundadır. Boylar panodan okunmaz; kaynağı `KIT.size` ve temel kararıdır. Alt sayfada kapat (X) düğmesi yoktur (18 Kasım; sayfa dışarı dokununca, kaydırınca ve geri tuşuyla kapanır).
 - Yazı sekiz boydur (10, 11, 13, 15, 17, 20, 24, 30; 36 üstü ve 10 altı olduğu gibi): `src/theme/auraKit.ts` → `TYPE_SCALE`, `auraKit.test.ts` denetler. Buton dört türdür (ana, yumuşak, tehlikeli, dolgusuz), iki boyda, yazısı 600.
 - Üst çubuktaki Kaydet clear: değişiklik yokken yazı #9AAEA1, varken #0E8745 ve 800. Kaydedince yazı "Kaydedildi" olur, buton boyu sabit kalır (en az 96 genişlik).
 

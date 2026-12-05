@@ -165,13 +165,18 @@ const PillBar = forwardRef<TextInput, BarProps>(function PillBar(
   const shadowOff = useLabOff('golge');
   const fieldShadow = shadowParts(
     shadowOff,
-    k.c.glassShadow,
-    undefined,
+    CHAT_LOOK.composer[k.scheme].shadow || undefined,
+    CHAT_LOOK.composer[k.scheme].inset || undefined,
     SIZE / 2,
     true,
     KIT.size.edge,
   );
-  const sendShadow = shadowParts(shadowOff, KIT.sendShadow, undefined, SEND / 2);
+  const sendShadow = shadowParts(
+    shadowOff,
+    DM[k.scheme].sendShadow || undefined,
+    undefined,
+    SEND / 2,
+  );
   const pressScale = usePressScale();
   const inactive = sendDisabled || sending;
   // Nothing to send (U25 `.send.off`); while sending it keeps its colour and shows the loader.
@@ -203,11 +208,9 @@ const PillBar = forwardRef<TextInput, BarProps>(function PillBar(
             // the field (the owner's call, 2 Kasım, 13.3; every chat, 13.5).
             // In the light theme a solid white: the half-clear glass let the wallpaper's picture
             // through under the words (audit M15-20).
-            ...(k.scheme === 'light'
-              ? { backgroundColor: KIT.bubble.light.mine }
-              : gradientStyle(k.c.glass)),
+            ...gradientStyle(CHAT_LOOK.composer[k.scheme].fill),
             borderWidth: KIT.size.edge,
-            borderColor: k.c.glassEdge,
+            borderColor: CHAT_LOOK.composer[k.scheme].edge,
             boxShadow: fieldShadow.boxShadow,
             paddingHorizontal: KIT.size.fieldPadX,
           }}
@@ -280,7 +283,7 @@ const PillBar = forwardRef<TextInput, BarProps>(function PillBar(
                   justifyContent: 'center',
                   // docs/design/aura → Dm (`.send`): the ink's round button; with nothing to send
                   // passive (U25, `.send.off`; the owner's call, 2 Kasım, rapor §12.2).
-                  backgroundColor: off ? k.c.disabled : k.c.chipOn,
+                  backgroundColor: off ? DM[k.scheme].sendOff : DM[k.scheme].send,
                   boxShadow: off ? undefined : sendShadow.boxShadow,
                 },
                 pressScale(pressed),
@@ -461,7 +464,9 @@ const CapsuleBar = forwardRef<TextInput, BarProps & { flush?: boolean }>(functio
               dm ? KIT_TYPE.msgDm : KIT_TYPE.chatField,
               {
                 color: colors.text,
-                paddingVertical: dm ? SPACING[3] : (card.height - FIELD_LINE) / 2,
+                paddingVertical: dm
+                  ? (CAPSULE - (KIT_TYPE.msgDm.lineHeight ?? 0)) / 2
+                  : (card.height - FIELD_LINE) / 2,
                 paddingHorizontal: 0,
                 maxHeight: SPACING[16] * 2,
                 includeFontPadding: false,
@@ -638,7 +643,7 @@ function SendIn({
     transform: [{ scale: scale.get() }],
   }));
   const pressScale = usePressScale();
-  const { scheme, c } = useKit();
+  const { scheme } = useKit();
   const labOff = useLabOff('golge');
   // Both sends are the ink round of the app's primary buttons: Mekan's card's was the prominent
   // green until the owner's report (30 Kasım: "diğer butonlarla alakasız").
@@ -646,7 +651,7 @@ function SendIn({
   const arrow = dm ? DM.composer.arrow : VENUE.chat.field.arrow;
   // Yeni arayüz tuvali (DmKlavye, DmDuzenle `.snd`): the DM's send the ink round, its paper plane
   // (22) and the edit's tick in the ground's colour.
-  const ink = off ? c.onDisabled : DM[scheme].sendInk;
+  const ink = off ? DM[scheme].sendOffInk : DM[scheme].sendInk;
   return (
     <Pressable
       testID={testID}
@@ -668,7 +673,7 @@ function SendIn({
                 borderRadius: side / 2,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: off ? c.disabled : DM[scheme].send,
+                backgroundColor: off ? DM[scheme].sendOff : DM[scheme].send,
                 boxShadow: off ? undefined : sendShadow.boxShadow,
               },
               pressScale(pressed),
@@ -687,14 +692,9 @@ function SendIn({
                   entering={reduce ? undefined : sendIconIn}
                   exiting={reduce ? undefined : sendIconOut}
                 >
-                  {/* The paper plane in every chat, Mekan's card too (the owner's call, 5 Aralık). */}
+                  {/* The curling arrow in every chat, Mekan's card too (the owner's pick, 5 Aralık). */}
                   {!confirm ? (
-                    <CapIcon
-                      name="send"
-                      color={ink}
-                      soft={1}
-                      size={dm ? DM.composer.plane : arrow}
-                    />
+                    <SendArrow color={ink} size={dm ? DM.composer.plane : arrow} />
                   ) : (
                     <Svg
                       width={dm ? DM.composer.plane : arrow}
@@ -937,6 +937,35 @@ function FlyingArrow({ flights, off }: { flights: number; off: boolean }) {
 // Aura v65 `.send`: the capsule family's send icon in the ink button's own colour (on-feature);
 // on the passive button its ink (`.send.off`).
 function SendGlyph({ off }: { off: boolean }) {
-  const { c } = useKit();
-  return <CapIcon name="send" color={off ? c.onDisabled : c.onChipOn} size={ICON.lg} />;
+  const { scheme } = useKit();
+  return (
+    <SendArrow color={off ? DM[scheme].sendOffInk : DM[scheme].sendInk} size={DM.composer.plane} />
+  );
+}
+
+// The send's icon (the owner's pick, 5 Aralık, variant 6): an arrow curling up and out to the right,
+// like a throw; our own drawing on the 24 grid.
+const SEND_CURVE = 'M4 18c3-7 8-10.5 15-11';
+const SEND_HEAD = 'M14.5 3.8 19.6 7l-3.4 4.9';
+const SEND_STROKE = 2.6;
+function SendArrow({ color, size }: { color: string; size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d={SEND_CURVE}
+        fill="none"
+        stroke={color}
+        strokeWidth={SEND_STROKE}
+        strokeLinecap="round"
+      />
+      <Path
+        d={SEND_HEAD}
+        fill="none"
+        stroke={color}
+        strokeWidth={SEND_STROKE}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
 }
