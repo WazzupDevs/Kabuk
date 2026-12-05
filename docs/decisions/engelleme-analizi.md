@@ -1,6 +1,6 @@
 # Engelleme modeli analizi (K-01, 4 Aralık)
 
-Durum: **analiz, karar değil.** Proje sahibinin kararını bekler; kod yazılmadı. Kimlikler `docs/decisions/karar-belgesi.md`'deki sicilin kimlikleridir (K-01, 1.1–1.6), SPEC_V4'teki K kararları değildir.
+Durum: **karar verildi: C+** (4 Aralık, `docs/decisions/engelleme.md`). Bu belge karşılaştırmayı ve gerekçeyi tutar. Kimlikler `docs/decisions/karar-belgesi.md`'deki sicilin kimlikleridir (K-01, 1.1–1.6), SPEC_V4'teki K kararları değildir.
 
 Varsayım: AN-01/02/03 yürürlükte, yani kadın, erkek ve belirtmeyen herkes masaya anonim ya da profilli oturabilir. Bir kişinin iki kimliği vardır: **anonim** (hesaba sabit nick, 30 günde yenilenebilir, kapsül) ve **profilli** (görünen ad, fotoğraf). Check-in başına bir kez kimlik değiştirilebilir.
 

@@ -703,7 +703,7 @@ describe('venue chat: reports, hiding and blocks', () => {
     expect((await page(a)).map((m) => m.id)).toContain(messageId);
   });
 
-  it('blocks both ways; the list shows the name of a profiled sender, never its nick', async () => {
+  it('hides the blocked identity from the blocker only; the list shows a profiled sender by name', async () => {
     const { a, b } = await threeAtVenue();
     const anon = (await send(a, 'anonim')).body.messageId;
     // §22.G: one mode per check-in; the profiled message comes from a new check-in.
@@ -715,10 +715,12 @@ describe('venue chat: reports, hiding and blocks', () => {
     const blocks = await b.from('blocks').select('blocked_alias');
     expect(blocks.data).toEqual([{ blocked_alias: 'Ayşe' }]);
     expect(JSON.stringify(blocks.data)).not.toContain((await capsuleOf(a)).nick);
-    // Neither sees the other's messages.
-    expect(await page(b)).toEqual([]);
-    await send(b, 'beni görmemeli');
-    expect((await page(a)).map((m) => m.id).sort()).toEqual([anon, profiled].sort());
+    // C+ (docs/decisions/engelleme.md): the blocker stops seeing the blocked identity only; the
+    // same person's anonymous message stays (its vanishing would tie the two together).
+    expect((await page(b)).map((m) => m.id)).toEqual([anon]);
+    // Nothing goes on the blocked side: the blocker's message reaches them (rule 5).
+    const fromB = (await send(b, 'görünür')).body.messageId;
+    expect((await page(a)).map((m) => m.id).sort()).toEqual([anon, profiled, fromB].sort());
     // An anonymous message's block keeps the name it was written with: the nick (docs/SPEC_V4.md
     // §4.H, step 4.4).
     for (const phone of PHONES) await deleteUserByPhone(phone);
@@ -728,6 +730,53 @@ describe('venue chat: reports, hiding and blocks', () => {
     expect((await again.b.from('blocks').select('blocked_alias')).data).toEqual([
       { blocked_alias: (await capsuleOf(again.a)).nick },
     ]);
+  });
+
+  // C+ (docs/decisions/engelleme.md): a row per identity, by its kind and not by the nick text;
+  // lifting one opens that identity's messages and keeps contact closed while any row stands.
+  it('keeps a block per identity; lifting one leaves the other and the closed contact', async () => {
+    const { a, b } = await threeAtVenue();
+    const anon = (await send(a, 'anonim')).body.messageId;
+    await checkInAt(a, venue, V);
+    const profiled = (await send(a, 'profilli', true)).body.messageId;
+    for (const venueChatMessageId of [anon, profiled]) {
+      expect(await invoke(b, 'safety', { action: 'block', venueChatMessageId })).toEqual(OK);
+    }
+    const [aId, bId] = [await userIdOf(a), await userIdOf(b)];
+    expect(
+      await sql`select scope from public.blocks where blocker_id = ${bId} order by scope`,
+    ).toEqual([{ scope: 'anonymous' }, { scope: 'profiled' }]);
+    // The same identity again: no second row.
+    expect(await invoke(b, 'safety', { action: 'block', venueChatMessageId: anon })).toEqual(OK);
+    expect(await b.from('blocks').select('id')).toMatchObject({ data: [{}, {}] });
+    expect(await page(b)).toEqual([]);
+
+    // A new nick keeps the block: it names the identity, not the text.
+    await sql`
+      update public.profiles set capsule_nick = split_part(capsule_nick, '-', 1) || '-zz999'
+      where id = ${aId}
+    `;
+    expect(await page(b)).toEqual([]);
+
+    // Lifting the profiled row: those messages are back, the anonymous ones stay hidden, and the
+    // two accounts stay apart.
+    const [row] = await sql<{ id: string }[]>`
+      select id from public.blocks where blocker_id = ${bId} and scope = 'profiled'
+    `;
+    expect(await invoke(b, 'safety', { action: 'unblock', blockId: row?.id })).toEqual(OK);
+    expect((await page(b)).map((m) => m.id)).toEqual([profiled]);
+    const [apart] = await sql`select private.is_blocked_between(${aId}, ${bId}) as v`;
+    expect(apart?.v).toBe(true);
+
+    // A block from before C+ names the whole account: no identity row is added beside it.
+    await sql`delete from public.blocks`;
+    await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+              values (${bId}, ${aId}, 'eski')`;
+    expect(await invoke(b, 'safety', { action: 'block', venueChatMessageId: profiled })).toEqual(
+      OK,
+    );
+    expect(await sql`select scope from public.blocks`).toEqual([{ scope: 'account' }]);
+    expect(await page(b)).toEqual([]);
   });
 
   it('deletes messages after 24 hours and keeps the report copy', async () => {

@@ -412,7 +412,7 @@ describe('venue feed: quotes and the last reply', () => {
     ]);
   });
 
-  it('hides an answered reply behind a block either way or a hide, and is the same sent twice', async () => {
+  it('hides an answered reply from its blocker or behind a hide, and is the same sent twice', async () => {
     const { a, b, c } = await threeAtVenue();
     const original = await post(a, 'Bu akşam kim var?');
     const first = await post(b, 'Ben', original);
@@ -461,22 +461,26 @@ describe('venue feed: quotes and the last reply', () => {
     });
     await sql`update public.venue_posts set hidden_at = null where id = ${first}`;
 
-    // A block either way: gone for the reader, and not answerable by them.
-    for (const [blocker, blocked] of [
-      [a, b],
-      [b, a],
-    ] as const) {
-      await sql`
-        insert into public.blocks (blocker_id, blocked_id, blocked_alias)
-        values (${await userIdOf(blocker)}, ${await userIdOf(blocked)}, 'x')
-      `;
-      expect(await answerOf(a)).toEqual({ gone: true });
-      expect(await answer(a, { answerOf: first })).toEqual({
-        status: 409,
-        body: errorBody('reply_unavailable'),
-      });
-      await sql`delete from public.blocks`;
-    }
+    // The reader blocked the writer: gone for the reader, and not answerable by them.
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${await userIdOf(a)}, ${await userIdOf(b)}, 'x')
+    `;
+    expect(await answerOf(a)).toEqual({ gone: true });
+    expect(await answer(a, { answerOf: first })).toEqual({
+      status: 409,
+      body: errorBody('reply_unavailable'),
+    });
+    await sql`delete from public.blocks`;
+    // The writer blocked the reader: nothing goes on the blocked side, and they may still answer
+    // (C+, the owner's decision, 4 Aralık; docs/decisions/engelleme.md).
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${await userIdOf(b)}, ${await userIdOf(a)}, 'x')
+    `;
+    expect(await answerOf(a)).toMatchObject({ gone: false, id: first });
+    expect((await answer(a, { answerOf: first })).status).toBe(200);
+    await sql`delete from public.blocks`;
 
     // Muted by the writer: not answerable by them.
     expect((await feed(a, { action: 'mute', postId: first })).status).toBe(200);
@@ -562,7 +566,7 @@ describe('venue feed: delete, report, mute and block', () => {
     expect(await page(c)).toEqual([expect.objectContaining({ id, replies: 0 })]);
   });
 
-  it('mutes the author for the muter only, shared with the chats, and hides both ways on a block', async () => {
+  it('mutes the author for the muter only, shared with the chats; a block hides on the blocker side', async () => {
     const { a, b, c } = await threeAtVenue();
     const id = await post(a, 'Selam');
     await post(a, 'Yanıtım', await post(c, 'Cem yazdı'));
@@ -587,8 +591,9 @@ describe('venue feed: delete, report, mute and block', () => {
       values (${await userIdOf(c)}, ${await userIdOf(a)}, 'x')
     `;
     expect((await page(c)).map((p) => [p.body, p.replies])).toEqual([['Cem yazdı', 0]]);
-    expect((await page(a)).map((p) => p.body)).toEqual(['Selam']);
     expect(await feed(c, { action: 'like', postId: id })).toEqual(NOT_FOUND);
+    // C+ (docs/decisions/engelleme.md): nothing goes on the blocked side (rule 5).
+    expect((await page(a)).map((p) => p.body)).toEqual(['Cem yazdı', 'Selam']);
   });
 });
 
@@ -609,13 +614,20 @@ describe('venue feed: the profile and a friend request from a post', () => {
       expect(seen.body).toMatchObject({ displayName: 'Ayşe', photoUrl: expect.any(String) });
       expect(JSON.stringify(seen.body)).not.toMatch(/public_?id|kapsul|alias/i);
     }
-    // Unknown, across a block, deleted, and after leaving the venue: the same answer.
+    // Unknown, blocked by the reader, deleted, and after leaving the venue: the same answer.
     expect(await profile(b, randomUUID())).toEqual(NOT_FOUND);
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${await userIdOf(c)}, ${await userIdOf(a)}, 'x')
+    `;
+    expect(await profile(c, id)).toEqual(NOT_FOUND);
+    await sql`delete from public.blocks`;
+    // The blocked side loses nothing (C+, rule 5): the blocker's post still opens for them.
     await sql`
       insert into public.blocks (blocker_id, blocked_id, blocked_alias)
       values (${await userIdOf(a)}, ${await userIdOf(c)}, 'x')
     `;
-    expect(await profile(c, id)).toEqual(NOT_FOUND);
+    expect((await profile(c, id)).status).toBe(200);
     await sql`delete from public.blocks`;
     expect((await invoke(b, 'checkin', { action: 'leave' })).status).toBe(200);
     expect(await profile(b, id)).toEqual(NOT_FOUND);

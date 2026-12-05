@@ -419,8 +419,8 @@ describe('the room chat', () => {
   });
 
   // Odadakiler's profiled row opens that person's profile (rule 4's district paragraph): through
-  // the row's own reference, only in the room, only while profiled; across a block the row's own
-  // fields alone.
+  // the row's own reference, only in the room, only while profiled; to one who blocked them the
+  // row's own fields alone.
   it('opens the profile of a profiled row, of one who never wrote, and nothing of an anonymous one', async () => {
     const a = await inRoom(0, 'Ayşe');
     const b = await inRoom(1, 'Burak');
@@ -452,28 +452,31 @@ describe('the room chat', () => {
       JSON.parse(JSON.stringify(body).replace(/token=[^"&]+/g, 'token='));
     expect(unsigned((await get(b.c, ref)).body)).toEqual(unsigned(seen.body));
 
-    // Across a block, either way: the list is the same and the profile is the row's own fields.
-    for (const [blocker, blocked] of [
-      [a.userId, b.userId],
-      [b.userId, a.userId],
-    ]) {
-      await sql`
-        insert into public.blocks (blocker_id, blocked_id, blocked_alias)
-        values (${blocker ?? ''}, ${blocked ?? ''}, 'x')
-      `;
-      expect((await people(b.c)).profiled[0]).toEqual(row);
-      const limited = await get(b.c, ref);
-      expect(limited.status).toBe(200);
-      expect(limited.body).toEqual({
-        displayName: 'Ayşe',
-        bio: null,
-        photoUrl: expect.any(String),
-        coverUrl: null,
-        age: expect.any(Number),
-        badges: [],
-      });
-      await sql`delete from public.blocks`;
-    }
+    // The reader blocked her: the list is the same and the profile is the row's own fields.
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${b.userId}, ${a.userId}, 'x')
+    `;
+    expect((await people(b.c)).profiled[0]).toEqual(row);
+    const limited = await get(b.c, ref);
+    expect(limited.status).toBe(200);
+    expect(limited.body).toEqual({
+      displayName: 'Ayşe',
+      bio: null,
+      photoUrl: expect.any(String),
+      coverUrl: null,
+      age: expect.any(Number),
+      badges: [],
+    });
+    await sql`delete from public.blocks`;
+    // She blocked the reader: nothing goes on the blocked side (C+, rule 5; docs/decisions/engelleme.md).
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${a.userId}, ${b.userId}, 'x')
+    `;
+    expect((await people(b.c)).profiled[0]).toEqual(row);
+    expect(unsigned((await get(b.c, ref)).body)).toEqual(unsigned(seen.body));
+    await sql`delete from public.blocks`;
 
     // Someone outside the room, an unknown reference and a closed session: not_found alike.
     const c = { c: await onboarded(TABLE_PHONES[2] as string, { displayName: 'Can' }) };

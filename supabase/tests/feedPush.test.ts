@@ -309,8 +309,32 @@ describe('checked again at push/fetch (§4.AB)', () => {
   });
 });
 
-describe('a block takes the reactions between the two away (rule 5)', () => {
-  it('leaves the page count and the owner list alike, telling the owner nothing', async () => {
+// C+ (docs/decisions/engelleme.md): a block takes nothing away from the blocked side, so it cannot
+// be noticed there (rule 5); the blocker's own list leaves the blocked identity out, the count does
+// not (the accepted residual: the blocker knows they blocked someone).
+// C+: the blocked one may still reply and react to the blocker's post (nothing goes on their side),
+// but no notification crosses the block, either way: contact stays on the account.
+describe('no notification across a block', () => {
+  it('tells the blocker nothing of a reply or a reaction by the blocked one', async () => {
+    const [a, b] = await Promise.all([atVenue(0), atVenue(1)]);
+    const root = await post(a, 'Soru');
+    const bPost = await post(b, 'Benim');
+    // a blocked b's anonymous identity: b's profiled posts stay visible to a (one-way, on the
+    // identity), and contact is closed on the account.
+    await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias, scope)
+              values (${a.userId}, ${b.userId}, 'x', 'anonymous')`;
+    await post(b, 'yanıt', { replyTo: root });
+    await react(b, root, 'haha');
+    await post(a, 'yanıtım', { replyTo: bPost });
+    await react(a, bPost, 'love');
+    await settle();
+    expect(await outboxOf(a)).toEqual([]);
+    expect(await outboxOf(b)).toEqual([]);
+  });
+});
+
+describe('a block takes no reactions away', () => {
+  it('leaves the blocked side alike and keeps the blocked identity off the blocker list', async () => {
     const [a, b, c] = await Promise.all([atVenue(0), atVenue(1), atVenue(2)]);
     const root = await post(a, 'Soru');
     const bPost = await post(b, 'Benim');
@@ -319,15 +343,23 @@ describe('a block takes the reactions between the two away (rule 5)', () => {
     await react(a, bPost, 'like');
     await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias)
               values (${b.userId}, ${a.userId}, 'x')`;
-    const list = (await feed(a, { action: 'reactions', postId: root }))
-      .body as VenueFeedReactionsResponse;
-    const page = await feed(a, { action: 'page', venueId: venue['at-anchor'] });
-    const mine = (page.body as { posts: { id: string; likes: number }[] }).posts.find(
-      (p) => p.id === root,
+    const reactions = async (who: typeof a, postId: string) =>
+      (await feed(who, { action: 'reactions', postId })).body as VenueFeedReactionsResponse;
+    const likesOf = async (who: typeof a, postId: string) =>
+      (
+        (await feed(who, { action: 'page', venueId: venue['at-anchor'] })).body as {
+          posts: { id: string; likes: number }[];
+        }
+      ).posts.find((p) => p.id === postId)?.likes;
+    // a, the blocked one: b's reaction is still there.
+    expect((await reactions(a, root)).total).toBe(2);
+    expect(await likesOf(a, root)).toBe(2);
+    // b, the blocker: a's reaction stays on the post, off b's own list.
+    expect((await reactions(b, bPost)).total).toBe(0);
+    expect(await likesOf(b, bPost)).toBe(1);
+    expect(await sql`select 1 from public.venue_post_likes where post_id = ${bPost}`).toHaveLength(
+      1,
     );
-    expect(list.total).toBe(1);
-    expect(mine?.likes).toBe(1);
-    expect(await sql`select 1 from public.venue_post_likes where post_id = ${bPost}`).toEqual([]);
   });
 });
 
