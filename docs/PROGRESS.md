@@ -327,6 +327,7 @@ Proje sahibinin "bitti"sine kadar toplanan hata ve revizeler; "bitti"de paketler
 
 Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapılmamış işler. Build alınacağı zaman hepsi tek PR'da yapılır (`app.json` → `version` artar, `.claude/skills/yayin`), yapılan madde buradan silinir.
 
+- **Bildirimler hiç gelmiyor (5 Aralık, öncelikli)** (aynı dal): Expo, push'un `data`'sını Firebase'e `body` alanında tek JSON metni olarak verir; `SkallMessagingService.kt` `v`'yi yalnız üst düzeyde arıyordu, biçim 2 sinyali tanınmayıp expo-notifications'a gidiyor ve başlıksız olduğu için hiçbir şey çizilmiyordu. Düzeltme `body` içindeki `v`'yi de okur.
 - **Yerel kapsül oynatıcısı** (dal `revizeler-3-aralik`, 4 Aralık; push edilmedi): `CapsuleSpriteView.kt`, `SkallGlassModule.kt` (`putSpritePixels`, `spritesSettled`); hareketli kapsül ve balon süsleri her yerde RenderNode oynatıcısıyla. JS tarafı modül yoksa eski çizime düşer (OTA güvenli), ama hız ancak bu build'le gelir.
 - **Cam hedefi değişiklikleri karede bir kez tartar** (aynı dal): `GlassTargetView.kt`.
 - **Buzlu cam durgun ekranda kare çizmiyor** (aynı dal): `LiquidGlassView.kt`; Ayarlar ve Kayıt boşta ~300 kare/5 sn → 0.
