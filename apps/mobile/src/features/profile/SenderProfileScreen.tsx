@@ -33,7 +33,8 @@ export type SenderProfileProps = {
   onRequested?: () => void;
   // Without it (and no mute, no block) there is no "Seçenekler".
   report?: { send: (reason: ReportReason) => Promise<unknown>; onSent?: () => void };
-  // Where the source offers it (the venue chat); the feed and the district chat have no block.
+  // The sender's identity met there (C+, docs/decisions/engelleme.md): venue chat, district chat,
+  // venue feed.
   block?: { send: (reason: ReportReason | undefined) => Promise<unknown>; onDone: () => void };
   // The feed's "Sessize al": the post goes from the reader's view, so the screen closes.
   mute?: { send: () => Promise<unknown>; onDone: () => void };

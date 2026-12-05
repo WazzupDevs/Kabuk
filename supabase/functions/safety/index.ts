@@ -96,6 +96,8 @@ const Body: z.ZodType<SafetyRequest> = z.union([
     friendRequestId: z.uuid(),
     report: reason.optional(),
   }),
+  z.strictObject({ action: z.literal('block'), venuePostId: z.uuid() }),
+  z.strictObject({ action: z.literal('block'), districtChatMessageId: z.uuid() }),
   z.strictObject({ action: z.literal('unblock'), blockId: z.uuid() }),
 ]);
 
@@ -267,6 +269,24 @@ Deno.serve(
       if (venueId) {
         inBackground(broadcastVenueChat(db, venueId, VENUE_CHAT_REMOVED_BROADCAST));
       }
+      return { ok: true };
+    }
+
+    // A feed post or reply, a district chat message: { ok: true } whatever it finds (C+, K-01).
+    if ('venuePostId' in body) {
+      const { error } = await db.rpc('safety_block_venue_post', {
+        target_user_id: user.id,
+        target_post_id: body.venuePostId,
+      });
+      if (error) throw dbError('safety_block_venue_post', error);
+      return { ok: true };
+    }
+    if ('districtChatMessageId' in body) {
+      const { error } = await db.rpc('safety_block_district_chat', {
+        target_user_id: user.id,
+        target_message_id: body.districtChatMessageId,
+      });
+      if (error) throw dbError('safety_block_district_chat', error);
       return { ok: true };
     }
 

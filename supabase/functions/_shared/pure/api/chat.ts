@@ -62,5 +62,9 @@ export type SafetyRequest =
   // The sender of a venue chat message, or of a friend request from the chat.
   | { action: 'block'; venueChatMessageId: string; report?: ReportReason }
   | { action: 'block'; friendRequestId: string; report?: ReportReason }
+  // The author of a venue feed post or reply, the sender of a district chat message (C+: the
+  // identity met there; docs/decisions/engelleme.md). Answers { ok: true } whatever it finds.
+  | { action: 'block'; venuePostId: string }
+  | { action: 'block'; districtChatMessageId: string }
   | { action: 'unblock'; blockId: string };
 export type SafetyResponse = { ok: true };

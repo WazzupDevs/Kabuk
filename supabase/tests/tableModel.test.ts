@@ -791,11 +791,13 @@ describe('blocking and reporting at the table (K-13)', () => {
     await expectConsistent(roomId);
   });
 
-  it('keeps blocked people apart: no listing, no request, no move', async () => {
+  // C+ revised (docs/decisions/engelleme.md): the lobby shows the table (a table going missing would
+  // name whose nick was blocked); a request still answers as a refusal does.
+  it('keeps blocked people apart: listed, but no request and no move', async () => {
     const [owner, blocked, third, friendOfBlocked] = await all(4);
     const roomId = await openTable(owner);
     await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias) values (${owner.userId}, ${blocked.userId}, 'x')`;
-    expect((await tables(blocked)).map((t) => t.room_id)).not.toContain(roomId);
+    expect((await tables(blocked)).map((t) => t.room_id)).toContain(roomId);
     expect(await rooms(blocked, { action: 'request-join', roomId })).toEqual({
       status: 409,
       body: errorBody('room_not_available'),

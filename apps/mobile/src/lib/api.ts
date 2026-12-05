@@ -363,6 +363,11 @@ export const safetyApi = {
       venueChatMessageId,
       ...(report ? { report } : {}),
     }),
+  // A venue feed post or reply, a district chat message (C+, docs/decisions/engelleme.md).
+  blockVenuePost: (venuePostId: string) =>
+    invoke<SafetyResponse>('safety', { action: 'block', venuePostId }),
+  blockDistrictChat: (districtChatMessageId: string) =>
+    invoke<SafetyResponse>('safety', { action: 'block', districtChatMessageId }),
   reportFriendRequest: (requestId: string, reason: ReportReason) =>
     invoke<SafetyResponse>('safety', {
       action: 'report',

@@ -2907,6 +2907,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, boş hâl sahnesi (BosHepsi), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -2944,6 +2948,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, boş hâl sahnesi (BosHepsi), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -2978,6 +2986,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, People.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -3012,6 +3024,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, People.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -3047,6 +3063,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -3082,6 +3102,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -3821,6 +3845,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -3856,6 +3884,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -3892,6 +3924,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -3928,6 +3964,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -4849,6 +4889,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak dosya; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -4882,6 +4926,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak dosya; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5557,6 +5605,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5584,6 +5636,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5613,6 +5669,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5642,6 +5702,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5671,6 +5735,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx, SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5700,6 +5768,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx, SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5730,6 +5802,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5760,6 +5836,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5790,6 +5870,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -5820,6 +5904,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): SenderProfileScreen.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -7820,6 +7908,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -7858,6 +7950,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -7956,6 +8052,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -7994,6 +8094,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8032,6 +8136,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8070,6 +8178,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8108,6 +8220,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8146,6 +8262,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8184,6 +8304,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8222,6 +8346,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx, People.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8256,6 +8384,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8290,6 +8422,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8327,6 +8463,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8364,6 +8504,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): room.tsx, ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 783,
+        "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
       }
     ]
   },
