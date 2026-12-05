@@ -2209,6 +2209,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2244,6 +2248,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2281,6 +2289,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2318,6 +2330,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2420,6 +2436,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2456,6 +2476,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3281,6 +3305,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3334,6 +3362,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3367,6 +3399,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3400,6 +3436,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3553,6 +3593,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3590,6 +3634,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3676,6 +3724,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Anonim onayında erkek ve belirtmeyene özel \"yalnız mekan sohbeti\" metni kalktı; herkes aynı metni görür (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3696,6 +3748,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Anonim onayında erkek ve belirtmeyene özel \"yalnız mekan sohbeti\" metni kalktı; herkes aynı metni görür (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3716,6 +3772,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Anonim onayında erkek ve belirtmeyene özel \"yalnız mekan sohbeti\" metni kalktı; herkes aynı metni görür (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3736,6 +3796,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Anonim onayında erkek ve belirtmeyene özel \"yalnız mekan sohbeti\" metni kalktı; herkes aynı metni görür (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3773,6 +3837,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3810,6 +3878,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3849,6 +3921,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3888,6 +3964,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3928,6 +4008,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3968,6 +4052,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4231,6 +4319,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4256,6 +4348,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4280,6 +4376,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4304,6 +4404,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4327,6 +4431,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4350,6 +4458,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): CreateTableSheet.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4376,6 +4488,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4402,6 +4518,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4426,6 +4546,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4450,6 +4574,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4626,6 +4754,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4656,6 +4788,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5293,6 +5429,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5324,6 +5464,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5350,6 +5494,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5376,6 +5524,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5401,6 +5553,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5426,6 +5582,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5447,6 +5607,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Cinsiyet adımında seçeneklerin altındaki masa notu kalktı (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5468,6 +5632,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Cinsiyet adımında seçeneklerin altındaki masa notu kalktı (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5493,6 +5661,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Fotoğraf adımındaki \"fotoğrafın yoksa masalara katılamazsın\" uyarısı kalktı (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5518,6 +5690,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Fotoğraf adımındaki \"fotoğrafın yoksa masalara katılamazsın\" uyarısı kalktı (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5548,6 +5724,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5578,6 +5758,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5673,6 +5857,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5706,6 +5894,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5806,6 +5998,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5840,6 +6036,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5874,6 +6074,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5908,6 +6112,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6180,6 +6388,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6210,6 +6422,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6307,6 +6523,10 @@
       {
         "pr": 777,
         "sebep": "Var olan SwitchRow ile Akış satırı ve dipnot metni (yalnız 0.13.0 build’de görünür, görsel kapı sürümünde yok); görünüş doğrulanmıyor."
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6346,6 +6566,10 @@
       {
         "pr": 777,
         "sebep": "Var olan SwitchRow ile Akış satırı ve dipnot metni (yalnız 0.13.0 build’de görünür, görsel kapı sürümünde yok); görünüş doğrulanmıyor."
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6376,6 +6600,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): TableEnd.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6406,6 +6634,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): TableEnd.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6435,6 +6667,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): TableEnd.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6464,6 +6700,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): TableEnd.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6494,6 +6734,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Wordmark.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6524,6 +6768,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Wordmark.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7269,6 +7517,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7290,6 +7542,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7310,6 +7566,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7330,6 +7590,10 @@
       {
         "pr": 754,
         "sebep": "yalnız yeni ve kaldırılan Keşfet/hediye metinleri; bu ekranın metni değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7984,6 +8248,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8014,6 +8282,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Vampir Köylü çizgi köy (K-91); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9853,6 +10125,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9886,6 +10162,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): yazıyor kankisi (BekHepsi 5B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9979,6 +10259,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Anonim onayında erkek ve belirtmeyene özel \"yalnız mekan sohbeti\" metni kalktı; herkes aynı metni görür (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9998,6 +10282,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): Anonim onayında erkek ve belirtmeyene özel \"yalnız mekan sohbeti\" metni kalktı; herkes aynı metni görür (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10036,6 +10324,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10074,6 +10366,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10111,6 +10407,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10148,6 +10448,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10245,6 +10549,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10278,6 +10586,10 @@
       {
         "pr": 782,
         "sebep": "AN-01/02/03 uygulama tarafı: masa anonimliği kararı seatRule.ts'e taşındı, yeni kural sunucu anonymousTables göndermeden kapalı; görünüş değişmedi"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10466,6 +10778,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx, TableEnd.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10496,6 +10812,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx, TableEnd.tsx, tableSetup.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10694,6 +11014,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10724,6 +11048,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10771,6 +11099,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10818,6 +11150,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10844,6 +11180,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10870,6 +11210,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11422,6 +11766,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11448,6 +11796,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [id].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11505,7 +11857,13 @@
     "tema": "acik",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "153",
@@ -11521,7 +11879,13 @@
     "tema": "koyu",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "154",
@@ -11537,7 +11901,13 @@
     "tema": "acik",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "154",
@@ -11553,7 +11923,13 @@
     "tema": "koyu",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "155",
@@ -11568,7 +11944,13 @@
     "tema": "acik",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "155",
@@ -11583,7 +11965,13 @@
     "tema": "koyu",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "156",
@@ -11598,7 +11986,13 @@
     "tema": "acik",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "156",
@@ -11613,7 +12007,13 @@
     "tema": "koyu",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "157",
@@ -11628,7 +12028,13 @@
     "tema": "acik",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "157",
@@ -11643,7 +12049,13 @@
     "tema": "koyu",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "158",
@@ -11658,7 +12070,13 @@
     "tema": "acik",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "158",
@@ -11673,6 +12091,12 @@
     "tema": "koyu",
     "durum": null,
     "hal": "cizilmeyecek",
-    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek."
+    "sebep": "Proje sahibinin kararı (18 Kasım): bu oyun uygulamaya gelmeyecek.",
+    "muaf": [
+      {
+        "pr": 785,
+        "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   }
 ]

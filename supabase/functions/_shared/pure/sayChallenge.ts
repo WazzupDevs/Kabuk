@@ -1,8 +1,8 @@
 // The engine Harf Kapmaca and Şarkıda Geçsin share (docs/SPEC_V3.md §20.3–20.4): a prompt (a
 // category with a letter board, or a word), whose turn it is, the 10-second clock, "Söyledik" (a
 // letter claimed or a line sung), the other table's 3-second objection window with 3 objections per
-// game, the lost round and the point. Times are milliseconds. The SQL functions apply the same rules
-// (private.say_config); integration tests check that they agree with this file. The one-table game
+// game, the lost round and the point. Times are milliseconds. The server's game left with K-15 (Y-02);
+// what stays reads the results of games played before. The one-table game
 // runs it on the phone for Takım A (owner) and Takım B (guest).
 
 import { GAME_CATALOG } from './gameCatalog.ts';

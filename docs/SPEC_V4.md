@@ -66,7 +66,7 @@ Bu yüzden Faz 4 Faz 3'ün devamı değil, yeni bir fazdır. Değişenler: masa 
 
 - Katılma isteği ve kabul akışı: 60 sn ömür, saatte 10 istek, red ve zaman aşımının istekçiye aynı görünmesi (`unavailable`), "Kabul edildi, X masasının yanına git".
 - Masa sonunda sessiz "Arkadaş ekle", kalıcı red, çift kilidi, oyun geçmişi (3 dakika kuralı), engelleme ve şikayet.
-- 18 yaş sınırı (kural 11) ve cinsiyet kuralı (kural 12, yalnızca oyun akışı için): erkek ve belirtmeyen oyun akışında ve masada her zaman profillidir; mekan sohbetinde anonim yazabilir (K-3, §4.D).
+- 18 yaş sınırı (kural 11). Cinsiyet masada nasıl oturulacağını belirlemez: herkes check-in'in kimliğiyle anonim ya da profilli oturur (Y-02, AN-01/02/03; §4.D); cinsiyetin tek işi nick önekidir (kural 12).
 - Konum yalnızca check-in'de (kural 6), istemci tablolara yazmaz (kural 1), her tabloda RLS (kural 2), metin ve küfür filtresi (kural 7), service role anahtarı (kural 8).
 - Kod, tablo ve kavram adları (`rooms`, `table_sessions`, `tabu`…) değişmez. Değişen, kullanıcıya görünen adlardır ("Kapsül Anlat", "masa").
 - İçerik havuzları yeterlidir ve yeni yazılmaz: Kapsül Anlat 547 kart, Harf Kapmaca 174 kategori, İbre 225 ölçek, Şarkıda Geçsin 445 kelime, Sohbet kartları 160 kart, Sahtekar 25 kategori ve 526 kelime. Yalnızca Sohbet kartlarına iki tema eklenir (adım 4.6.2).
@@ -107,7 +107,7 @@ Değişmez kabul edilir.
 6. **Anonim kimlik:** kapsül avatar ve nick (`luna-ab12`; önek cinsiyete göre, §4.AD), hesaba sabit.
    - Anonim ve profilli arasında check-in başına 1 değişiklik.
    - Değişiklikten önce yazılan mesajlar eski kimlikte kalır.
-   - Kural 12 aynen: erkek ve belirtmeyende masaya giden anahtar yok. Mekan sohbetinde anonim yazabilirler; anonim seçimleri yalnızca mekan sohbetini etkiler (K-3, §4.D).
+   - Herkes masaya check-in'in kimliğiyle oturur, cinsiyeti ne olursa olsun (Y-02, AN-01/02/03; §4.D).
 7. **Mekan ve masa sohbetinde masa adı yoktur;** yalnızca anonim nick ya da gerçek ad.
 8. **Masa daveti:**
    - yalnızca aynı mekanda check-in'i olan arkadaşa gider;
@@ -158,7 +158,7 @@ Değişmez kabul edilir.
 - davet gönderme ekranı: bütün arkadaşların listesi, kimin mekanda olduğu görünmez (K-2, §4.G). Tasarım oturumuna giden "aynı mekandaki arkadaşların listesi" isteği bununla değişir;
 - "Masa bitti" ekranı: masadakiler ve kişi başına "Arkadaş ekle";
 - bildirim ayarları, gizlilik, hesap (hesap silme dahil), engellenenler, sessize alınanlar;
-- anonim anahtarının durumları: değiştirme onayı, "bu check-in'de hakkın bitti"; erkek ve belirtmeyen için yalnızca mekan sohbetini etkileyen anonim seçimi ve masaya taşınmadığını söyleyen metin (K-3, §4.D); fotoğrafı olmayanın profilli seçimi (`photo_required`, K-4);
+- anonim anahtarının durumları: değiştirme onayı, "bu check-in'de hakkın bitti"; fotoğrafı olmayanın profilli seçimi (`photo_required`, K-4);
 - oyunların "Yakında" hâli (§4.F);
 - Kapsül Anlat adıyla oyun ekranları; rakip düğmesi "Yasak!", ödül "Yasak avcısı" (K-5);
 - zil yalnızca Mesajlar'da, alt çubuktaki Mesajlar sekmesinde okunmamış noktası (K-6, §4.G);
@@ -175,7 +175,7 @@ Değişmez kabul edilir.
 - **Soluk posterde oy verilir** (K-17). v44'te soluk poster oy vermiyor. Masanın telefon sayısı alt sınıra ulaşmadan sahip o oyunu başlatamaz.
 - **"Anonime geç"** (K-20): fotoğrafı olmayan ve profilli görünmek isteyen kadına "Fotoğraf ekle"nin yanında "Anonime geç" de önerilir. v44'te yalnızca "Fotoğraf ekle".
 - **Keşfet sıralaması** (K-21): bugün etkinliği olan mekanlar üstte, sonra ada göre. v44'te yalnızca ada göre.
-- **Erkekte ve belirtmeyende "Oyunlara katılım"** (K-22): Ayarlar'da görünür ve yalnızca mekan sohbetindeki girişteki varsayılanı belirler. v44'te gizli.
+- **"Oyunlara katılım" herkeste** (K-22, Y-02): Ayarlar'da görünür ve her cinsiyette girişteki varsayılanı (mekan sohbeti ve masa) belirler. v44'te erkekte ve belirtmeyende gizli.
 - **Alt sekme etiketleri** (K-23): en büyük yazıda en çok 1,2 kat büyür (`maxFontSizeMultiplier={1.2}`); 320 dp'de sığmazsa 1. v44'te hiç büyümüyor.
 - **Masa içi profilde "Arkadaş ekle" yok** (K-14, P-16): profil masa içinde yalnızca görüntülenir; düğme masa sonunda ve oyun geçmişinde.
 - **Aktiviteler'de kampanya ve "ilgileniyorum" yok** (K-15, P-17): Aktiviteler bugünkü etkinlikleri (`venue_events`) ve Geçmiş'i gösterir.
@@ -373,23 +373,16 @@ Değişmez kabul edilir.
   - fotoğraflı profil: fotoğraf ve gerçek ad;
   - fotoğrafı sonradan gizlenen ya da kaldırılan profil: soluk "hayalet" kapsül ve gerçek ad;
   - anonim: kapsül ve nick.
-- **Fotoğraf şartı** (K-4): profilli görünmek profil fotoğrafı ister. Fotoğrafı olmayan (ya da fotoğrafı gizlenmiş: `photo_hidden_at` dolu) kişi profilli kimlik seçemez ve profilli olması gereken yere giremez (`photo_required`, SPEC_V3 §22.G karar 8 aynen). Soluk kapsül yalnızca fotoğraf, kişi zaten profilli görünürken gizlendiyse ya da kaldırıldıysa görünür. Masa kuramayan ve katılamayan fotoğrafsız profilli kadına "Fotoğraf ekle"nin yanında "Anonime geç" de önerilir (K-20); erkek ve belirtmeyende yalnızca "Fotoğraf ekle".
+- **Fotoğraf şartı** (K-4): profilli görünmek profil fotoğrafı ister. Fotoğrafı olmayan (ya da fotoğrafı gizlenmiş: `photo_hidden_at` dolu) kişi profilli kimlik seçemez ve profilli olması gereken yere giremez (`photo_required`, SPEC_V3 §22.G karar 8 aynen). Soluk kapsül yalnızca fotoğraf, kişi zaten profilli görünürken gizlendiyse ya da kaldırıldıysa görünür. Masa kuramayan ve katılamayan fotoğrafsız profilli kişiye "Fotoğraf ekle"nin yanında "Anonime geç" de önerilir (K-20).
 
 **Anonim anahtarı.**
 
 - Mekan ekranının üst satırındadır; açık anonim demektir.
 - Check-in başında değeri `profiles.default_participation`'dır: Ayarlar → "Oyunlara katılım", girişteki varsayılan (v44); kendi varsayılanı anonimdir. Fotoğrafı yoksa ya da gizliyse giriş anonim başlar: profilli kimlik fotoğraf ister (K-4).
-- **Erkek ve belirtmeyen** (K-3; kural 12 yalnızca oyun akışı için, aynen):
-  - Mekan sohbetinde anonim yazabilir. Bu hesaplar için anonim seçim yalnızca mekan sohbetini etkiler: `identity_mode` onların mekan sohbeti kimliğidir.
-  - Oyun akışında ve masada her zaman profillidir. Masaya girişte (masa kurma, Katıl, Bu masadayım, davete katılma) `room_members.profiled = true` ve `alias` gerçek addır; check-in'in anonim kimliği masaya taşınmaz. Fotoğrafı yoksa masaya giremez (`photo_required`).
-  - Check-in başına 1 değişiklik kuralı onlar için de geçerlidir.
-  - Ayarlar'daki "Oyunlara katılım" onlarda da görünür ve yalnızca mekan sohbetindeki girişteki varsayılanı belirler (K-22). Gerekçe: yoksa hep anonim yazmak isteyen biri her girişte tek değişiklik hakkını harcar.
-  - Uygulamada seçim onlarda masaya giden bir anahtar olarak değil, yalnızca mekan sohbetini etkileyen bir seçim olarak görünür ve masaya taşınmadığını söyler (v44, §4.C).
-  - Masaya giriş isteği açıkça anonim katılım isterse sunucu `anonymous_not_allowed` döner, sessizce profilliye çevirmez (SPEC_V3 §23.D aynen). 4.5'e kadar eski masa modelinde "Masanla oyna" bugünkü gibi oyun akışı sayılmaz.
-- Cinsiyeti boş hesap oyun akışına ve masaya giremez (`gender_required`); check-in ve mekan sohbeti bunu istemez.
+- **Cinsiyet masayı belirlemez** (Y-02, AN-01/02/03, `docs/decisions/karar-belgesi.md`; K-3'ün cinsiyete bağlı kuralının yerine): kadın, erkek ve belirtmeyen masaya girişte (masa kurma, Katıl, Bu masadayım, davete katılma) check-in'in kimliğiyle anonim ya da profilli oturur. Profilli oturuş fotoğraf ister (`photo_required`). `anonymous_not_allowed` ve `gender_required` yoktur; cinsiyet kayıtta sorulur, tek seferlik cinsiyet ekranı yoktur.
 - **Check-in başına 1 değişiklik** (K-3; K-48: v46'da da 1).
-  - Check-in'in kimliği `table_sessions.identity_mode` (`anonymous` | `profiled`; kadında mekan sohbetinde ve masada, erkek ve belirtmeyende yalnızca mekan sohbetinde) ve değişiklik sayısı `table_sessions.identity_switches` (0 ya da 1).
-  - Anahtar `checkin/set-identity { anonymous }` ile değişir; ikinci değişiklik `identity_switch_used` (409), fotoğrafsız profilli seçim `photo_required` (409) döner. Cinsiyet istemez ve `anonymous_not_allowed` döndürmez (o iki kod masaya giriş içindir, yukarıda); aynı kimliği yeniden seçmek hak harcamaz.
+  - Check-in'in kimliği `table_sessions.identity_mode` (`anonymous` | `profiled`; mekan sohbetinde ve masada) ve değişiklik sayısı `table_sessions.identity_switches` (0 ya da 1).
+  - Anahtar `checkin/set-identity { anonymous }` ile değişir; ikinci değişiklik `identity_switch_used` (409), fotoğrafsız profilli seçim `photo_required` (409) döner. Cinsiyet istemez; aynı kimliği yeniden seçmek hak harcamaz.
   - Açık bir isteği varken (bekleyen ya da süresi dolmamış reddedilen; kural 5) değişiklik `request_pending` (409) döner: sahip isteğin geldiği kimliği görür (`rooms/request-profile`), kişi masada öteki kimlikle oturursa ikisini birbirine bağlardı (kural 4; adım 4.5, CTO incelemesi, WazzupDevs/Kabuk#183). İstek kabul edilince ya da bitince değişiklik yine serbesttir.
   - Uygulama değiştirmeden önce sonucunu söyler: hakkın bu check-in'de biter, yeni mesajların yeni kimlikle görünür. Metin v44'te.
   - Mekan ve semt sohbetinde kimlik seçimi üst çubuğun kapsülünde, ⋯'nin hemen solunda iki yuvalı anahtardır (solda kendi kapsülü, sağda kendi fotoğrafı; seçili olan beyaz zeminde vurgu halkalı, öbürü soluk); yazma alanının üstündeki kimlik şeridi yoktur (proje sahibinin kararı, 8 Kasım). Öbür yuvaya dokunmak bugünkü değişiklik akışını açar; hak kullanılmışsa öbür yuva küçük bir kilitle soluktur ve dokununca "hak kullanıldı" notu çıkar.
@@ -397,7 +390,7 @@ Değişmez kabul edilir.
 - **Değişiklikten önce yazılan mesajlar eski kimlikte kalır.**
   - Mesaj kimliği yazıldığı anda saklar: mekan sohbetinde `venue_chat_messages.profiled`, `sender_alias` (anonimde nick) ve `sender_look` (anonimde görünüş), masa sohbetinde `messages.sender_alias`, yeni `messages.profiled` ve `messages.sender_look`.
   - Okuma eski mesajı eski kimlikle döner. Anonim mesajda fotoğraf, ad ve `public_id` asla gitmez (SPEC_V3 §7.2 aynen).
-- **Masada:** kişinin masaya girdiği andaki kimliği `room_members.alias`, `profiled` ve `look`'a (anonimde görünüş) yazılır (masayı kurarken, katılırken, davetle); erkek ve belirtmeyende her zaman profillidir (yukarıda). Masadaki kimlik masa süresince sabittir: anahtar değişirse, görünüş değişirse ya da nick yenilenirse yeni kimlik mekan sohbetinde ve bir sonraki masada geçerli olur (K-10).
+- **Masada:** kişinin masaya girdiği andaki kimliği `room_members.alias`, `profiled` ve `look`'a (anonimde görünüş) yazılır (masayı kurarken, katılırken, davetle). Masadaki kimlik masa süresince sabittir: anahtar değişirse, görünüş değişirse ya da nick yenilenirse yeni kimlik mekan sohbetinde ve bir sonraki masada geçerli olur (K-10).
 - **Zamanlama:** anahtar bir kez değişince sonraki mesajlar yeni kimlikle gider. Mekan sohbetini izleyen biri iki kimliği zamanlamayla eşleyebilir. Hak check-in başına 1 olduğu için bu en çok bir kez olur; değiştirme onayı bunu söyler.
 - **Eski istemci koruması:** `venue-chat/send` kimliği check-in'den okur; istek gösterdiği kimliği tam olarak bir alanla söyler (ikisi de yoksa ya da ikisi birden varsa `bad_request`).
   - Yeni uygulama `identity` gönderir; check-in'in kimliğinden farklıysa `identity_mismatch` (409) döner, mesaj yazılmaz (Faz 2'nin gerekçesi: anonim sanılan bir mesajın profilli gitmesi gizlilik hatasıdır).
@@ -978,7 +971,7 @@ K-87. Kurallar ve plan `docs/decisions/kaupholl.md` (v3.1, proje sahibinin onay�
   - `rooms/invite`: sahip olmayan `not_owner` alır. Şunların hiçbiri satır yazmaz ve yanıt hep `{ ok: true }`'dur: arkadaş değil (ya da bilinmeyen kimlik), iki yönlü engel (masadaki herhangi biriyle), mekanda check-in'i yok, noktası olan mekanda masanın noktasında değil (proje sahibinin kararı, CTO incelemesi WazzupDevs/Kabuk#195), zaten bu masada, aynı sahipten bekleyen bir davet, saatlik sınır, dolu masa. Davet alıcının `inbox:{user_id}` kanalına veri içermeyen `table_invite` olayıyla duyurulur.
   - Davet masanın adını ve telefon sayısını gönderildiği anki değerleriyle saklar (`table_invites.room_name`, `phones`); liste onları gösterir, masanın sonraki hâlini (açık mı, kaç kişi) hiç göstermez (kural 4; WazzupDevs/Kabuk#195).
   - `rooms/answer-invite`: başkasının davet kimliği `not_found`. Red sessizdir. Katılmada şunların hepsi aynı `invite_unavailable` (409, "Davet artık geçerli değil.") döner: süresi geçmiş, masa kapanmış ya da dolmuş, daveti gönderen artık sahip değil (sahiplik geçmiş) ya da check-in'i bitmiş, ikisi artık arkadaş değil (arkadaşlıktan çıkarma engelle aynı görünür, kural 5), alıcının check-in'i başka mekanda ya da masanın noktasından başka bir noktada, masadaki biriyle engel (WazzupDevs/Kabuk#195). Zaten bu masadaysa davet kabul edilmiş sayılır.
-  - Masaya oturuş check-in'in kimliğiyledir (`private.table_seat`; `photo_required`, `gender_required` aynen).
+  - Masaya oturuş check-in'in kimliğiyledir (`private.table_seat`; `photo_required`).
   - Liste satırları (`friends/notifications`): gelen istek bekliyor ya da 7 gün içinde kabul edilmiş (kabulden sonra arkadaşın `public_id`'si); mekan sohbetinden gelen istekte ad, yaş, fotoğraf ve mekan (SPEC_V3 §7.5 aynen), oyun geçmişinden gelende yalnızca masadaki adı ve kayıt. Engel ve biten arkadaşlık satırı kaldırır. Yanıt okunmamış sayısını da taşır (`unseen`).
   - Rozet: `account/notifications-seen { seenAt }`; `seenAt` listenin gösterdiği en yeni satırın `createdAt`'idir. Sunucu onu şimdiyle sınırlar ve işareti yalnızca ileri götürür: liste okunduktan sonra gelen satır yeni kalır, aynı çağrı iki kez ya da geç gelen eski bir çağrı işareti geri almaz (CTO incelemesi, WazzupDevs/Kabuk#195).
   - Bildirim ayarları: `profile/update { notifyInvites }`; üç tercih kişinin kendi satırında okunur.
@@ -1136,7 +1129,7 @@ Kalıp değişmez: fonksiyon başına tek endpoint, `action` alanı, zod v4, `{ 
 **Analitik** (`pure/analytics.ts`; PostHog'a yalnızca kullanıcı id'si gider):
 
 - **Cinsiyet ve vekilleri hiçbir olaya girmez** (SPEC_V3 §23.L ilkesi). Faz 4'te yeni vekiller vardır ve olay olmaz:
-  - anonim anahtarının değişmesi ve masadaki anonim kimlik (masada yalnızca kadın anonim olabilir);
+  - anonim anahtarının değişmesi ve masadaki anonim kimlik;
   - oyun akışında anonim ya da profilli katılım;
   - kapsül, nick ve sessize alma.
 - Nick, masa adı, mekan adı, mesaj ve içerik (kelime, kategori, tahmin) hiçbir olaya girmez.
@@ -1188,7 +1181,7 @@ Kalıp değişmez: fonksiyon başına tek endpoint, `action` alanı, zod v4, `{ 
 - Profil yanıtı başkasına `capsule_look` ve nick taşımaz; arkadaşa da (K-49).
 - Görünüş katalogla doğrulanır: bilinmeyen parça atılır. `content/` altındaki katalog ile `pure/` altındaki üretilmiş dosya eşittir (birim testi). Başlangıç görünüşü cinsiyetten türetilmez (K-50).
 - Anahtar check-in başına bir kez değişir; ikinci değişiklik `identity_switch_used`. Fotoğrafsız hesap profilli kimlik seçemez (`photo_required`).
-- Erkek ve belirtmeyen hesap anonim kimlikle mekan sohbetine yazar; aynı check-in'de masaya girişte kimliği profillidir ve check-in'in anonim kimliği masaya taşınmaz. Açıkça anonim katılım isteyen istek `anonymous_not_allowed`. Bu hesaplarda da ikinci değişiklik `identity_switch_used`.
+- Her cinsiyette masaya oturuş check-in'in kimliğiyledir (Y-02); ikinci değişiklik `identity_switch_used`.
 - Değişiklikten önceki mesajlar eski kimlikle döner; anonim mesajda fotoğraf ve ad yoktur.
 - Görünüş değişince ya da nick yenilenince eski mesaj eski görünüşle (ve eski nick'le) döner; masadaki kişinin görünüşü masa süresince değişmez (K-10). Profilli mesaj ve profilli kişi görünüş taşımaz.
 - `identity_mismatch`: check-in'in kimliğinden farklı `identity` taşıyan mesaj yazılmaz. Bugünkü uygulamanın `profiled`'lı ilk mesajı check-in'in tek değişikliğidir, sonrası `venue_chat_mode_locked`. Kimliksiz ya da iki alanlı istek `bad_request`.

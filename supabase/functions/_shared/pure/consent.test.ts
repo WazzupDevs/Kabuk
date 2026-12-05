@@ -6,7 +6,6 @@ import {
   CURRENT_LOCATION_CONSENT_VERSION,
   CURRENT_TERMS_VERSION,
   needsConsent,
-  needsGender,
   needsOnboarding,
   needsProfile,
 } from './consent.ts';
@@ -34,20 +33,15 @@ describe('needsOnboarding', () => {
     kvkk_version: CURRENT_KVKK_VERSION,
     display_name: 'Deniz',
     has_birth_date: true,
-    has_gender: true,
   };
 
-  it('opens the app once consents, the profile and the gender are there', () => {
+  it('opens the app once the consents and the profile are there', () => {
     expect(needsOnboarding(done)).toBe(false);
   });
 
-  it('keeps an account from before the gender step for the one-time question', () => {
-    expect(needsGender({ has_gender: false })).toBe(true);
-    expect(needsGender({ has_gender: null })).toBe(true);
-    expect(needsOnboarding({ ...done, has_gender: false })).toBe(true);
-    // The gender is asked after the profile, which still decides on its own.
-    const withoutGender = { ...done, has_gender: false };
-    expect(needsProfile(withoutGender)).toBe(false);
+  it('keeps an account without the name or the birth date in sign-up', () => {
+    expect(needsProfile({ ...done, display_name: null })).toBe(true);
+    expect(needsOnboarding({ ...done, has_birth_date: false })).toBe(true);
   });
 });
 

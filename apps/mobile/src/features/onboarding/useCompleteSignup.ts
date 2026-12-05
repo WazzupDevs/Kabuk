@@ -29,11 +29,10 @@ export function useCompleteSignup() {
         ...(gender ? { gender } : {}),
       });
     },
-    onSuccess: async (_data, gender) => {
-      // Keep the onboarding screens for the photo step before the gate opens; its note depends on
-      // the answer (§23.D). The name and the birth date stay until the photo step ends: the steps
+    onSuccess: async () => {
+      // Keep the onboarding screens for the photo step before the gate opens. The name and the birth date stay until the photo step ends: the steps
       // still on screen would send a phone without them back to the name step.
-      useOnboardingStore.setState({ extrasPending: true, gender });
+      useOnboardingStore.setState({ extrasPending: true });
       await queryClient.invalidateQueries({ queryKey: ['profile'] });
       router.replace('/extras');
     },

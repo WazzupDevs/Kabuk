@@ -26,7 +26,7 @@ Kişisel verilerinizin nasıl işlendiği [KVKK Aydınlatma Metni](kvkk-aydinlat
 ## 4. Kimlik ve anonimlik
 
 - Mekan ve semt sohbetlerinde herkes anonim ya da profiliyle yazabilir.
-- Masaya anonim oturmak yalnızca kadın beyanıyla mümkündür; erkek ve belirtmek istemeyen kullanıcılar masaya profiliyle oturur. Bu kural, kadın kullanıcıların güvenliği için konmuştur ve hizmetin temel bir parçasıdır.
+- Masaya, girişte seçtiğiniz kimlikle anonim ya da profilinizle oturursunuz; bu seçim cinsiyetinize bağlı değildir. Profilinizle oturmak profil fotoğrafı ister.
 - Cinsiyetin yanlış beyan edilmesi bu koşulların ihlalidir; şikayet edilebilir ve hesabın kapatılmasına yol açabilir.
 - Anonim olmak kurallardan muaf olmak değildir. Anonimken yaptıklarınız da hesabınıza bağlıdır ve aynı yaptırımlara tabidir.
 

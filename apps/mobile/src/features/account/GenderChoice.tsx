@@ -1,12 +1,8 @@
 import { GENDERS, type Gender } from '@shared/gender.ts';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pressable, Text, View } from 'react-native';
 
 import { SIGNUP_FONT_SCALE, useSignupLook } from '@/features/onboarding/look';
-import { profileViewKeys } from '@/features/profile/queries';
 import { tr } from '@/i18n/tr';
-import { callAccount } from '@/lib/api';
-import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { haptic } from '@/lib/haptics';
 import { SIGNUP, SIGNUP_TYPE } from '@/theme/signup';
 
@@ -17,8 +13,8 @@ type Props = {
 };
 
 // "Cinsiyetin" (docs/SPEC_V3.md §23.D; yeni arayüz tuvali, KayitCinsiyet `.cr.big`): three rows on
-// the ground with a hairline between them, each a 24 radio, the option and what it means for the
-// tables. Shown to nobody, set once (rule 12).
+// the ground with a hairline between them, each a 24 radio and the option (the gender does not decide how a
+// person sits at a table, Y-02). Shown to nobody, set once (rule 12).
 export function GenderChoice({ value, onChange, disabled }: Props) {
   const look = useSignupLook();
   const R = SIGNUP.row;
@@ -80,34 +76,10 @@ export function GenderChoice({ value, onChange, disabled }: Props) {
               >
                 {tr.signup.genders[gender]}
               </Text>
-              <Text
-                maxFontSizeMultiplier={SIGNUP_FONT_SCALE}
-                style={[SIGNUP_TYPE.rowNote, { color: look.muted, marginTop: 2 }]}
-              >
-                {tr.signup.genderNotes[gender]}
-              </Text>
             </View>
           </Pressable>
         );
       })}
     </View>
   );
-}
-
-// The one-time answer of an account from before the gender step: written only while it is empty.
-// The profile row (has_gender, the onboarding gate) and the own profile view (the gender itself, for
-// the game flow's sheets) are read again.
-export function useSetGender(onSaved?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    meta: FEEL_ERROR,
-    mutationFn: (gender: Gender) => callAccount({ action: 'set-gender', gender }),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['profile'] }),
-        queryClient.invalidateQueries({ queryKey: profileViewKeys.all }),
-      ]);
-      onSaved?.();
-    },
-  });
 }

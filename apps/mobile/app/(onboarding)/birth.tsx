@@ -12,16 +12,14 @@ import { SignupStep } from '@/features/onboarding/SignupStep';
 import { useOnboardingStore } from '@/features/onboarding/store';
 import { SIGNUP_FONT_SCALE, useSignupLook } from '@/features/onboarding/look';
 import { useGoOnce } from '@/features/onboarding/useGoOnce';
-import { signupError, useCompleteSignup } from '@/features/onboarding/useCompleteSignup';
-import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { confirm } from '@/lib/overlayStore';
 import { SIGNUP, SIGNUP_TYPE } from '@/theme/signup';
 
 // The birth date, step 5/7: never shown to anyone, the profile shows the age; it cannot be changed
 // later (rule 11). "Devam" asks once more in a dialog with the age and the date (K-55, K-63; v46
-// §6): Onayla goes on, Düzelt stays. The server decides under 18 when the profile is sent, after
-// the gender step: it asks for the gender first (docs/arsiv/DECISIONS.md → "Faz 4 adım 4.3b").
+// §6): Onayla goes on, Düzelt stays. The server decides under 18 when the profile is sent, from
+// the gender step (docs/arsiv/DECISIONS.md → "Faz 4 adım 4.3b").
 export default function BirthStep() {
   const profile = useProfile();
   const name = useOnboardingStore((s) => s.name);
@@ -31,12 +29,9 @@ export default function BirthStep() {
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const submit = useCompleteSignup();
-  const needsGender = profile.data?.has_gender !== true;
 
-  // The profile went (Android's back from the photo step): the photo step is the only way on. Not
-  // while this step sends it: its own success opens the photo step.
-  if (extrasPending && submit.isIdle) return <Redirect href="/extras" />;
+  // The profile went (Android's back from the photo step): the photo step is the only way on.
+  if (extrasPending) return <Redirect href="/extras" />;
   if (!name) return <Redirect href="/name" />;
   if (profile.data?.has_birth_date === true) return <Redirect href="/gender" />;
 
@@ -65,8 +60,7 @@ export default function BirthStep() {
       testID: 'birth-confirm',
       onConfirm: () => {
         useOnboardingStore.setState({ birthDate });
-        if (needsGender) go(() => router.push('/gender'));
-        else submit.mutate(null);
+        go(() => router.push('/gender'));
       },
     });
   };
@@ -80,12 +74,11 @@ export default function BirthStep() {
       testID="signup-birth-step"
       title={tr.signup.birthTitle}
       onBack={() => router.back()}
-      error={submit.isError && signupError(submit.error) ? errorMessage(submit.error) : null}
       action={{
         testID: 'birth-continue',
         label: tr.signup.continue,
         disabled: !filled,
-        loading: submit.isPending || going,
+        loading: going,
         onPress: onContinue,
       }}
     >

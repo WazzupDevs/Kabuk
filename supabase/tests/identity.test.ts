@@ -276,7 +276,7 @@ describe('nick and look (§4.D, K-9, K-46, K-50, K-61)', () => {
   });
 
   // The database sets the prefix on every write of the nick or the gender: a nick written with
-  // another prefix, a gender asked later (account/set-gender) or corrected (admin:set-gender).
+  // another prefix, or a gender corrected (admin:set-gender).
   it('keeps the prefix of the gender, the rest unchanged', async () => {
     const a = await onboarded(PHONES[0], { gender: 'unspecified' });
     const uid = await userIdOf(a);
@@ -287,8 +287,7 @@ describe('nick and look (§4.D, K-9, K-46, K-50, K-61)', () => {
     expect((await capsuleOf(a)).capsule_nick).toBe(`sol-${rest}`);
     await sql`update public.profiles set gender = null where id = ${uid}`;
     expect((await capsuleOf(a)).capsule_nick).toBe(`sol-${rest}`);
-    const asked = await invoke(a, 'account', { action: 'set-gender', gender: 'male' });
-    expect(asked.status, JSON.stringify(asked.body)).toBe(200);
+    await sql`update public.profiles set gender = 'male' where id = ${uid}`;
     expect((await capsuleOf(a)).capsule_nick).toBe(`terra-${rest}`);
     await sql`update public.profiles set gender = 'female' where id = ${uid}`;
     expect((await capsuleOf(a)).capsule_nick).toBe(`luna-${rest}`);
@@ -736,10 +735,11 @@ describe('a table seat and a room message keep the identity they were written wi
     expect(seat?.look).toBe(look);
     expect(message).toEqual({ profiled: false, sender_look: look });
 
-    // A man sits profiled (rule 12): his seat and message carry no look.
+    // A profiled seat and its message carry no look.
     const b = await onboarded(PHONES[1], { displayName: 'Burak', gender: 'male' });
     await setTestPhoto(b);
     await checkInAt(b, venue, V);
+    expect((await setIdentity(b, false)).status).toBe(200);
     const own = await invoke(b, 'rooms', { action: 'create' });
     expect(own.status, JSON.stringify(own.body)).toBe(200);
     const ownId = (own.body as { roomId: string }).roomId;

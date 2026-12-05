@@ -21,3 +21,5 @@ Metinlerin doğru kalması için açık işler (proje sahibi ve sonraki paketler
 3. Metinlerin söylediği süreler: giriş kayıtları (`auth.audit_log_entries`) en fazla 2 yıl (silen iş yok), PostHog saklama süresi en fazla 1 yıl (panel ayarı), Sentry en fazla 90 gün (panel ayarı).
 4. Şikayetler 24 saatte incelenir (App Store 1.2); çocuk güvenliği iletişim noktası Play Console'a girilir.
 5. Hukukçu kontrolü: 5651 yer sağlayıcılık bildirimi ve trafik kaydı, masadaki anonimliğin cinsiyete bağlı olması (6701 sayılı Kanun), kapatılan hesabın numara özetinin süresi.
+
+- **Y-02, Y-03 (5 Aralık):** cinsiyet masada nasıl oturulacağını belirlemez; Kullanım Koşulları, KVKK Aydınlatma Metni ve Gizlilik Politikası'ndan "masadaki anonimlik kuralı" ve "kadın güvenliği" gerekçesi çıktı, cinsiyetin tek işleme amacı nick önekidir. Onay sürümleri `2026-12-05`, yürürlük tarihi 5 Aralık 2026.

@@ -22,8 +22,6 @@ export type TabuRequest =
 export type TabuTurnCardsResponse = { turnNo: number; cards: TabuCard[] };
 export type GameOkResponse = { ok: true };
 
-export type SohbetRequest = { action: 'next-card'; roomId: string };
-
 // `sahtekar` (Krot, docs/SPEC_V4.md §4.F "Adım 4.6.3"). Targets are table session ids (rule 4);
 // `step` is the phase's number in rooms.game_state, so a press from a phase already over changes
 // nothing.
@@ -42,35 +40,6 @@ export type SahtekarRequest =
   | { action: 'guess'; roomId: string; step: number; text: string }
   // Anyone at the table once the phase's time is up; idempotent.
   | { action: 'advance'; roomId: string };
-
-// `harf` and `sarki` (docs/SPEC_V3.md §20.3–20.4): the same engine. A two-table game starts from
-// rooms/answer-game; begin and advance are idempotent.
-export type SayRequest =
-  // One-table room: one prompt per round; the phone runs the game for Takım A and B.
-  | { action: 'start'; roomId: string }
-  | { action: 'begin'; roomId: string }
-  // Söyledik on step `step` of round `round`; Harf Kapmaca names the letter.
-  | { action: 'claim'; roomId: string; round: number; step: number; letter: string }
-  | { action: 'said'; roomId: string; round: number; step: number }
-  | { action: 'object'; roomId: string; round: number; step: number }
-  | { action: 'advance'; roomId: string };
-export type HarfRequest = Exclude<SayRequest, { action: 'said' }>;
-export type SarkiRequest = Exclude<SayRequest, { action: 'claim' }>;
-export type SayStartResponse = { prompts: string[] };
-
-// `ibre` (docs/SPEC_V3.md §20.5). A two-table game starts from rooms/answer-game; begin, target and
-// advance are idempotent.
-export type IbreRequest =
-  // One-table room: one scale per round; the phone makes the targets and runs the game.
-  | { action: 'start'; roomId: string }
-  | { action: 'begin'; roomId: string }
-  // The round's describer, while a clock runs on round `round` (docs/SPEC_V3.md §22.E).
-  | { action: 'target'; roomId: string; round: number }
-  | { action: 'lock'; roomId: string; round: number; value: number }
-  | { action: 'side'; roomId: string; round: number; side: 'left' | 'right' }
-  | { action: 'advance'; roomId: string };
-export type IbreStartResponse = { scales: { left: string; right: string }[] };
-export type IbreTargetResponse = { roundNo: number; target: number };
 
 // `vampir` (docs/SPEC_V4.md §4.F "Adım 4.6.6"). Targets are table session ids (rule 4); `step` is
 // the phase's number in rooms.game_state, so a press from a phase already over changes nothing.

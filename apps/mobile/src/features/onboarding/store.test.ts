@@ -10,7 +10,6 @@ describe('the sign-up store', () => {
       birthDate: '2000-01-15',
       nameError: 'Bu ad kullanılamaz.',
       extrasPending: true,
-      gender: 'female',
     });
     resetOnboarding();
     expect(useOnboardingStore.getState()).toEqual({
@@ -20,7 +19,6 @@ describe('the sign-up store', () => {
       nameError: null,
       extrasPending: false,
       underAge: false,
-      gender: null,
     });
   });
 

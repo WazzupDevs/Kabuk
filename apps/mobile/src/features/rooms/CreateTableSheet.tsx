@@ -41,8 +41,7 @@ type Props = {
   venueName: string;
   // Icons of the venue's other open and running tables: shown faded and not chosen (K-45).
   usedIcons: ReadonlySet<string>;
-  // Whether the person sits anonymously: the check-in's identity, and for a man and "Belirtmek
-  // istemiyorum" always the profile (docs/SPEC_V4.md §4.D; @shared/gender.ts → seatsAnonymously).
+  // Whether the person sits anonymously: the check-in's identity (docs/SPEC_V4.md §4.D).
   anonymous: boolean;
 };
 

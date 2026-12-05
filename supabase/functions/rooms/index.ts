@@ -196,7 +196,7 @@ Deno.serve(
 
       switch (body.action) {
         // "Masa kur" (§4.E): in the lobby unless `open: false`. The seat's identity is the
-        // check-in's (gender_required and photo_required come from the database).
+        // check-in's (photo_required comes from the database).
         case 'create': {
           const { data, error } = await db.rpc('rooms_create', {
             target_user_id: user.id,

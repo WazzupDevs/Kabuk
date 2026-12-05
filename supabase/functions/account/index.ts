@@ -34,7 +34,6 @@ const Body: z.ZodType<AccountRequest> = z.discriminatedUnion('action', [
     birthDate: z.string().max(20).optional(),
     gender: z.enum(GENDERS).optional(),
   }),
-  z.object({ action: z.literal('set-gender'), gender: z.enum(GENDERS) }),
   z.object({ action: z.literal('delete') }),
   z.object({
     action: z.literal('register-push'),
@@ -90,8 +89,7 @@ async function completeOnboarding(userId: string, body: CompleteOnboardingReques
 
   // Set once, like the birth date (docs/SPEC_V3.md §23.D); a correction goes through
   // admin:set-gender. Sign-up (the profile is not complete yet) asks for it, checked before the age
-  // so a refused call writes and deletes nothing. A complete profile only re-consents here; an
-  // empty gender from before the step is asked once by set-gender, after the new KVKK notice.
+  // so a refused call writes and deletes nothing. A complete profile only re-consents here.
   const gender = (existing.data?.gender ?? null) as Gender | null;
   const signingUp = !existing.data?.display_name || !existing.data?.birth_date;
   if (signingUp && gender === null && body.gender === undefined) {
@@ -150,23 +148,6 @@ async function completeOnboarding(userId: string, body: CompleteOnboardingReques
   await assignCapsuleIdentity(db, userId);
 }
 
-// The one-time gender question for an account from before the gender step (docs/SPEC_V3.md §23.D):
-// only while the profile's gender is empty. The update itself checks it, so two answers cannot both
-// land.
-async function setGender(userId: string, gender: Gender): Promise<void> {
-  const existing = await db.from('profiles').select('gender').eq('id', userId).maybeSingle();
-  if (existing.error) throw dbError('profiles', existing.error);
-  if (!existing.data) throw new AppError('onboarding_required', 'Complete onboarding first.');
-  const { data, error } = await db
-    .from('profiles')
-    .update({ gender })
-    .eq('id', userId)
-    .is('gender', null)
-    .select('id');
-  if (error) throw dbError('profiles', error);
-  if (data.length === 0) throw new AppError('bad_request', 'The gender is already set.');
-}
-
 Deno.serve(
   handle(async (req, raw): Promise<AccountResponse> => {
     const body = Body.parse(raw);
@@ -175,12 +156,6 @@ Deno.serve(
       case 'complete-onboarding': {
         const user = await requireUser(req, db);
         await completeOnboarding(user.id, body);
-        return { ok: true };
-      }
-
-      case 'set-gender': {
-        const user = await requireUser(req, db);
-        await setGender(user.id, body.gender);
         return { ok: true };
       }
 

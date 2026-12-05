@@ -304,8 +304,10 @@ describe('answering an invite (§4.G)', () => {
     });
   });
 
-  it('seats with the check-in’s identity: a man without a photo is photo_required', async () => {
+  it('seats with the check-in’s identity: a profiled one without a photo is photo_required', async () => {
     const [owner, friend] = await Promise.all([at(0), person(venue, 1, { gender: 'male' })]);
+    await sql`update public.table_sessions set identity_mode = 'profiled'
+              where id = ${friend.sessionId}`;
     await befriend(owner, friend);
     const roomId = await openTable(owner);
     expect(await invite(owner, roomId, friend)).toEqual(OK);

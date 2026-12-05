@@ -109,21 +109,18 @@ function db() {
   });
 }
 
-// The device's own profile, by its test number (`{"phone":"+905550000001"}`), for the two hooks
+// The device's own profile, by its test number (`{"phone":"+905550000001"}`), for the hook
 // above. Writes to the database: local only (db()).
-async function setOwnProfile(args: Json, what: 'consents' | 'gender'): Promise<Json> {
+async function outdateConsents(args: Json): Promise<Json> {
   const phone = String((args as { phone?: unknown }).phone ?? '').replace(/^\+/, '');
   if (!/^90\d{10}$/.test(phone)) throw new Error('phone must be a test number like +905550000001');
   const sql = db();
   try {
     const owner = sql`(select id from auth.users where phone = ${phone})`;
-    const rows =
-      what === 'consents'
-        ? await sql`
-            update public.profiles set terms_version = '0', kvkk_version = '0'
-            where id = ${owner} returning 1
-          `
-        : await sql`update public.profiles set gender = null where id = ${owner} returning 1`;
+    const rows = await sql`
+      update public.profiles set terms_version = '0', kvkk_version = '0'
+      where id = ${owner} returning 1
+    `;
     if (rows.length !== 1) throw new Error(`no profile for ${phone}`);
   } finally {
     await sql.end();
@@ -311,9 +308,7 @@ export const actions: Record<string, (args: Json) => Promise<Json>> = {
     if (sent.error) throw sent.error;
     const verified = await client.auth.verifyOtp({ phone, token: BOT_OTP, type: 'sms' });
     if (verified.error) throw verified.error;
-    // Sign-up = profile (docs/SPEC_V3.md §3): an adult birth date, the bot's name and "Kadın", since
-    // the bot's requests and rooms are anonymous (§23.D); an account from before the gender step
-    // gets it here once.
+    // Sign-up = profile (docs/SPEC_V3.md §3): an adult birth date, the bot's name and "Kadın".
     await call('account', {
       action: 'complete-onboarding',
       termsVersion: CURRENT_TERMS_VERSION,
@@ -452,13 +447,7 @@ export const actions: Record<string, (args: Json) => Promise<Json>> = {
   // Local only: the account behind `phone` (the device's test number) accepted an older version of
   // the texts; its next launch asks "Başlamadan önce" again (K-33).
   async 'outdate-consents'(args) {
-    return setOwnProfile(args, 'consents');
-  },
-
-  // Local only: the account behind `phone` has no gender, like one from before the gender step; its
-  // next launch asks the one-time question (docs/SPEC_V3.md §23.D).
-  async 'clear-gender'(args) {
-    return setOwnProfile(args, 'gender');
+    return outdateConsents(args);
   },
 
   // The phone's screen, for a flow that needs another one than the emulator's (e.g. a Galaxy

@@ -25,8 +25,7 @@ import { FEEL_ERROR } from '@/lib/hapticMoments';
 // account's profile steps, which send them. An existing account whose texts changed is asked again
 // here, always ("Metinler güncellendi"), even if it ticked the boxes before the phone: the notice
 // that the texts changed is the point. Without them (an app restart) "Başlamadan önce" is asked here
-// as before; then an account from before the gender step answers that once (§23.D). The account is
-// told apart only once its profile has loaded: a failed load is an error, not a new account.
+// as before. The account is told apart only once its profile has loaded: a failed load is an error, not a new account.
 export default function ConsentsAfterCode() {
   const queryClient = useQueryClient();
   const profile = useProfile();

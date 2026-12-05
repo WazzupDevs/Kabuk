@@ -1,8 +1,7 @@
 // İbre (docs/SPEC_V3.md §20.5): a two-ended scale, a hidden target from 0 to 100, one spoken clue
 // from the describing table, its needle, the other table's "Solunda / Sağında" within 15 seconds,
-// the bands 4 / 3 / 2 / 0 and 4 rounds with the tables in turn. Times are milliseconds. The SQL
-// functions apply the same rules (private.ibre_config, private.ibre_band); integration tests check
-// that they agree with this file. The one-table game runs it on the phone for Takım A (owner) and
+// the bands 4 / 3 / 2 / 0 and 4 rounds with the tables in turn. Times are milliseconds. The server's
+// game left with K-15 (Y-02); what stays reads the results of games played before. The one-table game runs it on the phone for Takım A (owner) and
 // Takım B (guest), with the target made on the phone.
 
 import { GAME_CATALOG } from './gameCatalog.ts';
