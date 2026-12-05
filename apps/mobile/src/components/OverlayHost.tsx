@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +24,9 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 type DialogEntry = OverlayEntryOf<ConfirmOptions>;
 
+// A Modal window whose `onShow` never comes: the dialog arrives this long after the render.
+const WINDOW_FALLBACK_MS = 300;
+
 // What opens over every screen, drawn once in one window (app/(app)/_layout.tsx): for now the
 // centred confirmation (`confirm`, overlayStore.ts). Its window stays while the dialog leaves; the
 // last one it showed is kept for that. Android's back button and a tap outside close it as
@@ -39,6 +42,15 @@ export function OverlayHost() {
       : null;
   const [shown, setShown] = useState<DialogEntry | null>(dialog);
   if (dialog && dialog.id !== shown?.id) setShown(dialog);
+  // The dialog's window is on the screen (Modal → onShow); a new window each time it opens.
+  const [windowShown, setWindowShown] = useState(false);
+  if (!shown && windowShown) setWindowShown(false);
+  // A window that never reports itself shown: the dialog still arrives, a little late.
+  useEffect(() => {
+    if (!shown || windowShown) return undefined;
+    const timer = setTimeout(() => setWindowShown(true), WINDOW_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [shown, windowShown]);
   const run = useDialogRun();
   const insets = useSafeAreaInsets();
   const { scheme } = useTheme();
@@ -94,6 +106,7 @@ export function OverlayHost() {
       statusBarTranslucent
       navigationBarTranslucent
       visible
+      onShow={() => setWindowShown(true)}
       onRequestClose={cancel}
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -105,6 +118,7 @@ export function OverlayHost() {
           onOther={otherIt}
           onCancel={cancel}
           onHidden={hidden}
+          ready={windowShown}
         />
         <Toast message={notice} top={insets.top + TOAST_TOP} testID="dialog-error" />
       </GestureHandlerRootView>

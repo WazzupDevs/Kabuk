@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, useWindowDimensions } from 'react-native';
 
 import { springConfig } from '@/aura/motion';
@@ -25,13 +25,40 @@ export function useSheetMotion(travel = 0) {
   const reduce = useReduceMotion();
   // One set of values and plays for the sheet's life, so an effect that plays them runs only when
   // the sheet opens or closes.
+  // The values it draws with are made once too: new ones on each render were attached to the
+  // sheet's view again, mid-slide, every time the screen behind re-rendered.
   const [m] = useState(() => {
     const open = new Animated.Value(0);
     const leave = new Animated.Value(0);
+    const travel = new Animated.Value(out);
     const spring = springConfig(MOTION.springs.sheet);
+    const shown = open.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0, 1],
+      extrapolate: 'clamp',
+    });
+    const kept = leave.interpolate({
+      inputRange: [0, 1],
+      outputRange: [1, 0],
+      extrapolate: 'clamp',
+    });
     return {
       open,
       leave,
+      travel,
+      translateY: Animated.add(
+        open.interpolate({ inputRange: [0, 1], outputRange: [...SHEET_OPEN_Y] }),
+        Animated.multiply(leave, travel),
+      ),
+      opacity: open.interpolate({
+        inputRange: [0, 1],
+        outputRange: [...SHEET_OPEN_OPACITY],
+        extrapolate: 'clamp',
+      }),
+      scrim: Animated.multiply(shown, kept).interpolate({
+        inputRange: [0, 1],
+        outputRange: [0, 1],
+      }),
       // In, from wherever it is (a sheet opened again while it was leaving comes back up).
       show: (still: boolean): Animated.CompositeAnimation =>
         still
@@ -57,24 +84,18 @@ export function useSheetMotion(travel = 0) {
       },
     };
   });
-  const { open, leave } = m;
-  const shown = open.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' });
-  const kept = leave.interpolate({ inputRange: [0, 1], outputRange: [1, 0], extrapolate: 'clamp' });
+  // How far it leaves, once its height is known.
+  useEffect(() => {
+    m.travel.setValue(out);
+  }, [m, out]);
   return {
     reduce,
     leaveMs: reduce ? 0 : SHEET_LEAVE_MS,
     show: m.show,
     hide: m.hide,
     reset: m.reset,
-    translateY: Animated.add(
-      open.interpolate({ inputRange: [0, 1], outputRange: [...SHEET_OPEN_Y] }),
-      leave.interpolate({ inputRange: [0, 1], outputRange: [0, out] }),
-    ),
-    opacity: open.interpolate({
-      inputRange: [0, 1],
-      outputRange: [...SHEET_OPEN_OPACITY],
-      extrapolate: 'clamp',
-    }),
-    scrim: Animated.multiply(shown, kept).interpolate({ inputRange: [0, 1], outputRange: [0, 1] }),
+    translateY: m.translateY,
+    opacity: m.opacity,
+    scrim: m.scrim,
   };
 }
