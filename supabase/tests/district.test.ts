@@ -596,6 +596,39 @@ describe('Realtime (rule 9)', () => {
 });
 
 describe('locks (rule 10)', () => {
+  // C+ (K-01): the block from a message takes the pair first, then the friendship; no district row.
+  it('blocks from a message only after taking the pair, locking no session and no message', async () => {
+    const a = await inRoom(0);
+    const b = await inRoom(1);
+    const id = await send(a.c, 'merhaba');
+    await sql`select private.make_friends(${a.userId}, ${b.userId}, 'request')`;
+    const pair = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const blocking = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    try {
+      let blocked: Promise<unknown> = Promise.resolve();
+      await pair.begin(async (tx) => {
+        await tx`select private.lock_pair(${a.userId}, ${b.userId})`;
+        blocked = blocking`select public.safety_block_district_chat(${b.userId}, ${id}) as wrote`
+          .execute()
+          .catch((err: unknown) => err);
+        await waitUntilBlocked('safety_block_district_chat');
+        await tx`set local lock_timeout = '2s'`;
+        expect(
+          await tx`select 1 from public.friendships where ${a.userId} in (user_a, user_b) for update`,
+        ).toHaveLength(1);
+        expect(
+          await tx`select id from public.district_sessions where user_id = ${a.userId} for update`,
+        ).not.toHaveLength(0);
+        expect(
+          await tx`select id from public.district_chat_messages where id = ${id} for update`,
+        ).toHaveLength(1);
+      });
+      expect(await blocked).toEqual([{ wrote: true }]);
+    } finally {
+      await Promise.all([pair.end(), blocking.end()]);
+    }
+  });
+
   // Rooms come before sessions: entering locks the room first, and only then the old open session.
   it('locks the room before the old session', async () => {
     const x = await inRoom(0);

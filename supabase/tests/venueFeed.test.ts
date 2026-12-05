@@ -953,4 +953,45 @@ describe('locks (rule 10)', () => {
       await Promise.all([pair.end(), asking.end()]);
     }
   });
+
+  // C+ (K-01): the block from a post takes the pair first, then the friendship; no check-in and
+  // no post.
+  it('blocks from a post only after taking the pair, locking no check-in and no post', async () => {
+    const { a, b } = await threeAtVenue();
+    const id = await post(a, 'Selam');
+    const [aId, bId] = await Promise.all([userIdOf(a), userIdOf(b)]);
+    await sql`select private.make_friends(${aId}, ${bId}, 'request')`;
+
+    const pair = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const blocking = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    try {
+      let blocked: Promise<unknown> = Promise.resolve();
+      await pair.begin(async (tx) => {
+        await tx`select private.lock_pair(${aId}, ${bId})`;
+        blocked = blocking`select public.safety_block_venue_post(${bId}, ${id}) as wrote`
+          .execute()
+          .catch((err: unknown) => err);
+        await waitUntilBlocked('safety_block_venue_post');
+        await tx`set local lock_timeout = '2s'`;
+        expect(
+          await tx`select 1 from public.friendships where ${aId} in (user_a, user_b) for update`,
+        ).toHaveLength(1);
+        expect(
+          await tx`
+            select id from public.table_sessions where user_id in ${tx([aId, bId])}
+            for no key update
+          `,
+        ).not.toHaveLength(0);
+        expect(
+          await tx`select id from public.venue_posts where id = ${id} for update`,
+        ).toHaveLength(1);
+      });
+      expect(await blocked).toEqual([{ wrote: true }]);
+      expect(
+        await sql`select 1 from public.friendships where ${aId} in (user_a, user_b)`,
+      ).toHaveLength(0);
+    } finally {
+      await Promise.all([pair.end(), blocking.end()]);
+    }
+  });
 });
