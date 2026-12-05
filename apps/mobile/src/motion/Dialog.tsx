@@ -37,6 +37,9 @@ type Props = {
   onCancel: () => void;
   // Off the screen after its leave (OverlayHost unmounts its window).
   onHidden: () => void;
+  // Its window is on the screen (OverlayHost → the Modal's onShow): the arrival waits for it, or it
+  // ran mostly before the window's first frame (Sheet.tsx → windowShown).
+  ready?: boolean;
 };
 
 // The centred confirmation (yeni arayüz tuvali, Ortak kurallar C1; AyarlarCikis, MesajlarSohbetSil,
@@ -56,6 +59,7 @@ export function Dialog({
   onOther,
   onCancel,
   onHidden,
+  ready = true,
 }: Props) {
   const { scheme, colors } = useTheme();
   const { c: kit } = useKit();
@@ -69,6 +73,7 @@ export function Dialog({
 
   useEffect(() => {
     if (visible) {
+      if (!ready) return;
       if (reduce) {
         shown.value = 1;
         rise.value = 0;
@@ -87,7 +92,7 @@ export function Dialog({
     shown.value = withTiming(0, { duration: d.outMs, easing: LEAVE }, (finished) => {
       if (finished) runOnJS(gone)();
     });
-  }, [visible, reduce, shown, rise, d]);
+  }, [visible, ready, reduce, shown, rise, d]);
 
   const title = options.title;
   // The screen reader says what it asks as it opens.

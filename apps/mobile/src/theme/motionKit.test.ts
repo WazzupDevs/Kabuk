@@ -50,7 +50,13 @@ describe('the sheet (iskelet.md → 3.5, 4.3)', () => {
   it('leaves on the leaving curve by its own height, and is not put back while still drawn', () => {
     const motion = code('src/motion/useSheetMotion.ts');
     expect(motion).toMatch(/Easing\.bezier\(\.\.\.MOTION\.curves\.leave\)/);
-    expect(motion).toMatch(/outputRange: \[0, out\]/);
+    // By its own height: `travel` holds it (set once the sheet is measured).
+    expect(motion).toMatch(/Animated\.multiply\(leave, travel\)/);
+    expect(motion).toMatch(/m\.travel\.setValue\(out\)/);
+    // One set of drawn values for the sheet's life, never made again in a render.
+    expect(motion).toMatch(/translateY: m\.translateY/);
+    // It opens once its window is on the screen.
+    expect(code('src/motion/Sheet.tsx')).toMatch(/onShow=\{\(\) => setWindowShown\(true\)\}/);
     const sheet = code('src/motion/Sheet.tsx');
     // PF-25: the motion goes back to its start only once the sheet is off the screen.
     expect(sheet).toMatch(/\(\) => setMounted\(false\),/);

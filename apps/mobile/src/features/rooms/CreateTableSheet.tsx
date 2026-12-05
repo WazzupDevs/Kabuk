@@ -2,8 +2,9 @@ import { type Concept, type Intent } from '@shared/rooms.ts';
 import { TABLE_ICON_THEMES, TABLE_ICONS } from '@shared/tableIcons.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Image } from 'expo-image';
+import { type ImageSourcePropType, StyleSheet, View } from 'react-native';
 
 import { CapIcon } from '@/aura/CapIcon';
 import { Av, Btn, Chip, Round, Switch, T, useKit } from '@/aura/kit';
@@ -385,7 +386,9 @@ const FILL_FRAME = {
   height: '100%' as const,
 };
 
-// A table's picture filling its frame: the wide card, else the square one.
+// A table's picture filling its frame: the wide card, else the square one. Decoded at the frame's
+// size (expo-image downscales): at its own 800x480 each of the picker's 55 tiles and the quick
+// row's four took a full card's decode and memory, and Masa kur stuttered as they came (5 Aralık).
 function Picture({ id, faded }: { id: string | null; faded?: boolean }) {
   const source: ImageSourcePropType | undefined = id
     ? (TABLE_CARD_WIDE[id] ?? TABLE_ICON_IMAGES[id])
@@ -394,8 +397,8 @@ function Picture({ id, faded }: { id: string | null; faded?: boolean }) {
   return (
     <Image
       source={source}
-      fadeDuration={0}
-      resizeMode="cover"
+      contentFit="cover"
+      accessibilityIgnoresInvertColors
       // Sized to its frame outright: by its four edges alone Android drew it at its own size,
       // a corner of it filling the frame (the owner's report, 27 Kasım).
       style={[FILL_FRAME, { opacity: faded ? S.thumb.taken : 1 }]}
@@ -489,6 +492,12 @@ function Tile({
   );
 }
 
+// The picker's tiles come in steps, a screenful first (four rows of three), then a few rows a frame
+// apart, so no single frame mounts all 55 (Masa kur stuttered on "Tümüne bak", 5 Aralık).
+const FIRST_TILES = 12;
+const MORE_TILES = 12;
+const MORE_MS = 50;
+
 // Masa görseli (MasaKurGorsel 32c): every picture in three columns, its name under it, the chosen one
 // checked; the ones at the venue's other tables faded. Themes only when the list has them.
 function PictureGrid({
@@ -512,6 +521,12 @@ function PictureGrid({
   const cell =
     width > 0 ? Math.floor((width - (S.grid.columns - 1) * S.grid.colGap) / S.grid.columns) : 0;
   const check = S.grid[k.scheme];
+  const [count, setCount] = useState(FIRST_TILES);
+  useEffect(() => {
+    if (cell === 0 || count >= scenes.length) return undefined;
+    const timer = setTimeout(() => setCount((n) => n + MORE_TILES), MORE_MS);
+    return () => clearTimeout(timer);
+  }, [cell, count, scenes.length]);
   return (
     <View style={{ marginTop: S.grid.top - KIT.size.rowGap, gap: KIT.size.chipsGap }}>
       {themed ? (
@@ -544,7 +559,7 @@ function PictureGrid({
         }}
       >
         {cell > 0
-          ? scenes.map((scene) => {
+          ? scenes.slice(0, count).map((scene) => {
               const on = scene.id === selected;
               const taken = used.has(scene.id) && !on;
               return (

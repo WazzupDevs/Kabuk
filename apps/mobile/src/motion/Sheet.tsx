@@ -26,6 +26,8 @@ import { useSheetMotion } from './useSheetMotion';
 
 // A closing slide that never reports its end: off the screen this long after it should have ended.
 const SLIDE_FALLBACK_MS = 250;
+// A Modal window whose `onShow` never comes: the opening starts this long after the render.
+const WINDOW_FALLBACK_MS = 300;
 // What stands over the card's top edge leaves the screen with it (the buddies, Peek).
 const LEAVE_OVER = 96;
 const ICON_DISC = 56;
@@ -118,6 +120,11 @@ export function Sheet({
   const [travel, setTravel] = useState(0);
   const motion = useSheetMotion(travel);
   const [mounted, setMounted] = useState(visible);
+  // The Modal is a window of its own, made as the sheet opens; its first frame comes well after the
+  // render (~170 ms measured on the emulator, 5 Aralık). The opening waits for it (`onShow`): started
+  // at once, most of the spring ran before anything was drawn and the sheet appeared already half
+  // open. Telegram Android's sheet, a dialog window too, also starts its opening once it is shown.
+  const [windowShown, setWindowShown] = useState(false);
   useLeaveKeyboard(visible);
   // While the sheet is on the screen the screen behind holds its loops (Loader.tsx → useLoopActive).
   useEffect(() => {
@@ -133,6 +140,11 @@ export function Sheet({
   const { show, hide, reset, leaveMs, reduce } = motion;
   useEffect(() => {
     if (!mounted) return undefined;
+    if (visible && !windowShown) {
+      // A window that never reports itself shown still opens, a little late.
+      const timer = setTimeout(() => setWindowShown(true), WINDOW_FALLBACK_MS);
+      return () => clearTimeout(timer);
+    }
     // Closing, it leaves the screen even when the slide was cut short (sheetSlide.ts).
     return runSheetSlide(
       visible ? show(reduce) : hide(reduce),
@@ -143,8 +155,9 @@ export function Sheet({
       () => setMounted(false),
       leaveMs + SLIDE_FALLBACK_MS,
     );
-  }, [visible, mounted, reduce, show, hide, leaveMs]);
-  // Gone: the next opening starts from below again.
+  }, [visible, mounted, windowShown, reduce, show, hide, leaveMs]);
+  // Gone: the next opening starts from below again, in a new window.
+  if (!mounted && windowShown) setWindowShown(false);
   useEffect(() => {
     if (!mounted) reset();
   }, [mounted, reset]);
@@ -224,6 +237,7 @@ export function Sheet({
       transparent
       animationType="none"
       visible={mounted}
+      onShow={() => setWindowShown(true)}
       onRequestClose={onClose ?? (() => undefined)}
     >
       {/* A Modal is a window of its own: the sheet's pull needs its own gesture root there. */}
