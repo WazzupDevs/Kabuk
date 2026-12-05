@@ -66,9 +66,9 @@ Tek seferlik kurulum (yukarıda) yapılmış bir projeye main'in güncel hâlini
 - Kurulum (tek seferlik, repo sahibi): GitHub → Settings → Environments → New environment `dev` → Deployment branches and tags: Selected branches and tags → `main`. Environment secrets: `SUPABASE_ACCESS_TOKEN` (Supabase → Account → Access Tokens), `SUPABASE_DB_PASSWORD` (dev projesinin veritabanı parolası), `EXPO_TOKEN` (expo.dev → Account settings → Access tokens). Sonra Actions → deploy-dev → Run workflow (main, `dry_run` açık): bağlanır, uygulanacak migration'ları ve fonksiyonları listeler, preview ortamının adresini denetler, hiçbir şey yayınlamaz; çıktısı koşunun özet sayfasında. Yeşilse Settings → Secrets and variables → Actions → **Variables** → New repository variable: `DEPLOY_DEV_AUTO` = `true` (ortam değişkeni değil: işin `if`'i yalnızca repo değişkenini okur). Değişken yokken birleşme hiçbir şey yayınlamaz, koşu "skipped" biter.
 - Durdurmak: `DEPLOY_DEV_AUTO` değişkenini sil ya da `false` yap; elle koşu çalışmaya devam eder. Hepsini kapatmak: Actions → deploy-dev → ⋯ → Disable workflow. Elle koşu seçenekleri: `dry_run` (yalnızca kontrol), `everything` (son yayına bakmadan hepsi), `force_ota`.
 
-## Kapı sonrası tek sunucu yayını (Y-02)
+## Tek sunucu yayını (Y-02)
 
-Kaynak: `docs/decisions/karar-belgesi.md` → Y-01, Y-02, Y-03. `MIN_APP_BUILD` ve `MIN_APP_BUILD_IOS` 0.15 build'ine yükselene kadar sunucu ve veritabanı değişiklikleri 0.12 ile uyumlu kalır; aşağıdakiler o zamana kadar yapılmaz. Başlatan proje sahibinin "kapı yükseldi" demesidir; üretim yayını her zaman proje sahibinin onayıyla ve elle yapılır.
+Kaynak: `docs/decisions/karar-belgesi.md` → Y-01, Y-02, Y-03. Sunucu ve veritabanı değişiklikleri 0.12 ile uyumlu tutulmaz (proje sahibinin kararı, 5 Aralık); bu yayın `MIN_APP_BUILD` kapısını beklemez. Üretimde 0.12 çalışırken üretime gitmesi 0.12'yi bozabilir: üretim yayını ve zamanı her zaman proje sahibinin onayıyla ve elle.
 
 Aynı yayında gidenler (tek PR, tek sunucu yayını):
 
@@ -79,8 +79,7 @@ Aynı yayında gidenler (tek PR, tek sunucu yayını):
 
 Sıra:
 
-1. Kapının yükseldiğini doğrula: `pnpm supabase secrets list` (üretim projesi bağlıyken) `MIN_APP_BUILD` ve `MIN_APP_BUILD_IOS` 0.15 build numaralarını gösteriyor.
-2. PR: yukarıdaki dört iş birlikte; `ci` yeşil, `guvenlik` denetimi (değişmez kurala dokunur, proje sahibinin "onaylandı"sıyla birleşir).
-3. Birleşince dev projesine `deploy-dev` gider; cihazda dev ile kontrol.
-4. Proje sahibinin onayıyla üretim: "main'den dev projesine yayın" sırası üretim projesine bağlıyken (`db push --include-seed --skip-vault`, `pnpm functions:deploy`, `functions list`'te silinen uç noktalar elle `functions delete`).
-5. Sunucudan sonra istemci: gerekiyorsa `ota-production` ile OTA (sunucu önce, istemci sonra kuralı).
+1. PR: yukarıdaki dört iş birlikte; `ci` yeşil, `guvenlik` denetimi (değişmez kurala dokunur, proje sahibinin "onaylandı"sıyla birleşir).
+2. Birleşince dev projesine `deploy-dev` gider; cihazda dev ile kontrol.
+3. Proje sahibinin onayıyla üretim: "main'den dev projesine yayın" sırası üretim projesine bağlıyken (`db push --include-seed --skip-vault`, `pnpm functions:deploy`, `functions list`'te silinen uç noktalar elle `functions delete`).
+4. Sunucudan sonra istemci: gerekiyorsa `ota-production` ile OTA (sunucu önce, istemci sonra kuralı).
