@@ -330,6 +330,7 @@ Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapıl
 - **Yerel kapsül oynatıcısı** (dal `revizeler-3-aralik`, 4 Aralık; push edilmedi): `CapsuleSpriteView.kt`, `SkallGlassModule.kt` (`putSpritePixels`, `spritesSettled`); hareketli kapsül ve balon süsleri her yerde RenderNode oynatıcısıyla. JS tarafı modül yoksa eski çizime düşer (OTA güvenli), ama hız ancak bu build'le gelir.
 - **Cam hedefi değişiklikleri karede bir kez tartar** (aynı dal): `GlassTargetView.kt`.
 - **Buzlu cam durgun ekranda kare çizmiyor** (aynı dal): `LiquidGlassView.kt`; Ayarlar ve Kayıt boşta ~300 kare/5 sn → 0.
+- **SVG öğeleri yerleşim olayı göndermiyor** (aynı dal): `patches/react-native-svg@15.15.4.patch` → `VirtualView.setClientRect`; her olay Reanimated'ın UI işini o an boşaltıyordu, Profilim'in açılışında ana iş parçacığının ~%28'i.
 - **Süsle kasması** (proje sahibi, 3 Aralık: hâlâ kasıyor): `performans` (3 Aralık) native değişiklik gerekmediğine hükmetti, düzeltme OTA ile gider, build beklemez. Olası nedenler: çekmece ızgarası pencereli değil (`profile/capsule.tsx` → `OptionGrid`, `onScroll` her karede), bütün kapsül Skia çizimi UI iş parçacığında (`capsuleSkia.ts` → `CAPSULE_SKIA_WHOLE`), 17 Kasım'dan beri ölçülmedi; önce telefonda iz alınır.
 
 ## Devir notu (8 Kasım 2026, Semte Git)
