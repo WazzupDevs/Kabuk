@@ -37,6 +37,8 @@ export const AVATAR_SIZE = {
   md: SPACING[10],
   lg: TOUCH.button,
   xl: SPACING[12],
+  // A person's row (temel: the face 44, KIT.size.avPerson).
+  person: KIT.size.avPerson,
   hero: SPACING[16] + SPACING[2],
 } as const;
 
@@ -72,6 +74,7 @@ const LETTER = {
   md: KIT_TYPE.av.list,
   lg: KIT_TYPE.av.md,
   xl: KIT_TYPE.av.row,
+  person: KIT_TYPE.av.md,
   hero: KIT_TYPE.av.lg,
 } as const satisfies Record<Size, unknown>;
 

@@ -2,7 +2,7 @@ import { GAME_FLOW_REPORT_REASONS, type GameFlowReportReason } from '@shared/cha
 import { historyAction } from '@shared/friends.ts';
 import { useMutation, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { type ReactNode, useCallback, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, type BtnLook, T, useKit } from '@/aura/kit';
@@ -22,6 +22,7 @@ import { ACTIVITIES } from '@/theme/activities';
 import { KIT } from '@/theme/auraKit';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
+import { showToast } from '@/lib/toastStore';
 
 type Action = { kind: 'request' | 'add' | 'withdraw'; historyId: string };
 export type HistoryAct = UseMutationResult<unknown, Error, Action>;
@@ -61,7 +62,7 @@ export function useHistoryActions() {
     onSuccess: () => {
       track('report_submitted', {});
       setReporting(null);
-      Alert.alert(tr.safety.reportSent);
+      showToast(tr.safety.reportSent);
     },
   });
   const block = useMutation({

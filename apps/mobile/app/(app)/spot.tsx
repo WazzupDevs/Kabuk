@@ -16,6 +16,7 @@ import { track } from '@/lib/analytics';
 import { callChangeSpot } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { EmptyState } from '@/components/EmptyState';
+import { SPACING } from '@/theme/tokens';
 
 // Changing the table's spot without a new position (docs/SPEC_V3.md §4.3). The server refuses it
 // while the table is in a room or has a request out.
@@ -52,7 +53,25 @@ export default function ChangeSpotScreen() {
 
   // skall tuvali (MekanNoktaDegistir, v71): a sheet over Mekan, the spots as `.opt` rows.
   return (
-    <RouteSheet title={tr.venue.changeSpotTitle} testID="change-spot-sheet">
+    // The buttons at the foot as the check-in's spot sheet has them (checkin/spot.tsx); "Vazgeç"
+    // flat under the action (the owner's call, 5 Aralık).
+    <RouteSheet
+      title={tr.venue.changeSpotTitle}
+      testID="change-spot-sheet"
+      footer={
+        <View style={{ gap: SPACING[2] }}>
+          <Btn
+            block
+            icon="check"
+            label={tr.venue.changeSpotSave}
+            onPress={() => selected && change.mutate(selected)}
+            disabled={!selected || selected === table.data.spot_id}
+            loading={change.isPending}
+          />
+          <CancelButton />
+        </View>
+      }
+    >
       <T v="fine">{tr.venue.changeSpotHint}</T>
       <SpotPicker
         spots={spots.data ?? []}
@@ -60,22 +79,11 @@ export default function ChangeSpotScreen() {
         onSelect={(s) => setChosen(s.id)}
       />
       {change.isError ? <Banner tone="danger" body={errorMessage(change.error)} /> : null}
-      <View className="gap-2.5 pt-1">
-        <Btn
-          block
-          icon="check"
-          label={tr.venue.changeSpotSave}
-          onPress={() => selected && change.mutate(selected)}
-          disabled={!selected || selected === table.data.spot_id}
-          loading={change.isPending}
-        />
-        <CancelButton />
-      </View>
     </RouteSheet>
   );
 }
 
 function CancelButton() {
   const close = useCloseSheet();
-  return <Btn block variant="glassy" label={tr.common.cancel} onPress={close} />;
+  return <Btn block variant="ghost" label={tr.common.cancel} onPress={close} />;
 }

@@ -15,7 +15,8 @@ import { openDm } from '@/features/friends/openDm';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { ProfileFace } from '@/features/profile/ProfileFace';
-import { BarBack, StickyField } from '@/motion';
+import { StickyField } from '@/motion';
+import { PageTop } from '@/components/PageTop';
 import { KIT } from '@/theme/auraKit';
 import { FLAT } from '@/theme/flatLists';
 import { SPACING } from '@/theme/tokens';
@@ -54,18 +55,14 @@ export default function FriendsScreen() {
       padTop={B.fieldTop}
       gap={FLAT.page.gap}
       top={
-        // `.tb2`: the round back button and the title over "N arkadaş", 56 high.
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: B.gap, minHeight: B.row }}>
-          <BarBack side={KIT.size.round} />
-          <View style={{ flex: 1 }}>
-            <T v="pageBarTitle" accessibilityRole="header">
-              {tr.profile.friends}
-            </T>
-            {friends.data && friends.data.length > 0 ? (
-              <T v="fine">{tr.profile.friendsSub(friends.data.length)}</T>
-            ) : null}
-          </View>
-        </View>
+        // `.tb2`: the round back button and the title over "N arkadaş", 56 high: the page bar every
+        // profile page has (PageTop inline, as Kapsülün's). The line under it stays once the list is
+        // in, so the title does not move (the owner's call, 5 Aralık).
+        <PageTop
+          title={tr.profile.friends}
+          sub={friends.data ? tr.profile.friendsSub(friends.data.length) : undefined}
+          inline={{ row: B.row, back: KIT.size.round, gap: B.gap }}
+        />
       }
     >
       {hasFriends ? (
@@ -158,7 +155,7 @@ function FriendRow({ friend: f }: { friend: Friend }) {
       gap={R.gap}
       minHeight={R.minHeight}
     >
-      <ProfileFace side={KIT.size.av.row} name={name} photoUrl={f.photoUrl} />
+      <ProfileFace side={KIT.size.avPerson} name={name} photoUrl={f.photoUrl} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <T v="h3">{name}</T>
         <T v="fine">{tr.friends.since(f.since)}</T>

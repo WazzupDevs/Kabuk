@@ -95,7 +95,6 @@ export default function ConsentsAfterCode() {
       title={tr.consents.title}
       body={hasProfile ? tr.consents.outdated : tr.consents.body}
       error={reconsent.isError ? errorMessage(reconsent.error) : null}
-      footnote={tr.consents.both}
       action={{
         testID: 'consents-accept',
         label: tr.consents.accept,

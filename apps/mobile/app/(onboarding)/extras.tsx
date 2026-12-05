@@ -1,5 +1,5 @@
 import { mayStayAnonymous } from '@shared/gender.ts';
-import { Stack, useFocusEffect } from 'expo-router';
+import { router, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { BackHandler, View } from 'react-native';
 
@@ -63,6 +63,7 @@ export default function PhotoStep() {
         testID="signup-photo-step"
         title={tr.signup.photoTitle}
         body={tr.signup.photoBody}
+        onBack={() => router.back()}
         // KayitProto Fotoğraf: the camera's shutter is "Fotoğraf ekle" and "Fotoğrafsız bitir" the quiet
         // choice beside it; with a photo set, the shutter is "Bitir" and the photo can be changed (K-29).
         foot={

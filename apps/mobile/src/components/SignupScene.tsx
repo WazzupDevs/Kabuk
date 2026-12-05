@@ -2,6 +2,7 @@ import { type ReactNode, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import { SceneMotion } from '@/components/SignupMotion';
 import { SCENE_BOARD, SCENE_CUT, sceneColours } from '@/theme/signupScene';
 import { SIGNUP_SCENES, type SignupSceneKey } from '@/theme/signupScenes.generated';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -26,10 +27,11 @@ type Props = {
 // board): as wide as its box, its foot cut by the box.
 export function WelcomeScene({ width, height }: { width: number; height: number }) {
   const { scheme } = useTheme();
-  const xml = useMemo(() => sceneColours(SIGNUP_SCENES.welcome, scheme), [scheme]);
+  const xml = useMemo(() => sceneColours(SIGNUP_SCENES.welcome, scheme, 'welcome'), [scheme]);
   return (
     <View style={{ width, height, overflow: 'hidden' }}>
       <SvgXml xml={xml} width={width} height={(SCENE_BOARD.height * width) / SCENE_BOARD.width} />
+      <SceneMotion scene="welcome" scale={width / SCENE_BOARD.width} />
     </View>
   );
 }
@@ -41,7 +43,7 @@ export function SignupScene({ scene, cut = 0, children }: Props) {
   const { scheme } = useTheme();
   const { width } = useWindowDimensions();
   const height = (SCENE_BOARD.height * width) / SCENE_BOARD.width;
-  const xml = useMemo(() => sceneColours(SIGNUP_SCENES[scene], scheme), [scene, scheme]);
+  const xml = useMemo(() => sceneColours(SIGNUP_SCENES[scene], scheme, scene), [scene, scheme]);
   return (
     <View
       pointerEvents="none"
@@ -59,6 +61,7 @@ export function SignupScene({ scene, cut = 0, children }: Props) {
     >
       <View style={{ position: 'absolute', top: -cut, left: 0, width, height }}>
         <SvgXml xml={xml} width={width} height={height} />
+        <SceneMotion scene={scene} scale={width / SCENE_BOARD.width} />
         {children}
       </View>
     </View>

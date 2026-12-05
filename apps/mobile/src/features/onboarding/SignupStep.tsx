@@ -9,7 +9,6 @@ import { tr } from '@/i18n/tr';
 import { SIGNUP_STEPS, SIGNUP_TOTAL, type SignupStep as Step, stepNumber } from '@/lib/signupSteps';
 import { SIGNUP, SIGNUP_TYPE } from '@/theme/signup';
 import {
-  SCENE_CARD,
   SCENE_CUT,
   SCENE_DEVICE,
   SCENE_PHONE,
@@ -63,8 +62,8 @@ const ROW_FOOT = SIGNUP.barTop + SIGNUP.topRow + SPACING[1];
 
 // One sign-up step (kayıt tuvali, KayitProto; the owner's approval, 1 Aralık): the step's scene edge
 // to edge behind it, cut under the top row (the round back button, the seven-part step bar and
-// "n/7"); the title, the line under it and the step's fields lie on a thing in the scene (a paper, a
-// name card, a phone's screen) or on its ground; the buttons at the foot rise with the keyboard. The
+// "n/7"); the title, the line under it and the step's fields lie under the scene's floor strip (the
+// code's on a phone's screen in it); the buttons at the foot rise with the keyboard. The
 // bar is decoration: a screen reader hears "Adım 2/7".
 export function SignupStep({
   step,
@@ -83,7 +82,6 @@ export function SignupStep({
   testID,
 }: Props) {
   const look = useSignupLook();
-  const { scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const s = useSceneScale();
   const place: SceneLayout = SCENE_LAYOUT[layout];
@@ -97,7 +95,7 @@ export function SignupStep({
     ? place.at * s + SCENE_DEVICE.frame + SCENE_DEVICE.notchTop
     : place.titleOnScene
       ? rowFoot + SIGNUP.contentTop
-      : place.at * s + (place.holder === 'ground' ? 0 : SPACING[6]);
+      : place.at * s + SPACING[2];
   const padTop = Math.max(SIGNUP.contentTop, partTop - rowFoot);
   // A phone's screen: the step's part and buttons inside its frame.
   const inset = device
@@ -215,58 +213,16 @@ export function SignupStep({
   );
 
   let part: ReactNode;
-  if (place.holder === 'paper' || place.holder === 'pin') {
-    // The doorman's paper (a clip on it) or the name card (a pin on it): the app's card.
-    part = (
-      <View
-        style={{
-          backgroundColor: scheme === 'dark' ? CARD.dark : CARD.light,
-          borderRadius: CARD.radius,
-          paddingHorizontal: CARD.padX,
-          paddingTop: CARD.padTop,
-          paddingBottom: CARD.padBottom,
-          boxShadow: scheme === 'dark' ? undefined : CARD.shadow,
-        }}
-      >
-        {place.holder === 'paper' ? (
-          <View style={{ position: 'absolute', top: -CARD.clip.h / 2, alignSelf: 'center' }}>
-            <View
-              style={{
-                width: CARD.clip.w,
-                height: CARD.clip.h,
-                borderRadius: CARD.clip.radius,
-                backgroundColor: look.ink,
-              }}
-            />
-          </View>
-        ) : (
-          <View
-            style={{
-              position: 'absolute',
-              top: -CARD.pin / 2,
-              alignSelf: 'center',
-              width: CARD.pin,
-              height: CARD.pin,
-              borderRadius: CARD.pin / 2,
-              backgroundColor: CARD.pinColour,
-            }}
-          />
-        )}
-        {heading}
-        {line}
-        {rest}
-      </View>
-    );
-  } else if (place.titleOnScene) {
-    // The title under the top row, over the scene; the fields at the thing's height (the calendar,
-    // the tickets, the camera's line).
+  if (place.titleOnScene) {
+    // The title under the top row, over the scene; what follows starts at the thing's height (the
+    // calendar, the camera's line), the title's own room counted whatever lines it takes.
     part = (
       <>
-        {heading}
-        <View style={{ marginTop: Math.max(SPACING[4], place.at * s - partTop - TITLE_LINE) }}>
-          {line}
-          {rest}
+        <View style={{ minHeight: Math.max(TITLE_LINE + SPACING[4], place.at * s - partTop) }}>
+          {heading}
         </View>
+        {line}
+        {rest}
       </>
     );
   } else {
@@ -356,5 +312,4 @@ function Device({
 
 // The title's own line (SIGNUP_TYPE.title).
 const TITLE_LINE = SIGNUP_TYPE.title.lineHeight;
-const CARD = SCENE_CARD;
 const DEVICE = SCENE_PHONE;

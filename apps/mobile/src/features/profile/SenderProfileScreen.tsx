@@ -3,7 +3,7 @@ import type { ChatProfileView } from '@shared/api/profile.ts';
 import { useMutation, type UseQueryResult } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Btn } from '@/aura/kit';
 import { Banner } from '@/components/Banner';
@@ -21,6 +21,7 @@ import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { confirm } from '@/lib/overlayStore';
 import { ScrollScreen, useScrollOffset } from '@/motion';
 import { SPACING } from '@/theme/tokens';
+import { showToast } from '@/lib/toastStore';
 
 // The sender of a profiled message or post, opened through it (venue chat, district chat, venue
 // feed: docs/SPEC_V4.md §4.V, §4.Y), no public_id. The three routes differ only in the source's
@@ -93,7 +94,7 @@ export function SenderProfileScreen({
     onSuccess: () => {
       report?.onSent?.();
       setReporting(false);
-      Alert.alert(tr.safety.reportSent);
+      showToast(tr.safety.reportSent);
     },
   });
   const blockMutation = useMutation({

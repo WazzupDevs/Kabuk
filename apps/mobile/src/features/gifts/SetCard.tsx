@@ -91,12 +91,12 @@ export function SetCard() {
   // line, the note under them, the three parts' pictures under it; no card.
   return (
     <View style={{ marginTop: OWN_PROFILE.gap, gap: SET_CARD.gap }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACING[2] }}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="sectionHead" accessibilityRole="header">
-            {tr.gifts.setTitle}
-          </T>
-        </View>
+      {/* The title on its own line, the balloon's tag under it (the owner's call, 5 Aralık: side
+          by side the title broke in two and the tag touched the edge). */}
+      <View style={{ alignItems: 'flex-start', gap: SPACING[2] }}>
+        <T v="sectionHead" accessibilityRole="header">
+          {tr.gifts.setTitle}
+        </T>
         <ProgressPill
           value={balloon ? SET_REGION_ORDER.length : mixed ? SET_REGION_ORDER.length : lead.n}
           total={SET_REGION_ORDER.length}

@@ -192,7 +192,7 @@ function JoinRow({
       stamp={{ text: tr.rooms.secondsLeft(seconds), color: KIT.danger }}
       face={
         group ? (
-          <Avatar kind="table" alias={alias} size="xl" />
+          <Avatar kind="table" alias={alias} size="person" />
         ) : (
           <Av
             size="row"

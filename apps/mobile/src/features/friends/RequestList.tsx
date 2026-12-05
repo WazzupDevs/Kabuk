@@ -225,9 +225,9 @@ function RequestRow({
       stamp={{ text: tr.messages.stamp(r.at, inboxStamp(r.at, now)) }}
       face={
         r.face.kind === 'table' ? (
-          <Avatar kind="table" alias={r.face.alias} size="xl" />
+          <Avatar kind="table" alias={r.face.alias} size="person" />
         ) : r.face.photoUrl ? (
-          <Avatar kind="profile" name={r.name} photoUrl={r.face.photoUrl} size="xl" />
+          <Avatar kind="profile" name={r.name} photoUrl={r.face.photoUrl} size="person" />
         ) : (
           // `.rqa`: no photo, the letter on a colour.
           <LetterFace name={r.name} />

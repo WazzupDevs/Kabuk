@@ -31,7 +31,7 @@ import { Tap } from '@/motion';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { PROFILE_EDIT } from '@/theme/profileEdit';
 import { useTheme } from '@/theme/ThemeProvider';
-import { SPACING } from '@/theme/tokens';
+import { OPACITY, SPACING } from '@/theme/tokens';
 import { EmptyState } from '@/components/EmptyState';
 
 // The photo, the cover, the display name and the bio (docs/arsiv/SPEC_V2.md §5.1; docs/design/
@@ -136,7 +136,15 @@ function PreviewEditor({ publicId, hasName }: { publicId: string; hasName: boole
         <View
           ref={coverRef}
           collapsable={false}
-          style={{ position: 'absolute', top: E.coverBtn.inset, right: E.coverBtn.inset }}
+          // Without a name yet it waits: the same dark glass, faded, not the disabled button's light
+          // grey (it read poorly on a cover; the owner's call, 5 Aralık).
+          style={{
+            position: 'absolute',
+            top: E.coverBtn.inset,
+            right: E.coverBtn.inset,
+            opacity: hasName ? 1 : OPACITY.pressed,
+          }}
+          accessibilityState={{ disabled: !hasName }}
         >
           <Btn
             sm
@@ -152,9 +160,10 @@ function PreviewEditor({ publicId, hasName }: { publicId: string; hasName: boole
               gap: E.coverBtn.gap,
               icon: E.coverBtn.icon,
             }}
-            disabled={!hasName}
             loading={busy}
-            onPress={openCoverMenu}
+            onPress={() => {
+              if (hasName) openCoverMenu();
+            }}
           />
         </View>
         <View

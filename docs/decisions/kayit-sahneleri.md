@@ -10,4 +10,4 @@ Proje sahibinin onayı, 1 Aralık 2026 (kayıt tuvali: https://claude.ai/artifac
 
 Uygulama: sahnelerin kaynağı `docs/design/kaynak/kayit/sahneler.cjs`; `scripts/sistem/signupScenes.ts` her adımın her hâlini react-native-svg'nin çizebileceği düz SVG'ye çevirir (`src/theme/signupScenes.generated.ts`). Adımın nerede durduğu `src/theme/signupScene.ts`'te, iskelet `features/onboarding/SignupStep.tsx`. Metinler, akış, sunucu çağrıları ve kurallar değişmedi.
 
-Bu ilk aktarımda tuvaldeki sürekli hareketler (kankilerin sallanması, göz kırpma, ışıkların yanıp sönmesi, konfeti) yok: sahneler duruk, değişen yerleri adımın hâline göre çizilir.
+İlk aktarımda sahneler duruktu. 5 Aralık'ta (proje sahibinin kararı) resimlerdeki yazılar ve tuvaldeki sürekli hareketler açıldı (`src/components/SignupMotion.tsx`; hareketi azaltta duruk). Üstüne başka çizim binen kapsüller (Onay, Telefon, karşılama) şimdilik duruk kaldı; konfeti yok.

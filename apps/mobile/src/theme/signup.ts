@@ -54,7 +54,16 @@ export const SIGNUP = {
   footGap: 8,
   // A field (`.fl`): 56 high, 18 round, 18 in, the line 1 px (focused 2); the prefix with its
   // divider (12 in, 1 px line).
-  field: { height: 56, radius: 18, padX: 18, gap: 10, line: 1, lineOn: 2, prefixIn: 12 },
+  field: {
+    height: 56,
+    radius: 18,
+    padX: 18,
+    padCompact: 14,
+    gap: 10,
+    line: 1,
+    lineOn: 2,
+    prefixIn: 12,
+  },
   // The code's boxes (`.otp`): 58 high, 16 round, 8 apart; 18 under the line above.
   code: { height: 58, radius: 16, gap: 8, top: 18, caret: { width: 2, height: 26 } },
   // The line under the code (`.rs`: 14 / 600, 16 under the boxes); an error (`.er`: 12 under, its
@@ -84,6 +93,9 @@ export const SIGNUP = {
     muted: '#4A6550',
     field: '#FFFFFF',
     line: 'rgba(3, 27, 11, 0.08)',
+    // A field's own frame and its soft grey hint (the app's other fields).
+    frame: 'rgba(3, 27, 11, 0.16)',
+    hint: 'rgba(3, 27, 11, 0.38)',
     lineOn: '#031B0B',
     divider: 'rgba(3, 27, 11, 0.12)',
     hair: 'rgba(3, 27, 11, 0.10)',
@@ -100,6 +112,8 @@ export const SIGNUP = {
     muted: '#A3AEA8',
     field: '#121614',
     line: 'rgba(255, 255, 255, 0.08)',
+    frame: 'rgba(255, 255, 255, 0.18)',
+    hint: 'rgba(255, 255, 255, 0.40)',
     lineOn: 'rgba(255, 255, 255, 0.94)',
     divider: 'rgba(255, 255, 255, 0.12)',
     hair: 'rgba(255, 255, 255, 0.10)',
@@ -125,6 +139,8 @@ export const SIGNUP_TYPE = {
   label: type(600, 13, 18),
   note: type(500, 13, 18),
   fieldText: type(600, 18, 24, 0.2),
+  // A field's hint: lighter and smaller than what is typed.
+  hint: type(500, 15, 20),
   prefix: type(600, 16, 22),
   prefixSmall: type(700, 11, 14, 0.4),
   counter: type(500, 13, 18),

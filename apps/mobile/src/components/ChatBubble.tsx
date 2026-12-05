@@ -1503,7 +1503,7 @@ function ReactionChips({
 
 // A DM's reactions (yeni arayüz tuvali, DmSohbet `.rx`, DmTepkiSenin `.rx.mine`): pills on the
 // surface under the bubble, 30 high, the face 22 and its count (12/600) in the ink; the viewer's own
-// in a 2 ring of the ink. A tap takes the viewer's own back or leaves that one.
+// on a soft green in a thin green ring (5 Aralık). A tap takes the viewer's own back or leaves that one.
 function DmReactionPills({
   reactions,
   onToggle,
@@ -1541,7 +1541,7 @@ function DmReactionPills({
               paddingLeft: P.padLeft,
               paddingRight: P.padRight,
               borderRadius: P.height / 2,
-              backgroundColor: look.fill,
+              backgroundColor: r.mine ? look.mineFill : look.fill,
               boxShadow: shadow.boxShadow,
             }}
           >
@@ -1555,7 +1555,7 @@ function DmReactionPills({
                   inset: 0,
                   borderRadius: P.height / 2,
                   borderWidth: DM.mineRing,
-                  borderColor: look.ink,
+                  borderColor: look.mineRing,
                 }}
               />
             ) : null}
@@ -1665,10 +1665,16 @@ export function DeliveryTicks({
   // Mesajlar's row: 17 (docs/design/aura → Mesajlar).
   size?: number;
 }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   // U28: the read double tick `--read` (#2C63D6, the dark side's #7DB2FF); in the viewer's own
   // primary bubble `--read-on-accent`.
-  const read = onAccent ? colors.readOnAccent : inBubble ? KIT.readTick : colors.read;
+  const read = onAccent
+    ? colors.readOnAccent
+    : inBubble
+      ? scheme === 'dark'
+        ? KIT.readTickDark
+        : KIT.readTick
+      : colors.read;
   const plain = onAccent ? colors.onPrimary : (plainInk ?? colors.muted);
   return (
     <View accessible accessibilityLabel={tr.dm.delivery[delivery]} testID={`tick-${delivery}`}>

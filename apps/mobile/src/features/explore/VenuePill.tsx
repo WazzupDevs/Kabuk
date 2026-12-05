@@ -52,10 +52,12 @@ export function VenuePill({
             top: 0,
             bottom: 0,
             width: p.fill[bucket],
-            borderRightWidth: p.edge,
-            borderRightColor: tone.line,
           },
-          gradientStyle(`linear-gradient(90deg, ${p.fadeFrom} 0%, ${tone.tint} 100%)`),
+          // No hard edge through the words: the tint comes in and goes out softly (the owner's
+          // call, 5 Aralık).
+          gradientStyle(
+            `linear-gradient(90deg, ${p.fadeFrom} 0%, ${tone.tint} 55%, ${p.fadeFrom} 100%)`,
+          ),
         ]}
       />
       <View

@@ -7,7 +7,6 @@ import { Pressable, View } from 'react-native';
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, T, useKit } from '@/aura/kit';
 import { boxShadowParts } from '@/components/NativeShadow';
-import { SkeletonBlock } from '@/components/Skeleton';
 import { districtScreen } from '@/features/district/flow';
 import {
   Foot,
@@ -20,6 +19,7 @@ import {
 } from '@/features/district/parts';
 import { districtKeys, putDistrictState, useDistrictState } from '@/features/district/queries';
 import { errorMessage } from '@/i18n/errors';
+import { EmptyState } from '@/components/EmptyState';
 import { tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
 import { ApiError, districtApi } from '@/lib/api';
@@ -144,7 +144,7 @@ export default function DistrictGateScreen() {
           ) : state.isError ? (
             <WarnRow tone="danger" text={tr.district.gate.loadError} />
           ) : (
-            <PaperSkeleton />
+            <EmptyState kind="loading" body={tr.common.loading} />
           )}
         </View>
         {q ? (
@@ -220,31 +220,6 @@ function Paper({ prompt }: { prompt: string }) {
           boxShadow: n.pin.shadow,
         }}
       />
-    </View>
-  );
-}
-
-function PaperSkeleton() {
-  const n = SEMT.note;
-  const b = SEMT.card.skeleton;
-  return (
-    <View
-      accessible
-      accessibilityLabel={tr.district.gate.loading}
-      style={{
-        transform: [{ rotate: `${n.rotateDeg}deg` }],
-        backgroundColor: n.paper,
-        borderRadius: n.radius,
-        paddingTop: n.padTop,
-        paddingHorizontal: n.padX,
-        paddingBottom: n.padBottom,
-        gap: b.gap,
-      }}
-    >
-      {/* The words' blanks in the mark's colours, breathing in turn (BekHepsi 6C). */}
-      {[b.eyebrow, b.title, b.line].map((bar, i) => (
-        <SkeletonBlock key={i} tone={i} width={bar.width} height={bar.height} />
-      ))}
     </View>
   );
 }

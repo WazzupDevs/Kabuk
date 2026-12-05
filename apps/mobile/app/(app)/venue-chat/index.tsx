@@ -25,7 +25,6 @@ import { router } from 'expo-router';
 import { memo, useEffect, useMemo, useReducer, useState } from 'react';
 import { View } from 'react-native';
 
-import { Avatar, AVATAR_SIZE } from '@/components/Avatar';
 import { Banner } from '@/components/Banner';
 import { ChatBubble, type ChatQuote, skinMovers } from '@/components/ChatBubble';
 import { SET_BALLOONS, type SetBalloon } from '@/theme/setBalloons';
@@ -37,7 +36,7 @@ import { IdentityToggle } from '@/components/IdentityToggle';
 import { ChatLookAvatar, LookAvatar } from '@/components/LookAvatar';
 import { Menu, MenuItem } from '@/components/Menu';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
+import { PageTop } from '@/components/PageTop';
 import { Sheet } from '@/components/Sheet';
 import { CHAT_MUTES_KEY, ChatOptionsMenu } from '@/features/chat/ChatOptionsMenu';
 import { ReportModal } from '@/features/chat/ReportModal';
@@ -297,8 +296,7 @@ function VenueChatScreenBody() {
 
   if (!table.isPending && !venueId) {
     return (
-      <Screen>
-        <ScreenHeader title={tr.venueChat.open} onBack={() => router.back()} />
+      <Screen top={<PageTop title={tr.venueChat.open} onBack={() => router.back()} />}>
         <EmptyState kind="empty" riso="venueChat" body={tr.venueChat.noTable} />
       </Screen>
     );
@@ -475,7 +473,7 @@ function VenueChatScreenBody() {
         {person ? (
           <>
             <View className="flex-row items-center" style={{ gap: SPACING[3] }}>
-              {faceOf(person, AVATAR_SIZE.xl)}
+              {faceOf(person, 'md')}
               <View className="flex-1">
                 <T v="title">{senderLabel(person)}</T>
                 <T v="fine">
@@ -525,7 +523,6 @@ function VenueChatScreenBody() {
               />
             </Menu>
             {mute.isError ? <Banner tone="danger" body={errorMessage(mute.error)} /> : null}
-            <Btn block variant="glassy" label={tr.common.close} onPress={() => setPerson(null)} />
           </>
         ) : null}
       </Sheet>
@@ -565,23 +562,19 @@ function venueQuote(q: VenueChatMessage['replyTo'], scheme: ColorScheme, accent:
   return { ...base, color: q.fromMe ? accent : nameInk(scheme, base.name) };
 }
 
-function faceOf(m: VenueChatMessage, size: number, inStream = false) {
-  return m.profiled ? (
-    <Avatar
-      kind="profile"
-      name={senderLabel(m)}
-      photoUrl={m.photoUrl}
-      size={size === CHAT_LOOK.face ? 'md' : 'xl'}
-    />
-  ) : m.senderLook ? (
+// A face: the kit's (Av) for a profile and the rare anonymous message without a capsule look, the
+// capsule otherwise. `md` 44 in the person's sheet (temel), `list` 40 in the stream (CHAT_LOOK.face).
+function faceOf(m: VenueChatMessage, size: 'list' | 'md', inStream = false) {
+  const side = KIT.size.av[size];
+  return m.senderLook && !m.profiled ? (
     // In the stream the face moves only on the screen (ChatLookAvatar); elsewhere always.
     inStream ? (
-      <ChatLookAvatar look={m.senderLook} size={size} id={m.id} />
+      <ChatLookAvatar look={m.senderLook} size={side} id={m.id} />
     ) : (
-      <LookAvatar look={m.senderLook} size={size} />
+      <LookAvatar look={m.senderLook} size={side} />
     )
   ) : (
-    <Avatar kind="table" alias={senderLabel(m)} size={size === CHAT_LOOK.face ? 'md' : 'xl'} />
+    <Av name={senderLabel(m)} photoUrl={m.profiled ? m.photoUrl : null} size={size} />
   );
 }
 
@@ -711,7 +704,7 @@ const VenueMessageRow = memo(function VenueMessageRow({
             last={last}
             time={tr.chat.time(m.createdAt)}
             name={m.fromMe ? undefined : label}
-            avatar={m.fromMe ? undefined : faceOf(m, CHAT_LOOK.face, true)}
+            avatar={m.fromMe ? undefined : faceOf(m, 'list', true)}
             nameInk={m.fromMe ? undefined : nameInk(scheme, label)}
             onPressSender={m.fromMe ? undefined : () => onPerson?.(m)}
           />

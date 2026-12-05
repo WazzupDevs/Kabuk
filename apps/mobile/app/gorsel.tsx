@@ -1,6 +1,7 @@
 import { Redirect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect } from 'react';
 
+import { AppToast } from '@/components/AppToast';
 import { OverlayHost } from '@/components/OverlayHost';
 import { GateState } from '@/features/design/gorsel/GateState';
 import { dropMenu, MenuHost } from '@/motion/Menu';
@@ -78,6 +79,7 @@ export default function GorselScreen() {
       </MenuLayer>
       {/* The confirmation dialogs a screen opens (`confirm`, overlayStore.ts): the signed-in
           group's layout draws them, this route is outside it. */}
+      <AppToast />
       <OverlayHost />
     </>
   );

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ConnectionBanner } from '@/components/ConnectionBanner';
+import { AppToast } from '@/components/AppToast';
 import { OverlayHost } from '@/components/OverlayHost';
 import { useDistrictLaunchLocate } from '@/features/district/launchLocate';
 import { useGiftLogin } from '@/features/gifts/queries';
@@ -54,6 +55,7 @@ export default function GroupLayout() {
         {/* The menus a screen opens with openMenu (motion/Menu.tsx): drawn here, never in it. */}
         <MenuHost />
       </MenuLayer>
+      <AppToast />
       <OverlayHost />
     </View>
   );

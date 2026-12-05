@@ -13,7 +13,8 @@ import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { splitInbox } from '@/lib/dmManage';
 import { useNow } from '@/lib/useNow';
-import { BarBack, ListMoveArea, useListMoves } from '@/motion';
+import { ListMoveArea, useListMoves } from '@/motion';
+import { PageTop } from '@/components/PageTop';
 import { AURA } from '@/theme/aura';
 import { KIT } from '@/theme/auraKit';
 import { FLAT } from '@/theme/flatLists';
@@ -51,20 +52,14 @@ export default function ArchiveScreen() {
         padTop={archived.length > 0 ? M.archiveTop.fieldTop : M.archiveTop.emptyTop}
         gap={M.gap}
         top={
-          // `.ptop`: the round back button and the title over "N sohbet", 12 apart.
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: B.gap }}>
-            <BarBack side={KIT.size.round} />
-            <View style={{ flex: 1 }}>
-              <T v="pageBarTitle" accessibilityRole="header">
-                {tr.messages.archived}
-              </T>
-              {archived.length > 0 ? (
-                <T v="fine" style={{ marginTop: M.archiveTop.countTop }}>
-                  {tr.messages.archivedCount(archived.length)}
-                </T>
-              ) : null}
-            </View>
-          </View>
+          // `.ptop`: the round back button and the title over "N sohbet", 12 apart (PageTop inline).
+          // The count stays once the list is in, "0 sohbet" too, so the title does not move (the
+          // owner's call, 5 Aralık).
+          <PageTop
+            title={tr.messages.archived}
+            sub={inbox.data ? tr.messages.archivedCount(archived.length) : undefined}
+            inline={{ row: KIT.size.round, back: KIT.size.round, gap: B.gap }}
+          />
         }
       >
         {inbox.isPending || loading ? (

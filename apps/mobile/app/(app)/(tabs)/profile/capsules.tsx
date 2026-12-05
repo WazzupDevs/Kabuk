@@ -88,7 +88,7 @@ export default function CapsulesScreen() {
           note={tr.capsule.stateAnon}
         />
       </View>
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-center" style={{ gap: SPACING[3] }}>
         <View className="flex-1">
           <T v="h3" accessibilityRole="header">
             {tr.capsule.anonCapsules}
@@ -133,7 +133,10 @@ export default function CapsulesScreen() {
 
 function State({ face, name, note }: { face: ReactNode; name: string; note: string }) {
   return (
-    <View className="flex-1 items-center gap-1.5" style={{ paddingHorizontal: SPACING[1] }}>
+    <View
+      className="flex-1 items-center"
+      style={{ gap: SPACING[2], paddingHorizontal: SPACING[1] }}
+    >
       {face}
       <T v="fine" ink center>
         {name}

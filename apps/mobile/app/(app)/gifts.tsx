@@ -14,10 +14,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, Round, T } from '@/aura/kit';
 import { useLoaderHold } from '@/components/Loader';
-import { SkeletonBlock } from '@/components/Skeleton';
+import { EmptyState } from '@/components/EmptyState';
 import { ProgressPill } from '@/components/ProgressPill';
 import { Screen } from '@/components/Screen';
-import { isShownPack, PACK_RATIO, type ShownPack } from '@/features/gifts/art';
+import { isShownPack, type ShownPack } from '@/features/gifts/art';
 import { LOGIN_PACK, packName, packsInOrder } from '@/features/gifts/model';
 import { OddsSheet } from '@/features/gifts/OddsSheet';
 import { PackBackdrop } from '@/features/gifts/PackBackdrop';
@@ -27,7 +27,6 @@ import {
   frontRect,
   INFO_AT,
   PackRing,
-  RING_FROM,
   RingDots,
   useRing,
 } from '@/features/gifts/PackRing';
@@ -36,7 +35,7 @@ import { CARD_RATIO } from '@/features/gifts/art';
 import { FxMoves } from '@/components/FxSvg';
 import { useGiftState, useOpenPack } from '@/features/gifts/queries';
 import { Rip, ripRects, RipWarm } from '@/features/gifts/Rip';
-import { type Rect, type Stage, useStage } from '@/features/gifts/stage';
+import { type Rect, useStage } from '@/features/gifts/stage';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { GIFT_MOTION } from '@/theme/giftMotion';
@@ -67,7 +66,10 @@ export default function GiftsScreen() {
   if (gifts.isPending || hold) {
     return (
       <Screen top={top}>
-        <Skeleton />
+        {/* The loader every page shows while it waits (the owner's call, 5 Aralık). */}
+        <View style={{ flex: 1 }}>
+          <EmptyState kind="loading" body={tr.common.loading} />
+        </View>
       </Screen>
     );
   }
@@ -430,71 +432,6 @@ function OpenError({ error }: { error: unknown }) {
     <T v="fine" center color={colors.danger} accessibilityLiveRegion="polite">
       {errorMessage(error)}
     </T>
-  );
-}
-
-// PaketlerHal's loading: the packs' places and three lines where the words come.
-const SKELETON_PACKS = [
-  { deg: 180, w: 97.8 },
-  { deg: 90, w: 142.9 },
-  { deg: -90, w: 142.9 },
-  { deg: 0, w: 188 },
-] as const;
-const SKELETON_RADIUS = 18;
-const SKELETON_LINES = [
-  { w: 140, h: 22 },
-  { w: 120, h: 14 },
-  { w: 200, h: 14 },
-] as const;
-function Skeleton() {
-  const stage = useStage();
-  return (
-    <View accessibilityState={{ busy: true }}>
-      <View style={{ marginHorizontal: -SPACING[5], height: (DOTS_END - 6 - RING_FROM) * stage.s }}>
-        {SKELETON_PACKS.map((p, i) => (
-          <SkeletonPack key={p.deg} stage={stage} tone={i} {...p} />
-        ))}
-      </View>
-      <View
-        style={{
-          marginTop: (INFO_AT - DOTS_END + 12) * stage.s,
-          alignItems: 'center',
-          gap: SPACING[2],
-        }}
-      >
-        {SKELETON_LINES.map((l, i) => (
-          <SkeletonBlock key={i} tone={i} width={l.w * stage.s} height={l.h} />
-        ))}
-      </View>
-    </View>
-  );
-}
-// A pack's blank (BekHepsi 6C): in one of the mark's colours, breathing in turn.
-function SkeletonPack({
-  stage,
-  deg,
-  w: boardW,
-  tone,
-}: {
-  stage: Stage;
-  deg: number;
-  w: number;
-  tone: number;
-}) {
-  const rad = (deg * Math.PI) / 180;
-  const w = boardW * stage.s;
-  const h = w / PACK_RATIO;
-  const cx = stage.width / 2 + 122 * Math.sin(rad) * stage.s;
-  const cy = (295.5 + 22.5 * Math.cos(rad) - RING_FROM) * stage.s;
-  return (
-    <SkeletonBlock
-      tone={tone}
-      shape
-      width={w}
-      height={h}
-      radius={SKELETON_RADIUS * (boardW / 188) * stage.s}
-      style={{ position: 'absolute', left: cx - w / 2, top: cy - h / 2 }}
-    />
   );
 }
 

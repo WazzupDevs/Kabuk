@@ -9,7 +9,7 @@ import { BROADCAST, dmChannel } from '@shared/rooms.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Alert, AppState, BackHandler, View } from 'react-native';
+import { AppState, BackHandler, View } from 'react-native';
 
 import { Av, Btn, Round } from '@/aura/kit';
 import { ChatBubble, type ChatQuote, type Delivery, TypingBubble } from '@/components/ChatBubble';
@@ -56,6 +56,7 @@ import { DM } from '@/theme/dm';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
 import { useAfterTransition } from '@/lib/afterTransition';
+import { showToast } from '@/lib/toastStore';
 
 type Params = { threadId: string; publicId: string; name: string };
 
@@ -307,7 +308,7 @@ export function DmThread({
           ) {
             setEditing(null);
           }
-          Alert.alert(editErrorText(err));
+          showToast(editErrorText(err), 'error');
         },
       },
     );
@@ -388,7 +389,7 @@ export function DmThread({
     onSuccess: () => {
       track('report_submitted', {});
       setReporting(false);
-      Alert.alert(tr.safety.reportSent);
+      showToast(tr.safety.reportSent);
     },
   });
 

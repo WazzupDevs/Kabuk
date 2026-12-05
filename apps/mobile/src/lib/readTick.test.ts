@@ -8,6 +8,6 @@ import { AA_LARGE, contrastRatio } from '../theme/contrast';
 describe('read tick in the viewer own bubble', () => {
   it('stays at least 3:1 on the bubble in both themes', () => {
     expect(contrastRatio(KIT.readTick, KIT.bubble.light.mine)).toBeGreaterThanOrEqual(AA_LARGE);
-    expect(contrastRatio(KIT.readTick, KIT.bubble.dark.mine)).toBeGreaterThanOrEqual(AA_LARGE);
+    expect(contrastRatio(KIT.readTickDark, KIT.bubble.dark.mine)).toBeGreaterThanOrEqual(AA_LARGE);
   });
 });

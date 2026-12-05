@@ -44,8 +44,8 @@ export default function DistrictClosedScreen() {
   const s = left % 60;
   const back = () => router.navigate('/explore');
   return (
+    // The back arrow at the left as every Semt page has (the owner's call, 5 Aralık: not an X).
     <ScenePage
-      close
       onClose={back}
       testID="district-closed"
       centered
