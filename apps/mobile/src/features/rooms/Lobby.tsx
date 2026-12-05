@@ -177,6 +177,7 @@ export function Lobby({
           Math.max(0, Math.ceil((Date.parse(mine.data.expiresAt) - now) / 1000)),
         )
       : null;
+  const expiresAt = mine.data && status === 'pending' ? mine.data.expiresAt : null;
   const acceptedName = accepted ? tableName(accepted) : null;
   const noticeKind: 'waiting' | 'accepted' | 'unavailable' | null =
     left !== null
@@ -188,7 +189,7 @@ export function Lobby({
           : null;
   const noticeTitle =
     noticeKind === 'waiting'
-      ? tr.lobby.waiting(left ?? 0)
+      ? tr.lobby.waitingTitle
       : noticeKind === 'accepted'
         ? tr.lobby.accepted(acceptedName ?? '')
         : noticeKind === 'unavailable'
@@ -202,13 +203,18 @@ export function Lobby({
     onNotice({
       id: `${requestId}:${noticeKind}`,
       title: noticeTitle,
+      trail: noticeKind === 'waiting' ? tr.lobby.waitingLeft(left ?? 0) : undefined,
+      countdown:
+        noticeKind === 'waiting' && expiresAt
+          ? { endsAt: Date.parse(expiresAt), totalMs: JOIN_REQUEST_TTL_SECONDS * 1000 }
+          : undefined,
       stay: noticeKind === 'waiting',
       lead:
         noticeKind === 'waiting' ? (
           <Loader kind="meet" size={VENUE.notice.lead} delay={0} label={null} />
         ) : undefined,
     });
-  }, [noticeKind, noticeTitle, requestId, onNotice]);
+  }, [noticeKind, noticeTitle, requestId, onNotice, left, expiresAt]);
   useEffect(() => () => onNotice(null), [onNotice]);
 
   const groups = (list: VenueTable[]) =>

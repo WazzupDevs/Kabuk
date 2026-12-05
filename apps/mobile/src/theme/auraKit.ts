@@ -5,10 +5,11 @@
 import { BUTTON_GLASS } from './buttonGlass';
 
 const F = {
-  500: 'PlusJakartaSans_500Medium',
-  600: 'PlusJakartaSans_600SemiBold',
-  700: 'PlusJakartaSans_700Bold',
-  800: 'PlusJakartaSans_800ExtraBold',
+  400: 'Inter_400Regular',
+  500: 'Inter_500Medium',
+  600: 'Inter_600SemiBold',
+  700: 'Inter_700Bold',
+  800: 'Inter_800ExtraBold',
 } as const;
 
 // The text style's parts the kit sets, as React Native's TextStyle has them. Kept here, not imported:
@@ -37,8 +38,26 @@ export const RADIUS_SCALE = [12, 16, 20, 24, 28] as const;
 // screen as it is revised; the screens standing today keep their own until then.
 export const SPACE_SCALE = [4, 8, 12, 16, 20, 24, 32] as const;
 
+// Running text's weight: 400, as X draws it (the owner's call, 5 Aralık; 500 before). The
+// styles named `…500` keep their names and draw at it.
+const TEXT = 400;
+
+// Inter's own spacing by size (its "dynamic metrics", in em): a little tighter as the text grows,
+// a little looser under 13 (the owner's call, 5 Aralık: the letters closer, as X's). A style that
+// gives its own spacing keeps it.
+const TRACK: Partial<Record<number, number>> = {
+  10: 0.01,
+  11: 0.005,
+  13: -0.0025,
+  15: -0.009,
+  17: -0.013,
+  20: -0.017,
+  24: -0.019,
+  30: -0.021,
+};
+
 // A text style: its size and line, its weight's file, letter spacing in em.
-const t = (w: keyof typeof F, size: number, line: number, em = 0): TextStyle => ({
+const t = (w: keyof typeof F, size: number, line: number, em = TRACK[size] ?? 0): TextStyle => ({
   fontFamily: F[w],
   fontSize: size,
   lineHeight: line,
@@ -52,26 +71,28 @@ const t = (w: keyof typeof F, size: number, line: number, em = 0): TextStyle => 
 // tight. Every name in KIT_TYPE is one of these; a name says where a style is used, not a new
 // value. Apart stand only a face's letter, the phone number and the code as typed, and the emoji.
 const BASE = {
-  display: t(700, 30, 38, -0.025),
+  // The large titles at 24 (the owner's call, 5 Aralık: 30 before; X's largest is 20).
+  display: t(700, 24, 30, -0.02),
   // The first screen's line.
-  displayLight: t(500, 30, 38, -0.025),
+  displayLight: t(TEXT, 30, 38, -0.025),
   title: t(700, 24, 30, -0.02),
   heading: t(700, 20, 26, -0.015),
-  lead500: t(500, 17, 22),
+  lead500: t(TEXT, 17, 22),
   lead600: t(600, 17, 22),
   lead700: t(700, 17, 22),
   // Running text: a message, a dialog's sentence, a legal page.
-  body: t(500, 15, 22),
-  line500: t(500, 15, 20),
+  // 15 on 20, as X sets its posts (the owner's call, 5 Aralık: 22 before).
+  body: t(TEXT, 15, 20),
+  line500: t(TEXT, 15, 20),
   line600: t(600, 15, 20),
   line700: t(700, 15, 20),
-  small500: t(500, 13, 18),
+  small500: t(TEXT, 13, 18),
   small600: t(600, 13, 18),
   small700: t(700, 13, 18),
-  mini500: t(500, 11, 15),
+  mini500: t(TEXT, 11, 15),
   mini600: t(600, 11, 15),
   mini700: t(700, 11, 15),
-  micro500: t(500, 10, 14),
+  micro500: t(TEXT, 10, 14),
   micro700: t(700, 10, 14),
   // The small line over a title, and the same in capitals with wide spacing.
   eyebrow: t(600, 11, 15, 0.02),
@@ -322,7 +343,7 @@ export const KIT_TYPE = {
   // "Henüz mesaj yok" (5.4): slanted (the face has no italic file; Android slants it).
   italic: { fontStyle: 'italic' } as TextStyle,
   // The plain part of a bold line (Bildirimler: "isteğini kabul etti" after the name).
-  light: { fontFamily: F[500] } as TextStyle,
+  light: { fontFamily: F[TEXT] } as TextStyle,
   btn: BASE.line600,
   btnSm: BASE.small600,
   chip: BASE.small600,
@@ -1210,12 +1231,12 @@ export const KIT = {
     fieldLgTallRadius: 24,
     fieldLgPadX: 22,
     fieldLgPadY: 16,
-    // A chat's message field and its send button 52 (yeni arayüz tuvali `.fld`, `.snd`).
-    composerField: 52,
-    composerSend: 52,
+    // A chat's message field and its send button 40, apart and floating (the owner's pick, 5 Aralık).
+    composerField: 40,
+    composerSend: 40,
     // iskelet.md → 5.5: the DM's message bar one glass capsule 52, its send a 38 green round inside
     // it at the right, `composerSendInset` from its edge.
-    composerCapsule: 52,
+    composerCapsule: 40,
     composerSendIn: 38,
     composerSendInset: 7,
     phoneField: 72,
@@ -1297,6 +1318,8 @@ export const KIT = {
       onToast: '#FFFFFF',
       toastButton: 'rgba(255, 255, 255, 0.14)',
       toastShadow: '0px 12px 30px rgba(3, 27, 11, 0.30)',
+      // A waiting notice's time along its foot (the owner's pick B, 5 Aralık).
+      toastBar: '#6FE0A4',
       // A failure's icon on the toast (SusleKaydedilemedi `.ti2`): the strong part, the body at
       // `toastIconSoft`.
       toastIcon: '#FF977E',
@@ -1340,6 +1363,7 @@ export const KIT = {
       onToast: '#031B0B',
       toastButton: 'rgba(3, 27, 11, 0.08)',
       toastShadow: '0px 12px 30px rgba(3, 27, 11, 0.30)',
+      toastBar: '#0E8745',
       toastIcon: '#C8381F',
       toastIconSoft: 0.35,
       checkHair: 'rgba(255, 255, 255, 0.08)',
@@ -1433,6 +1457,8 @@ export const KIT = {
       toastButton: 36,
       toastButtonPadX: 14,
       toastSubOpacity: 0.7,
+      // The waiting notice's time line along its foot.
+      toastBar: 3,
       // The short notice as a capsule in the middle (tuval MesajlarSilindi `.snk`): 44 high, 18
       // in, its one line 600 14/18.
       toastPill: 44,

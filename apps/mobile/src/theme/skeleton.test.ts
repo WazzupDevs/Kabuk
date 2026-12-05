@@ -23,7 +23,7 @@ import {
   tabRowShift,
   tabShrinks,
 } from '../motion/scrollMath';
-import { AURA, barBandCss, barEdgeCss, MOTION } from './aura';
+import { AURA, barBandCss, MOTION } from './aura';
 import { PROFILE_PAGE } from './profileCover';
 
 const mobile = join(import.meta.dirname, '..', '..');
@@ -78,11 +78,9 @@ describe('the top bar (3.1)', () => {
     expect(AURA.topBar.bandHeight).toBe(118);
     expect(AURA.light.bar.band).toBe('rgba(239, 247, 241, 0.84)');
     expect(AURA.light.ground).toBe('#EFF7F1');
-    expect(barBandCss('light', 118)).toBe(
-      'linear-gradient(180deg, rgba(239, 247, 241, 0.84) 0%, rgba(239, 247, 241, 0.84) 72%, rgba(239, 247, 241, 0) 100%)',
-    );
-    // Taller under a pinned field, the fade stays 28 % of 118 at its foot.
-    expect(barBandCss('dark', 200)).toContain('rgba(0, 0, 0, 0.84) 83.5%');
+    // The screen's own ground to a clean foot, no fade (the owner's call, 5 Aralık).
+    expect(barBandCss('light', 118)).toBe('linear-gradient(180deg, #EFF7F1 0%, #EFF7F1 100%)');
+    expect(barBandCss('dark', 200)).toBe('linear-gradient(180deg, #000000 0%, #000000 100%)');
   });
 
   it('PageTop is the `sayfa` bar: the 40 glass back button, the large title 34/800', () => {
@@ -312,14 +310,8 @@ describe('the tab bar (3.3)', () => {
     expect(MOTION.springs.tabLead).toEqual({ stiffness: 420, damping: 30, mass: 1 });
   });
 
-  it('its bottom edge: 150 high, from clear to the solid ground 70 % down (yeni tuval `.fade`)', () => {
-    expect(AURA.tabBar.edgeHeight).toBe(150);
-    expect(barEdgeCss('light')).toBe(
-      'linear-gradient(180deg, rgba(239, 247, 241, 0) 0%, #EFF7F1 70%, #EFF7F1 100%)',
-    );
-    expect(barEdgeCss('dark')).toBe(
-      'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 70%, #000000 100%)',
-    );
+  it('has no bottom edge fade: the list stays sharp down to the bar (5 Aralık)', () => {
+    expect(code('src/components/TabBar.tsx')).not.toContain('TabBarEdge');
   });
 });
 

@@ -632,13 +632,17 @@ const VenueMessageRow = memo(function VenueMessageRow({
               last={last}
               quote={outQuote}
               // As in the DM (Telegram Android): on its way, its time and a clock where the ticks
-              // would go; the clock goes with the server's copy (Mekân has no ticks).
+              // would go; the server's copy then carries one tick.
               {...(out.status === 'sending'
                 ? {
                     time: tr.chat.time(out.at ?? new Date().toISOString()),
                     delivery: 'sending' as const,
                   }
-                : { state: 'failed' as const })}
+                : {
+                    state: 'failed' as const,
+                    // Its time stays, the red mark in the ticks' place (docs/decisions/balon-tik.md).
+                    time: tr.chat.time(out.at ?? new Date().toISOString()),
+                  })}
               failedText={
                 out.status === 'failed' && out.errorCode ? tr.errors[out.errorCode] : undefined
               }

@@ -34,7 +34,6 @@ import { useNow } from '@/lib/useNow';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { PinLayer, StripReveal } from '@/motion';
 import { AURA } from '@/theme/aura';
-import { gradientStyle } from '@/theme/gradient';
 import { KIT } from '@/theme/auraKit';
 import { VENUE } from '@/theme/venue';
 import { VENUE_FEED_LOOK } from '@/theme/venueFeed';
@@ -558,13 +557,6 @@ function PinnedStack({
               {lobby}
             </View>
           </View>
-          <View
-            pointerEvents="none"
-            style={[
-              { height: P.fadeUnder },
-              gradientStyle(`linear-gradient(180deg, ${ground}, ${ground}00)`),
-            ]}
-          />
         </StripReveal>
       )}
     </View>

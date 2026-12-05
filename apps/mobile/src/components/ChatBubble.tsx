@@ -20,7 +20,7 @@ import Reanimated, {
   LinearTransition,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useKit } from '@/aura/kit';
 import { MOTION } from '@/theme/aura';
@@ -128,7 +128,7 @@ type Props = {
 
 // 'sending': on its way, a clock in the ticks' place (Telegram Android: only the mark changes when
 // the server takes it).
-export type Delivery = 'sending' | 'sent' | 'delivered' | 'read';
+export type Delivery = 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
 
 // The others' messages sit under the photo's column.
 const INDENT_GAP = SPACING[2];
@@ -355,6 +355,13 @@ export function ChatBubble({
       : bubbleShadow;
   // The widest a bubble's words may run (the stream's width less the screen's padding, at the
   // bubble's share of it), for keeping the time beside a one-line message (below).
+  // Every own message carries its own mark beside its time (the owner's call, 5 Aralık,
+  // docs/decisions/balon-tik.md): the clock on its way, then its ticks (a group chat's one tick: it
+  // reached the server; it has no read state), a red mark when it failed. Its room is kept in every
+  // state, so the bubble never changes size as the mark changes.
+  const mark: Delivery | undefined =
+    state === 'failed' ? 'failed' : (delivery ?? (mine ? 'sent' : undefined));
+  const showTime = !!time && state !== 'sending';
   const { width: screenWidth } = useWindowDimensions();
   const maxText =
     (screenWidth - 2 * (dm ? DM.side : shape.screenPadding)) *
@@ -367,9 +374,6 @@ export function ChatBubble({
   // and the bubble stayed narrow (the owner's report, 30 Ekim). When only the time went down and
   // the two fit side by side, the words get that much room.
   const [widen, setWiden] = useState(0);
-  // A DM's time alone on the last line (DmSohbet `.msg`: a wrapping row, `.s` 4 over its 14 line
-  // and 8 under the words): its line 5 taller than a line of words.
-  const [stampAlone, setStampAlone] = useState(false);
   const onTextLayout = (e: NativeSyntheticEvent<TextLayoutEventData>) => {
     if (widen) return;
     const lines = e.nativeEvent.lines;
@@ -387,7 +391,6 @@ export function ChatBubble({
         return;
       }
     }
-    if (dm && alone !== stampAlone) setStampAlone(alone);
   };
   // DmSohbet `.q{width:100%}`: a bubble with a quote runs to its share of the row, the quote across
   // it.
@@ -568,8 +571,8 @@ export function ChatBubble({
             <BigEmoji
               text={text}
               count={big}
-              time={time && !state ? (edited ? `${edited} ${time}` : time) : undefined}
-              delivery={mine ? delivery : undefined}
+              time={showTime && time ? (edited ? `${edited} ${time}` : time) : undefined}
+              delivery={mine ? mark : undefined}
               stamp={paint.stamp}
               stampInk={paint.stampInk}
             />
@@ -589,7 +592,7 @@ export function ChatBubble({
                   onToggle={onToggleReaction}
                   paint={chipPaint}
                 />
-                {time && !state ? (
+                {showTime && time ? (
                   <View
                     ref={metaRef}
                     style={{
@@ -604,9 +607,9 @@ export function ChatBubble({
                     <Stamp dm={dm} color={muted}>
                       {time}
                     </Stamp>
-                    {mine && delivery ? (
+                    {mine && mark ? (
                       <DeliveryTicks
-                        delivery={delivery}
+                        delivery={mark}
                         inBubble
                         plainInk={muted}
                         size={dm ? DM.time.ticks : undefined}
@@ -617,21 +620,16 @@ export function ChatBubble({
               </View>
             </>
           ) : (
-            <View
-              style={[
-                widen ? { minWidth: widen } : null,
-                stampAlone ? { paddingBottom: DM.time.aloneExtra } : null,
-              ]}
-            >
+            <View style={[widen ? { minWidth: widen } : null]}>
               <RNText style={[msgType, { color: gone ? muted : fg }]} onTextLayout={onTextLayout}>
                 {text}
-                {time && !state ? (
+                {showTime && time ? (
                   <Stamp dm={dm} color={withAlpha(fg, HIDDEN_ALPHA)} hidden>
-                    {`${dm ? DM_TIME_GAP : TIME_GAP}${stampRoom(time, edited)}${mine && (delivery || kind === 'dm') ? (dm ? DM_TICKS_ROOM : TICKS_ROOM) : ''}`}
+                    {`${dm ? DM_TIME_GAP : TIME_GAP}${stampRoom(time, edited)}${mine ? (dm ? DM_TICKS_ROOM : TICKS_ROOM) : ''}`}
                   </Stamp>
                 ) : null}
               </RNText>
-              {time && !state ? (
+              {showTime && time ? (
                 <View
                   ref={metaRef}
                   style={{
@@ -649,9 +647,9 @@ export function ChatBubble({
                   <Stamp dm={dm} color={muted}>
                     {time}
                   </Stamp>
-                  {mine && delivery ? (
+                  {mine && mark ? (
                     <DeliveryTicks
-                      delivery={delivery}
+                      delivery={mark}
                       inBubble
                       plainInk={muted}
                       size={dm ? DM.time.ticks : undefined}
@@ -1632,14 +1630,14 @@ function Stamp({
 }) {
   if (dm) {
     return (
-      // DmSohbet `.s`: the font's own figures (tabular ones ran the time ~10 % wider).
-      <RNText accessible={hidden ? false : undefined} style={[KIT_TYPE.stamp, { color }]}>
+      // Tabular figures: 09:05 and 21:41 take the same room (the owner's call, 5 Aralık).
+      <RNText accessible={hidden ? false : undefined} style={[KIT_TYPE.stamp, TABULAR, { color }]}>
         {children}
       </RNText>
     );
   }
   return (
-    <Text variant="caption" color={color} accessible={hidden ? false : undefined}>
+    <Text variant="caption" color={color} tabular accessible={hidden ? false : undefined}>
       {children}
     </Text>
   );
@@ -1680,6 +1678,17 @@ export function DeliveryTicks({
     <View accessible accessibilityLabel={tr.dm.delivery[delivery]} testID={`tick-${delivery}`}>
       {delivery === 'sending' ? (
         <AppIcon name="time-outline" size={size} color={plain} />
+      ) : delivery === 'failed' ? (
+        <Svg width={size} height={size} viewBox="0 0 24 24">
+          <Circle cx={12} cy={12} r={9.5} fill={colors.danger} />
+          <Path
+            d={FAILED_BAR}
+            stroke={colors.onPrimary}
+            strokeWidth={TICK_LINE}
+            strokeLinecap="round"
+          />
+          <Circle cx={12} cy={16.6} r={1.4} fill={colors.onPrimary} />
+        </Svg>
       ) : (
         <Svg width={size} height={size} viewBox="0 0 24 24">
           <Path
@@ -1701,6 +1710,7 @@ const TICK = 15;
 const TICK_LINE = 2.4;
 const READ_TICKS = 'M2.5 12.8l4.2 4.2L15 8.4M10.4 16.4l.6.6 8.4-8.6';
 const SENT_TICK = 'M5 12.5l4.2 4.2L17 8.4';
+const FAILED_BAR = 'M12 7.5v5.5';
 
 const TYPING_MS = 400;
 

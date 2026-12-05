@@ -38,6 +38,6 @@ export { Cover } from './Cover';
 export { CollapsingCard, PinLayer, useInStrip } from './CollapsingCard';
 export { type Flight, FlyingFace, FlyingName, RiseLayer, ScrollFade } from './ProfileMotion';
 export { BarArrive, BarBack, BarBand, LargeTitle, TopBarRow, type TopBarKind } from './TopBar';
-export { TabBar, TabBarEdge, TabBarMotion, type TabItem, useTabShrink } from './TabBar';
+export { TabBar, TabBarMotion, type TabItem, useTabShrink } from './TabBar';
 export { Fly, PinHide, PinMorph } from './PinReveal';
 export { StripReveal } from './StripReveal';

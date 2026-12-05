@@ -855,6 +855,8 @@ function DmBubble({
             }
           : {
               state: 'failed' as const,
+              // Its time stays, the red mark in the ticks' place (docs/decisions/balon-tik.md).
+              time: tr.chat.time(out.at ?? new Date().toISOString()),
               failedText: out.errorCode ? tr.errors[out.errorCode] : undefined,
               onRetry: canRetry(out) ? () => onRetry(out) : undefined,
               onDiscard: () => onDiscard(out),
@@ -911,8 +913,8 @@ function DmBubble({
               },
             ]
       }
-      // DmSohbet: the ticks only on a run's last message (`.msg.me.g` has none).
-      delivery={m.from_me && last && isDelivery(m.status) ? m.status : undefined}
+      // Every own message its own ticks (the owner's call, 5 Aralık, docs/decisions/balon-tik.md).
+      delivery={m.from_me && isDelivery(m.status) ? m.status : undefined}
       // A DM shows no photo or name by the bubbles (skall tuvali, Dm): the top bar says who it is
       // and opens the profile.
     />

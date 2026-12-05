@@ -27,6 +27,11 @@ export type ToastMessage = {
   // The buddy over its edge: surprised on a failure, smiling otherwise. A notice with a button is a
   // failure unless it says otherwise.
   tone?: 'error' | 'ok';
+  // Words at the end, in fixed-width figures (a request's seconds left, "46 sn").
+  trail?: string;
+  // A line along its foot that shortens until `endsAt` (ms) out of `totalMs` (the owner's pick B
+  // for a waiting request, 5 Aralık).
+  countdown?: { endsAt: number; totalMs: number };
 };
 
 type Props = {
@@ -159,6 +164,20 @@ export function Toast({ message, top = TOAST_TOP, bottom, pill, testID }: Props)
             </T>
           ) : null}
         </View>
+        {shown.trail ? (
+          <T v="toastTitle" color={layer.onToast} style={{ fontVariant: ['tabular-nums'] }}>
+            {shown.trail}
+          </T>
+        ) : null}
+        {shown.countdown ? (
+          <TimeLine
+            key={shown.id}
+            endsAt={shown.countdown.endsAt}
+            totalMs={shown.countdown.totalMs}
+            color={layer.toastBar}
+            radius={size.toastRadius}
+          />
+        ) : null}
         {action ? (
           <Pressable
             testID={action.testID}
@@ -190,6 +209,61 @@ export function Toast({ message, top = TOAST_TOP, bottom, pill, testID }: Props)
         ) : null}
       </View>
     </Animated.View>
+  );
+}
+
+// The time left as a line along the notice's foot, shortening from the right on the native driver
+// (one timing for the whole wait, not a step a second). Clipped to the notice's rounded corners.
+function TimeLine({
+  endsAt,
+  totalMs,
+  color,
+  radius,
+}: {
+  endsAt: number;
+  totalMs: number;
+  color: string;
+  radius: number;
+}) {
+  const [left] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    const remaining = Math.max(0, endsAt - Date.now());
+    left.setValue(totalMs > 0 ? Math.min(1, remaining / totalMs) : 0);
+    const anim = Animated.timing(left, {
+      toValue: 0,
+      duration: remaining,
+      easing: Easing.linear,
+      useNativeDriver: true,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [left, endsAt, totalMs]);
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        borderRadius: radius,
+        overflow: 'hidden',
+      }}
+    >
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: KIT.layer.size.toastBar,
+          backgroundColor: color,
+          transformOrigin: 'left',
+          transform: [{ scaleX: left }],
+        }}
+      />
+    </View>
   );
 }
 

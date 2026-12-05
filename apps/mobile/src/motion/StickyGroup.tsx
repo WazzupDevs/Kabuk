@@ -125,7 +125,7 @@ export function StickyGroup({
               height: fullHeight,
               transformOrigin: 'top',
             },
-            gradientStyle(solidBandCss(scheme, fullHeight, foot)),
+            gradientStyle(solidBandCss(scheme)),
             band,
           ]}
         />
@@ -152,11 +152,10 @@ export function StickyGroup({
 
 // The band behind the group in the screen's own ground, opaque down to its foot, whose last `foot`
 // px fade out (KesfetKaydir: nothing of the list shows through the pinned head).
-function solidBandCss(scheme: 'light' | 'dark', height: number, foot: number): string {
-  const b = AURA[scheme].bar;
+// No fade at its foot any more (the owner's call, 5 Aralık): the list goes under a clean edge.
+function solidBandCss(scheme: 'light' | 'dark'): string {
   const ground = AURA[scheme].ground;
-  const solid = Math.round(((height - foot) / height) * 1000) / 10;
-  return `linear-gradient(180deg, ${ground} 0%, ${ground} ${solid}%, ${b.clear} 100%)`;
+  return `linear-gradient(180deg, ${ground} 0%, ${ground} 100%)`;
 }
 
 // The status bar's band for a screen that pins a StickyGroup: the screen's ground, opaque, coming

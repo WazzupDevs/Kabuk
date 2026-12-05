@@ -24,7 +24,7 @@ import { tr } from '@/i18n/tr';
 import { useLabOff } from '@/lib/drawLab';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { useReduceTransparency } from '@/lib/useReduceTransparency';
-import { AURA, barEdgeCss, MOTION } from '@/theme/aura';
+import { AURA, MOTION } from '@/theme/aura';
 import { gradientStyle } from '@/theme/gradient';
 import { useTheme } from '@/theme/ThemeProvider';
 import { DOT_POP } from '@/theme/waits';
@@ -281,18 +281,3 @@ const DOT_POP_IN = new Keyframe({
   0: { transform: [{ scale: 0 }] },
   100: { transform: [{ scale: 1 }], easing: Easing.bezier(...DOT_POP.ease) },
 }).duration(DOT_POP.ms);
-
-// The tab bar's bottom edge (iskelet.md → 3.3): 160 high from the screen's foot, from clear to the
-// ground at 92 %, so what scrolls goes under the bar without a hard cut. Drawn, not blurred.
-export function TabBarEdge() {
-  const { scheme } = useTheme();
-  return (
-    <View
-      pointerEvents="none"
-      style={[
-        { position: 'absolute', left: 0, right: 0, bottom: 0, height: s.edgeHeight },
-        gradientStyle(barEdgeCss(scheme)),
-      ]}
-    />
-  );
-}
