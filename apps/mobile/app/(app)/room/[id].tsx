@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { tableGameAvailability } from '@shared/gameFrame.ts';
-import { seatsAnonymously } from '@shared/gender.ts';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { MAX_TABLE_PHONES } from '@shared/tables.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -26,7 +25,6 @@ import { useVampirHidden } from '@/features/games/vampir/vampirHidden';
 import { useGameAwake } from '@/lib/gameAwake';
 import { conceptOf, GAME_CARDS, GameCard, PosterGrid } from '@/features/rooms/PosterCard';
 import { useRoomMemberProfiles } from '@/features/profile/queries';
-import { useOwnPhoto } from '@/features/profile/useOwnPhoto';
 import { IncomingRequest, useMarkTableScreen } from '@/features/rooms/IncomingRequest';
 import { TableScene } from '@/features/rooms/TableScene';
 import { TestBots } from '@/features/rooms/TestBots';
@@ -101,7 +99,6 @@ function TableScreenBody() {
   const [headHeight, setHeadHeight] = useState(0);
   const queryClient = useQueryClient();
   const checkIn = useActiveTable();
-  const ownPhoto = useOwnPhoto();
   const room = useRoom(id);
   // The chat's count for the bar's button; the chat itself is its own screen (room-chat).
   const messages = useMessages(id).data ?? [];
@@ -284,7 +281,7 @@ function TableScreenBody() {
         phones={seen.phones}
         icon={seen.icon}
         profiled={seen.profiled}
-        anonymous={!!checkIn.data && seatsAnonymously(checkIn.data.identity.mode, ownPhoto.gender)}
+        anonymous={checkIn.data?.identity.mode === 'anonymous'}
         onClose={backToVenue}
       />
     );

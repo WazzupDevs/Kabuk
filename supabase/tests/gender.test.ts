@@ -1,9 +1,7 @@
-// Faz 3 step 23.2, server (docs/SPEC_V3.md §23.D, §23.E, §23.M, rule 12): the gender, a closed
-// column like the birth date; the asymmetric anonymity rule of the game flow; the request card's
-// profile; "yanlış cinsiyet beyanı" reports. Step 23.2b (the app asks for it): sign-up without it is
-// bad_request, and an account from before the step meets gender_required in the game flow. From step
-// 4.5 (docs/SPEC_V4.md §4.D, §4.E) a seat takes the check-in's identity: a man and "Belirtmek
-// istemiyorum" always sit profiled, and nobody chooses per table.
+// The gender (docs/SPEC_V3.md §23.D, rule 12): a closed column like the birth date, needed at
+// sign-up (bad_request without it) and shown to nobody; the request card's profile; "yanlış
+// cinsiyet beyanı" reports. From Y-02 (AN-01/02/03, docs/decisions/karar-belgesi.md) it does not
+// decide how a person sits at a table: everyone sits with the check-in's identity.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { istanbulToday } from '../functions/_shared/pure/age.ts';
@@ -11,7 +9,6 @@ import { CURRENT_KVKK_VERSION, CURRENT_TERMS_VERSION } from '../functions/_share
 import type { Gender } from '../functions/_shared/pure/gender.ts';
 import { deleteFixtureVenues, insertFixtureVenues } from './fixtures/venues.ts';
 import {
-  clearGender,
   errorBody,
   onboarded,
   PHONES,
@@ -51,15 +48,9 @@ afterAll(async () => {
 const account = (p: { client: Phone['client'] }, body: Record<string, unknown>) =>
   invoke(p.client, 'account', body);
 
-// Phone n checked in at the venue, with a gender (null: an account from before the gender step) and,
-// if asked, a visible profile photo.
-async function at(
-  n: number,
-  gender: Gender | null,
-  opts: { photo?: boolean } = {},
-): Promise<Phone> {
-  const p = await person(venue, n, gender ? { gender } : {});
-  if (gender === null) await clearGender(p.client);
+// Phone n checked in at the venue, with a gender and, if asked, a visible profile photo.
+async function at(n: number, gender: Gender, opts: { photo?: boolean } = {}): Promise<Phone> {
+  const p = await person(venue, n, { gender });
   if (opts.photo) await setTestPhoto(p.client);
   return p;
 }
@@ -147,65 +138,6 @@ describe('the gender column (§23.D, rule 12)', () => {
     expect(flag.data).toEqual({ has_gender: true });
   });
 
-  it('lets an account from before the step re-consent without it, then answer once', async () => {
-    const a = { client: await onboarded(PHONES[0]) };
-    await clearGender(a.client);
-    // The new KVKK notice comes first (§23.N): a re-consent of a complete profile needs no gender.
-    expect(
-      await account(a, {
-        action: 'complete-onboarding',
-        termsVersion: CURRENT_TERMS_VERSION,
-        kvkkVersion: CURRENT_KVKK_VERSION,
-      }),
-    ).toEqual(OK);
-    const flag = await a.client.from('profiles').select('has_gender').single();
-    expect(flag.data).toEqual({ has_gender: false });
-    expect(((await ownProfile(a.client)).body as { gender: unknown }).gender).toBeNull();
-    expect(await account(a, { action: 'set-gender', gender: 'male' })).toEqual(OK);
-    expect(((await ownProfile(a.client)).body as { gender: string }).gender).toBe('male');
-  });
-
-  it('set-gender writes only an empty gender and needs a finished sign-up', async () => {
-    const a = { client: await onboarded(PHONES[0]) };
-    await clearGender(a.client);
-    expect(await account(a, { action: 'set-gender', gender: 'x' })).toEqual({
-      status: 400,
-      body: errorBody('bad_request'),
-    });
-    expect(await account(a, { action: 'set-gender', gender: 'unspecified' })).toEqual(OK);
-    expect(await account(a, { action: 'set-gender', gender: 'female' })).toEqual({
-      status: 400,
-      body: errorBody('bad_request'),
-    });
-    expect(((await ownProfile(a.client)).body as { gender: string }).gender).toBe('unspecified');
-
-    const fresh = { client: await signIn(PHONES[1]) };
-    expect(await account(fresh, { action: 'set-gender', gender: 'female' })).toEqual({
-      status: 403,
-      body: errorBody('onboarding_required'),
-    });
-  });
-
-  it('set-gender refuses a filled gender, from sign-up or from itself, even the same answer', async () => {
-    const refused = { status: 400, body: errorBody('bad_request') };
-    const signedUp = { client: await onboarded(PHONES[0], { gender: 'female' }) };
-    const answered = { client: await onboarded(PHONES[1]) };
-    await clearGender(answered.client);
-    expect(await account(answered, { action: 'set-gender', gender: 'male' })).toEqual(OK);
-
-    for (const [p, kept] of [
-      [signedUp, 'female'],
-      [answered, 'male'],
-    ] as const) {
-      for (const gender of ['female', 'male', 'unspecified']) {
-        expect(await account(p, { action: 'set-gender', gender })).toEqual(refused);
-      }
-      const [row] =
-        await sql`select gender from public.profiles where id = ${await userIdOf(p.client)}`;
-      expect(row?.gender).toBe(kept);
-    }
-  });
-
   it('goes to nobody else, even at a table where the other sat with their profile', async () => {
     const owner = await at(0, 'female', { photo: true });
     const guest = await at(1, 'male', { photo: true });
@@ -237,85 +169,45 @@ describe('the gender column (§23.D, rule 12)', () => {
   });
 });
 
-describe('the game flow (§23.D)', () => {
-  it('seats a man and "Belirtmek istemiyorum" profiled, whatever a table or a request says', async () => {
+describe('the game flow (Y-02, AN-01/02/03)', () => {
+  it("seats everyone with the check-in's identity, whatever the gender", async () => {
     const owner = await at(0, 'female');
-    const man = await at(1, 'male', { photo: true });
-    const unsaid = await at(2, 'unspecified', { photo: true });
+    const man = await at(1, 'male');
+    const unsaid = await at(2, 'unspecified');
     const roomId = await openTable(owner);
 
-    // Today's app's anonymous choice changes nothing; nobody is refused for it.
-    const asked = await rooms(man, { action: 'request-join', roomId, profiled: false });
+    // An anonymous check-in sits anonymously: the capsule nick, no profile, no photo needed.
+    const asked = await rooms(man, { action: 'request-join', roomId });
+    expect(asked.status, JSON.stringify(asked.body)).toBe(200);
+    const [request] = await sql`
+      select requester_alias, requester_profiled from public.join_requests where room_id = ${roomId}
+    `;
+    expect(request?.requester_profiled).toBe(false);
+    expect(request?.requester_alias).not.toBe(man.name);
+    const own = await openTable(unsaid);
+    const [seat] =
+      await sql`select alias, profiled from public.room_members where room_id = ${own}`;
+    expect(seat?.profiled).toBe(false);
+    expect(seat?.alias).not.toBe(unsaid.name);
+  });
+
+  it('seats a profiled check-in with the profile, and asks its photo', async () => {
+    const owner = await at(0, 'female');
+    const man = await at(1, 'male');
+    expect(
+      await invoke(man.client, 'checkin', { action: 'set-identity', anonymous: false }),
+    ).toEqual(expect.objectContaining({ status: 409, body: errorBody('photo_required') }));
+    await setTestPhoto(man.client);
+    expect(
+      await invoke(man.client, 'checkin', { action: 'set-identity', anonymous: false }),
+    ).toEqual(expect.objectContaining({ status: 200 }));
+    const roomId = await openTable(owner);
+    const asked = await rooms(man, { action: 'request-join', roomId });
     expect(asked.status, JSON.stringify(asked.body)).toBe(200);
     expect(
       await sql`select requester_alias, requester_profiled from public.join_requests
                 where room_id = ${roomId}`,
     ).toEqual([{ requester_alias: man.name, requester_profiled: true }]);
-    const own = await openTable(unsaid, { profiled: false });
-    expect(
-      await sql`select alias, profiled from public.room_members where room_id = ${own}`,
-    ).toEqual([{ alias: unsaid.name, profiled: true }]);
-  });
-
-  it('asks the photo of the profiled seat they must take', async () => {
-    const owner = await at(0, 'female');
-    const man = await at(1, 'male');
-    const roomId = await openTable(owner);
-    const noPhoto = { status: 409, body: errorBody('photo_required') };
-    expect(await rooms(man, { action: 'create' })).toEqual(noPhoto);
-    expect(await rooms(man, { action: 'request-join', roomId })).toEqual(noPhoto);
-    await setTestPhoto(man.client);
-    expect((await rooms(man, { action: 'request-join', roomId })).status).toBe(200);
-  });
-
-  it('lets a woman sit with the identity she chose at check-in', async () => {
-    const owner = await at(0, 'female');
-    const woman = await at(1, 'female', { photo: true });
-    const other = await at(2, 'female');
-    expect(
-      await invoke(woman.client, 'checkin', { action: 'set-identity', anonymous: false }),
-    ).toEqual(expect.objectContaining({ status: 200 }));
-    const roomId = await openTable(owner);
-    for (const p of [woman, other]) {
-      const asked = await rooms(p, { action: 'request-join', roomId });
-      expect(asked.status, JSON.stringify(asked.body)).toBe(200);
-    }
-    const rows = await sql`
-      select requester_session_id, requester_profiled from public.join_requests
-      where room_id = ${roomId}
-    `;
-    const profiledOf = (p: Phone) =>
-      rows.find((r) => r.requester_session_id === p.sessionId)?.requester_profiled;
-    expect([profiledOf(woman), profiledOf(other)]).toEqual([true, false]);
-  });
-
-  it('refuses an empty gender with gender_required on both roads and writes nothing', async () => {
-    const owner = await at(0, 'female');
-    const running = await at(1, 'female');
-    const empty = await at(2, null, { photo: true });
-    const lobbyTable = await openTable(owner);
-    const runningTable = await openTable(running, { open: false });
-    const refused = { status: 409, body: errorBody('gender_required') };
-
-    expect(await rooms(empty, { action: 'create' })).toEqual(refused);
-    expect(await rooms(empty, { action: 'request-join', roomId: lobbyTable })).toEqual(refused);
-    expect(
-      await rooms(empty, { action: 'request-join', roomId: runningTable, asMember: true }),
-    ).toEqual(refused);
-    const [count] = await sql`
-      select count(*)::int as n from public.join_requests
-      where requester_session_id = ${empty.sessionId}
-    `;
-    expect(count?.n).toBe(0);
-    const [seats] = await sql`
-      select count(*)::int as n from public.room_members where session_id = ${empty.sessionId}
-    `;
-    expect(seats?.n).toBe(0);
-
-    // Once answered, the game flow opens.
-    expect(await account(empty, { action: 'set-gender', gender: 'female' })).toEqual(OK);
-    const asked = await rooms(empty, { action: 'request-join', roomId: lobbyTable });
-    expect(asked.status, JSON.stringify(asked.body)).toBe(200);
   });
 
   it('keeps the venue chat anonymous for everyone (§22.G)', async () => {

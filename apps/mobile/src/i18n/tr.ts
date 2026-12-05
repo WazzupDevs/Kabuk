@@ -299,22 +299,12 @@ export const tr = {
       `Profilinde ${age} yaşında görünürsün. Doğum tarihini sonra değiştiremezsin.`,
     birthConfirm: 'Evet, doğru',
     birthFix: 'Düzelt',
-    // The gender (docs/SPEC_V3.md §23.D; canvas: Faz 3 · 23.2): asked at sign-up, and once on a
-    // separate screen for an account from before the step. Shown to nobody as a field; the anonymous
-    // nick's prefix follows it (rule 12, §4.AD).
+    // The gender (docs/SPEC_V3.md §23.D; canvas: Faz 3 · 23.2): asked at sign-up. Shown to nobody
+    // as a field; its only use is the anonymous nick's prefix (rule 12, §4.AD).
     genderLabel: 'Cinsiyetin',
     genders: { female: 'Kadın', male: 'Erkek', unspecified: 'Belirtmek istemiyorum' },
-    // KayitCinsiyet: what each answer means for the tables, and the two lines under them.
-    genderNotes: {
-      female: 'Masalara anonim ya da profilinle katılabilirsin.',
-      male: 'Masalara profilinle katılırsın.',
-      unspecified: 'Masalara profilinle katılırsın.',
-    },
     genderPrivate: 'Kimseye gösterilmez; yalnız anonim adının başı ona göredir.',
     genderLocked: 'Sonradan değiştirilemez.',
-    genderGateTitle: 'Cinsiyetini seç',
-    genderGateBody: 'Masalara nasıl katılacağın ve anonim adının başı buna bağlı. Bir kez sorulur.',
-    genderSave: 'Kaydet',
     continue: 'Devam',
     photoTitle: 'Profil fotoğrafın',
     photoBody:
@@ -322,7 +312,6 @@ export const tr = {
     // Only for a man and "Belirtmek istemiyorum", who always join with the profile; every account
     // sends the same events from this step (docs/SPEC_V3.md §23.L). KayitFoto: the warning, and the
     // line every account gets.
-    photoWarn: 'Fotoğrafın yoksa masalara katılamazsın, masanı da lobiye açamazsın.',
     photoLater: 'Fotoğrafı sonra Profil’den de ekleyebilirsin.',
     // K-29: the last step's button.
     finish: 'Bitir',
@@ -2470,7 +2459,7 @@ export const tr = {
     runningPage: 'Kaupholl açık',
   },
   identity: {
-    // Mekan's anonymous switch and its sheets (skall tuvali: MekanAnonimGecis, …Erkek,
+    // Mekan's anonymous switch and its sheets (skall tuvali: MekanAnonimGecis,
     // MekanProfilGecis, …Fotosuz, MekanGecisKullanildi; docs/SPEC_V4.md §4.D).
     switchOn: 'Anonim görünüyorsun',
     switchOff: 'Profilinle görünüyorsun',
@@ -2478,10 +2467,6 @@ export const tr = {
     anonBody: (nick: string) =>
       `Adın ve fotoğrafın görünmez. Mekan sohbetinde ve masada ${nick} adıyla, kapsül karakterinle görünürsün.`,
     anonConfirm: 'Anonim görün',
-    chatAnonTitle: 'Mekan sohbetinde anonim yaz?',
-    chatAnonBody: (nick: string) =>
-      `Mekan sohbetinde adın ve fotoğrafın görünmez; ${nick} adıyla, kapsül karakterinle yazarsın. Masada ve oyunlarda her zaman profilinle görünürsün.`,
-    chatAnonConfirm: 'Anonim yaz',
     profileTitle: 'Profiline geçilsin mi?',
     profileBody:
       'Mekandakiler adını ve fotoğrafını görür. Bunu bir kez yapabilirsin, sonra anonime dönemezsin.',
@@ -3191,8 +3176,6 @@ export const tr = {
     edit_expired: `Mesajı yalnızca gönderdikten sonraki ${DM_EDIT_WINDOW_MS / 60_000} dakika içinde düzenleyebilirsin.`,
     edit_limit: `Bir mesaj en çok ${DM_EDIT_MAX} kez düzenlenebilir.`,
     photo_required: 'Profilinle görünmek için önce profil fotoğrafı ekle.',
-    anonymous_not_allowed: 'Bu hesapla masalara yalnızca profilinle katılabilirsin.',
-    gender_required: 'Devam etmek için önce cinsiyetini seçmen gerekiyor.',
     identity_mismatch: 'Anonim ya da profilli görünüşün değişti. Mesajını tekrar gönder.',
     client_id_reused: 'Bu mesaj gönderilemedi. Yeniden yaz.',
     identity_switch_used:

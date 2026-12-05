@@ -1,4 +1,3 @@
-import { anonymousAtTables } from '@shared/seatRule.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { View } from 'react-native';
@@ -54,24 +53,14 @@ export function IdentitySheet({
       onClose();
     },
   });
-  // Anonymous at the table too, or in the venue chat only (@shared/seatRule.ts).
-  const atTables = anonymousAtTables(photo.gender, photo.anonymousTables);
   const needsPhoto = !toAnonymous && photo.known && !photo.has;
-  const title = toAnonymous
-    ? atTables
-      ? tr.identity.anonTitle
-      : tr.identity.chatAnonTitle
-    : tr.identity.profileTitle;
+  const title = toAnonymous ? tr.identity.anonTitle : tr.identity.profileTitle;
   const body = toAnonymous
-    ? (atTables ? tr.identity.anonBody : tr.identity.chatAnonBody)(photo.nick)
+    ? tr.identity.anonBody(photo.nick)
     : needsPhoto
       ? tr.identity.photoNeeded
       : tr.identity.profileBody + (atTable ? tr.identity.onceTable : '');
-  const confirmLabel = toAnonymous
-    ? atTables
-      ? tr.identity.anonConfirm
-      : tr.identity.chatAnonConfirm
-    : tr.identity.profileConfirm;
+  const confirmLabel = toAnonymous ? tr.identity.anonConfirm : tr.identity.profileConfirm;
   // MekanAnonimGec `.sw`: the two faces 56, 10 apart, the arrow between.
   const face = <Av size="seat" name={photo.name} photoUrl={photo.url} />;
   const capsule = look ? (

@@ -1,4 +1,3 @@
-import type { Gender } from '@shared/gender.ts';
 import { create } from 'zustand';
 
 // Sign-up = profile (docs/SPEC_V3.md §3), state that lives only on the phone:
@@ -12,8 +11,6 @@ import { create } from 'zustand';
 // - extrasPending: complete-onboarding succeeded and the optional photo step is still open, so the
 //   gate keeps the onboarding screens until it is done. After an app restart the step is skipped.
 // - underAge: the server deleted the account (under 18); the first screen says why once.
-// - gender: the answer just given at sign-up, for the photo step's note (docs/SPEC_V3.md §23.D);
-//   never sent anywhere else.
 export type OnboardingState = {
   consented: { terms: string; kvkk: string } | null;
   name: string;
@@ -21,7 +18,6 @@ export type OnboardingState = {
   nameError: string | null;
   extrasPending: boolean;
   underAge: boolean;
-  gender: Gender | null;
 };
 
 const EMPTY: Omit<OnboardingState, 'underAge'> = {
@@ -30,7 +26,6 @@ const EMPTY: Omit<OnboardingState, 'underAge'> = {
   birthDate: null,
   nameError: null,
   extrasPending: false,
-  gender: null,
 };
 
 export const useOnboardingStore = create<OnboardingState>(() => ({ ...EMPTY, underAge: false }));

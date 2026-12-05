@@ -170,7 +170,7 @@ describe('"Masa kur" (§4.E)', () => {
     });
   });
 
-  it('needs a check-in, a gender, and a photo for a profiled seat (rule 12, K-3, K-4)', async () => {
+  it('needs a check-in, and a photo for a profiled seat (Y-02, K-3, K-4)', async () => {
     const noCheckin = await at(0);
     await invoke(noCheckin.client, 'checkin', { action: 'leave' });
     expect(await rooms(noCheckin, { action: 'create' })).toEqual({
@@ -178,27 +178,32 @@ describe('"Masa kur" (§4.E)', () => {
       body: errorBody('no_active_table'),
     });
 
-    // A man always sits profiled: with no photo he cannot sit down.
+    // Whatever the gender, the check-in's identity (AN-01/02/03): anonymous needs no photo, a
+    // profiled seat does.
     const man = await at(1, { gender: 'male' });
-    expect(await rooms(man, { action: 'create' })).toEqual({
+    const anonymousTable = await openTable(man);
+    expect((await seated(anonymousTable))[0]).toMatchObject({
+      alias: await nickOf(man),
+      profiled: false,
+    });
+    expect((await rooms(man, { action: 'end' })).status).toBe(200);
+
+    const profiled = await at(2, { gender: 'unspecified' });
+    await sql`update public.table_sessions set identity_mode = 'profiled'
+              where id = ${profiled.sessionId}`;
+    expect(await rooms(profiled, { action: 'create' })).toEqual({
       status: 409,
       body: errorBody('photo_required'),
     });
-    await setTestPhoto(man.client);
-    const roomId = await openTable(man);
-    expect((await seated(roomId))[0]).toMatchObject({ alias: man.name, profiled: true });
-
-    const unknown = await at(2);
-    await sql`update public.profiles set gender = null where id = ${unknown.userId}`;
-    expect(await rooms(unknown, { action: 'create' })).toEqual({
-      status: 409,
-      body: errorBody('gender_required'),
-    });
+    await setTestPhoto(profiled.client);
+    const roomId = await openTable(profiled);
+    expect((await seated(roomId))[0]).toMatchObject({ alias: profiled.name, profiled: true });
   });
 
   it('takes a hidden photo for none at a profiled seat', async () => {
     const man = await at(0, { gender: 'male' });
     await setTestPhoto(man.client);
+    await sql`update public.table_sessions set identity_mode = 'profiled' where id = ${man.sessionId}`;
     await sql`update public.profiles set photo_hidden_at = now() where id = ${man.userId}`;
     expect(await rooms(man, { action: 'create' })).toEqual({
       status: 409,
@@ -603,8 +608,8 @@ describe('the seat of a person alone (rule 4)', () => {
 
   it('finds the request gone for a person who cannot sit any more', async () => {
     const [owner, man] = await all(2);
-    await sql`update public.profiles set gender = 'male' where id = ${man.userId}`;
     await setTestPhoto(man.client);
+    await sql`update public.table_sessions set identity_mode = 'profiled' where id = ${man.sessionId}`;
     const roomId = await openTable(owner);
     const requestId = await ask(man, roomId);
     await sql`update public.profiles set photo_hidden_at = now() where id = ${man.userId}`;
@@ -1120,17 +1125,9 @@ describe('pair records (K-66)', () => {
 describe("today's app's games (§4.E)", () => {
   // Kapsül Anlat (tabu, step 4.6.1, tabu.test.ts) and Krot (sahtekar, step 4.6.3,
   // sahtekar.test.ts) are back at the table of people; tabu's proposal is still the side model's.
-  it('answers every game start and proposal update_required', async () => {
+  it("answers the side model's proposal update_required", async () => {
     const [owner] = await all(1);
     const roomId = await openTable(owner);
-    for (const fn of ['ibre', 'harf', 'sarki']) {
-      expect(await invoke(owner.client, fn, { action: 'start', roomId }), fn).toEqual(
-        UPDATE_REQUIRED,
-      );
-    }
-    expect(await invoke(owner.client, 'sohbet', { action: 'next-card', roomId })).toEqual(
-      UPDATE_REQUIRED,
-    );
     expect(await rooms(owner, { action: 'propose-game', roomId, concept: 'tabu' })).toEqual(
       UPDATE_REQUIRED,
     );

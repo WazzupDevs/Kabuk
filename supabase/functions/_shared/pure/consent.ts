@@ -9,8 +9,10 @@
 // the terms did not change.
 // KVKK 2026-11-26: the data controller named (Gökay Aksu) and the venue feed (docs/SPEC_V4.md §4.Y).
 // KVKK 2026-12-03: the anonymous nick's prefix follows the gender (docs/SPEC_V4.md §4.AD).
-export const CURRENT_TERMS_VERSION = '2026-11';
-export const CURRENT_KVKK_VERSION = '2026-12-03';
+// 2026-12-05 (Y-02, Y-03): the gender no longer decides how a person sits at a table; the terms and
+// the KVKK notice drop that rule, the nick's prefix is the gender's only use.
+export const CURRENT_TERMS_VERSION = '2026-12-05';
+export const CURRENT_KVKK_VERSION = '2026-12-05';
 // The location notice at check-in (which text the person was shown; stored on the first check-in).
 // draft-0: the "açık rıza veriyorum" box of the check-in sheet.
 // draft-1: no box; the text over "Konumumu kullan" (aura 31, docs/decisions/aura-31.md). An app
@@ -37,11 +39,11 @@ export function needsConsent(profile: ConsentState | null): boolean {
 }
 
 // Sign-up = profile (docs/SPEC_V3.md §3): current consents, a display name, a birth date and the
-// gender (§23.D). The client reads has_birth_date and has_gender, never the values themselves.
+// gender (§23.D), the last three sent in one call. The client reads has_birth_date, never the
+// value itself.
 export type OnboardingState = ConsentState & {
   display_name: string | null;
   has_birth_date: boolean | null;
-  has_gender: boolean | null;
 };
 
 export function needsProfile(
@@ -50,11 +52,6 @@ export function needsProfile(
   return !profile.display_name || profile.has_birth_date !== true;
 }
 
-// An account from before the gender step: asked once, after the consents and the profile.
-export function needsGender(profile: Pick<OnboardingState, 'has_gender'>): boolean {
-  return profile.has_gender !== true;
-}
-
 export function needsOnboarding(profile: OnboardingState | null): boolean {
-  return profile === null || needsConsent(profile) || needsProfile(profile) || needsGender(profile);
+  return profile === null || needsConsent(profile) || needsProfile(profile);
 }

@@ -471,16 +471,7 @@ verify_jwt = false
 [functions.safety]
 verify_jwt = false
 
-[functions.harf]
-verify_jwt = false
-
-[functions.ibre]
-verify_jwt = false
-
 [functions.sahtekar]
-verify_jwt = false
-
-[functions.sarki]
 verify_jwt = false
 
 [functions.tabu]
@@ -514,9 +505,6 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.district-chat]
-verify_jwt = false
-
-[functions.sohbet]
 verify_jwt = false
 
 [functions.profile]
