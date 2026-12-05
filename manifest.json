@@ -1,0 +1,55 @@
+{
+ "sha": "573c8e23f8bff051ad81e6be90f92f8352cfffe5",
+ "run": "https://github.com/WazzupDevs/Kabuk/actions/runs/47503228825",
+ "date": "2026-12-05T09:56:00.303Z",
+ "images": [
+  {
+   "name": "01-welcome",
+   "theme": "dark",
+   "file": "dark/01-welcome.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01a-consents",
+   "theme": "dark",
+   "file": "dark/01a-consents.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01-welcome",
+   "theme": "large",
+   "file": "large/01-welcome.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01a-consents",
+   "theme": "large",
+   "file": "large/01a-consents.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01-welcome",
+   "theme": "light",
+   "file": "light/01-welcome.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01a-consents",
+   "theme": "light",
+   "file": "light/01a-consents.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": false
+  }
+ ]
+}
