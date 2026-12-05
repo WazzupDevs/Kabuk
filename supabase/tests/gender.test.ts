@@ -48,10 +48,14 @@ afterAll(async () => {
 const account = (p: { client: Phone['client'] }, body: Record<string, unknown>) =>
   invoke(p.client, 'account', body);
 
-// Phone n checked in at the venue, with a gender and, if asked, a visible profile photo.
+// Phone n checked in at the venue, with a gender and, if asked, a visible profile photo; with a
+// photo the check-in's identity is the profile (a seat takes it whatever the gender, Y-02).
 async function at(n: number, gender: Gender, opts: { photo?: boolean } = {}): Promise<Phone> {
   const p = await person(venue, n, { gender });
-  if (opts.photo) await setTestPhoto(p.client);
+  if (opts.photo) {
+    await setTestPhoto(p.client);
+    await sql`update public.table_sessions set identity_mode = 'profiled' where id = ${p.sessionId}`;
+  }
   return p;
 }
 
@@ -246,7 +250,7 @@ describe('rooms/request-profile (§23.E)', () => {
 
   it('answers an anonymous request and an expired one with not_found alike', async () => {
     const owner = await at(0, 'female');
-    const woman = await at(1, 'female', { photo: true });
+    const woman = await at(1, 'female');
     const man = await at(2, 'male', { photo: true });
     const roomId = await openTable(owner);
     const notFound = { status: 404, body: errorBody('not_found') };
