@@ -439,11 +439,15 @@ function cascade(children: ReactNode, openings: TabOpenings | null) {
 }
 
 function fills(child: ReactNode): boolean {
-  if (!isValidElement<{ className?: unknown; style?: unknown; kind?: unknown }>(child))
+  if (
+    !isValidElement<{ className?: unknown; style?: unknown; kind?: unknown; page?: unknown }>(child)
+  )
     return false;
   // A loading state stands in for the content: it takes the room left and centres its mark
-  // (Ortak kurallar C3).
-  if (child.type === EmptyState && child.props.kind === 'loading') return true;
+  // (Ortak kurallar C3). A whole page's state (`page`) too, on a list screen as well: in the
+  // middle of the room left (Arşiv's empty state stood at the top, 5 Aralık).
+  if (child.type === EmptyState && (child.props.kind === 'loading' || child.props.page === true))
+    return true;
   const { className, style } = child.props;
   if (typeof className === 'string' && /(?:^|\s)flex-1(?:\s|$)/.test(className)) return true;
   const flat = Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style;

@@ -4,36 +4,36 @@
 // tickets, the shutter). The drawings are generated (signupScenes.generated.ts); this file holds
 // where the step's own part stands in the board and the dark scheme's ground. Pure data.
 
-import type { SignupSceneKey } from './signupScenes.generated';
+import type { SignupLayer, SignupSceneKey } from './signupScenes.generated';
 
 export const SCENE_BOARD = { width: 390, height: 844 } as const;
 
-// What the step's part lies on: a white card (a paper with a clip, a name card with a pin), a phone
-// (its frame drawn on the scene, the step's fields and button on its screen), or the scene's ground.
-export type SceneHolder = 'paper' | 'pin' | 'device' | 'ground';
+// What the step's part lies on: the scene's ground (every step but the code), or a phone (its frame
+// drawn on the scene, the step's fields and button on its screen: the code's lock screen).
+export type SceneHolder = 'device' | 'ground';
 
 export type SceneLayout = {
-  // Where the step's part starts, in the board (the card's top; for `device`, the frame's).
+  // Where the step's part starts, in the board: under the scene's floor strip (for `device`, the
+  // frame's top).
   at: number;
   holder: SceneHolder;
   // `device`: the frame's sides in the board.
   device?: { left: number; right: number };
-  // The title stays under the top row, over the scene; the part starts at `at` (Doğum, Cinsiyet,
-  // Fotoğraf).
+  // The title stays under the top row, over the scene; the part starts at `at` (Doğum, Fotoğraf).
   titleOnScene?: boolean;
   // The title's width in the board, where the scene's things stand beside it (Fotoğraf's booth).
   titleWidth?: number;
 };
 
 export const SCENE_LAYOUT = {
-  consents: { at: 436, holder: 'paper' },
-  phone: { at: 286, holder: 'device', device: { left: 96, right: 16 } },
+  consents: { at: 520, holder: 'ground' },
+  phone: { at: 410, holder: 'ground' },
   code: { at: 100, holder: 'device', device: { left: 34, right: 34 } },
-  name: { at: 432, holder: 'pin' },
+  name: { at: 520, holder: 'ground' },
   birth: { at: 436, holder: 'ground', titleOnScene: true },
-  gender: { at: 446, holder: 'ground', titleOnScene: true },
-  photo: { at: 440, holder: 'ground', titleOnScene: true, titleWidth: 180 },
-  under: { at: 470, holder: 'ground' },
+  gender: { at: 476, holder: 'ground' },
+  photo: { at: 520, holder: 'ground', titleOnScene: true, titleWidth: 180 },
+  under: { at: 520, holder: 'ground' },
 } as const satisfies Record<string, SceneLayout>;
 
 export type SceneStep = keyof typeof SCENE_LAYOUT;
@@ -45,21 +45,6 @@ export const SCENE_DEVICE = { frame: 10, radius: 40, screenRadius: 30, pad: 14, 
 // The scene is cut under the top row, its top corners round (the owner's report: no picture behind
 // the step bar).
 export const SCENE_CUT = { gap: 4, radius: 28 } as const;
-
-// KayitProto's paper and name card: the app's white card (in the dark its raised #121614), 24 round,
-// its soft green shadow; the paper's ink clip, the card's pink pin.
-export const SCENE_CARD = {
-  light: '#FFFFFF',
-  dark: '#121614',
-  radius: 24,
-  padX: 18,
-  padTop: 30,
-  padBottom: 18,
-  shadow: '0px 18px 44px rgba(4, 73, 35, 0.14), 0px 2px 6px rgba(4, 73, 35, 0.06)',
-  clip: { w: 92, h: 24, radius: 8 },
-  pin: 20,
-  pinColour: '#FF4F8B',
-} as const;
 
 // The phone: the ink frame and the app's ground on its screen (in the dark a raised frame and the
 // black ground), a notch at its top.
@@ -142,9 +127,47 @@ const DARK: Record<string, string> = {
   '#E8DCCB': '#2A2520',
 };
 
-export function sceneColours(xml: string, scheme: 'light' | 'dark'): string {
-  const map = scheme === 'dark' ? DARK : LIGHT;
+// The phone scene's city and lawn, which no other scene draws, in the dark scheme (the other
+// scenes' grounds are in DARK; the figures keep their colours).
+const PHONE_DARK: Record<string, string> = {
+  '#A9DCB8': '#14231A',
+  '#86CB9C': '#1B3326',
+  '#CDEFD9': '#1A2A21',
+  '#B9E2C7': '#203A2B',
+  '#DDEBE1': '#1D2823',
+};
+const DARK_PHONE: Record<string, string> = { ...DARK, ...PHONE_DARK };
+
+// `scene`: the generated key (phone0 … phone3 take the city's own colours too).
+export function sceneColours(xml: string, scheme: 'light' | 'dark', scene?: string): string {
+  const map = scheme === 'dark' ? (scene?.startsWith('phone') ? DARK_PHONE : DARK) : LIGHT;
   return xml.replace(/#[0-9A-Fa-f]{6}\b/g, (hex) => map[hex.toUpperCase()] ?? hex);
 }
 
-export type { SignupSceneKey };
+// The canvas's loops (KayitProto's keyframes) as keyframes: the times (0 … 1), and each channel's
+// value at them, in board units and degrees; the first value is where a part rests with reduce
+// motion (the first and last are the same: the loop starts again where it ended).
+export type SceneFrames = {
+  times: readonly number[];
+  y?: readonly number[];
+  rotate?: readonly number[];
+  scale?: readonly number[];
+  opacity?: readonly number[];
+};
+
+export const SIGNUP_FRAMES: Record<SignupLayer['kind'], SceneFrames> = {
+  bob: { times: [0, 0.5, 1], y: [0, -4, 0] },
+  sigh: { times: [0, 0.5, 1], y: [0, 4, 0] },
+  balloon: { times: [0, 0.25, 0.5, 0.75, 1], y: [0, -6, -12, -6, 0], rotate: [0, 2, 0, -2, 0] },
+  bulb: { times: [0, 0.5, 1], opacity: [1, 0.45, 1] },
+  swing: { times: [0, 0.25, 0.5, 0.75, 1], rotate: [0, 2, 0, -2, 0] },
+  steam: { times: [0, 0.5, 1], y: [0, -5, 0], opacity: [0.8, 0.2, 0.8] },
+  neon: {
+    times: [0, 0.18, 0.2, 0.22, 0.62, 0.63, 0.64, 1],
+    opacity: [1, 1, 0.35, 1, 1, 0.35, 1, 1],
+  },
+  pulse: { times: [0, 0.5, 1], scale: [1, 1.08, 1] },
+  twinkle: { times: [0, 0.5, 1], opacity: [1, 0.35, 1], scale: [1, 0.6, 1] },
+};
+
+export type { SignupLayer, SignupSceneKey };

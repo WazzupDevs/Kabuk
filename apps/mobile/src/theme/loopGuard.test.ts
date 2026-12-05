@@ -24,6 +24,8 @@ const FRAME_LOOPS: Record<string, string> = {
   'src/features/design/DrawLabPanel.tsx': 'draw lab only',
   // Kapsül ölçümü's frame gaps: the callback is active only during its 30 s, in test builds.
   'src/features/design/capsuleMeasurePreview.tsx': 'capsule measure only',
+  // The stress test's one Skia canvas (kapsul-hareket-yontemi.md → Stres): the measuring route only.
+  'src/features/design/gorsel/stres/StresCanvas.tsx': 'stress test only',
   // The capsule's Skia drawing (skia-build-plani.md → P6): a Skia canvas takes only a shared value,
   // and its clock moves the canvas's own drawing, no view's props. Behind CAPSULE_SKIA (Süsle) and
   // the lab's switch; held only while the drawing moves (FxSvg → useLoopActive, reduce motion).

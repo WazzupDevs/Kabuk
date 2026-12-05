@@ -5,7 +5,7 @@ import type { DmInboxThread } from '@shared/api/friends.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CapIcon } from '@/aura/CapIcon';
 import { Av, Badge, Li, T, useKit } from '@/aura/kit';
@@ -31,6 +31,7 @@ import { gradientStyle } from '@/theme/gradient';
 import { MESSAGES as M } from '@/theme/messages';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
+import { showToast } from '@/lib/toastStore';
 
 // Mesajlar's and Arşivlenenler's conversations (docs/SPEC_V4.md §4.X): flat rows on the ground, a
 // long press on a row opens its menu (tuval MesajlarUzunBas: grown from the row, Menu → anchor,
@@ -71,7 +72,7 @@ export function useThreadMenu(
     manage.mutate(
       { kind, threadId: t.threadId, lastMessageAt: t.lastMessageAt },
       {
-        onError: (e) => Alert.alert(errorMessage(e)),
+        onError: (e) => showToast(errorMessage(e), 'error'),
         onSettled: () => moves?.settle(),
       },
     );
@@ -267,23 +268,32 @@ export function ArchivedRow({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: SPACING[3],
+        gap: M.row.gap,
         minHeight: KIT.size.btn,
-        paddingHorizontal: SPACING[4],
+        // In line with the conversations (the owner's call, 5 Aralık): the box in the faces'
+        // column, the chevron where their times end.
+        marginHorizontal: -M.side,
+        paddingHorizontal: M.row.padX,
       }}
     >
-      <CapIcon name="archive" size={ICON.md} color={c.muted} />
+      <View style={{ width: KIT.size.av.row, alignItems: 'center' }}>
+        <CapIcon name="archive" size={ICON.md} color={c.muted} />
+      </View>
       <T v="inboxArchived" style={[{ flex: 1 }, unread > 0 ? KIT_TYPE.heavy : null]}>
         {tr.messages.archived}
       </T>
-      {unread > 0 ? <Badge count={unread} /> : null}
-      {/* The motion table's A3 3.4: the count's old number fades as the new one comes. */}
-      <CountSwap value={String(count)}>
-        {/* Proportional digits (`.arc .n` has no tabular-nums): "12" as narrow as the board's. */}
-        <T v="inboxCount" color={c.muted}>
-          {String(count)}
-        </T>
-      </CountSwap>
+      {/* One number (the owner's call, 5 Aralık): the unread on the pink badge, else how many. */}
+      {unread > 0 ? (
+        <Badge count={unread} />
+      ) : (
+        // The motion table's A3 3.4: the count's old number fades as the new one comes.
+        <CountSwap value={String(count)}>
+          {/* Proportional digits (`.arc .n` has no tabular-nums): "12" as narrow as the board's. */}
+          <T v="inboxCount" color={c.muted}>
+            {String(count)}
+          </T>
+        </CountSwap>
+      )}
       <CapIcon name="chevron" size={ARC_CHEVRON} color={c.muted} />
     </Tap>
   );

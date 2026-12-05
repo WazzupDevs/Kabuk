@@ -4,6 +4,9 @@ import { PREVIEW_SETS } from '../previews';
 
 import { DmFixture } from './dmFixture';
 import { KayitFixture } from './kayitFixture';
+import { KalabalikFixture } from './kalabalikFixture';
+import { CostFixture } from './stres/CostFixture';
+import { StresFixture, type StresWay } from './stres/StresFixture';
 import { KesfetFixture } from './kesfetFixture';
 import { MasaFixture } from './masaFixture';
 import { MekanFixture } from './mekanFixture';
@@ -14,6 +17,7 @@ import {
   OwnProfileFixture,
   ProfileLoadingFixture,
   SenderProfileFixture,
+  SusleFixture,
 } from './profilFixture';
 import { SemtEmptyFixture } from './semtEmptyFixture';
 import { SemtSheetFixture } from './semtFixture';
@@ -32,7 +36,8 @@ import { SignumFixture } from './signumFixture';
 import { VampirFixture } from './vampirFixture';
 
 // `full`: the state draws the whole screen itself (a game's stage), one page, no side padding.
-export type GateEntry = { render: () => ReactNode; full?: boolean };
+// `live`: its motion runs (a measuring state, never photographed).
+export type GateEntry = { render: () => ReactNode; full?: boolean; live?: boolean };
 
 // Every state the visual gate can open (CLAUDE.md → Görsel kapı; e2e/visual/states.json picks
 // which ones it photographs). Keys:
@@ -73,6 +78,7 @@ export const GATE_STATES: Record<string, GateEntry> = {
   'ekran/profil/baskasi': { full: true, render: () => <PersonFixture /> },
   // The Profil family: the routes themselves over the boards' sample (profilFixture.tsx).
   'ekran/profil/ben': { full: true, render: () => <OwnProfileFixture /> },
+  'ekran/profil/susle': { full: true, render: () => <SusleFixture /> },
   'ekran/profil/duzenle': { full: true, render: () => <EditProfileFixture /> },
   'ekran/profil/duzenle-bos': { full: true, render: () => <EditProfileFixture empty /> },
   'ekran/profil/mekan': { full: true, render: () => <SenderProfileFixture /> },
@@ -98,6 +104,28 @@ export const GATE_STATES: Record<string, GateEntry> = {
   // Mekan and the table: the routes themselves over a Saturday evening's sample (mekanFixture.tsx,
   // masaFixture.tsx); Vampir Köylü's pre-game page and its day vote (vampirFixture.tsx).
   'ekran/mekan': { full: true, render: () => <MekanFixture /> },
+  // Measuring (docs/decisions/kapsul-hareket-yontemi.md): not photographed by the gate.
+  'olcum/kalabalik': { full: true, live: true, render: () => <KalabalikFixture /> },
+  'olcum/kalabalik-yuz': {
+    full: true,
+    live: true,
+    render: () => <KalabalikFixture crowd="faces" />,
+  },
+  'olcum/kalabalik-sade': {
+    full: true,
+    live: true,
+    render: () => <KalabalikFixture crowd="plain" />,
+  },
+  'olcum/buyuk': { full: true, live: true, render: () => <CostFixture /> },
+  // The stress grid (stres/StresFixture.tsx): each way with 1, 10, 25, 50 and 100 capsules.
+  ...Object.fromEntries(
+    (['svg', 'skia', 'tek', 'yerel'] as const satisfies readonly StresWay[]).flatMap((way) =>
+      [1, 10, 25, 50, 100].map((count) => [
+        `olcum/stres-${way}-${count}`,
+        { full: true, live: true, render: () => <StresFixture way={way} count={count} /> },
+      ]),
+    ),
+  ),
   'ekran/mekan/masali': { full: true, render: () => <MekanFixture withTable /> },
   'ekran/masa': { full: true, render: () => <MasaFixture /> },
   'oyun/vampir/lobi': { full: true, render: () => <VampirFixture phase="lobi" /> },

@@ -135,3 +135,20 @@ index f04da14fcbc42f05e36839f71256363528169f0b..45819cee0bfdfaa1461284918c14ed61
      return bitmap;
    }
  
+diff --git a/android/src/main/java/com/horcrux/svg/VirtualView.java b/android/src/main/java/com/horcrux/svg/VirtualView.java
+--- a/android/src/main/java/com/horcrux/svg/VirtualView.java
++++ b/android/src/main/java/com/horcrux/svg/VirtualView.java
+@@ -608,8 +608,11 @@ public abstract class VirtualView extends ReactViewGroup {
+         setBottom(Math.min(bottom, root.getHeight()));
+       }
+     }
+-    EventDispatcher eventDispatcher =
+-        UIManagerHelper.getEventDispatcherForReactTag(mContext, getId());
++    // skall: no layout event per element. Nothing of ours listens to an element's onLayout, and
++    // each event made Reanimated flush its pending work on the UI thread at once (synchronous UI
++    // props): an SVG of a few hundred elements, a few hundred flushes in its first frame (the own
++    // profile opening ~100 ms longer, 5 Aralık).
++    EventDispatcher eventDispatcher = null;
+     if (eventDispatcher != null) {
+       eventDispatcher.dispatchEvent(
+         new SvgOnLayoutEvent(

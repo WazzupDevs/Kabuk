@@ -70,10 +70,12 @@ import { WORDMARK_BOX } from '@/theme/wordmark';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
 import { openVenue } from '@/features/explore/openVenue';
+import { useBuiltTabs } from '@/components/TabPane';
 
 type View_ = 'list' | 'map';
 // The tabs under the title (the owner's call, 26 Kasım): the venues, or the district chat.
 type Tab = 'venues' | 'district';
+const TABS: readonly Tab[] = ['venues', 'district'];
 
 type Here = { name: string; spot: string | null };
 
@@ -378,6 +380,10 @@ function ListBody({
   children: ReactNode;
 }) {
   const onContentSizeChange = useContentHeightFeed();
+  // The Semt page out of sight is built once the screen's arrival has played (TabPane's way):
+  // built with it, its card's pattern and the rest made Keşfet's first frame some 100 ms longer
+  // (5 Aralık). Chosen, it is built at once.
+  const built = useBuiltTabs(tab, TABS);
   // Kesfet `.content`: 20 from the sides; at least 124 under the list (U13; the bar's room is 92
   // without a safe area).
   const content = {
@@ -443,7 +449,7 @@ function ListBody({
         {/* The place line 20 under the chips; the body's own spacing in VenueList (Kesfet). */}
         <View style={{ marginTop: searching ? 0 : L.districtTop }}>{children}</View>
       </PageScroll>
-      {searching ? null : (
+      {searching || !built.has('district') ? null : (
         <PageScroll page={1} onRefresh={onRefresh} style={content}>
           <DistrictHead />
           {/* Semte Git 16 under the Semt tab's heading. */}

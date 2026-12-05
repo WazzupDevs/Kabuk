@@ -26,7 +26,6 @@ export default function ConsentsStep() {
       testID="signup-consents"
       title={tr.consents.title}
       body={tr.consents.body}
-      footnote={tr.consents.both}
       action={{
         testID: 'consents-accept',
         label: tr.consents.accept,

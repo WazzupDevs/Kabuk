@@ -18,6 +18,10 @@ describe('sign-up scenes', () => {
     const source = signupScenesSource(root);
     expect(source).not.toMatch(/\{\{|<sc-|class=|style=|<filter|onClick/);
     // One svg per scene: the buddies are groups, not nested boxes.
-    expect(source.match(/<svg /g)?.length).toBe(source.match(/^ {2}\w+: "/gm)?.length);
+    const [scenes = '', layers = ''] = source.split('export type SignupLayer');
+    expect(scenes.match(/<svg /g)?.length).toBe(scenes.match(/^ {2}\w+: "/gm)?.length);
+    // The same for each moving part's own picture; and the words are shapes, not text.
+    expect(layers.match(/<svg /g)?.length).toBe(layers.match(/^const L\d+: /gm)?.length);
+    expect(source).not.toMatch(/<text|font-family/);
   });
 });

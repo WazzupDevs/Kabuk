@@ -33,7 +33,6 @@ export const OLD_TEXT_ALLOWED: readonly string[] = [
 // The older Avatar (components/Avatar): new code takes the kit's Av; both draw one look (21 Kasım).
 export const OLD_AVATAR_ALLOWED: readonly string[] = [
   'app/(app)/district/room.tsx',
-  'app/(app)/venue-chat/index.tsx',
   'src/components/CapsuleAvatar.tsx',
   'src/components/ChatBubble.tsx',
   'src/features/chat/ChatPanel.tsx',

@@ -7,6 +7,7 @@ import android.view.WindowInsetsController
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.typedarray.Uint8Array
 
 // skall's glass: a tab screen records what it draws (GlassTargetView), the tab bar and the message
 // bar draw that record under themselves, frosted (LiquidGlassView; frosted since 29 Ekim, the
@@ -47,6 +48,30 @@ class SkallGlassModule : Module() {
           else flags and android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
       }
     }.runOnQueue(Queues.MAIN)
+
+    // The native player (CapsuleSpriteView.kt): a sprite's pixels, copied here and cut off the
+    // JavaScript thread; `spritesSettled` resolves once every one given before it is cut and held.
+    Function("putSpritePixels") { key: String, width: Int, height: Int, pixels: Uint8Array ->
+      SpriteBitmaps.putPixels(key, width, height, pixels.toDirectBuffer())
+    }
+
+    AsyncFunction("spritesSettled") { SpriteBitmaps.settled() }
+
+    Function("dropSprites") { keys: List<String> -> SpriteBitmaps.drop(keys) }
+
+    // Measuring: the clock's steps and the still pictures made one.
+    Function("setSpriteMode") { fps: Int, one: Boolean, merge: Boolean ->
+      SpriteClock.fps = fps
+      SpriteClock.one = one
+      SpriteClock.merge = merge
+    }
+
+    View(CapsuleSpriteView::class) {
+      Name("CapsuleSpriteView")
+      Prop("scene") { view: CapsuleSpriteView, json: String -> view.setScene(json) }
+      Prop("round") { view: CapsuleSpriteView, value: Boolean -> view.setRound(value) }
+      Prop("playing") { view: CapsuleSpriteView, value: Boolean -> view.setPlaying(value) }
+    }
 
     View(GlassTargetView::class) {
       Name("GlassTargetView")

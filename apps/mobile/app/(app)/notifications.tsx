@@ -1,5 +1,4 @@
 import type { NotificationItem } from '@shared/api/friends.ts';
-import { upperTr } from '@shared/trText.ts';
 import { inviteState, seenMark } from '@shared/notifications.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -362,8 +361,8 @@ function Label({ children, first }: { children: string; first?: boolean }) {
   const R = FLAT.sheet;
   return (
     <View style={{ marginTop: first ? 0 : R.labelTop, marginBottom: R.labelBottom }}>
-      <T v="eyebrow" accessibilityRole="header">
-        {upperTr(children)}
+      <T v="sectionHead" accessibilityRole="header">
+        {children}
       </T>
     </View>
   );

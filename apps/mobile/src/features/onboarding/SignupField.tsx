@@ -3,10 +3,9 @@ import { Text, TextInput, type TextInputProps, View } from 'react-native';
 
 import { noteTyping } from '@/lib/haptics';
 import { SIGNUP, SIGNUP_TYPE } from '@/theme/signup';
-import { useTheme } from '@/theme/ThemeProvider';
 
 import { ErrorLine } from './ErrorLine';
-import { SIGNUP_FONT_SCALE, useSignupLook } from './look';
+import { SIGNUP_FIELD_SCALE, SIGNUP_FONT_SCALE, useSignupLook } from './look';
 
 type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
   // Fixed words before the number ("+90"), with the small tag over its left ("TR").
@@ -16,20 +15,22 @@ type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
   counter?: string;
   error?: string | null;
   centered?: boolean;
+  // A long value in a narrow field (the phone number): less room in, the words grow less.
+  compact?: boolean;
 };
 
 // A sign-up field (KayitTelefon, KayitAd, KayitDogum `.fl`): the surface 56 high, 18 round, a 1 px
 // inset line; focused, a 2 px line in the ink. The hint is drawn by the app, in the app's type:
 // Android draws a field's own hint in the phone's system face.
 export const SignupField = forwardRef<TextInput, Props>(function SignupField(
-  { prefix, tag, counter, error, centered, placeholder, ...rest },
+  { prefix, tag, counter, error, centered, compact, placeholder, ...rest },
   ref,
 ) {
-  const { colors } = useTheme();
   const look = useSignupLook();
   const [focused, setFocused] = useState(false);
   const F = SIGNUP.field;
-  const ring = error ? look.danger : focused ? look.lineOn : look.line;
+  const scale = compact ? SIGNUP_FIELD_SCALE : SIGNUP_FONT_SCALE;
+  const ring = error ? look.danger : focused ? look.lineOn : look.frame;
   return (
     <View>
       <View
@@ -38,7 +39,7 @@ export const SignupField = forwardRef<TextInput, Props>(function SignupField(
           alignItems: 'center',
           gap: F.gap,
           minHeight: F.height,
-          paddingHorizontal: F.padX,
+          paddingHorizontal: compact ? F.padCompact : F.padX,
           borderRadius: F.radius,
           backgroundColor: look.field,
           boxShadow: `inset 0px 0px 0px ${focused || error ? F.lineOn : F.line}px ${ring}`,
@@ -58,16 +59,13 @@ export const SignupField = forwardRef<TextInput, Props>(function SignupField(
           >
             {tag ? (
               <Text
-                maxFontSizeMultiplier={SIGNUP_FONT_SCALE}
+                maxFontSizeMultiplier={scale}
                 style={[SIGNUP_TYPE.prefixSmall, { color: look.muted }]}
               >
                 {tag}
               </Text>
             ) : null}
-            <Text
-              maxFontSizeMultiplier={SIGNUP_FONT_SCALE}
-              style={[SIGNUP_TYPE.prefix, { color: look.ink }]}
-            >
+            <Text maxFontSizeMultiplier={scale} style={[SIGNUP_TYPE.prefix, { color: look.ink }]}>
               {prefix}
             </Text>
           </View>
@@ -76,7 +74,7 @@ export const SignupField = forwardRef<TextInput, Props>(function SignupField(
           <TextInput
             ref={ref}
             {...rest}
-            maxFontSizeMultiplier={SIGNUP_FONT_SCALE}
+            maxFontSizeMultiplier={scale}
             // No touch while the person types (K-30).
             onChangeText={(text) => {
               noteTyping();
@@ -118,10 +116,10 @@ export const SignupField = forwardRef<TextInput, Props>(function SignupField(
               }}
             >
               <Text
-                maxFontSizeMultiplier={SIGNUP_FONT_SCALE}
+                maxFontSizeMultiplier={scale}
                 style={[
-                  SIGNUP_TYPE.fieldText,
-                  { color: colors.placeholder, textAlign: centered ? 'center' : undefined },
+                  SIGNUP_TYPE.hint,
+                  { color: look.hint, textAlign: centered ? 'center' : undefined },
                 ]}
               >
                 {placeholder}

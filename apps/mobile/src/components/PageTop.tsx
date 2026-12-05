@@ -11,7 +11,7 @@ import {
 import { SPACING } from '@/theme/tokens';
 
 // A page's top (docs/design/iskelet.md → 3.1, the `sayfa` bar: Arkadaşlar, Bildirim ayarları,
-// Gizlilik, Hesap…): the 46 glass back button on the bar, something on the right, and the 34/800
+// Gizlilik, Hesap…): the 40 glass back button on the bar, something on the right, and the 30/700
 // large title under it. It goes in Screen → `top`. On a scrolling page the bar stays and the title
 // scrolls with the content, fading over 5 to 50 while the bar's band comes in and its small centred
 // title over 40 to 70 (Screen draws each part where it goes, PageTopPart). On a still page the band

@@ -687,8 +687,14 @@ function SendIn({
                   entering={reduce ? undefined : sendIconIn}
                   exiting={reduce ? undefined : sendIconOut}
                 >
-                  {dm && !confirm ? (
-                    <CapIcon name="send" color={ink} soft={1} size={DM.composer.plane} />
+                  {/* The paper plane in every chat, Mekan's card too (the owner's call, 5 Aralık). */}
+                  {!confirm ? (
+                    <CapIcon
+                      name="send"
+                      color={ink}
+                      soft={1}
+                      size={dm ? DM.composer.plane : arrow}
+                    />
                   ) : (
                     <Svg
                       width={dm ? DM.composer.plane : arrow}
@@ -696,7 +702,7 @@ function SendIn({
                       viewBox="0 0 24 24"
                     >
                       <Path
-                        d={confirm ? TICK : ARROW_UP}
+                        d={TICK}
                         fill="none"
                         stroke={ink}
                         strokeWidth={dm ? TICK_STROKE_DM : ARROW_STROKE_CARD}
@@ -734,8 +740,6 @@ const sendIconOut = () => {
     animations: { opacity: withTiming(0, { duration: MOTION.tab.oldIconOutMs }) },
   };
 };
-// iskelet.md → 2.4: the line icons' stroke, round ends.
-const ARROW_UP = 'M12 19V5M5.5 11.5 12 5l6.5 6.5';
 // The edit's confirm tick (DmDuzenle `.snd`: its stroke 3).
 const TICK = 'M5 12.6l4.6 4.6L19 7.6';
 const TICK_STROKE_DM = 3;

@@ -15,7 +15,6 @@ import {
   SettingsPage,
   SettingsPageRow,
 } from '@/features/settings/SettingsParts';
-import { useSignOutConfirm } from '@/features/settings/signOutConfirm';
 import { useProfileView } from '@/features/profile/queries';
 import { tr } from '@/i18n/tr';
 import { callAccount } from '@/lib/api';
@@ -37,7 +36,7 @@ function maskPhone(phone: string | undefined): string {
 }
 
 // Hesap (yeni arayüz tuvali, AyarHesap, AyarHesapSil): the phone number, masked, and the birth date,
-// locked; what cannot be changed here; İletişim; Çıkış yap and Hesabımı sil in the soft red (asks
+// locked; what cannot be changed here; İletişim; Hesabımı sil in the soft red (asks
 // first, says what goes); the wordmark, the version and the map data's credit at the foot.
 const F = SETTINGS.foot;
 // A blank that keeps a line's height (not words: nothing to translate).
@@ -49,7 +48,6 @@ export default function AccountScreen() {
   const own = useProfile();
   const view = useProfileView(own.data?.public_id);
   const birthDate = view.data?.birthDate ?? null;
-  const signOut = useSignOutConfirm();
   const remove = useMutation({
     meta: FEEL_ERROR,
     mutationFn: async () => {
@@ -100,24 +98,16 @@ export default function AccountScreen() {
             onPress={() => void Linking.openURL(`mailto:${contactEmail}`)}
           />
         </View>
-        {/* In the soft red, as in Ayarlar (the owner's report, 10 Kasım). */}
+        {/* In the soft red, as in Ayarlar (the owner's report, 10 Kasım). Çıkış yap only in Ayarlar
+            (the owner's call, 5 Aralık). */}
         <View style={{ marginTop: SETTINGS.groupTop }}>
-          <Group>
-            <SettingsPageRow
-              danger
-              icon="logout"
-              testID="account-sign-out"
-              label={tr.settings.signOut}
-              onPress={signOut.ask}
-            />
-            <SettingsPageRow
-              danger
-              icon="trash"
-              testID="account-delete"
-              label={tr.settings.deleteAccount}
-              onPress={askDelete}
-            />
-          </Group>
+          <SettingsPageRow
+            danger
+            icon="trash"
+            testID="account-delete"
+            label={tr.settings.deleteAccount}
+            onPress={askDelete}
+          />
         </View>
         <View style={{ alignItems: 'center', gap: F.gap, marginTop: F.top }}>
           {/* The board's `.wm` is an inline box: the baseline gap under the mark (`markGap`). */}

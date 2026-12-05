@@ -129,7 +129,7 @@ export function VenueHead({
           <View ref={moreRef} collapsable={false}>
             <Round
               glass="clear"
-              icon="more"
+              icon="moreV"
               side={KIT.size.topBtn}
               label={tr.venue.more}
               onPress={openMenu}

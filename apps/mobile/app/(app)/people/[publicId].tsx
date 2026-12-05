@@ -4,7 +4,7 @@ import { REPORT_REASONS, type ReportReason } from '@shared/chat.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CapIcon } from '@/aura/CapIcon';
 import { Av, Btn, Glass, T, useKit } from '@/aura/kit';
@@ -23,10 +23,11 @@ import { track } from '@/lib/analytics';
 import { ApiError, friendsApi, safetyApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { ScrollScreen, Tap, useScrollOffset } from '@/motion';
-import { RADIUS_SCALE } from '@/theme/auraKit';
+import { KIT, RADIUS_SCALE } from '@/theme/auraKit';
 import { OTHER_PROFILE as O2, PERSON } from '@/theme/person';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
+import { showToast } from '@/lib/toastStore';
 
 const B = PERSON;
 
@@ -146,7 +147,7 @@ function CoverPage({
     onSuccess: () => {
       track('report_submitted', {});
       setReporting(false);
-      Alert.alert(tr.safety.reportSent);
+      showToast(tr.safety.reportSent);
     },
   });
   const name = profile.displayName ?? tr.profile.noName;
@@ -258,7 +259,7 @@ function MutualCard({
                 key={m.publicId}
                 style={{
                   marginLeft: i === 0 ? 0 : -O2.mutual.overlap,
-                  borderRadius: 999,
+                  borderRadius: KIT.size.av.sm / 2,
                 }}
               >
                 <Av size="sm" name={m.displayName ?? tr.profile.noName} photoUrl={m.photoUrl} />

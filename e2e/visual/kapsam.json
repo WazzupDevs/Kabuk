@@ -35,6 +35,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -74,6 +78,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -108,6 +116,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -142,6 +154,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -165,6 +181,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -188,6 +208,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -211,6 +235,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -234,6 +262,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -257,6 +289,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -280,6 +316,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -303,6 +343,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -326,6 +370,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -347,6 +395,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -368,6 +420,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): InboxRows.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -384,7 +440,13 @@
     "tema": "acik",
     "durum": "ekran-arsiv-bos",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "01h",
@@ -399,7 +461,13 @@
     "tema": "koyu",
     "durum": "ekran-arsiv-bos",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 751
+    "kanit": 751,
+    "muaf": [
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "02",
@@ -430,6 +498,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -462,6 +534,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -489,6 +565,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -516,6 +596,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -550,6 +634,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -584,6 +672,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -613,6 +705,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -642,6 +738,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -675,6 +775,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -708,6 +812,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -735,6 +843,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -762,6 +874,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -794,6 +910,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): kapsüllü yenile ikonu (BekHepsi 7A), rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -826,6 +946,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): kapsüllü yenile ikonu (BekHepsi 7A), rozet ve sekme noktası (OrtHepsi 6B); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -897,6 +1021,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -918,6 +1046,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -940,6 +1072,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -962,6 +1098,10 @@
       {
         "pr": 751,
         "sebep": "çekim durumu yok; bu PR ekranda yalnız ortak parçaya (kit, menü, üst bar, sohbet parçaları) dokundu"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -989,6 +1129,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1016,6 +1160,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1357,7 +1505,13 @@
     "tema": "acik",
     "durum": "ekran-ayarlar-hesap",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 734
+    "kanit": 734,
+    "muaf": [
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "03n",
@@ -1371,7 +1525,13 @@
     "tema": "koyu",
     "durum": "ekran-ayarlar-hesap",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 734
+    "kanit": 734,
+    "muaf": [
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "03o",
@@ -1418,6 +1578,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1466,6 +1630,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1708,6 +1876,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1740,6 +1912,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1779,6 +1955,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1818,6 +1998,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1865,6 +2049,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1912,6 +2100,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1941,6 +2133,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1970,6 +2166,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1999,6 +2199,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2028,6 +2232,10 @@
       {
         "pr": 770,
         "sebep": "#770: ortak parça (kit, ekran iskeleti) ayarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2063,6 +2271,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2098,6 +2310,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2136,6 +2352,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2174,6 +2394,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2213,6 +2437,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2252,6 +2480,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2293,6 +2525,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2334,6 +2570,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2367,6 +2607,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2400,6 +2644,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2440,6 +2688,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2480,6 +2732,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2583,6 +2839,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2616,6 +2876,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2819,6 +3083,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gate.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2848,6 +3116,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gate.tsx, kapsül iskelet (BekHepsi 6C); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2935,6 +3207,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2976,6 +3252,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3309,6 +3589,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3366,6 +3650,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3403,6 +3691,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3440,6 +3732,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3597,6 +3893,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3638,6 +3938,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3671,6 +3975,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3704,6 +4012,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4012,6 +4324,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4056,6 +4372,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4202,6 +4522,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx, yazıyor kankisi (BekHepsi 5B), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4236,6 +4560,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx, yazıyor kankisi (BekHepsi 5B), ChatTopBar.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4265,6 +4593,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4294,6 +4626,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4692,6 +5028,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): boş hâl sahnesi (BosHepsi), ChatTopBar.tsx, ChatPanel.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4724,6 +5064,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): boş hâl sahnesi (BosHepsi), ChatTopBar.tsx, ChatPanel.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5231,6 +5575,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5266,6 +5614,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan başlığı ve masalar/akış anahtarı; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5291,6 +5643,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5316,6 +5672,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5337,6 +5697,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5358,6 +5722,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5433,6 +5801,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5468,6 +5840,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5498,6 +5874,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5528,6 +5908,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5557,6 +5941,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5586,6 +5974,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5665,6 +6057,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): Fotoğraf adımındaki \"fotoğrafın yoksa masalara katılamazsın\" uyarısı kalktı (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5694,6 +6090,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): Fotoğraf adımındaki \"fotoğrafın yoksa masalara katılamazsın\" uyarısı kalktı (Y-02); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5728,6 +6128,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5762,6 +6166,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5793,6 +6201,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5824,6 +6236,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5861,6 +6277,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5898,6 +6318,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5931,6 +6355,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5964,6 +6392,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6002,6 +6434,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6040,6 +6476,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6078,6 +6518,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6116,6 +6560,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6147,6 +6595,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6178,6 +6630,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6209,6 +6665,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6240,6 +6700,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6269,6 +6733,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6298,6 +6766,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6328,6 +6800,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6358,6 +6834,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): gifts.tsx, gifts.ts; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6392,6 +6872,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6426,6 +6910,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6671,6 +7159,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6704,6 +7196,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6809,6 +7305,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6846,6 +7346,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6883,6 +7387,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6920,6 +7428,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7034,6 +7546,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7062,6 +7578,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7852,6 +8372,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7876,6 +8400,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7910,6 +8438,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7944,6 +8476,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7981,6 +8517,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8018,6 +8558,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8050,6 +8594,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): kapsüllü yenile ikonu (BekHepsi 7A); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8082,6 +8630,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): kapsüllü yenile ikonu (BekHepsi 7A); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8108,6 +8660,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8134,6 +8690,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): capsule.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8660,6 +9220,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8698,6 +9262,10 @@
       {
         "pr": 783,
         "sebep": "Engel C+ (K-01): var olan menülere ve onaylara \"Engelle\" satırı, onay metni; ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8938,6 +9506,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8962,6 +9534,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): [publicId].tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8994,6 +9570,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9026,6 +9606,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9056,6 +9640,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9086,6 +9674,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9123,6 +9715,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9160,6 +9756,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9189,6 +9789,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9218,6 +9822,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9247,6 +9855,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9276,6 +9888,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9359,6 +9975,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9392,6 +10012,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9415,6 +10039,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9438,6 +10066,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): friends.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9477,6 +10109,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9516,6 +10152,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); Skall Semti odasında logo deseni; proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9551,6 +10191,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9586,6 +10230,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9624,6 +10272,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9662,6 +10314,10 @@
       {
         "pr": 770,
         "sebep": "#770: başlık ve sekme anahtarı sabit, sayfalar altından kayar (2 Aralık); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9759,6 +10415,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9792,6 +10452,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9827,6 +10491,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9862,6 +10530,10 @@
       {
         "pr": 770,
         "sebep": "#770: mekan satırı canlılık dolgulu hap (K); proje sahibi revizelerde emülatörde gördü, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9898,6 +10570,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9934,6 +10610,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9970,6 +10650,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10006,6 +10690,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10060,6 +10748,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10092,6 +10784,10 @@
       {
         "pr": 777,
         "sebep": "Yalnız davranış: açık konuşmanın bildirim grubu bastırılır; ekranın görünüşü bu PR’da değişmiyor."
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10129,6 +10825,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10166,6 +10866,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10328,6 +11032,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10370,6 +11078,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10649,6 +11361,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10682,6 +11398,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10715,6 +11435,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10748,6 +11472,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): notifications.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10844,6 +11572,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10872,6 +11604,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10900,6 +11636,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10928,6 +11668,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10956,6 +11700,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10984,6 +11732,10 @@
       {
         "pr": 769,
         "sebep": "#769: kayıt tuvali sahneleri (KayitProto); emülatörde görsel kapı durumlarıyla (ekran/kayit/…) açık ve koyu bakıldı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11018,6 +11770,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11052,6 +11808,10 @@
       {
         "pr": 785,
         "sebep": "#785 (Y-02): masaya oturuş cinsiyetten değil check-in kimliğinden okunur; ekranın düzeni ve metni değişmedi; görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 787,
+        "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },

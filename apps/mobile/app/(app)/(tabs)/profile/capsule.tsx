@@ -87,7 +87,7 @@ import { AURA_RINGS_ROOM, AuraBackdrop, AuraRings } from '@/motion/AuraBackdrop'
 import { SusleTabs } from '@/features/capsule/SusleTabs';
 import { packOptions } from '@/features/capsule/strip';
 import { optionFigure } from '@/features/capsule/tileArt';
-import { TierGems } from '@/features/gifts/parts';
+import { TIER_GEMS_HEIGHT, TierGems } from '@/features/gifts/parts';
 import { giftKeys, useGiftState } from '@/features/gifts/queries';
 import { profileViewKeys, useProfileView } from '@/features/profile/queries';
 import { errorMessage } from '@/i18n/errors';
@@ -1309,7 +1309,12 @@ const GridTile = memo(function GridTile({
             }}
           />
         </View>
-        {option.tier ? <TierGems tier={option.tier} /> : null}
+        {/* Without a rarity ("boş") its room stays, so the names stand on one line (5 Aralık). */}
+        {option.tier ? (
+          <TierGems tier={option.tier} />
+        ) : (
+          <View style={{ height: TIER_GEMS_HEIGHT }} />
+        )}
         <View style={{ height: G.name, alignSelf: 'stretch' }}>
           <T v="eyebrow" ink strong={ringed} lines={2} fit center>
             {option.name}

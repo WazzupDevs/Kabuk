@@ -1,3 +1,5 @@
+import { motionLimitsOff } from './motionLimits';
+
 // At most this many faces move in a chat at a time (the newest of those on the screen).
 export const FACE_MOVERS = 4;
 
@@ -11,7 +13,7 @@ export function faceMovers(
     visible
       .filter((v): v is { key: string; index: number } => v.index !== null)
       .sort((a, b) => a.index - b.index)
-      .slice(0, Math.max(0, limit))
+      .slice(0, motionLimitsOff() ? undefined : Math.max(0, limit))
       .map((v) => v.key),
   );
 }

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { createLru } from '@/lib/lru';
 import { lookSvg } from '@/theme/capsuleLook';
 
+import { NativeFx, useNativeFx } from './capsulePlayer/NativeFx';
 import { useChatMovers, useChatScrolling } from './chatScrolling';
 import { FxSvg, type InsidePainter, readStillAhead } from './FxSvg';
 
@@ -47,13 +48,16 @@ export function LookAvatar({
   inside?: InsidePainter;
 }) {
   const xml = useMemo(() => avatarSvg(look), [look]);
+  const player = useNativeFx(xml) && !still;
   return (
     <View
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
       style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}
     >
-      {inside ? (
+      {player ? (
+        <NativeFx xml={xml} width={size} height={size} round />
+      ) : inside ? (
         <FxSvg
           xml={xml}
           width={size}
@@ -73,10 +77,14 @@ export function LookAvatar({
 // Its own clocks: the chat faces pause while the stream scrolls without holding the other faces'.
 const CHAT_LANE = 'chatface';
 
-// A face beside a chat message (ChatList's streams): it moves only while its row is on the screen
-// and among the newest few of them, and holds still while the stream scrolls. `id` is the row's key.
+// A face beside a chat message (ChatList's streams). Drawn by the native player (Android 10 and later) it
+// always moves, also while the stream scrolls (the player moves only what is on the screen).
+// Otherwise it moves only while its row is on the screen and among the newest few of them, and
+// holds still while the stream scrolls. `id` is the row's key.
 export function ChatLookAvatar({ look, size, id }: { look: string; size: number; id: string }) {
+  const player = useNativeFx(avatarSvg(look));
   const moves = useChatMovers().has(id);
   const scrolling = useChatScrolling();
+  if (player) return <LookAvatar look={look} size={size} />;
   return <LookAvatar look={look} size={size} still={!moves} paused={scrolling} lane={CHAT_LANE} />;
 }

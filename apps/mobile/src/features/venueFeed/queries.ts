@@ -128,7 +128,12 @@ function patchEverywhere(
 ) {
   const patch = (old: FeedPages | undefined) =>
     old ? { ...old, pages: old.pages.map((page) => mapPost(page, postId, change)) } : old;
-  queryClient.setQueriesData<FeedPages>({ queryKey: venueFeedKeys.all }, patch);
+  // Not the own posts (`mine`, under the same key): they carry no reactions; a press on one's own
+  // post patched them and broke (Sentry MASA-J, 2 Aralık).
+  queryClient.setQueriesData<FeedPages>(
+    { queryKey: venueFeedKeys.all, predicate: (q) => q.queryKey[1] !== venueFeedKeys.mine[1] },
+    patch,
+  );
   queryClient.setQueriesData<FeedPages>({ queryKey: venueFeedKeys.repliesAll }, patch);
 }
 

@@ -136,6 +136,10 @@ class LiquidGlassView(context: Context, appContext: AppContext) : ExpoView(conte
 
   override fun onDraw(canvas: Canvas) {
     super.onDraw(canvas)
+    // Where it drew, whether or not it frosts (no backdrop, below Android 12): `moved` compares
+    // with it, and a place never kept made every frame draw again (4 Aralık: a still Ayarlar drew
+    // sixty frames a second).
+    getLocationInWindow(drawnAt)
     val node = glass ?: return
     val target = if (backdrop) findBackdrop() else GlassTargets.find(targetId)
     watch(target)
@@ -178,8 +182,6 @@ class LiquidGlassView(context: Context, appContext: AppContext) : ExpoView(conte
     val w = ceil(fullW * scale).toInt().coerceAtLeast(1)
     val h = ceil(fullH * scale).toInt().coerceAtLeast(1)
     getLocationInWindow(here)
-    drawnAt[0] = here[0]
-    drawnAt[1] = here[1]
     target.getLocationInWindow(there)
     node.setPosition(0, 0, w, h)
     applyEffect(node, w, h, radius)

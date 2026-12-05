@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoopsHeld } from '@/components/Loader';
 import { Text } from '@/components/Text';
 import { tr } from '@/i18n/tr';
+import { gateMotionLive } from '@/lib/motionLimits';
 import { setSchemePreference, useSchemePreference, useTheme } from '@/theme/ThemeProvider';
 import { type ColorScheme, SPACING } from '@/theme/tokens';
 
@@ -62,9 +63,12 @@ export function GateState({
   const needed = frame > 0 ? Math.max(1, Math.ceil((content - 1) / frame)) : pages;
   const wrongPages = !entry?.full && frame > 0 && content > 0 && needed !== pages;
   if (entry?.full) {
+    // `live`: a measuring state (registry.tsx → olcum/…) or a measuring run (`&canli=1`,
+    // lib/motionLimits.ts): its motion runs, not held.
+    const live = entry.live === true || gateMotionLive();
     return (
       <View style={{ flex: 1 }}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
+        {live ? null : <ReducedMotionConfig mode={ReduceMotion.Always} />}
         <View
           testID="gorsel-cerceve"
           style={{ flex: 1 }}
@@ -73,7 +77,7 @@ export function GateState({
             setContent(Math.round(e.nativeEvent.layout.height));
           }}
         >
-          <LoopsHeld.Provider value>{entry.render()}</LoopsHeld.Provider>
+          <LoopsHeld.Provider value={!live}>{entry.render()}</LoopsHeld.Provider>
           {settled !== null && settled === layout ? <Ready shot={shot} /> : null}
         </View>
       </View>

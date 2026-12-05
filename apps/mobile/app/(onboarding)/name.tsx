@@ -43,6 +43,7 @@ export default function NameStep() {
       testID="signup-name-step"
       title={tr.signup.nameTitle}
       body={tr.signup.nameBody}
+      onBack={() => router.back()}
       error={nameError}
       action={{
         testID: 'name-continue',

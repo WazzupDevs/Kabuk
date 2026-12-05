@@ -44,7 +44,9 @@ export const DM = {
     face: 22,
     inner: 4,
   },
-  mineRing: 2,
+  // The own reaction's ring: thin, in the accent (the owner's call, 5 Aralık: the heavy ink ring
+  // went).
+  mineRing: 1.5,
   // The quote in another's bubble (`.q`): 10 round, 6 / 10 inside, 8 over the words (`.msg{gap:8}`).
   quote: { radius: 12, padY: 6, padX: 10, gap: 8 },
   // "yazıyor" (`.typing`): a bubble 34 high, 14 in, its three dots 8, 5 apart, 6 under the last;
@@ -138,7 +140,14 @@ export const DM = {
       text: 'rgba(255, 255, 255, 0.88)',
     },
     // A reaction's pill (`.rx`): the surface, the raised shadow, the ink words and ring.
-    reaction: { fill: '#FFFFFF', shadow: '0px 2px 8px rgba(3, 27, 11, 0.08)', ink: '#031B0B' },
+    reaction: {
+      fill: '#FFFFFF',
+      shadow: '0px 2px 8px rgba(3, 27, 11, 0.08)',
+      ink: '#031B0B',
+      // The viewer's own: a soft green fill in a thin green ring.
+      mineFill: '#E6F0E8',
+      mineRing: '#1C8C4E',
+    },
     // "yazıyor"'s three dots (`.typing i`): pink, amber, blue.
     typingDots: ['#FF4F8B', '#FFB547', '#7DB2FF'],
     // The day's pill and the unread line's (`--glass-bg`, `--glass-line`), the ink words; the
@@ -216,14 +225,20 @@ export const DM = {
       sel: '#262E2B',
       selRing: '#EEF3F0',
     },
-    mineTime: '#4A6550',
+    mineTime: '#A3AEA8',
     themTime: 'rgba(255, 255, 255, 0.74)',
     quote: {
       fill: 'rgba(255, 255, 255, 0.18)',
       name: '#FFFFFF',
       text: 'rgba(255, 255, 255, 0.88)',
     },
-    reaction: { fill: '#1B211F', shadow: '', ink: '#EEF3F0' },
+    reaction: {
+      fill: '#1B211F',
+      shadow: '',
+      ink: '#EEF3F0',
+      mineFill: '#1F2E26',
+      mineRing: '#4CC983',
+    },
     typingDots: ['#FF4F8B', '#FFB547', '#7DB2FF'],
     day: { fill: '#121614', edge: 'rgba(255, 255, 255, 0.09)', inset: '', shadow: '' },
     dayInk: '#EEF3F0',

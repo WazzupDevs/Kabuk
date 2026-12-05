@@ -1,10 +1,9 @@
 import { groupHistory, historyDay, historyResult, historySessions } from '@shared/activities.ts';
 import { explorePlace, todayEvents } from '@shared/explore.ts';
-import { upperTr } from '@shared/trText.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
 
-import { Btn, Li, T, Tag, useKit } from '@/aura/kit';
+import { Li, T, Tag, useKit } from '@/aura/kit';
 import { EmptyState } from '@/components/EmptyState';
 import { GameDisc } from '@/components/Glyph';
 import { useLoaderHold } from '@/components/Loader';
@@ -341,8 +340,8 @@ function History({ now }: { now: number }) {
         onClose={() => setOpen(null)}
         // GecmisMasa: the game's picture, its name, the day and time and how many sat there in
         // the title; the note; then each person at that table (MASADAKİLER) as a flat row with
-        // what can be done. "Kapat" at the foot stays (E2E's history-sheet-close): only the
-        // people scroll.
+        // what can be done. No "Kapat" (iskelet: a sheet closes on a tap outside, a drag and the
+        // back button; the owner's call, 5 Aralık).
         title={session ? tr.activities.game(historyConcept(session.first.concept)) : ''}
         titleType="title"
         look={{
@@ -370,22 +369,13 @@ function History({ now }: { now: number }) {
               )
             : undefined
         }
-        footer={
-          <Btn
-            block
-            variant="glassy"
-            label={tr.common.close}
-            onPress={() => setOpen(null)}
-            testID="history-sheet-close"
-          />
-        }
       >
         {session ? (
           <View>
             <HistoryAddHint records={session.people} />
             <View style={{ marginTop: FLAT.game.labelTop, marginBottom: FLAT.game.labelBottom }}>
-              <T v="eyebrow" accessibilityRole="header">
-                {upperTr(tr.activities.atTable)}
+              <T v="sectionHead" accessibilityRole="header">
+                {tr.activities.atTable}
               </T>
             </View>
             {session.people.map((record, i) => (

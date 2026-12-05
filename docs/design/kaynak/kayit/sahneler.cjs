@@ -148,8 +148,7 @@ ${bld(0, 54, 120, '#CDEFD9', '#FFFFFF')}${bld(58, 62, 168, '#E6F0E8', '#FFFFFF')
 <path d="M250 300Q270 200 319 124" stroke="${P.g5}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="6 10" class="signal" opacity="{{signalOp}}" style="transition:opacity .3s"/>
 <path d="M0 300h390v544H0z" fill="${P.g2}"/><path d="M0 300q100-14 200 0t190 0v20H0z" fill="${P.g3}"/>${tree(28, 262, .9)}${tree(232, 270, .7, P.g2, P.g3)}
 <rect x="0" y="352" width="390" height="40" fill="${FLOOR}"/><path d="M0 352h390M0 392h390" stroke="${FLOOR_LINE}" stroke-width="2"/>${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 44 + 8}" y="370" width="22" height="4" rx="2" fill="#FFFFFF" opacity=".8"/>`).join('')}
-<rect x="130" y="406" width="64" height="8" rx="4" fill="${P.wood2}"/><rect x="128" y="420" width="68" height="8" rx="4" fill="${P.wood2}"/><path d="M136 428v26M188 428v26" stroke="${P.wood3}" stroke-width="5" stroke-linecap="round"/>
-${kanki(-22, 412, 112, P.k.pink, { eyes: 'happy', mouth: 'smile', blush: true, hat: 'beanie', scarf: P.purple, cls: '{{pKanki}}' })}${arm('M78 512q14-6 22-26', P.k.pink)}${arm('M20 552q-14-10-10-30', P.k.pink, 'wave')}
+${kanki(210, 293, 74, P.k.pink, { eyes: 'happy', mouth: 'smile', blush: true, hat: 'beanie', scarf: P.purple, cls: '{{pKanki}}' })}${arm('M276 359q9.3-4 14.5-17.2', P.k.pink, '', 5.5)}${arm('M238 386q-9.3-6.6-6.6-19.8', P.k.pink, 'wave', 5.5)}
 <sc-if value="{{phoneOk}}" hint-placeholder-val="{{false}}"><g class="envFly2"><rect x="-14" y="-10" width="28" height="20" rx="4" fill="#fff" stroke="${P.ink}" stroke-width="1.6"/><path d="M-14 -8l14 10 14-10" stroke="${P.pink}" stroke-width="2.4" fill="none"/></g></sc-if>`,
     `<linearGradient id="psky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9E9FF"/><stop offset="1" stop-color="#F0FAF4"/></linearGradient>`,
   );

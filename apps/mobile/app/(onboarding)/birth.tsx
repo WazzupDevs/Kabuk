@@ -84,10 +84,18 @@ export default function BirthStep() {
     >
       {/* KayitDogum `.fr3`: the day, the month and the year, 1 : 1 : 1.5, 10 apart. */}
       <View style={{ flexDirection: 'row', gap: SIGNUP.field.gap }}>
-        <Field testID="birth-day" label={tr.signup.day} value={day} onChange={setDay} max={2} />
+        <Field
+          testID="birth-day"
+          label={tr.signup.day}
+          hint={tr.signup.dayHint}
+          value={day}
+          onChange={setDay}
+          max={2}
+        />
         <Field
           testID="birth-month"
           label={tr.signup.month}
+          hint={tr.signup.monthHint}
           value={month}
           onChange={setMonth}
           max={2}
@@ -95,6 +103,7 @@ export default function BirthStep() {
         <Field
           testID="birth-year"
           label={tr.signup.year}
+          hint={tr.signup.yearHint}
           value={year}
           onChange={setYear}
           max={4}
@@ -116,6 +125,7 @@ export default function BirthStep() {
 function Field({
   testID,
   label,
+  hint,
   value,
   onChange,
   max,
@@ -123,6 +133,7 @@ function Field({
 }: {
   testID: string;
   label: string;
+  hint: string;
   value: string;
   onChange: (v: string) => void;
   max: number;
@@ -144,6 +155,7 @@ function Field({
       <SignupField
         testID={testID}
         accessibilityLabel={label}
+        placeholder={hint}
         keyboardType="number-pad"
         maxLength={max}
         value={value}

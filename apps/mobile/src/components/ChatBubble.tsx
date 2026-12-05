@@ -47,11 +47,13 @@ import { AppIcon } from './AppIcon';
 import { useChatKind } from './chatKind';
 import { useChatMetaRef } from './chatMeta';
 import { useChatScrolling } from './chatScrolling';
-import { CachedSvg } from './CachedSvg';
+import { FxPicture } from './RasterSvg';
+import { NativeFx, useNativeFx } from './capsulePlayer/NativeFx';
 import { FxSvg } from './FxSvg';
 import { HOLD_MS } from '@/motion/Tap';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { gradientStyle } from '@/theme/gradient';
+import { motionLimitsOff } from '@/lib/motionLimits';
 import { CHAT_LOOK } from '@/theme/chatLook';
 import { DM } from '@/theme/dm';
 import type { BalloonCorner, SetBalloon } from '@/theme/setBalloons';
@@ -840,7 +842,7 @@ export function ChatBubble({
               >
                 {skin ? (
                   <View style={{ width: SKIN_MARK, height: SKIN_MARK }}>
-                    <CachedSvg xml={skin.name.mark} width={SKIN_MARK} height={SKIN_MARK} />
+                    <FxPicture xml={skin.name.mark} width={SKIN_MARK} height={SKIN_MARK} />
                   </View>
                 ) : null}
                 <RNText
@@ -971,7 +973,7 @@ export function skinMovers<R extends { key: string; first: boolean; last: boolea
 ): ReadonlySet<string> {
   const keys = new Set<string>();
   for (const row of rows) {
-    if (keys.size >= SKIN_MOVERS) break;
+    if (keys.size >= SKIN_MOVERS && !motionLimitsOff()) break;
     if ((row.first || row.last) && skinned(row)) keys.add(row.key);
   }
   return keys;
@@ -1052,7 +1054,7 @@ function SkinFrame({
         }}
       >
         <View style={{ width: s.w * tiles, height: s.h }}>
-          <CachedSvg xml={xml} width={s.w * tiles} height={s.h} />
+          <FxPicture xml={xml} width={s.w * tiles} height={s.h} />
         </View>
       </View>
     ) : null;
@@ -1075,14 +1077,7 @@ function SkinFrame({
           transform: [...turn, ...flip],
         }}
       >
-        <FxSvg
-          xml={c.svg}
-          width={c.w}
-          height={c.h}
-          still={!moves}
-          paused={scrolling}
-          lane={SKIN_LANE}
-        />
+        <SkinOrnament xml={c.svg} width={c.w} height={c.h} moves={moves} scrolling={scrolling} />
       </View>
     );
   };
@@ -1115,6 +1110,35 @@ function SkinFrame({
 // The balloons' ornaments keep their own clocks: paused while the stream scrolls, apart from the
 // faces that move elsewhere on the screen.
 const SKIN_LANE = 'balloon';
+
+// A corner's ornament. Drawn by the native player (Android 10 and later) it always moves, also while the
+// stream scrolls; otherwise it moves only among the newest few balloons and holds still while the
+// stream scrolls.
+function SkinOrnament({
+  xml,
+  width,
+  height,
+  moves,
+  scrolling,
+}: {
+  xml: string;
+  width: number;
+  height: number;
+  moves: boolean;
+  scrolling: boolean;
+}) {
+  if (useNativeFx(xml)) return <NativeFx xml={xml} width={width} height={height} />;
+  return (
+    <FxSvg
+      xml={xml}
+      width={width}
+      height={height}
+      still={!moves}
+      paused={scrolling}
+      lane={SKIN_LANE}
+    />
+  );
+}
 
 // A run's last bubble and its tail as one outline, filled and lined once (Telegram Android's
 // bubble; the owner's report, 6 Kasım: the tail laid beside the box did not look part of it). The
@@ -1479,7 +1503,7 @@ function ReactionChips({
 
 // A DM's reactions (yeni arayüz tuvali, DmSohbet `.rx`, DmTepkiSenin `.rx.mine`): pills on the
 // surface under the bubble, 30 high, the face 22 and its count (12/600) in the ink; the viewer's own
-// in a 2 ring of the ink. A tap takes the viewer's own back or leaves that one.
+// on a soft green in a thin green ring (5 Aralık). A tap takes the viewer's own back or leaves that one.
 function DmReactionPills({
   reactions,
   onToggle,
@@ -1517,7 +1541,7 @@ function DmReactionPills({
               paddingLeft: P.padLeft,
               paddingRight: P.padRight,
               borderRadius: P.height / 2,
-              backgroundColor: look.fill,
+              backgroundColor: r.mine ? look.mineFill : look.fill,
               boxShadow: shadow.boxShadow,
             }}
           >
@@ -1531,7 +1555,7 @@ function DmReactionPills({
                   inset: 0,
                   borderRadius: P.height / 2,
                   borderWidth: DM.mineRing,
-                  borderColor: look.ink,
+                  borderColor: look.mineRing,
                 }}
               />
             ) : null}
@@ -1641,10 +1665,16 @@ export function DeliveryTicks({
   // Mesajlar's row: 17 (docs/design/aura → Mesajlar).
   size?: number;
 }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   // U28: the read double tick `--read` (#2C63D6, the dark side's #7DB2FF); in the viewer's own
   // primary bubble `--read-on-accent`.
-  const read = onAccent ? colors.readOnAccent : inBubble ? KIT.readTick : colors.read;
+  const read = onAccent
+    ? colors.readOnAccent
+    : inBubble
+      ? scheme === 'dark'
+        ? KIT.readTickDark
+        : KIT.readTick
+      : colors.read;
   const plain = onAccent ? colors.onPrimary : (plainInk ?? colors.muted);
   return (
     <View accessible accessibilityLabel={tr.dm.delivery[delivery]} testID={`tick-${delivery}`}>

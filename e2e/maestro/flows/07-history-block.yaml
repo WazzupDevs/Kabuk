@@ -39,12 +39,13 @@ appId: app.kabuk.mobile
     notVisible: Bu kişiyi engellemek istiyor musun\?
     timeout: 10000
 # The block may close the record's sheet by itself.
-- tapOn:
-    id: history-sheet-close
-    optional: true
+- runFlow:
+    when:
+      visible: Masadakiler
+    commands:
+      - back
 - extendedWaitUntil:
-    notVisible:
-      id: history-sheet-close
+    notVisible: Masadakiler
     timeout: 10000
 - tapOn:
     id: tab-messages

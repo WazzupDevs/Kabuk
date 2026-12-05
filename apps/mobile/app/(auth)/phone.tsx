@@ -69,6 +69,7 @@ export default function PhoneStep() {
       <View style={{ marginTop: SIGNUP.fieldTop }}>
         <SignupField
           testID="phone-input"
+          compact
           prefix={tr.auth.phonePrefix}
           tag={tr.auth.phoneCountry}
           accessibilityLabel={tr.auth.phoneTitle}

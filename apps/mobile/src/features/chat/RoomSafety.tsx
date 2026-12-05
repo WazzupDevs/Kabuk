@@ -1,7 +1,6 @@
 import { GAME_FLOW_REPORT_REASONS, type GameFlowReportReason } from '@shared/chat.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { roomKeys } from '@/features/rooms/queries';
 import { tr } from '@/i18n/tr';
@@ -10,6 +9,7 @@ import { safetyApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 
 import { ReportModal } from './ReportModal';
+import { showToast } from '@/lib/toastStore';
 
 // "Şikayet et" and "Engelle" in the room (MVP_SPEC §4.5, §8). Faz 2 (docs/SPEC_V3.md §22.D, §22.J):
 // the phone is picked first, any phone of the room; the report form follows the pick and lives
@@ -26,7 +26,7 @@ export function useRoomSafety(roomId: string) {
     onSuccess: () => {
       track('report_submitted', {});
       setReporting(null);
-      Alert.alert(tr.safety.reportSent);
+      showToast(tr.safety.reportSent);
     },
   });
   // Who leaves is the server's (a leader's own member, or the one who blocks).

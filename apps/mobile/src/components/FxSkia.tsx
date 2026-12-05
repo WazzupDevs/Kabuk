@@ -309,7 +309,9 @@ const EMPTY_AFTER_MS = 2000;
 // patched Skia (patches/@shopify__react-native-skia@2.6.2.patch) lets the app set the limit and
 // empty what is unused, on the main thread the canvases draw on; an older build has no such call.
 type GpuCache = { PurgeGpu?: (limitBytes: number, msNotUsed: number) => void };
-const GPU_CACHE_BYTES = 96 * 1024 * 1024;
+// 96 MB until 3 Aralık; since then Skia's own default, 256 MB, for Süsle's jank (the owner:
+// "hâlâ kasıyor"): the unused copies still go when Süsle closes and in the background.
+const GPU_CACHE_BYTES = 256 * 1024 * 1024;
 const GPU_KEEP_UNUSED_MS = 60_000;
 
 function purgeGpu(msNotUsed: number): void {

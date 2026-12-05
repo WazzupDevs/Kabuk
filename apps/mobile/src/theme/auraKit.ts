@@ -677,11 +677,13 @@ export const KIT = {
       stamp: 'rgba(3, 27, 11, 0.32)',
       stampInk: '#FFFFFF',
     },
+    // The own bubble in the dark: a raised dark surface with light words, not the bright
+    // off-white (the owner's call, 5 Aralık).
     dark: {
-      mine: '#E6EEE9',
-      mineInk: '#031B0B',
-      mineMuted: '#4A6550',
-      mineEdge: 'rgba(255, 255, 255, 0)',
+      mine: '#2A3430',
+      mineInk: '#EEF3F0',
+      mineMuted: '#A3AEA8',
+      mineEdge: 'rgba(255, 255, 255, 0.08)',
       mineShadow: '0px 4px 12px rgba(0, 0, 0, 0.30)',
       dm: '#1E56B8',
       mekan: '#146B42',
@@ -774,8 +776,10 @@ export const KIT = {
     green: { bg: 'rgba(61, 220, 132, 0.16)', fg: '#93EBB9' },
   },
   // A read message's double tick (Mesajlar, Dm).
-  // On the viewer's own white bubble (a soft off-white in the dark): the light read blue in both.
+  // On the viewer's own white bubble the read blue; on the dark own bubble (5 Aralık) the dark
+  // side's light blue.
   readTick: '#2C63D6',
+  readTickDark: '#7DB2FF',
   // A game card's corner tag: dark glass over its picture (Masa), and its shadow.
   artTag: 'rgba(3, 27, 11, 0.55)',
   // U17 (KesfetMekan `.htop`): over the venue's scene, in both schemes, the back button on light
