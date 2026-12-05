@@ -171,14 +171,14 @@ Main dışı dallar ve yerel emülatörde henüz push edilmemiş değişiklikler
 
 ## Uygulama sırası (Y-01, Y-02)
 
-| Adım | İş                                                                                                    | Ne zaman                                     |
-| ---- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| 1    | ota-production.yml production ortamına (Y-05)                                                         | Hemen                                        |
-| 2    | AN-01/02/03 uygulama tarafı; sunucu anonymous_not_allowed dönerse mevcut profile dönüş korunur        | Hemen, sunucuya dokunmadan                   |
-| 3    | K-15 uygulama tarafı; say.ts ve paylaşılan bileşenler korunur                                         | Hemen, uç noktalar kalır                     |
-| 4    | G-01: yeni public fonksiyonlara varsayılan çağırma yetkisini kapatan migration ve tek doğrulama testi | Hemen; production'a sahip onayıyla           |
-| 5    | 0.15 build, mağaza, yayılma, kapının yükselmesi                                                       | Kotlin hazır olunca                          |
-| 6    | Y-02 tek sunucu yayını (main'de, 5 Aralık)                                                            | Kapıyı beklemez; production'a sahip onayıyla |
+| Adım | İş                                                                                                                  | Ne zaman                                     |
+| ---- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| 1    | ota-production.yml production ortamına (Y-05)                                                                       | Hemen                                        |
+| 2    | AN-01/02/03 uygulama tarafı; sunucu anonymous_not_allowed dönerse mevcut profile dönüş korunur                      | Hemen, sunucuya dokunmadan                   |
+| 3    | K-15 uygulama tarafı; say.ts ve paylaşılan bileşenler korunur                                                       | Hemen, uç noktalar kalır                     |
+| 4    | G-01: yeni public fonksiyonlara varsayılan çağırma yetkisini kapatan migration ve tek doğrulama testi               | Hemen; production'a sahip onayıyla           |
+| 5    | 0.15 build, mağaza, yayılma, kapının yükselmesi. 0.15 çıktı (5 Aralık, #787); kapı yayılma bitince sahibinin elinde | Kotlin hazır olunca                          |
+| 6    | Y-02 tek sunucu yayını (main'de, 5 Aralık)                                                                          | Kapıyı beklemez; production'a sahip onayıyla |
 
 Paket 02 (engelleme), 05 (KVKK), 06 (gizlilik testleri) ve 07 (analitik) build'e bağlı değildir.
 
