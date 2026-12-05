@@ -128,14 +128,19 @@ function errorResponse(code: ErrorCode, message: string): Response {
 
 // Wraps a handler: POST + JSON only, and every failure leaves as `{ error: { code, message } }`.
 // Every function refuses builds older than its platform's minimum (MIN_APP_BUILD, MIN_APP_BUILD_IOS) before doing anything (forced update gate;
-// pure/appVersion.ts). Read per request, so a new minimum applies without a redeploy.
-export function handle(fn: (req: Request, body: unknown) => Promise<unknown>) {
+// pure/appVersion.ts). Read per request, so a new minimum applies without a redeploy. `updateGate:
+// false` is for a caller that is not the app's JS and sends no build: the phone's notification code
+// (push), which only a format-2 app (0.13 and later) has; gated, every notification would be lost.
+export function handle(
+  fn: (req: Request, body: unknown) => Promise<unknown>,
+  opts: { updateGate?: boolean } = {},
+) {
   return async (req: Request): Promise<Response> => {
     const minBuild = minBuildFor(platformFrom(req.headers.get(APP_PLATFORM_HEADER)), {
       android: Deno.env.get('MIN_APP_BUILD'),
       ios: Deno.env.get('MIN_APP_BUILD_IOS'),
     });
-    if (needsUpdate(req.headers.get(APP_BUILD_HEADER), minBuild)) {
+    if (opts.updateGate !== false && needsUpdate(req.headers.get(APP_BUILD_HEADER), minBuild)) {
       return errorResponse('update_required', 'This version of the app is too old. Update it.');
     }
     if (req.method !== 'POST') {

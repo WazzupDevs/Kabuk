@@ -394,5 +394,7 @@ Deno.serve(
         }
       }
     },
+    // The phone's own code calls with a device key and no app build (§4.AB).
+    { updateGate: false },
   ),
 );

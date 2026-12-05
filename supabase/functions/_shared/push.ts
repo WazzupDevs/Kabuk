@@ -21,6 +21,12 @@ async function post(message: Record<string, unknown>): Promise<void> {
     signal: AbortSignal.timeout(5000),
   });
   if (!res.ok) throw new Error(`push failed (${res.status})`);
+  // Expo answers 200 even when it could not hand the message on (no FCM credentials, a token it no
+  // longer knows): the reason is in the ticket. Only its code goes to the log, never the token.
+  const ticket = ((await res.json().catch(() => null)) as { data?: unknown } | null)?.data;
+  const t = (Array.isArray(ticket) ? ticket[0] : ticket) as
+    { status?: string; details?: { error?: string } } | undefined;
+  if (t?.status === 'error') console.error('push ticket', { error: t.details?.error ?? 'unknown' });
 }
 
 // Today's push, for a phone that did not register format 2 (an older app): drawn by

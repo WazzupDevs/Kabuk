@@ -16,3 +16,7 @@
 - **Kanallar:** telefonun ayarlarında Mesajlar, Arkadaşlık, Masa, Akış, Semt; uygulamanın bildirim ayarlarına "Akış" (yanıt, alıntı, ifade) eklenir.
 
 Paket planı ve sıra: `docs/PROGRESS.md`.
+
+## Zorunlu güncelleme kapısı ve `push` (5 Aralık)
+
+Telefonun bildirim kodu `push` fonksiyonunu cihaz anahtarıyla, uygulamanın derleme numarası olmadan çağırır. Kapı (`MIN_APP_BUILD`) ayarlı bir projede bu çağrı "güncelleme gerekli" alıyor ve hiçbir bildirim çizilmiyordu (dev'de 0.15'te bildirim gelmemesi). `push` kapının dışındadır (`handle(…, { updateGate: false })`); onu yalnız biçim 2 uygulama (0.13 ve sonrası) çağırır. Testi `updateGate.test.ts` (kapı kapalıyken).
