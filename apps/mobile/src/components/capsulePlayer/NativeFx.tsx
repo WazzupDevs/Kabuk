@@ -1,6 +1,6 @@
 import type { SkImage } from '@shopify/react-native-skia';
 import { requireNativeView, requireOptionalNativeModule } from 'expo';
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { PixelRatio, Platform, View } from 'react-native';
 import {
   createWorkletRuntime,
@@ -254,6 +254,25 @@ function give(scene: SpriteScene): Promise<void> {
   return Promise.all(waits).then(() => undefined);
 }
 
+// The scenes cut so far, the newest few (a capsule's is some tens of kilobytes of text).
+const SCENES_KEPT = 32;
+const scenes = new Map<string, SpriteScene>();
+function sceneKey(xml: string, width: number, height: number, ratio: number): string {
+  return `${width}|${height}|${ratio}|${xml}`;
+}
+function sceneOf(xml: string, width: number, height: number, ratio: number): SpriteScene {
+  const key = sceneKey(xml, width, height, ratio);
+  const hit = scenes.get(key);
+  if (hit) return hit;
+  const made = spriteScene(xml, width, height, ratio);
+  scenes.set(key, made);
+  if (scenes.size > SCENES_KEPT) {
+    const oldest = scenes.keys().next().value;
+    if (oldest !== undefined) scenes.delete(oldest);
+  }
+  return made;
+}
+
 const texts = new WeakMap<SpriteScene, string>();
 function sceneText(scene: SpriteScene): string {
   const hit = texts.get(scene);
@@ -265,25 +284,41 @@ function sceneText(scene: SpriteScene): string {
 
 // A moving drawing drawn by the player (only where useNativeFx says so): its still picture until
 // the player holds its pictures (once for each picture, whatever shows it). `round`: cut to the
-// circle (a capsule's face). It moves while its screen is on top with the app in front.
+// circle (a capsule's face). `waiting`: what stands in its place until then, its still picture's
+// views when not given (FxSvg gives the whole canvas's still drawing where it has one: the
+// picture's views were the profile ticket's first frames, some 100 ms, 5 Aralık). It moves while
+// its screen is on top with the app in front.
 export function NativeFx({
   xml,
   width,
   height,
   round = false,
+  waiting,
 }: {
   xml: string;
   width: number;
   height: number;
   round?: boolean;
+  waiting?: ReactNode;
 }) {
-  const scene = useMemo(
-    () => spriteScene(xml, width, height, PixelRatio.get()),
-    [xml, width, height],
+  // The scene is cut after the first frames (a capsule's took the JavaScript thread some 60 ms
+  // in the frames the profile opened with, 5 Aralık), its still picture standing in meanwhile;
+  // once cut it is kept, so a drawing shown again has it at once.
+  const ratio = PixelRatio.get();
+  const key = sceneKey(xml, width, height, ratio);
+  const [made, setMade] = useState<{ key: string; scene: SpriteScene } | null>(null);
+  const scene = made?.key === key ? made.scene : (scenes.get(key) ?? null);
+  const [ready, setReady] = useState<SpriteScene | null>(() =>
+    scene && given(scene) ? scene : null,
   );
-  const [ready, setReady] = useState<SpriteScene | null>(() => (given(scene) ? scene : null));
   const playing = useLoopActive();
   useEffect(() => {
+    if (scene) return undefined;
+    const id = setTimeout(() => setMade({ key, scene: sceneOf(xml, width, height, ratio) }), 0);
+    return () => clearTimeout(id);
+  }, [scene, key, xml, width, height, ratio]);
+  useEffect(() => {
+    if (!scene) return undefined;
     use(scene, 1);
     let live = true;
     if (!given(scene)) {
@@ -298,8 +333,8 @@ export function NativeFx({
     };
   }, [scene]);
   if (!NativeView) return <View style={{ width, height }} />;
-  if (ready !== scene && !given(scene)) {
-    return <FxPicture xml={stillOf(xml)} width={width} height={height} />;
+  if (!scene || (ready !== scene && !given(scene))) {
+    return waiting ?? <FxPicture xml={stillOf(xml)} width={width} height={height} />;
   }
   return (
     <NativeView

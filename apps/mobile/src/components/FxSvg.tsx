@@ -174,7 +174,30 @@ export function FxSvg({
   // Android 10 and later: a moving drawing is the native player's (capsulePlayer/NativeFx.tsx;
   // the owner's call, 4 Aralık), whatever painter it was given.
   const player = useNativeFx(xml) && !still && !idle;
-  if (player) return <NativeFx xml={xml} width={width} height={height} />;
+  if (player) {
+    return (
+      <NativeFx
+        xml={xml}
+        width={width}
+        height={height}
+        waiting={
+          Whole ? (
+            <WholeSvg
+              xml={xml}
+              width={width}
+              height={height}
+              moving={false}
+              paused={paused}
+              lane={lane}
+              inside={inside}
+              whole={Whole}
+              idle={false}
+            />
+          ) : undefined
+        }
+      />
+    );
+  }
   // The whole canvas at one place in the tree whatever the drawing (still or moving, idle): a new
   // look keeps the canvas there.
   if (Whole) {
