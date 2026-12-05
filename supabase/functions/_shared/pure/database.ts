@@ -5763,14 +5763,6 @@ export type Database = {
         }[];
       };
       test_bots_vampir: { Args: { target_room_id: string }; Returns: number };
-      test_start_game: {
-        Args: {
-          target_concept: string;
-          target_room_id: string;
-          target_user_id: string;
-        };
-        Returns: number;
-      };
       user_stats: {
         Args: { target_user_id: string };
         Returns: {
