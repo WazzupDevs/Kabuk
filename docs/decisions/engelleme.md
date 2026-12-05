@@ -5,7 +5,7 @@ Proje sahibinin kararı, 4 Aralık. Karşılaştırma ve gerekçe `docs/decision
 ## Karar
 
 - **Engel kimliği adlandırır.** Engel, karşılaşılan kimliğe konur: anonim ya da profilli. Satır nick metnine değil kimliğin türüne bağlıdır, bu yüzden nick yenilenince engel sürer.
-- **Temas hesap bazlı, iki yönlü ve sessiz.** Bugünkü kapılar (`private.is_blocked_between`) aynen kalır. İki hesap arasında, hangi kimlikte olursa olsun, bir satır varken şunların hiçbiri olmaz: masa lobisi, katılma, 'Bu masadayım', davet, arkadaşlık isteği, DM, birbirine giden bildirim.
+- **Temas hesap bazlı, iki yönlü ve sessiz** (`private.is_blocked_between`). İki hesap arasında, hangi kimlikte olursa olsun, bir satır varken yeni temas yoktur: katılma, 'Bu masadayım', davet, arkadaşlık isteği, eşleşme. Her biri reddedilmiş ya da bekleyen gibi görünür (revizyon, 5 Aralık; aşağıda).
 - **Görünürlük kimlik bazlı ve tek yönlü (`private.block_hides`).**
   - Yalnız engelleyen, yalnız engellediği kimliğin içeriğini görmez.
   - Aynı kişinin öbür kimliği engelleyene görünmeye devam eder; kaybolsaydı iki kimliği birbirine bağlardı.
@@ -17,13 +17,28 @@ Proje sahibinin kararı, 4 Aralık. Karşılaştırma ve gerekçe `docs/decision
 - **İfadeler.** Engel artık ifade silmez; `blocks_drop_reactions` tetikleyicisi kaldırıldı. Engelleyenin listesi engellediği kimliği göstermez, ama sayı onu da sayar. Kabul edilen artık risk: engelleyen birini engellediğini zaten bilir.
 
 - **Masa.** Masa dışından konan engel (mekan sohbeti, oyun geçmişi, istek) aynı masadaki iki kişiyi oturur bırakır. Masada da yalnız engelleyen, yalnız engellediği kimliğin profilini görmez (`room_member_profiles`, `private.can_view_profile`). Masada konan engelin masa kuralı (sahip engellerse engellenen çıkar, katılımcı engellerse kendisi çıkar) değişmedi.
-- **Kabul edilen artık risk: bildirim.** Bildirim teması hesap bazlıdır. A, B'nin yalnız anonim kimliğini engellediyse B'nin profilli yanıtı ve ifadesi A'ya görünür ama bildirim üretmez; B de A'dan bildirim almaz. Bu fark ancak iki tarafın uzun süre karşılaştırmasıyla sezilebilir. Kimlik bazlı bildirim temasın hesap bazlı kalma ilkesini delerdi.
+
+## Revizyon: anonim engel ve arkadaşlık (proje sahibinin kararı, 5 Aralık)
+
+Güvenlik denetimi bir açık buldu. Ayşe anonim bir nick'i engelliyor; nick arkadaşı Burak'a ait. Engel arkadaşlığı bitirdiği ve DM'i kapattığı için Ayşe nick'in Burak olduğunu öğreniyor. Aynı bağ, gösteren bir listeden bir satırın kaybolmasıyla da kurulabiliyordu: lobideki masa, ortak arkadaşlar listesi, görünen içeriğin bildirimi.
+
+Arkadaşlar arasında açık bir kanal vardır: DM, okundu bilgisi, cevap. Bu kanalı kapatıp kapandığını gizlemek mümkün değildir. Sessizce kapatmak sahte teslim olurdu. Bu yüzden:
+
+- **Anonim kimliğe konan engel var olan arkadaşlığı ve DM'i bitirmez.** İki hesap arkadaş kaldıkça o satır teması kapatmaz (`is_blocked_between` arkadaş çiftinde anonim satırı saymaz). Arkadaşlık biterse satır teması kapatır. Engelleyen bu kişiyi adıyla engellerse arkadaşlık biter.
+- **Profilli kimliğe ya da hesaba konan engel** arkadaşlığı ve DM'i bitirir. Burada engelleyen kimi engellediğini zaten bilir.
+- **Gösteren yerler hesap engeliyle süzülmez, yalnız görünürlükle süzülür:**
+  - **Lobi** masayı gösterir. Katılma isteği yine reddedilmiş gibi `unavailable` olur. Masadan çıkarılan kişi masayı lobide görmez (K-88).
+  - **Ortak arkadaşlar** listesi yalnız arkadaşları gösterir; arkadaş çiftinde anonim satır sayılmaz.
+  - **Görünen içeriğin bildirimi** yalnız alıcının engelle gizlediği kimlikten gelmez. Bildirim kutusundaki kişi süzgeci de görünürlükle çalışır (`push_feed_people_hidden`).
+- **Sahte teslim ya da okundu bilgisi üretilmez.**
+- **Onay metni herkese aynıdır** ve anonim engelin var olan arkadaşlığı ve mesajları kapatmadığını söyler. Metin hangi kimliğin engellendiğine göre değişmez, bu yüzden bir bağ ele vermez.
+- **Kabul edilen artık risk:** yüz yüze karşılaştırma ("sana istek attım"), ve arkadaşlar arasında anonim engelin teması kapatmaması. İkincisi bilinçli bir bedeldir: arkadaşın DM'i adıyla gelir, kişi onu adıyla engelleyebilir.
 
 ## Uygulama
 
 - Migration: `supabase/migrations/20270103090000_block_identity.sql`. `blocks.scope` sütunu eklendi (`account`, `anonymous`, `profiled`). Birincil anahtar `(blocker_id, blocked_id, scope)` oldu. Yeni yardımcılar `private.add_block` ve `private.block_hides`. Engel yazan beş yol kimliği kayıttan alıyor.
 - Görünürlüğe geçen yerler: mekan sohbeti, akış (gönderi, yanıt, ifade listesi), semt sohbeti ve semtte profilli satırın profili.
-- Bildirim tarafında `push_feed_targets` ve `push_feed_reaction_target` iki yönlü temas kontrolünü artık açıkça yapıyor.
+- Revizyon: `supabase/migrations/20270105090000_block_anonymous_contact.sql`.
 - `scope` istemciye gitmez; kolon izni değişmedi.
 
 ## Akıştan ve semtten engel (ikinci paket)
@@ -32,4 +47,4 @@ Proje sahibinin kararı, 4 Aralık. Karşılaştırma ve gerekçe `docs/decision
 - `safety/block { districtChatMessageId }`: semt mesajının yazıldığı kimlik (anonim ya da profilli). Mesajın uzun basma menüsünde, kişi sayfasında ve profilli mesajdan açılan profilde.
 - İkisi de yalnız okuyanın gördüğünü engeller, kendini engellemez ve her durumda `{ ok: true }` döner.
 - Odadakiler'in anonim satırından engel yoktur; o satır kimseye bağlanmaz (kural 4).
-- Onay metni C+'a göre yazıldı: engelleyen o kimlikle yazılanı görmez, temas iki yönde kapanır.
+- Onay metni C+'a göre yazıldı (revizyonda anonim engelin arkadaşlığı kapatmadığı eklendi).

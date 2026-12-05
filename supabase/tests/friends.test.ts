@@ -1335,7 +1335,9 @@ describe('history safety actions', () => {
     expect(await sql`select 1 from public.blocks`).toHaveLength(0);
   });
 
-  it('blocks with the alias of that encounter, reports in the same step, and ends a friendship', async () => {
+  // C+ revised (docs/decisions/engelleme.md): a block on an anonymous encounter leaves a friendship
+  // and its DM alone (ending them would name the nick); new contact stays closed once not friends.
+  it('blocks with the alias of that encounter, reports in the same step, and keeps a friendship', async () => {
     const { a, b, historyA, historyB, roomId } = await metOnce();
     await becomeFriends(a, b, historyA);
     const names = await seatNames(roomId, a, b);
@@ -1347,7 +1349,14 @@ describe('history safety actions', () => {
       { blocked_alias: names.a },
     ]);
     expect(await sql`select target_type from public.reports`).toEqual([{ target_type: 'history' }]);
-    expect(await sql`select 1 from public.friendships`).toHaveLength(0);
+    expect(await sql`select 1 from public.friendships`).toHaveLength(1);
+    const contact = async () =>
+      (
+        await sql`select private.is_blocked_between(${await userIdOf(a)}, ${await userIdOf(b)}) as x`
+      )[0]?.x;
+    expect(await contact()).toBe(false);
+    await sql`delete from public.friendships`;
+    expect(await contact()).toBe(true);
   });
 });
 

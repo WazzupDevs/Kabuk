@@ -1288,7 +1288,7 @@ export const tr = {
     blockConfirmTitle: 'Bu kişi engellensin mi?',
     // C+ (docs/decisions/engelleme.md): the identity met here, from the blocker's side only.
     blockConfirmBody:
-      'Bu kimlikle yazdıklarını artık görmezsin; birbirinize istek, mesaj ve bildirim gitmez. Karşı tarafa bildirilmez. Engeli ayarlardan kaldırabilirsin.',
+      'Bu kimlikle yazdıklarını artık görmezsin; birbirinize yeni istek, davet ve masa isteği gitmez. Anonim bir kimliği engellemek var olan arkadaşlığı ve mesajları kapatmaz; profilli kimliği engellemek kapatır. Karşı tarafa bildirilmez. Engeli ayarlardan kaldırabilirsin.',
     noTable: 'Mekan sohbeti yalnızca mekanda masan varken açılır.',
     // A request from the venue chat (§7.5): the sender's name and age.
     incoming: (venue: string, name: string, age: number | null) =>

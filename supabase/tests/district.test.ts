@@ -539,14 +539,20 @@ describe('the room chat', () => {
     expect(await block(b.c, crypto.randomUUID())).toEqual(ok);
     expect(await sql`select 1 from public.blocks`).toEqual([]);
 
+    // Friends: the anonymous block leaves the friendship (ending it would name the nick); the
+    // profiled one ends it (C+ revised, docs/decisions/engelleme.md).
+    await sql`select private.make_friends(${a.userId}, ${b.userId}, 'request')`;
+    const friends = async () => (await sql`select 1 from public.friendships`).length;
     expect(await block(b.c, anon)).toEqual(ok);
     expect(await sql`select blocked_alias, scope from public.blocks`).toEqual([
       { blocked_alias: nick?.sender_alias, scope: 'anonymous' },
     ]);
     expect(await bodies(b.c)).toEqual(['selam']);
+    expect(await friends()).toBe(1);
 
     expect(await block(b.c, profiled)).toEqual(ok);
     expect(await bodies(b.c)).toEqual([]);
+    expect(await friends()).toBe(0);
     expect(await sql`select blocked_alias, scope from public.blocks order by scope`).toEqual([
       { blocked_alias: nick?.sender_alias, scope: 'anonymous' },
       { blocked_alias: 'Ayşe', scope: 'profiled' },
