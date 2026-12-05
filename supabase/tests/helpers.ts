@@ -48,14 +48,6 @@ export async function clearDisplayName(client: Client): Promise<void> {
   await sql`update public.profiles set display_name = null where id = ${data.user.id}`;
 }
 
-// An account from before the gender step (docs/SPEC_V3.md §23.D): sign-up asks for it now, so only
-// the database can empty it.
-export async function clearGender(client: Client): Promise<void> {
-  const { data } = await client.auth.getUser();
-  if (!data.user) throw new Error('not signed in');
-  await sql`update public.profiles set gender = null where id = ${data.user.id}`;
-}
-
 // Checks in standing right at the fixture venue (no headcount from step 4.5, docs/SPEC_V4.md §4.E).
 export async function checkInAt(
   client: Client,

@@ -56,8 +56,6 @@ export type ErrorCode =
   | 'edit_expired'
   | 'edit_limit'
   | 'photo_required'
-  | 'anonymous_not_allowed'
-  | 'gender_required'
   | 'identity_mismatch'
   | 'identity_switch_used'
   | 'district_required'
@@ -212,11 +210,9 @@ const DOMAIN_ERROR_CODES: readonly ErrorCode[] = [
   'onboarding_required',
   // A table's icon (docs/SPEC_V4.md §4.E, K-45): another open or running table at the venue has it.
   'icon_taken',
-  // The table of people (§4.E): one table at a time; at most MAX_TABLE_PHONES phones together. The
-  // seat's identity: no gender yet answers the one-time question first (rule 12).
+  // The table of people (§4.E): one table at a time; at most MAX_TABLE_PHONES phones together.
   'already_in_table',
   'table_full',
-  'gender_required',
   // A table invite that ran out, a closed or full table, an owner who is not the inviter any more:
   // one answer for all (docs/SPEC_V4.md §4.G).
   'invite_unavailable',

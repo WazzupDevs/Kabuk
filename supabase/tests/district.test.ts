@@ -419,8 +419,8 @@ describe('the room chat', () => {
   });
 
   // Odadakiler's profiled row opens that person's profile (rule 4's district paragraph): through
-  // the row's own reference, only in the room, only while profiled; across a block the row's own
-  // fields alone.
+  // the row's own reference, only in the room, only while profiled; to one who blocked them the
+  // row's own fields alone.
   it('opens the profile of a profiled row, of one who never wrote, and nothing of an anonymous one', async () => {
     const a = await inRoom(0, 'Ayşe');
     const b = await inRoom(1, 'Burak');
@@ -452,28 +452,31 @@ describe('the room chat', () => {
       JSON.parse(JSON.stringify(body).replace(/token=[^"&]+/g, 'token='));
     expect(unsigned((await get(b.c, ref)).body)).toEqual(unsigned(seen.body));
 
-    // Across a block, either way: the list is the same and the profile is the row's own fields.
-    for (const [blocker, blocked] of [
-      [a.userId, b.userId],
-      [b.userId, a.userId],
-    ]) {
-      await sql`
-        insert into public.blocks (blocker_id, blocked_id, blocked_alias)
-        values (${blocker ?? ''}, ${blocked ?? ''}, 'x')
-      `;
-      expect((await people(b.c)).profiled[0]).toEqual(row);
-      const limited = await get(b.c, ref);
-      expect(limited.status).toBe(200);
-      expect(limited.body).toEqual({
-        displayName: 'Ayşe',
-        bio: null,
-        photoUrl: expect.any(String),
-        coverUrl: null,
-        age: expect.any(Number),
-        badges: [],
-      });
-      await sql`delete from public.blocks`;
-    }
+    // The reader blocked her: the list is the same and the profile is the row's own fields.
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${b.userId}, ${a.userId}, 'x')
+    `;
+    expect((await people(b.c)).profiled[0]).toEqual(row);
+    const limited = await get(b.c, ref);
+    expect(limited.status).toBe(200);
+    expect(limited.body).toEqual({
+      displayName: 'Ayşe',
+      bio: null,
+      photoUrl: expect.any(String),
+      coverUrl: null,
+      age: expect.any(Number),
+      badges: [],
+    });
+    await sql`delete from public.blocks`;
+    // She blocked the reader: nothing goes on the blocked side (C+, rule 5; docs/decisions/engelleme.md).
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${a.userId}, ${b.userId}, 'x')
+    `;
+    expect((await people(b.c)).profiled[0]).toEqual(row);
+    expect(unsigned((await get(b.c, ref)).body)).toEqual(unsigned(seen.body));
+    await sql`delete from public.blocks`;
 
     // Someone outside the room, an unknown reference and a closed session: not_found alike.
     const c = { c: await onboarded(TABLE_PHONES[2] as string, { displayName: 'Can' }) };
@@ -514,6 +517,47 @@ describe('the room chat', () => {
     expect((mutes.body as { mutes: { label: string }[] }).mutes.map((x) => x.label)).toEqual([
       'Ayşe',
     ]);
+  });
+
+  // C+ (K-01, docs/decisions/engelleme.md): a message names the identity it was written with; the
+  // other identity stays; nothing goes on the blocked side; { ok: true } whatever is found.
+  it('blocks the identity a message was written with, from the blocker’s side only', async () => {
+    const a = await inRoom(0, 'Ayşe');
+    const b = await inRoom(1, 'Burak');
+    const anon = await send(a.c, 'merhaba');
+    await setTestPhoto(a.c);
+    await district(a.c, { action: 'set-identity', anonymous: false });
+    const profiled = await send(a.c, 'selam', 'profiled');
+    const block = (c: Client, districtChatMessageId: string) =>
+      invoke(c, 'safety', { action: 'block', districtChatMessageId });
+    const ok = { status: 200, body: { ok: true } };
+    const bodies = async (c: Client) => (await page(c)).messages.map((m) => m.body);
+    const [nick] = await sql`
+      select sender_alias from public.district_chat_messages where id = ${anon}`;
+
+    expect(await block(a.c, anon)).toEqual(ok);
+    expect(await block(b.c, crypto.randomUUID())).toEqual(ok);
+    expect(await sql`select 1 from public.blocks`).toEqual([]);
+
+    // Friends: the anonymous block leaves the friendship (ending it would name the nick); the
+    // profiled one ends it (C+ revised, docs/decisions/engelleme.md).
+    await sql`select private.make_friends(${a.userId}, ${b.userId}, 'request')`;
+    const friends = async () => (await sql`select 1 from public.friendships`).length;
+    expect(await block(b.c, anon)).toEqual(ok);
+    expect(await sql`select blocked_alias, scope from public.blocks`).toEqual([
+      { blocked_alias: nick?.sender_alias, scope: 'anonymous' },
+    ]);
+    expect(await bodies(b.c)).toEqual(['selam']);
+    expect(await friends()).toBe(1);
+
+    expect(await block(b.c, profiled)).toEqual(ok);
+    expect(await bodies(b.c)).toEqual([]);
+    expect(await friends()).toBe(0);
+    expect(await sql`select blocked_alias, scope from public.blocks order by scope`).toEqual([
+      { blocked_alias: nick?.sender_alias, scope: 'anonymous' },
+      { blocked_alias: 'Ayşe', scope: 'profiled' },
+    ]);
+    expect((await bodies(a.c)).sort()).toEqual(['merhaba', 'selam']);
   });
 
   it('hides a message three accounts report', async () => {
@@ -558,6 +602,39 @@ describe('Realtime (rule 9)', () => {
 });
 
 describe('locks (rule 10)', () => {
+  // C+ (K-01): the block from a message takes the pair first, then the friendship; no district row.
+  it('blocks from a message only after taking the pair, locking no session and no message', async () => {
+    const a = await inRoom(0);
+    const b = await inRoom(1);
+    const id = await send(a.c, 'merhaba');
+    await sql`select private.make_friends(${a.userId}, ${b.userId}, 'request')`;
+    const pair = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const blocking = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    try {
+      let blocked: Promise<unknown> = Promise.resolve();
+      await pair.begin(async (tx) => {
+        await tx`select private.lock_pair(${a.userId}, ${b.userId})`;
+        blocked = blocking`select public.safety_block_district_chat(${b.userId}, ${id}) as wrote`
+          .execute()
+          .catch((err: unknown) => err);
+        await waitUntilBlocked('safety_block_district_chat');
+        await tx`set local lock_timeout = '2s'`;
+        expect(
+          await tx`select 1 from public.friendships where ${a.userId} in (user_a, user_b) for update`,
+        ).toHaveLength(1);
+        expect(
+          await tx`select id from public.district_sessions where user_id = ${a.userId} for update`,
+        ).not.toHaveLength(0);
+        expect(
+          await tx`select id from public.district_chat_messages where id = ${id} for update`,
+        ).toHaveLength(1);
+      });
+      expect(await blocked).toEqual([{ wrote: true }]);
+    } finally {
+      await Promise.all([pair.end(), blocking.end()]);
+    }
+  });
+
   // Rooms come before sessions: entering locks the room first, and only then the old open session.
   it('locks the room before the old session', async () => {
     const x = await inRoom(0);

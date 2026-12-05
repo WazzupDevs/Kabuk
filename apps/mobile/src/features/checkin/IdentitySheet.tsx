@@ -53,23 +53,14 @@ export function IdentitySheet({
       onClose();
     },
   });
-  const female = photo.gender === 'female';
   const needsPhoto = !toAnonymous && photo.known && !photo.has;
-  const title = toAnonymous
-    ? female
-      ? tr.identity.anonTitle
-      : tr.identity.chatAnonTitle
-    : tr.identity.profileTitle;
+  const title = toAnonymous ? tr.identity.anonTitle : tr.identity.profileTitle;
   const body = toAnonymous
-    ? (female ? tr.identity.anonBody : tr.identity.chatAnonBody)(photo.nick)
+    ? tr.identity.anonBody(photo.nick)
     : needsPhoto
       ? tr.identity.photoNeeded
       : tr.identity.profileBody + (atTable ? tr.identity.onceTable : '');
-  const confirmLabel = toAnonymous
-    ? female
-      ? tr.identity.anonConfirm
-      : tr.identity.chatAnonConfirm
-    : tr.identity.profileConfirm;
+  const confirmLabel = toAnonymous ? tr.identity.anonConfirm : tr.identity.profileConfirm;
   // MekanAnonimGec `.sw`: the two faces 56, 10 apart, the arrow between.
   const face = <Av size="seat" name={photo.name} photoUrl={photo.url} />;
   const capsule = look ? (

@@ -8,7 +8,9 @@ import type { View } from 'react-native';
 import { ReportModal } from '@/features/chat/ReportModal';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
-import { venueFeedApi } from '@/lib/api';
+import { refreshFriends } from '@/features/friends/queries';
+import { track } from '@/lib/analytics';
+import { safetyApi, venueFeedApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { haptic } from '@/lib/haptics';
 import { confirm } from '@/lib/overlayStore';
@@ -83,6 +85,33 @@ export function usePostActions(owner: string, venueId?: string) {
         await remove.mutateAsync(post.id);
       },
     });
+  // C+ (docs/decisions/engelleme.md): the author's profiled identity; asks first, a thrown error
+  // leaves the dialog open.
+  const block = useMutation({
+    meta: FEEL_ERROR,
+    mutationFn: (post: VenuePost) => safetyApi.blockVenuePost(post.id),
+    onSuccess: (_data, post) => {
+      track('block_created', {});
+      flash(tr.safety.blockedToast(post.displayName ?? tr.venueFeed.someone));
+      void refreshFriends(queryClient, 'friendship');
+      void queryClient.invalidateQueries({ queryKey: venueFeedKeys.all });
+      void queryClient.invalidateQueries({ queryKey: venueFeedKeys.repliesAll });
+    },
+  });
+  const onBlock = (post: VenuePost) =>
+    confirm({
+      title: tr.safety.blockNamedTitle(post.displayName ?? tr.venueFeed.someone),
+      note: tr.venueChat.blockConfirmBody,
+      icon: 'block',
+      tone: 'danger',
+      confirmLabel: tr.safety.blockConfirm,
+      confirmIcon: 'block',
+      cancelLabel: tr.common.cancel,
+      testID: 'venue-feed-block-confirm',
+      onConfirm: async () => {
+        await block.mutateAsync(post);
+      },
+    });
   const onMute = (post: VenuePost) => {
     if (!mute.isPending) mute.mutate(post, { onError: (err) => flash(errorMessage(err)) });
   };
@@ -101,6 +130,7 @@ export function usePostActions(owner: string, venueId?: string) {
     onOpenQuote,
     onDelete,
     onMute,
+    onBlock,
     onReport: setReporting,
     sheet: (
       <ReportModal

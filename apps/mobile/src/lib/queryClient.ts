@@ -30,7 +30,7 @@ mutationCache.subscribe((event) => {
 // the own profile is read again, so that the root layout sends the person to the step it lacks
 // instead of a kept copy holding them in the app (the owner's report, 27 Kasım: check-in answered
 // "Önce kaydını tamamlaman gerekiyor" with no way on).
-const ONBOARDING_CODES = new Set(['onboarding_required', 'profile_required', 'gender_required']);
+const ONBOARDING_CODES = new Set(['onboarding_required', 'profile_required']);
 function rereadProfileOn(error: unknown) {
   const code = (error as { code?: unknown } | null)?.code;
   if (typeof code === 'string' && ONBOARDING_CODES.has(code)) {

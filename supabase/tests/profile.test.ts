@@ -401,6 +401,37 @@ describe('profile/get', () => {
     expect(await get(b, idA)).toEqual(unknown);
   });
 
+  // A block placed away from the table (venue chat, history) leaves both seated (C+,
+  // docs/decisions/engelleme.md): the blocker loses only the identity it blocked; the blocked
+  // person sees everything as before.
+  it('hides at the table only the identity the blocker blocked, and only from the blocker', async () => {
+    const [a, b] = await Promise.all([named(PHONES[0], 'Ayşe'), named(PHONES[1], 'Burak')]);
+    const idA = await publicIdOf(a);
+    const idB = await publicIdOf(b);
+    const roomId = await room(a, b, 'profile', 'profile');
+    const [userA] =
+      await sql`select id from auth.users where phone = ${PHONES[0].replace(/\D/g, '')}`;
+    const [userB] =
+      await sql`select id from auth.users where phone = ${PHONES[1].replace(/\D/g, '')}`;
+
+    // Ayşe blocks Burak's anonymous identity: his profiled seat stays on her screen.
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias, scope)
+      values (${userA?.id}, ${userB?.id}, 'terra-ab12', 'anonymous')`;
+    expect(await memberProfile(a, roomId)).toBe(idB);
+    expect((await get(a, idB)).status).toBe(200);
+    expect(await memberProfile(b, roomId)).toBe(idA);
+
+    // She blocks his profiled identity: it is gone for her, nothing changes for him.
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias, scope)
+      values (${userA?.id}, ${userB?.id}, 'Burak', 'profiled')`;
+    expect(await memberProfile(a, roomId)).toBeNull();
+    expect(await get(a, idB)).toEqual(await get(a, randomUUID()));
+    expect(await memberProfile(b, roomId)).toBe(idA);
+    expect((await get(b, idA)).status).toBe(200);
+  });
+
   it('ends with the seat at the table', async () => {
     const [a, b] = await Promise.all([named(PHONES[0], 'Ayşe'), named(PHONES[1], 'Burak')]);
     const idA = await publicIdOf(a);

@@ -1,4 +1,3 @@
-import { mayStayAnonymous } from '@shared/gender.ts';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { BackHandler, View } from 'react-native';
@@ -8,7 +7,7 @@ import { useProfile } from '@/features/account/useProfile';
 import { InfoRows } from '@/features/onboarding/InfoRows';
 import { Shutter } from '@/features/onboarding/Shutter';
 import { SignupStep } from '@/features/onboarding/SignupStep';
-import { resetOnboarding, useOnboardingStore } from '@/features/onboarding/store';
+import { resetOnboarding } from '@/features/onboarding/store';
 import { PhotoSheet } from '@/features/profile/PhotoSheet';
 import { useProfileView } from '@/features/profile/queries';
 import { tr } from '@/i18n/tr';
@@ -20,20 +19,17 @@ import { SIGNUP } from '@/theme/signup';
 // The photo, the last sign-up step (7/7; v45 §1): optional and addable later from Profil. An empty
 // dashed circle and "Fotoğraf ekle", which opens the library or camera sheet (v45: .sup-ph). The
 // button is "Bitir", or "Fotoğrafsız bitir" without a photo (K-29); finishing opens the app with
-// one success touch (accountReady, K-30). A man and "Belirtmek istemiyorum" always join with the
-// profile, so for them a note says what no photo means (§23.D); the step and its events are the
-// same for everyone (§23.L). The bio is written later from Profil (v45 has none here).
+// one success touch (accountReady, K-30). The step and its events are the same for everyone
+// (§23.L). The bio is written later from Profil (v45 has none here).
 export default function PhotoStep() {
   const [photoSet, setPhotoSet] = useState(false);
   const [sheet, setSheet] = useState(false);
   const own = useProfile();
   const view = useProfileView(own.data?.public_id);
-  const gender = useOnboardingStore((s) => s.gender) ?? view.data?.gender ?? null;
   const photoUrl = view.data?.photoUrl ?? null;
   // A photo put up earlier counts too (the app was closed on this step after the upload): the
   // circle, the button and the finish label say the same thing.
   const hasPhoto = photoSet || photoUrl !== null;
-  const photoNote = gender !== null && !mayStayAnonymous(gender) && !hasPhoto;
 
   // The profile is sent: Android's back would step into the birth date and the gender again,
   // which have nothing left to do. This is the last step, so back does nothing here.
@@ -127,21 +123,7 @@ export default function PhotoStep() {
             <ProfilePhoto url={photoUrl} name={own.data?.display_name} size="hero" />
           </View>
         ) : null}
-        <InfoRows
-          items={[
-            ...(photoNote
-              ? [
-                  {
-                    icon: 'warn' as const,
-                    text: tr.signup.photoWarn,
-                    warn: true,
-                    testID: 'photo-needed-note',
-                  },
-                ]
-              : []),
-            { icon: 'user', text: tr.signup.photoLater },
-          ]}
-        />
+        <InfoRows items={[{ icon: 'user', text: tr.signup.photoLater }]} />
         <PhotoSheet
           visible={sheet}
           onClose={() => setSheet(false)}

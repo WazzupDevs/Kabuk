@@ -409,12 +409,14 @@ describe('the accessory goes with the capsule, never with the profile (rule 4)',
     const [seat] = await sql`select look from public.room_members where room_id = ${roomId}`;
     expect(seat?.look).toMatch(/ x:tac$/);
 
-    // A man sits profiled (rule 12): his seat carries no look, so no accessory either.
+    // A profiled seat carries no look, so no accessory either.
     const b = await onboarded(PHONES[1], { gender: 'male' });
     await own(b, ['kasket']);
     await gifts(b, { action: 'equip', accessoryId: 'kasket' });
     await setTestPhoto(b);
     await checkInAt(b, venue, V);
+    const profiled = await invoke(b, 'checkin', { action: 'set-identity', anonymous: false });
+    expect(profiled.status, JSON.stringify(profiled.body)).toBe(200);
     const own2 = await invoke(b, 'rooms', { action: 'create' });
     expect(own2.status, JSON.stringify(own2.body)).toBe(200);
     const [profiledSeat] = await sql`

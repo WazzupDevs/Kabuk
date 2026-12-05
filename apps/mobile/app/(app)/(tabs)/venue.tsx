@@ -1,5 +1,4 @@
 import { sessionDurationMinutes } from '@shared/analytics.ts';
-import { seatsAnonymously } from '@shared/gender.ts';
 import type { Concept, Intent } from '@shared/rooms.ts';
 import type { VenuePost } from '@shared/venueFeed.ts';
 import { tableState } from '@shared/tableCard.ts';
@@ -190,9 +189,8 @@ export default function VenueScreen() {
 
   const state = tableState(room, !!room && room.owner_session_id === checkIn.data.id);
   const minutesLeft = Math.max(0, Math.ceil((expiresAt - now) / 60_000));
-  // How the person sits at a table: a man and "Belirtmek istemiyorum" always with the profile,
-  // whatever the check-in's identity (audit VEN-1).
-  const anonymous = seatsAnonymously(checkIn.data.identity.mode, photo.gender);
+  // How the person sits at a table: as the check-in chose, whatever the gender (AN-01/02/03).
+  const anonymous = checkIn.data.identity.mode === 'anonymous';
   // A profiled person without a visible photo can neither set up a table nor ask (photo_required).
   const needsPhoto = !anonymous && photo.known && !photo.has;
 

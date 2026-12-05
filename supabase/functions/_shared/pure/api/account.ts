@@ -15,10 +15,6 @@ export type CompleteOnboardingRequest = {
   gender?: Gender;
 };
 
-// The one-time question for an account from before the gender step: written only while it is empty;
-// a set gender is changed only by pnpm admin:set-gender.
-export type SetGenderRequest = { action: 'set-gender'; gender: Gender };
-
 export type DeleteAccountRequest = { action: 'delete' };
 
 // null clears the token (sign-out). `format: 2` (docs/SPEC_V4.md §4.AB): the phone draws its
@@ -32,11 +28,7 @@ export type RegisterPushRequest = { action: 'register-push'; token: string | nul
 export type NotificationsSeenRequest = { action: 'notifications-seen'; seenAt: string };
 
 export type AccountRequest =
-  | CompleteOnboardingRequest
-  | SetGenderRequest
-  | DeleteAccountRequest
-  | RegisterPushRequest
-  | NotificationsSeenRequest;
+  CompleteOnboardingRequest | DeleteAccountRequest | RegisterPushRequest | NotificationsSeenRequest;
 
 // `deviceKey`: only register-push with format 2 and a token.
 export type AccountResponse = { ok: true; deviceKey?: string };

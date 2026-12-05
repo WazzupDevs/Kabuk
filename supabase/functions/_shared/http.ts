@@ -66,8 +66,6 @@ const STATUS: Record<ErrorCode, number> = {
   edit_expired: 409,
   edit_limit: 409,
   photo_required: 409,
-  anonymous_not_allowed: 409,
-  gender_required: 409,
   identity_mismatch: 409,
   district_required: 409,
   gate_closed: 403,

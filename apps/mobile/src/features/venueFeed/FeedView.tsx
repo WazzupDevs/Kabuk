@@ -175,6 +175,7 @@ export function FeedView({
           onDelete={actions.onDelete}
           onReport={actions.onReport}
           onMute={actions.onMute}
+          onBlock={actions.onBlock}
         />
       )}
       footer={

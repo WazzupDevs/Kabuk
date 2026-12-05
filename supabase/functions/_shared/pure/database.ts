@@ -80,6 +80,7 @@ export type Database = {
           blocker_id: string;
           created_at: string;
           id: string;
+          scope: string;
         };
         Insert: {
           blocked_alias: string;
@@ -87,6 +88,7 @@ export type Database = {
           blocker_id: string;
           created_at?: string;
           id?: string;
+          scope?: string;
         };
         Update: {
           blocked_alias?: string;
@@ -94,6 +96,7 @@ export type Database = {
           blocker_id?: string;
           created_at?: string;
           id?: string;
+          scope?: string;
         };
         Relationships: [];
       };
@@ -3510,144 +3513,6 @@ export type Database = {
         Args: { target_history_id: string; target_user_id: string };
         Returns: string;
       };
-      ibre_advance: {
-        Args: { target_room_id: string; target_user_id: string };
-        Returns: {
-          closed_at: string | null;
-          concept: string | null;
-          created_at: string;
-          game_started_at: string | null;
-          game_state: Json;
-          game_tag: string | null;
-          icon: string | null;
-          id: string;
-          intent: string | null;
-          last_activity_at: string;
-          name: string | null;
-          name_rerolls: number;
-          owner_session_id: string;
-          phones: number;
-          spot_id: string | null;
-          status: string;
-          venue_id: string;
-          visibility: string;
-          waiting_since: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'rooms';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      ibre_begin: {
-        Args: { target_room_id: string; target_user_id: string };
-        Returns: {
-          closed_at: string | null;
-          concept: string | null;
-          created_at: string;
-          game_started_at: string | null;
-          game_state: Json;
-          game_tag: string | null;
-          icon: string | null;
-          id: string;
-          intent: string | null;
-          last_activity_at: string;
-          name: string | null;
-          name_rerolls: number;
-          owner_session_id: string;
-          phones: number;
-          spot_id: string | null;
-          status: string;
-          venue_id: string;
-          visibility: string;
-          waiting_since: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'rooms';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      ibre_local_deck: {
-        Args: { target_room_id: string; target_user_id: string };
-        Returns: Json;
-      };
-      ibre_lock: {
-        Args: {
-          round: number;
-          target_room_id: string;
-          target_user_id: string;
-          value: number;
-        };
-        Returns: {
-          closed_at: string | null;
-          concept: string | null;
-          created_at: string;
-          game_started_at: string | null;
-          game_state: Json;
-          game_tag: string | null;
-          icon: string | null;
-          id: string;
-          intent: string | null;
-          last_activity_at: string;
-          name: string | null;
-          name_rerolls: number;
-          owner_session_id: string;
-          phones: number;
-          spot_id: string | null;
-          status: string;
-          venue_id: string;
-          visibility: string;
-          waiting_since: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'rooms';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      ibre_side: {
-        Args: {
-          round: number;
-          side: string;
-          target_room_id: string;
-          target_user_id: string;
-        };
-        Returns: {
-          closed_at: string | null;
-          concept: string | null;
-          created_at: string;
-          game_started_at: string | null;
-          game_state: Json;
-          game_tag: string | null;
-          icon: string | null;
-          id: string;
-          intent: string | null;
-          last_activity_at: string;
-          name: string | null;
-          name_rerolls: number;
-          owner_session_id: string;
-          phones: number;
-          spot_id: string | null;
-          status: string;
-          venue_id: string;
-          visibility: string;
-          waiting_since: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'rooms';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      ibre_target: {
-        Args: { round: number; target_room_id: string; target_user_id: string };
-        Returns: Json;
-      };
       kaupholl_commit: {
         Args: {
           clock: string;
@@ -4733,6 +4598,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      safety_block_district_chat: {
+        Args: { target_message_id: string; target_user_id: string };
+        Returns: boolean;
+      };
       safety_block_friend: {
         Args: {
           report_reason?: string;
@@ -4757,6 +4626,10 @@ export type Database = {
       };
       safety_block_venue_chat: {
         Args: { target_message_id: string; target_user_id: string };
+        Returns: boolean;
+      };
+      safety_block_venue_post: {
+        Args: { target_post_id: string; target_user_id: string };
         Returns: boolean;
       };
       safety_report: {
@@ -5034,143 +4907,6 @@ export type Database = {
           at_step: number;
           target_room_id: string;
           target_session_ids: string[];
-          target_user_id: string;
-        };
-        Returns: {
-          closed_at: string | null;
-          concept: string | null;
-          created_at: string;
-          game_started_at: string | null;
-          game_state: Json;
-          game_tag: string | null;
-          icon: string | null;
-          id: string;
-          intent: string | null;
-          last_activity_at: string;
-          name: string | null;
-          name_rerolls: number;
-          owner_session_id: string;
-          phones: number;
-          spot_id: string | null;
-          status: string;
-          venue_id: string;
-          visibility: string;
-          waiting_since: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'rooms';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      say_advance: {
-        Args: { kind: string; target_room_id: string; target_user_id: string };
-        Returns: {
-          closed_at: string | null;
-          concept: string | null;
-          created_at: string;
-          game_started_at: string | null;
-          game_state: Json;
-          game_tag: string | null;
-          icon: string | null;
-          id: string;
-          intent: string | null;
-          last_activity_at: string;
-          name: string | null;
-          name_rerolls: number;
-          owner_session_id: string;
-          phones: number;
-          spot_id: string | null;
-          status: string;
-          venue_id: string;
-          visibility: string;
-          waiting_since: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'rooms';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      say_begin: {
-        Args: { kind: string; target_room_id: string; target_user_id: string };
-        Returns: {
-          closed_at: string | null;
-          concept: string | null;
-          created_at: string;
-          game_started_at: string | null;
-          game_state: Json;
-          game_tag: string | null;
-          icon: string | null;
-          id: string;
-          intent: string | null;
-          last_activity_at: string;
-          name: string | null;
-          name_rerolls: number;
-          owner_session_id: string;
-          phones: number;
-          spot_id: string | null;
-          status: string;
-          venue_id: string;
-          visibility: string;
-          waiting_since: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'rooms';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      say_claim: {
-        Args: {
-          kind: string;
-          letter: string;
-          round: number;
-          step: number;
-          target_room_id: string;
-          target_user_id: string;
-        };
-        Returns: {
-          closed_at: string | null;
-          concept: string | null;
-          created_at: string;
-          game_started_at: string | null;
-          game_state: Json;
-          game_tag: string | null;
-          icon: string | null;
-          id: string;
-          intent: string | null;
-          last_activity_at: string;
-          name: string | null;
-          name_rerolls: number;
-          owner_session_id: string;
-          phones: number;
-          spot_id: string | null;
-          status: string;
-          venue_id: string;
-          visibility: string;
-          waiting_since: string;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'rooms';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      say_local_deck: {
-        Args: { kind: string; target_room_id: string; target_user_id: string };
-        Returns: string[];
-      };
-      say_object: {
-        Args: {
-          kind: string;
-          round: number;
-          step: number;
-          target_room_id: string;
           target_user_id: string;
         };
         Returns: {
