@@ -16,6 +16,9 @@ Proje sahibinin kararı, 4 Aralık. Karşılaştırma ve gerekçe `docs/decision
 - **Moderasyon.** Şikâyet ve ceza hesapta kalır.
 - **İfadeler.** Engel artık ifade silmez; `blocks_drop_reactions` tetikleyicisi kaldırıldı. Engelleyenin listesi engellediği kimliği göstermez, ama sayı onu da sayar. Kabul edilen artık risk: engelleyen birini engellediğini zaten bilir.
 
+- **Masa.** Masa dışından konan engel (mekan sohbeti, oyun geçmişi, istek) aynı masadaki iki kişiyi oturur bırakır. Masada da yalnız engelleyen, yalnız engellediği kimliğin profilini görmez (`room_member_profiles`, `private.can_view_profile`). Masada konan engelin masa kuralı (sahip engellerse engellenen çıkar, katılımcı engellerse kendisi çıkar) değişmedi.
+- **Kabul edilen artık risk: bildirim.** Bildirim teması hesap bazlıdır. A, B'nin yalnız anonim kimliğini engellediyse B'nin profilli yanıtı ve ifadesi A'ya görünür ama bildirim üretmez; B de A'dan bildirim almaz. Bu fark ancak iki tarafın uzun süre karşılaştırmasıyla sezilebilir. Kimlik bazlı bildirim temasın hesap bazlı kalma ilkesini delerdi.
+
 ## Uygulama
 
 - Migration: `supabase/migrations/20270103090000_block_identity.sql`. `blocks.scope` sütunu eklendi (`account`, `anonymous`, `profiled`). Birincil anahtar `(blocker_id, blocked_id, scope)` oldu. Yeni yardımcılar `private.add_block` ve `private.block_hides`. Engel yazan beş yol kimliği kayıttan alıyor.

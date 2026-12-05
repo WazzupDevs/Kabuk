@@ -585,3 +585,49 @@ AS $function$
       where r.reactor_id = actor_id
     );
 $function$;
+
+-- At a table (C+): a block placed away from the table (venue chat, history,
+-- request) leaves both seated. The blocker no longer sees the profile of the
+-- identity they blocked; the blocked person sees everything as before, and
+-- the blocker still sees the other identity (rule 5).
+create or replace function public.room_member_profiles(target_room_id uuid)
+returns table (session_id uuid, public_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select distinct on (rm.session_id) rm.session_id, p.public_id
+  from public.rooms r
+  join public.table_sessions me
+    on me.user_id = (select auth.uid()) and me.status = 'active'
+  join public.room_members rm on rm.room_id = r.id
+  join public.table_sessions other on other.id = rm.session_id
+  join public.profiles p on p.id = other.user_id
+  where r.id = target_room_id
+    and exists (
+      select 1 from public.room_members mine
+      where mine.room_id = r.id and mine.session_id = me.id and mine.left_at is null
+    )
+    and rm.profiled
+    and other.user_id <> me.user_id
+    and r.status in ('waiting', 'active')
+    and rm.left_at is null
+    and not private.block_hides(me.user_id, other.user_id, true)
+  order by rm.session_id;
+$$;
+
+create or replace function private.can_view_profile(viewer uuid, target uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select viewer = target
+    or (not private.is_blocked_between(viewer, target) and private.are_friends(viewer, target))
+    or (
+      private.shares_room_with_profile(viewer, target)
+      and not private.block_hides(viewer, target, true)
+    );
+$$;
