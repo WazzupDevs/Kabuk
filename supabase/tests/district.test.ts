@@ -519,6 +519,41 @@ describe('the room chat', () => {
     ]);
   });
 
+  // C+ (K-01, docs/decisions/engelleme.md): a message names the identity it was written with; the
+  // other identity stays; nothing goes on the blocked side; { ok: true } whatever is found.
+  it('blocks the identity a message was written with, from the blocker’s side only', async () => {
+    const a = await inRoom(0, 'Ayşe');
+    const b = await inRoom(1, 'Burak');
+    const anon = await send(a.c, 'merhaba');
+    await setTestPhoto(a.c);
+    await district(a.c, { action: 'set-identity', anonymous: false });
+    const profiled = await send(a.c, 'selam', 'profiled');
+    const block = (c: Client, districtChatMessageId: string) =>
+      invoke(c, 'safety', { action: 'block', districtChatMessageId });
+    const ok = { status: 200, body: { ok: true } };
+    const bodies = async (c: Client) => (await page(c)).messages.map((m) => m.body);
+    const [nick] = await sql`
+      select sender_alias from public.district_chat_messages where id = ${anon}`;
+
+    expect(await block(a.c, anon)).toEqual(ok);
+    expect(await block(b.c, crypto.randomUUID())).toEqual(ok);
+    expect(await sql`select 1 from public.blocks`).toEqual([]);
+
+    expect(await block(b.c, anon)).toEqual(ok);
+    expect(await sql`select blocked_alias, scope from public.blocks`).toEqual([
+      { blocked_alias: nick?.sender_alias, scope: 'anonymous' },
+    ]);
+    expect(await bodies(b.c)).toEqual(['selam']);
+
+    expect(await block(b.c, profiled)).toEqual(ok);
+    expect(await bodies(b.c)).toEqual([]);
+    expect(await sql`select blocked_alias, scope from public.blocks order by scope`).toEqual([
+      { blocked_alias: nick?.sender_alias, scope: 'anonymous' },
+      { blocked_alias: 'Ayşe', scope: 'profiled' },
+    ]);
+    expect((await bodies(a.c)).sort()).toEqual(['merhaba', 'selam']);
+  });
+
   it('hides a message three accounts report', async () => {
     const sender = await inRoom(0);
     const reporters = [await inRoom(1), await inRoom(2), await inRoom(3)];

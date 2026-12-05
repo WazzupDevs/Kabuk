@@ -58,11 +58,12 @@ import {
   useDistrictChatReactions,
   useDistrictState,
 } from '@/features/district/queries';
+import { refreshFriends } from '@/features/friends/queries';
 import { useBroadcast } from '@/features/rooms/useBroadcast';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
-import { ApiError, districtApi, districtChatApi, friendsApi } from '@/lib/api';
+import { ApiError, districtApi, districtChatApi, friendsApi, safetyApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { haptic } from '@/lib/haptics';
 import { closeOverlay, confirm } from '@/lib/overlayStore';
@@ -231,6 +232,32 @@ function DistrictRoomBody() {
     },
     onError: (err) => flash(errorMessage(err)),
   });
+  // C+ (docs/decisions/engelleme.md): the identity the message was written with; the other one
+  // stays. Asks first; a thrown error leaves the dialog open.
+  const block = useMutation({
+    meta: FEEL_ERROR,
+    mutationFn: (m: VenueChatMessage) => safetyApi.blockDistrictChat(m.id),
+    onSuccess: (_d, m) => {
+      track('block_created', {});
+      flash(tr.safety.blockedToast(senderLabel(m)));
+      void refreshFriends(queryClient, 'friendship');
+      refresh();
+    },
+  });
+  const askBlock = (m: VenueChatMessage) =>
+    confirm({
+      title: tr.safety.blockNamedTitle(senderLabel(m)),
+      note: tr.venueChat.blockConfirmBody,
+      icon: 'block',
+      tone: 'danger',
+      confirmLabel: tr.safety.blockConfirm,
+      confirmIcon: 'block',
+      cancelLabel: tr.common.cancel,
+      testID: 'district-chat-block-confirm',
+      onConfirm: async () => {
+        await block.mutateAsync(m);
+      },
+    });
   const remove = useMutation({
     meta: FEEL_ERROR,
     mutationFn: (id: string) => districtChatApi.remove(id),
@@ -433,6 +460,13 @@ function DistrictRoomBody() {
                         testID: 'district-chat-mute',
                         onPress: () => mute.mutate(m),
                       },
+                      {
+                        label: tr.safety.block,
+                        icon: 'ban-outline' as const,
+                        negative: true,
+                        testID: 'district-chat-block',
+                        onPress: () => askBlock(m),
+                      },
                       // Only a profiled message opens a request (the sender's name is known).
                       ...(m.profiled
                         ? [
@@ -621,6 +655,17 @@ function DistrictRoomBody() {
                 onPress={() => {
                   setReporting(person);
                   setPerson(null);
+                }}
+              />
+              <MenuItem
+                label={tr.safety.block}
+                icon="ban-outline"
+                negative
+                testID="district-chat-person-block"
+                onPress={() => {
+                  const m = person;
+                  setPerson(null);
+                  askBlock(m);
                 }}
               />
             </Menu>

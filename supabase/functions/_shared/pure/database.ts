@@ -4736,6 +4736,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      safety_block_district_chat: {
+        Args: { target_message_id: string; target_user_id: string };
+        Returns: boolean;
+      };
       safety_block_friend: {
         Args: {
           report_reason?: string;
@@ -4760,6 +4764,10 @@ export type Database = {
       };
       safety_block_venue_chat: {
         Args: { target_message_id: string; target_user_id: string };
+        Returns: boolean;
+      };
+      safety_block_venue_post: {
+        Args: { target_post_id: string; target_user_id: string };
         Returns: boolean;
       };
       safety_report: {

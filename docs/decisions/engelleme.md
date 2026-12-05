@@ -26,6 +26,10 @@ Proje sahibinin kararı, 4 Aralık. Karşılaştırma ve gerekçe `docs/decision
 - Bildirim tarafında `push_feed_targets` ve `push_feed_reaction_target` iki yönlü temas kontrolünü artık açıkça yapıyor.
 - `scope` istemciye gitmez; kolon izni değişmedi.
 
-## Sonraki paket
+## Akıştan ve semtten engel (ikinci paket)
 
-Akış gönderisi ve yanıtından, semt sohbeti mesajından engel konabilmesi (proje sahibinin kararı, 4 Aralık). Semtte anonim satırdan engel konmaz; o satır kimseye bağlanmıyor (kural 4).
+- `safety/block { venuePostId }`: gönderinin ya da yanıtın yazarının profilli kimliği. Gönderinin ⋮ menüsünde ve gönderiden açılan profilde.
+- `safety/block { districtChatMessageId }`: semt mesajının yazıldığı kimlik (anonim ya da profilli). Mesajın uzun basma menüsünde, kişi sayfasında ve profilli mesajdan açılan profilde.
+- İkisi de yalnız okuyanın gördüğünü engeller, kendini engellemez ve her durumda `{ ok: true }` döner.
+- Odadakiler'in anonim satırından engel yoktur; o satır kimseye bağlanmaz (kural 4).
+- Onay metni C+'a göre yazıldı: engelleyen o kimlikle yazılanı görmez, temas iki yönde kapanır.

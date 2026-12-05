@@ -80,6 +80,7 @@ export function PostRow({
   onDelete,
   onReport,
   onMute,
+  onBlock,
   likeDisabled,
   thread,
   lineBelow,
@@ -106,6 +107,8 @@ export function PostRow({
   onDelete: (post: VenuePost) => void;
   onReport: (post: VenuePost) => void;
   onMute: (post: VenuePost) => void;
+  // C+ (docs/decisions/engelleme.md): the author's profiled identity, asked first.
+  onBlock?: (post: VenuePost) => void;
   likeDisabled?: boolean;
   // A post's replies' page (ifade tuvali, AkisYanit): `lead`, the post on top (its face 48, the name
   // over the time and `place`, larger words under them); `reply`, one of its replies (its face 32,
@@ -469,6 +472,15 @@ export function PostRow({
               negative
               label={tr.safety.report}
               onPress={() => onReport(post)}
+            />
+          )}
+          {post.fromMe || !onBlock ? null : (
+            <MenuItem
+              testID="venue-feed-block"
+              cap="block"
+              negative
+              label={tr.safety.block}
+              onPress={() => onBlock(post)}
             />
           )}
         </Menu>

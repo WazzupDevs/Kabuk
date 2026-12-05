@@ -595,6 +595,42 @@ describe('venue feed: delete, report, mute and block', () => {
     // C+ (docs/decisions/engelleme.md): nothing goes on the blocked side (rule 5).
     expect((await page(a)).map((p) => p.body)).toEqual(['Cem yazdı', 'Selam']);
   });
+
+  // C+ (K-01, docs/decisions/engelleme.md): a post and a reply name their author's profiled
+  // identity; the answer is { ok: true } whatever is found.
+  it('blocks the profiled author of a post or a reply, only what the blocker can see', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const id = await post(a, 'Selam');
+    const reply = await post(b, 'Yanıt', id);
+    const block = (client: Client, venuePostId: string) =>
+      invoke(client, 'safety', { action: 'block', venuePostId });
+    const rows = async (client: Client) =>
+      sql`select blocked_alias, scope from public.blocks
+          where blocker_id = ${await userIdOf(client)} order by blocked_alias`;
+
+    // Oneself and an unknown post: nothing written, the same answer.
+    expect(await block(a, id)).toEqual(OK);
+    expect(await block(a, randomUUID())).toEqual(OK);
+    expect(await rows(a)).toEqual([]);
+
+    // Sent twice, one row. A reply first: under a blocked post it is no longer seen.
+    expect(await block(c, reply)).toEqual(OK);
+    expect(await block(c, id)).toEqual(OK);
+    expect(await block(c, id)).toEqual(OK);
+    expect(await rows(c)).toEqual([
+      { blocked_alias: 'Ayşe', scope: 'profiled' },
+      { blocked_alias: 'Burak', scope: 'profiled' },
+    ]);
+    expect(await page(c)).toEqual([]);
+    // Nothing goes on the blocked side.
+    expect((await page(a)).map((p) => [p.body, p.replies])).toEqual([['Selam', 1]]);
+    expect((await replies(b, id)).map((p) => p.body)).toEqual(['Yanıt']);
+
+    // Away from the venue: nothing to see, nothing written.
+    expect((await invoke(b, 'checkin', { action: 'leave' })).status).toBe(200);
+    expect(await block(b, id)).toEqual(OK);
+    expect(await rows(b)).toEqual([]);
+  });
 });
 
 // docs/SPEC_V4.md §4.Y: the profile behind a post and a friend request from it, as the venue chat's.

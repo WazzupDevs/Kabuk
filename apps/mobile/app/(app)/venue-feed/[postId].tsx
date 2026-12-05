@@ -126,6 +126,7 @@ export default function VenueFeedRepliesScreen() {
             onDelete={actions.onDelete}
             onReport={actions.onReport}
             onMute={actions.onMute}
+            onBlock={actions.onBlock}
           />
           <View style={{ height: KIT.size.hair, backgroundColor: c.hair }} />
           {actions.note ? (
@@ -206,6 +207,7 @@ export default function VenueFeedRepliesScreen() {
                   onDelete={actions.onDelete}
                   onReport={actions.onReport}
                   onMute={actions.onMute}
+                  onBlock={actions.onBlock}
                   onAnswer={(target) => {
                     useAnswerTarget.getState().set({
                       id: target.id,
