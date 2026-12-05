@@ -79,6 +79,19 @@ describe.runIf(gateMin > 0)('update gate, closed (MIN_APP_BUILD set)', () => {
     expect((await call('1', 'POST', 'ping', 'android')).body.error?.code).toBe('update_required');
   });
 
+  it("leaves the phone's notification code out of the gate: it sends no build", async () => {
+    // push/fetch with an unknown device key answers 401 once past the gate, never 426.
+    const res = await fetch(`${apiUrl}/functions/v1/push`, {
+      method: 'POST',
+      headers: { apikey: anonKey, 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'fetch', deviceKey: 'a'.repeat(43) }),
+    });
+    expect(res.status).not.toBe(426);
+    expect(((await res.json()) as { error?: { code: string } }).error?.code).not.toBe(
+      'update_required',
+    );
+  });
+
   it('lets the minimum build and newer ones through', async () => {
     for (const build of [String(gateMin), String(gateMin + 10)]) {
       const res = await call(build);
