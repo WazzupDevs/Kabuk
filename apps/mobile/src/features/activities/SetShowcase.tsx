@@ -18,7 +18,7 @@ import { SET_SHOWCASE as S, SET_TILE_VIEW } from '@/theme/setShowcase';
 import { SPACING } from '@/theme/tokens';
 
 import { SetBalloon } from './SetBalloon';
-import { YILBASI_SET } from './setShowcase/yilbasiSet';
+import { YILBASI_SET } from './setSets/yilbasiSet';
 import { LazyStage } from './LazyScene';
 
 // A set's showcase (the accessory canvas → VitrinYilbasi; the owner's approval, 6 Aralık), opened
