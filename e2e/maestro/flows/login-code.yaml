@@ -19,6 +19,10 @@ appId: app.kabuk.mobile
     id: consents-accept
     enabled: false
 - tapOn: Kullanım Koşulları’nı okudum ve kabul ediyorum.
+# On a short screen the second box lies under the fold of the step's own scroll (the tall scene).
+- scrollUntilVisible:
+    element: KVKK Aydınlatma Metni’ni okudum ve anladım.
+    timeout: 10000
 - tapOn: KVKK Aydınlatma Metni’ni okudum ve anladım.
 - tapOn:
     id: consents-accept
