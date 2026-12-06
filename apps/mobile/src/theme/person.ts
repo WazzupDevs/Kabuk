@@ -45,7 +45,7 @@ export const PERSON = {
     paper: 'linear-gradient(160deg, #CDEBD8 0%, #F3E3D3 55%, #F4D3E0 100%)',
     dotGreen: 'rgba(14, 135, 69, 0.16)',
     dotPink: 'rgba(255, 52, 120, 0.14)',
-    paperFootCss: 'linear-gradient(180deg, rgba(239, 247, 241, 0) 0%, #EFF7F1 100%)',
+    paperFootCss: 'linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #FFFFFF 100%)',
     bio: '#4A6550',
     friend: { bg: 'rgba(14, 135, 69, 0.10)', fg: '#0B5E30' },
     eyebrow: '#4A6550',
@@ -59,7 +59,7 @@ export const PERSON = {
   },
   // The dark scheme is not drawn on the board: the riso paper's dark ground, the kit's dark card.
   dark: {
-    paper: '#1B231E',
+    paper: '#1F1F1F',
     dotGreen: 'rgba(61, 220, 132, 0.10)',
     dotPink: 'rgba(255, 126, 168, 0.10)',
     paperFootCss: 'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%)',
@@ -71,7 +71,7 @@ export const PERSON = {
       green: { bg: 'rgba(61, 220, 132, 0.14)', icon: '#3DDC84' },
       pink: { bg: 'rgba(255, 126, 168, 0.16)', icon: '#FF7EA8' },
     },
-    badgeDisc: '#121614',
+    badgeDisc: '#141414',
     barFaceShadow: '',
   },
 } as const;

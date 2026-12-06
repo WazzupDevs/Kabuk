@@ -76,10 +76,10 @@ describe('the top bar (3.1)', () => {
 
   it('the band: 118 high, the ground at 84 %, its last 28 % fading out', () => {
     expect(AURA.topBar.bandHeight).toBe(118);
-    expect(AURA.light.bar.band).toBe('rgba(239, 247, 241, 0.84)');
-    expect(AURA.light.ground).toBe('#EFF7F1');
+    expect(AURA.light.bar.band).toBe('rgba(255, 255, 255, 0.84)');
+    expect(AURA.light.ground).toBe('#FFFFFF');
     // The screen's own ground to a clean foot, no fade (the owner's call, 5 Aralık).
-    expect(barBandCss('light', 118)).toBe('linear-gradient(180deg, #EFF7F1 0%, #EFF7F1 100%)');
+    expect(barBandCss('light', 118)).toBe('linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)');
     expect(barBandCss('dark', 200)).toBe('linear-gradient(180deg, #000000 0%, #000000 100%)');
   });
 
@@ -305,7 +305,7 @@ describe('the tab bar (3.3)', () => {
     expect(AURA.light.tab.onInk).toBe('#FFFFFF');
     expect([AURA.light.tab.iconOn, AURA.light.tab.iconOnBody]).toEqual(['#3DDC84', '#FF6FA0']);
     expect(AURA.dark.tab.pill).toBe('rgba(255, 255, 255, 0.94)');
-    expect(AURA.dark.tab.onInk).toBe('#0B0E0D');
+    expect(AURA.dark.tab.onInk).toBe('#0D0D0D');
     expect(code('src/motion/TabBar.tsx')).toMatch(/const spring = MOTION\.springs\.tabLead;/);
     expect(MOTION.springs.tabLead).toEqual({ stiffness: 420, damping: 30, mass: 1 });
   });

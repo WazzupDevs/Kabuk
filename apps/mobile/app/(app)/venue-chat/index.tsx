@@ -422,11 +422,10 @@ function VenueChatScreenBody() {
           dm
           onBack={() => router.back()}
           // Yeni arayüz tuvali, MekanSohbet: the title in the capsule with the identity toggle; under
-          // it the live dot and the last writers' small faces (the board's "N kişi" has no data
+          // it the last writers' small faces (the live dot went, the owner's call, 6 Aralık) (the board's "N kişi" has no data
           // here), never taller or narrower as writers come (the owner's calls, 6 and 8 Kasım).
           title={tr.venueChat.open}
           titleLines={1}
-          live
           under={<Writers messages={messages ?? []} />}
           toggle={
             identity ? (

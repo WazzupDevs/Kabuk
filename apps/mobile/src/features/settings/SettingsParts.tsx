@@ -358,7 +358,7 @@ export function PersonRow({
 export const PERSON_FACE: AvBoard = { ring: 0, ringColor: 'transparent', shadow: '' };
 export const PERSON_HAIR = KIT.size.av.md + SPACING[3];
 // The row's small soft button (`.ur .btn.soft`: 14 inside, 13/16 600; the board's 34 high; in
-// the dark the flat #1B211F with the ink's words).
+// the dark the flat #1E1E1E with the ink's words).
 const PERSON_BTN = {
   type: 'toastBtn',
   padLeft: SETTINGS.personBtn.padX,

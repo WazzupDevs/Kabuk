@@ -59,6 +59,7 @@ import type {
   FriendsListResponse,
   FriendsMutualResponse,
   FriendsSentResponse,
+  FriendsHistoryPhotosResponse,
   FriendsOkResponse,
   NotificationsResponse,
 } from '@shared/api/friends.ts';
@@ -428,6 +429,9 @@ export const friendsApi = {
   // The bell's list (docs/SPEC_V4.md §4.G): requests, accepted requests, matches and invites.
   notifications: () => invoke<NotificationsResponse>('friends', { action: 'notifications' }),
   sent: () => invoke<FriendsSentResponse>('friends', { action: 'sent' }),
+  // Oyun geçmişi's profiled people's photos, by record (rule 4).
+  historyPhotos: () =>
+    invoke<FriendsHistoryPhotosResponse>('friends', { action: 'history-photos' }),
   withdraw: (sentId: string) =>
     invoke<FriendsOkResponse>('friends', { action: 'withdraw', sentId }),
   request: (historyId: string) =>

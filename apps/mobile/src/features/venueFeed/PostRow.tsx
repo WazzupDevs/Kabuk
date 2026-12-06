@@ -43,20 +43,6 @@ export function longAge(createdAt: string, now: number): string {
   }
 }
 
-export function ageLabel(createdAt: string, now: number): string {
-  const age = feedAge(createdAt, now);
-  switch (age.unit) {
-    case 'now':
-      return tr.venueFeed.ageNow;
-    case 'minutes':
-      return tr.venueFeed.ageMinutes(age.n);
-    case 'hours':
-      return tr.venueFeed.ageHours(age.n);
-    case 'days':
-      return tr.venueFeed.ageDays(age.n);
-  }
-}
-
 // One post of the feed (yeni arayüz tuvali, MekanAkis `.po`; ifade tuvali C1 · D1, alıntı, 6A): the
 // author's face (the profile photo, or the name's first letter), the name and the age on one row
 // with the ⋮ at the right, the words, the quoted post's card (no reply under it in the feed: the
@@ -86,6 +72,7 @@ export function PostRow({
   lineBelow,
   place,
   onAnswer,
+  still,
 }: {
   post: VenuePost;
   now: number;
@@ -120,6 +107,9 @@ export function PostRow({
   // A reply's "Yanıtla" (ifade tuvali, Akış · Yanıta yanıt): the field at the page's foot answers
   // this reply. Over the words of a reply that answers another, which one (or that it is gone).
   onAnswer?: (post: VenuePost) => void;
+  // The own profile's Gönderiler (the owner's call, 6 Aralık): the row as the feed draws it, its
+  // reaction, reply and quote only shown, never pressed; `place` the venue beside the time.
+  still?: boolean;
 }) {
   const { c, scheme, tags } = useKit();
   const { colors } = useTheme();
@@ -270,7 +260,7 @@ export function PostRow({
         <View ref={likeRef} collapsable={false}>
           <ReactButton
             reaction={post.reaction}
-            disabled={likeDisabled}
+            disabled={likeDisabled || still}
             ink={post.reaction ? tags.pink.fg : c.muted}
             onPress={() => onReact(post, post.reaction ? null : 'like')}
             onLongPress={() => onHold(post, likeRef.current)}
@@ -295,24 +285,26 @@ export function PostRow({
             </T>
           </Tap>
         ) : null}
-        {reply || !(onReply ?? onOpen) ? null : (
+        {reply || !(still || onReply || onOpen) ? null : (
           <CountButton
             testID="venue-feed-reply"
             label={tr.venueFeed.replyCount(post.replies)}
             icon="reply"
             ink={c.muted}
             count={post.replies}
+            disabled={still}
             onPress={() => (onReply ?? onOpen)?.(post)}
           />
         )}
-        {reply || !onQuote ? null : (
+        {reply || !(still || onQuote) ? null : (
           <CountButton
             testID="venue-feed-quote"
             label={tr.venueFeed.quoteCount(post.quotes)}
             icon="quote"
             ink={c.muted}
             count={post.quotes}
-            onPress={() => onQuote(post)}
+            disabled={still}
+            onPress={() => onQuote?.(post)}
           />
         )}
         {post.likes > (post.reaction ? 1 : 0) ? (
@@ -342,7 +334,7 @@ export function PostRow({
               ))}
             </View>
             <T v="fine" strong tabular>
-              {post.reaction ? tr.venueFeed.youAnd(post.likes - 1) : String(post.likes)}
+              {String(post.likes)}
             </T>
           </View>
         ) : null}
@@ -438,7 +430,7 @@ export function PostRow({
               >
                 {nameEl}
                 {mine}
-                <T v="fine">{`· ${age}`}</T>
+                <T v="fine">{place ? `· ${place} · ${age}` : `· ${age}`}</T>
               </View>
               {more}
             </View>
@@ -601,6 +593,7 @@ function CountButton({
   icon,
   ink,
   count,
+  disabled,
   onPress,
 }: {
   testID: string;
@@ -608,6 +601,7 @@ function CountButton({
   icon: 'reply' | 'quote';
   ink: string;
   count: number;
+  disabled?: boolean;
   onPress: () => void;
 }) {
   const L = VENUE_FEED_LOOK.actions;
@@ -615,6 +609,7 @@ function CountButton({
     <Tap
       testID={testID}
       accessibilityLabel={label}
+      disabled={disabled}
       hitSlop={L.gap / 2}
       onPress={onPress}
       style={{ flexDirection: 'row', alignItems: 'center', gap: L.iconGap, height: L.height }}

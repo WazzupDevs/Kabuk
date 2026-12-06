@@ -126,8 +126,10 @@ export const GIFT_CARD = {
   textWidth: 170,
   titleTop: 8,
   // The packs stand only a little over the card's top (the owner's ask, 20 Kasım; they were 112
-  // and 84 wide, 44 over it).
-  overhang: 12,
+  // and 84 wide, 44 over it). The room over the card is 24: the front pack's "can open" badge
+  // beats its ring out to about 23 over the card's own top, and the page's scroll cut it under the
+  // tabs at 12 (the owner's report, 6 Aralık).
+  overhang: 24,
   // "Paketlere bak": 16 in at its left, 14 at its right, its arrow 15. A pack ready to open: the
   // accent ring 2 round the card.
   button: { padLeft: 16, padRight: 14 },

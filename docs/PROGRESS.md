@@ -1,5 +1,11 @@
 # İlerleme
 
+## Devir notu (6 Aralık 2026, gece): revizeler PR'da, sıradaki build işleri
+
+- Proje sahibi (6 Aralık 03:50): "yaptığımız her şeyi commitle ve pr aç, yeni build için seçtiğim her şeyi uygula, uyandığımda build dahil her şey hazır olsun; onay gerektiren her şeyi şimdiden onaylıyorum". Onay bu gecenin PR'larını kapsar (kural 4'ü değiştiren revize PR'ı dahil); üretim yayını yine proje sahibinin.
+- Sıra: (1) `sohbet-flashlist` dalındaki revizeler tek PR (FlashList, açık tema beyaz, Lucide, sohbet balonları, geçmiş yüzleri + iki migration, set kartı ve vitrin Skia'da), `guvenlik`, `ci`, birleştir. (2) main'den `build-016` dalı: aşağıdaki "Sıradaki build'de toplananlar" maddeleri, `version` 0.16.0. (3) preview build (geçici `.easignore`), 16 KB denetimi.
+- Durum bu notun altına işlenir.
+
 ## Devir notu (3 Aralık 2026): telefon bildirimleri, beş paket
 
 - **0.13.0 build alındı** (3 Aralık, preview, versionCode 28): bildirimler P1–P4, uygulama simgesi A, simge kısayolları, geri hareketi önizlemesi (#778, SPEC §4.AC). Telefonda denenecek: bildirimlerin görünüşü ve düğmeleri, kısayollar, her ekranın geri davranışı. Eski sürümleri kapatmak (`MIN_APP_BUILD=28`) ve P5 proje sahibinin kararıyla.
@@ -328,6 +334,17 @@ Proje sahibinin "bitti"sine kadar toplanan hata ve revizeler; "bitti"de paketler
 Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapılmamış işler. Build alınacağı zaman hepsi tek PR'da yapılır (`app.json` → `version` artar, `.claude/skills/yayin`), yapılan madde buradan silinir.
 
 - 0.15.0 build'ine girdi (5 Aralık): bildirimlerin gelmemesi (`SkallMessagingService.kt`), yerel kapsül oynatıcısı, cam hedefi ve durgun buzlu cam, SVG yerleşim olayı.
+- Proje sahibinin onayladıkları (6 Aralık; büyük uygulamaların yöntemleri taraması):
+  - **MMKV:** DM önbelleği ve okuma önbelleği AsyncStorage'dan MMKV'ye; eski veri bir kez taşınır.
+  - **Başlangıç profili** (Baseline Profile): yalnız derleme ayarı.
+  - **SMS kodunu otomatik okuma:** Netgsm şablonuna uygulama kodu eklenir.
+  - **Play Integrity:** SMS kodu istenmeden önce doğrulama; sunucu değişikliği, `guvenlik`.
+  - **Bildirim gelince mesajı önceden indirme** (`skall-push`).
+  - **Konuşma kısayolları:** öncelikli sohbet, balon, paylaş menüsünde kişi.
+  - **Bağlantı durumu** ("Bağlanıyor…", NetInfo): önce Atölye'de taslak, onaydan sonra.
+  - **16 KB bellek sayfası:** build alınınca Google'ın aracıyla bir kez denetlenir.
+  - Girmeyecek: Android 16 geri tuşu kuralı ve geri hareketi önizlemesi (proje sahibi: hayır). Karar bekleyen: uygulama içi puanlama.
+- Aynı taramadan, build istemeyen onaylılar (6 Aralık): DM gönderim kuyruğu (sunucu, mesaja telefonda kimlik), fotoğraflarda bulanık ön izleme (sunucuya küçük alan), Sentry'de Play çökme ve donma eşiği alarmı (ücret çıkarsa önce sorulur), bütün sohbetlerde taslak ("Taslak" satırı yalnız Mesajlar'da; ürün belgesine yazılacak). Karar bekleyen: gerçek telefonlardan hız ölçümü (Sentry kotası).
 - **Süsle kasması** (proje sahibi, 3 Aralık: hâlâ kasıyor): `performans` (3 Aralık) native değişiklik gerekmediğine hükmetti, düzeltme OTA ile gider, build beklemez. Olası nedenler: çekmece ızgarası pencereli değil (`profile/capsule.tsx` → `OptionGrid`, `onScroll` her karede), bütün kapsül Skia çizimi UI iş parçacığında (`capsuleSkia.ts` → `CAPSULE_SKIA_WHOLE`), 17 Kasım'dan beri ölçülmedi; önce telefonda iz alınır.
 
 ## Devir notu (8 Kasım 2026, Semte Git)

@@ -19,6 +19,7 @@ import type {
   FriendsMutualResponse,
   FriendsSentResponse,
   FriendsAddResponse,
+  FriendsHistoryPhotosResponse,
   FriendsOkResponse,
   FriendsRequest,
   NotificationItem,
@@ -53,6 +54,7 @@ const Body: z.ZodType<FriendsRequest> = z.union([
   z.strictObject({ action: z.literal('mutual'), publicId: z.uuid() }),
   z.strictObject({ action: z.literal('sent') }),
   z.strictObject({ action: z.literal('withdraw'), sentId: z.uuid() }),
+  z.strictObject({ action: z.literal('history-photos') }),
 ]);
 
 const db = serviceClient();
@@ -210,6 +212,19 @@ async function sent(userId: string): Promise<FriendsSentResponse> {
   return { sent: data.map((p) => ({ id: p.id, name: p.to_name, sentAt: p.sent_at })) };
 }
 
+// Oyun geçmişi's profiled people (rule 4): the photo of each of the caller's own records.
+async function historyPhotos(userId: string): Promise<FriendsHistoryPhotosResponse> {
+  const { data, error } = await db.rpc('history_photos_for', { target_user_id: userId });
+  if (error) throw dbError('history_photos_for', error);
+  const urls = await signPhotos(db, [...new Set(data.map((r) => r.photo_path))]);
+  return {
+    photos: data.flatMap((r) => {
+      const photoUrl = urls.get(r.photo_path);
+      return photoUrl ? [{ historyId: r.history_id, photoUrl }] : [];
+    }),
+  };
+}
+
 Deno.serve(
   handle(
     async (
@@ -219,6 +234,7 @@ Deno.serve(
       | FriendsListResponse
       | FriendsMutualResponse
       | FriendsSentResponse
+      | FriendsHistoryPhotosResponse
       | FriendsIncomingResponse
       | FriendsOkResponse
       | FriendsAddResponse
@@ -239,6 +255,9 @@ Deno.serve(
 
         case 'sent':
           return await sent(user.id);
+
+        case 'history-photos':
+          return await historyPhotos(user.id);
 
         // "Geri çek": the same answer whatever happened. The person whose waiting request went
         // reads their inbox again; nothing says why.

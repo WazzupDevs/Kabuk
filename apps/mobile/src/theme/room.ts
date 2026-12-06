@@ -13,8 +13,9 @@ export const ROOM = {
   faces: { top: 12, right: 4, left: 8, gap: 8, chevron: 18, ring: 2 },
   // "Masa dolu…" (`.fcap`): 8 under the faces, 8 in.
   caption: { top: 8, x: 8 },
-  // The owner's buttons (`.tb2`): 12 under, 4 in, 8 apart.
-  buttons: { top: 12, x: 4, gap: 8 },
+  // The owner's buttons (`.tb2`): 12 under, 4 in, 8 apart; one width each, as on Mekan's table
+  // card (VENUE.table.hero.buttonWidth; the owner's call, 6 Aralık: they shared the row).
+  buttons: { top: 12, x: 4, gap: 8, width: 132 },
   // "Oyunlar" and its count (`.gh`): 22 under the card's place, 10 over the games, 4 in, 8 apart.
   games: { top: 22, bottom: 10, x: 4, gap: 8, card: 126 },
   // A card's votes (MasaOyunSec, MasaOyunOyla `.gc .vc`): 6 in from its bottom right, 26 high; the

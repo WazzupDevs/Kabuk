@@ -84,11 +84,27 @@ function dayMonthAt(iso: string): string {
 }
 
 // play_history.concept: the last game played in the room, or 'chat' (docs/SPEC_V3.md §5.5).
+// The games of today and the ones only old records carry (İbre, Harf, Şarkı, Sohbet kartları).
 export type HistoryConcept =
-  'tabu' | 'sohbet' | 'sahtekar' | 'harf' | 'sarki' | 'ibre' | 'vampir' | 'chat';
+  | 'tabu'
+  | 'sohbet'
+  | 'sahtekar'
+  | 'harf'
+  | 'sarki'
+  | 'ibre'
+  | 'vampir'
+  | 'signum'
+  | 'sprengja'
+  | 'kibrit'
+  | 'kaupholl'
+  | 'chat';
 const HISTORY_CONCEPTS: Record<HistoryConcept, string> = {
   ...GAME_NAMES,
   vampir: 'Vampir Köylü',
+  signum: 'Signum',
+  sprengja: 'Sprengja',
+  kibrit: 'Kibrit',
+  kaupholl: 'Kaupholl',
   chat: 'Sohbet',
 };
 
@@ -106,6 +122,10 @@ const PLAYED_WITH: Record<HistoryConcept, string> = {
   sarki: `${GAME_NAMES.sarki} oynadığınız`,
   ibre: `${GAME_NAMES.ibre} oynadığınız`,
   vampir: 'Vampir Köylü oynadığınız',
+  signum: 'Signum oynadığınız',
+  sprengja: 'Sprengja oynadığınız',
+  kibrit: 'Kibrit oynadığınız',
+  kaupholl: 'Kaupholl oynadığınız',
   chat: 'sohbet ettiğiniz',
 };
 
@@ -509,6 +529,72 @@ export const tr = {
     eventKind: 'Etkinlik',
     eventLabel: (title: string, venue: string, when: string) => `${title}, ${venue}, ${when}`,
     noEvents: 'Bugün etkinlik yok',
+    // A set's card under the gift card (the accessory canvas → KartYilbasi).
+    setCard: {
+      tag: 'Efsanevi set',
+      title: 'Yılbaşı seti',
+      sub: '7 parça · sohbet balonu',
+      balloon: 'Mutlu yıllar!',
+      label: 'Efsanevi set: Yılbaşı seti, 7 parça ve sohbet balonu',
+    },
+    // The set's showcase, opened from its card (the accessory canvas → VitrinYilbasi).
+    showcase: {
+      sub: '7 parça ve sohbet balonu',
+      pieces: 'Parçalar',
+      soon: 'Satın alma yakında açılacak',
+      buySet: 'Seti al',
+      buyOne: 'Tek al',
+      nick: 'luna-te89',
+      line1: 'Mutlu yıllar!',
+      line2: 'Yılbaşı masası bizden!',
+      items: {
+        set: {
+          name: 'Tam set',
+          slot: '7 parça + balon',
+          note: 'Yedi parça ve sohbet balonu birlikte.',
+        },
+        balloon: {
+          name: 'Sohbet balonu',
+          slot: 'Setle gelir',
+          note: 'Anonim yazdığın mesajlar bu balonla görünür. Baş, yüz ve gövdede setten birer parça takılıyken açılır.',
+        },
+        hat: {
+          name: 'Yılbaşı şapkası',
+          slot: 'Baş',
+          note: 'Ponponlu kırmızı şapka; ponponu sallanır.',
+        },
+        eyes: {
+          name: 'Havai fişek gözler',
+          slot: 'Göz',
+          note: 'Gözlerin yerinde patlayan iki havai fişek.',
+        },
+        glasses: {
+          name: 'Simli yıldız gözlük',
+          slot: 'Yüz',
+          note: 'Simli, yıldız biçimli sarı gözlük.',
+        },
+        cheeks: {
+          name: 'Kar taneli yanaklar',
+          slot: 'Ağız',
+          note: 'Pembe yanaklar ve yanlarında kar taneleri.',
+        },
+        scarf: {
+          name: 'Işıklı çam atkısı',
+          slot: 'Boyun',
+          note: 'Renkli ışıklı çam dalı, ortasında kırmızı top.',
+        },
+        colour: {
+          name: 'Akan şenlik',
+          slot: 'Renk',
+          note: 'Kırmızı kapsül; üstünde konfeti ve kar taneleri.',
+        },
+        coat: {
+          name: 'Kürklü yılbaşı mantosu',
+          slot: 'Dış giyim',
+          note: 'Beyaz kürklü, kar taneli kırmızı manto.',
+        },
+      },
+    },
     // AktivitelerHata `.ed`: under "Bir sorun oldu".
     eventsError: 'Etkinlikler yüklenemedi. Birazdan yeniden dene.',
     // Geçmiş's small empty card's title (iskelet.md → 3.4).
@@ -1134,11 +1220,8 @@ export const tr = {
     // The feed's own limit (VENUE_FEED.maxLength), not the chats' 200.
     tooLong: (max: number) => `Gönderi 1-${max} karakter olmalı.`,
     fieldLabel: 'Akışa profilinle yaz',
-    // The time of a post: "şimdi", "2 dk", "3 sa", "1 g".
+    // The time of a post, now ("şimdi"; the rest in its Mid and Long forms).
     ageNow: 'şimdi',
-    ageMinutes: (n: number) => `${n} dk`,
-    ageHours: (n: number) => `${n} sa`,
-    ageDays: (n: number) => `${n} g`,
     someone: 'Biri',
     postOptions: 'Gönderi seçenekleri',
     openProfile: (name: string) => `${name} profilini aç`,
@@ -1189,7 +1272,6 @@ export const tr = {
     mineEmpty: 'Henüz gönderin yok',
     mineEmptyNote: 'Mekan akışına yazdıkların burada görünür.',
     mineError: 'Gönderilerin yüklenemedi.',
-    mineReplies: (n: number) => (n > 0 ? `${n} yanıt` : 'Yanıt yok'),
     // Yazma sayfası.
     composeTitle: 'Akışa yaz',
     composeReplyTitle: 'Yanıtla',
@@ -1222,8 +1304,6 @@ export const tr = {
     answerGone: 'Bu yanıt artık yok.',
     // On one's own post and reply, next to the name.
     mine: 'sen',
-    // The reactions at the right when the reader gave one too.
-    youAnd: (n: number) => `Sen ve ${n} kişi`,
     // The time in words (the replies' page).
     ageNowLong: 'şimdi',
     ageMinutesLong: (n: number) => `${n} dakika önce`,

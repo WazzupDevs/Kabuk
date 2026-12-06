@@ -106,7 +106,7 @@ export const SEMT = {
     dashInset: 10,
     light: {
       ground: '#FFFFFF',
-      stub: '#E3EFE6',
+      stub: '#EFEFEF',
       dash: 'rgba(3, 27, 11, 0.2)',
       onGround: '#CDEFD9',
       onStub: '#0E8745',
@@ -114,8 +114,8 @@ export const SEMT = {
       onInk: '#FFFFFF',
     },
     dark: {
-      ground: '#121614',
-      stub: '#1C2320',
+      ground: '#141414',
+      stub: '#1F1F1F',
       dash: 'rgba(255, 255, 255, 0.2)',
       onGround: 'rgba(61, 220, 132, 0.14)',
       onStub: '#3DDC84',
@@ -140,7 +140,7 @@ export const SEMT = {
     dashInset: 12,
     dash: 'rgba(255, 255, 255, 0.7)',
     light: { ground: '#FFFFFF', stub: '#0E8745', ink: '#FFFFFF' },
-    dark: { ground: '#121614', stub: '#3DDC84', ink: '#031B0B' },
+    dark: { ground: '#141414', stub: '#3DDC84', ink: '#031B0B' },
   },
   // The waiting ring (`.spin`).
   spin: { size: 20, line: 2 },
@@ -153,8 +153,8 @@ export const SEMT = {
   // The "Devam?" bar (`.prog`).
   progress: {
     height: 6,
-    light: { fill: '#0E8745', track: '#E0EDE2' },
-    dark: { fill: '#3DDC84', track: '#1B211F' },
+    light: { fill: '#0E8745', track: '#EFEFEF' },
+    dark: { fill: '#3DDC84', track: '#1E1E1E' },
   },
   // The empty room (SemtOdaBos): the title `title`, the words `body`.
   empty: { gap: 8 },

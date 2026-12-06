@@ -25,7 +25,7 @@ const SVG_SLACK = 4;
 // A venue as a cinema ticket, the map's card as the board draws it (KesfetHarita `.vc`) and, since
 // 20 Kasım (the owner's ask), each venue of Keşfet's list. The picture's block at the left
 // edge, a notch at the top and foot of the perforation 104 in with a dashed line between them, then
-// the 56 picture, the words and the round; the face white (the dark scheme's #121614) with the
+// the 56 picture, the words and the round; the face white (the dark scheme's #141414) with the
 // shape cut out of it, so the map shows through the notches. Since 23 Kasım (the owner's ask) it
 // stands as the profile's capsule ticket does (IdentityTicket): the riso paper, the 2 edge and the
 // dashed perforation in the edge's ink. No print under it (the owner's call, 2 Aralık: the purple

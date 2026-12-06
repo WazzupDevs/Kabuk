@@ -622,7 +622,7 @@ function KindChips({
 }
 
 // A kind chip (`.ch .chip`): 14 in, its words 14/600; the chosen one in the ink with white words,
-// the others on the board's glass on the list and white on the map. 46 high when narrow (Aura v75
+// the others grey in a thin grey line on the list and white on the map. 46 high when narrow (Aura v75
 // KesfetHaritaDar).
 function KindChip({
   label,
@@ -660,7 +660,11 @@ function KindChip({
         {on ? (
           <View style={[shape, { backgroundColor: c.chipOn }]}>{words}</View>
         ) : (
-          <Glass face={map ? EXPLORE[scheme].solid : undefined} radius={h / 2} style={shape}>
+          <Glass
+            face={map ? EXPLORE[scheme].solid : EXPLORE[scheme].outline}
+            radius={h / 2}
+            style={shape}
+          >
             {words}
           </Glass>
         )}
@@ -1044,7 +1048,9 @@ function SkallLabel() {
 function SkallPattern() {
   const { scheme } = useKit();
   const p = EXPLORE.special.pattern;
-  return <LogoPattern look={{ ...p, ground: p.ground[scheme], ink: p.ink[scheme] }} />;
+  // On the screen's own ground, white or black (the owner's call, 6 Aralık; the purple before):
+  // Keşfet's row only, Skall Semti's card keeps its purple.
+  return <LogoPattern look={{ ...p, ground: AURA[scheme].ground, ink: p.ink[scheme] }} />;
 }
 // The height Wordmark draws the label's logo at before it is scaled down.
 const WORDMARK_DRAWN = 20;
@@ -1078,24 +1084,19 @@ function PlaceRow({
   const r = EXPLORE.row;
   const B = EXPLORE.special.badge;
   return (
-    <Tap
-      testID={testID}
-      accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
-      style={{ marginHorizontal: r.padX, marginVertical: r.ticketGap / 2 }}
-    >
+    <Tap testID={testID} accessibilityLabel={accessibilityLabel} onPress={onPress}>
       <VenuePill
         bucket={bucket}
         art={special ? <SkallPattern /> : undefined}
         picture={ownTicketPicture(name) ?? TICKET_PICTURE[kind]}
       >
-        {/* Every pill alike: the name on one line (shortVenueName, shrinking as a last resort),
+        {/* Every pill alike: the name on one line, cut at its edge with "…" (shortVenueName),
             under it the type and district and how lively, the latter going under when they do not
             fit side by side. */}
         <View style={{ flex: 1, minWidth: 0, gap: r.lineGap }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: B.gap }}>
             <View style={{ flexShrink: 1, minWidth: 0 }}>
-              <T v="kesfetName" lines={1} fit>
+              <T v="kesfetName" lines={1}>
                 {shortVenueName(name)}
               </T>
             </View>
@@ -1363,7 +1364,7 @@ function SearchRow({
           value={value}
           onChangeText={onChangeText}
           placeholder={tr.explore.search}
-          face={EXPLORE[scheme].solid}
+          face={map ? EXPLORE[scheme].solid : EXPLORE[scheme].search}
         />
       </View>
       <Round

@@ -41,9 +41,9 @@ export const PROFILE_EDIT = {
     coverBtnFill: 'rgba(3, 27, 11, 0.62)',
     coverBtnInk: '#FFFFFF',
     cameraFill: 'rgba(255, 255, 255, 0.94)',
-    cameraInk: '#0B0E0D',
+    cameraInk: '#0D0D0D',
     note: '#A3AEA8',
     fieldEdge: 'rgba(255, 255, 255, 0.08)',
-    fieldFill: '#121614',
+    fieldFill: '#141414',
   },
 } as const;

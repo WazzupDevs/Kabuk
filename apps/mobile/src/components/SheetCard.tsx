@@ -12,7 +12,7 @@ import { useSheetDrag } from './sheetDrag';
 
 // A bottom sheet's card (Sheet, RouteSheet; iskelet.md → 3.5): it floats 8 from the screen's sides
 // and foot, 28 round at every corner, the flat surface (yeni arayüz tuvali: SikayetEt, Masadakiler;
-// KIT.layer: #FFFFFF, in the dark #121614 in a 1 px white ring), its shadow 0 -8 40 at 18 %. Its handle and its title stay put at its top, no close
+// KIT.layer: #FFFFFF, in the dark #141414 in a 1 px white ring), its shadow 0 -8 40 at 18 %. Its handle and its title stay put at its top, no close
 // button (the owner's call, 18 Kasım: a tap outside, a pull down and Android's back close it, as
 // the boards draw); what is under them scrolls, edge to edge inside the card, clipped by
 // its own corners, and fades out at the scroll's edges (Android's fading edge: no band of colour,

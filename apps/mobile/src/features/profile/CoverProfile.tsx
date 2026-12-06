@@ -18,6 +18,7 @@ import { ProfileFace } from '@/features/profile/ProfileFace';
 import { tr } from '@/i18n/tr';
 import {
   BarBand,
+  CoverRound,
   type Flight,
   FlyingFace,
   FlyingName,
@@ -288,26 +289,30 @@ export function CoverProfile({
           justifyContent: 'space-between',
         }}
       >
-        <Round
-          glass="cover"
-          icon="back"
-          side={KIT.size.topBtn}
-          iconSize={B.bar.back}
-          label={tr.common.back}
-          testID="profile-back"
-          onPress={() => router.back()}
-        />
+        <CoverRound from={OWN_PROFILE.band[0]} to={OWN_PROFILE.band[1]} side={KIT.size.topBtn}>
+          <Round
+            glass="cover"
+            icon="back"
+            side={KIT.size.topBtn}
+            iconSize={B.bar.back}
+            label={tr.common.back}
+            testID="profile-back"
+            onPress={() => router.back()}
+          />
+        </CoverRound>
         {menu ? (
           <View ref={moreRef} collapsable={false}>
-            <Round
-              glass="cover"
-              icon="moreV"
-              side={KIT.size.topBtn}
-              iconSize={B.bar.more}
-              label={tr.profile.more}
-              testID="profile-more"
-              onPress={() => openMenu(moreRef.current, menu)}
-            />
+            <CoverRound from={OWN_PROFILE.band[0]} to={OWN_PROFILE.band[1]} side={KIT.size.topBtn}>
+              <Round
+                glass="cover"
+                icon="moreV"
+                side={KIT.size.topBtn}
+                iconSize={B.bar.more}
+                label={tr.profile.more}
+                testID="profile-more"
+                onPress={() => openMenu(moreRef.current, menu)}
+              />
+            </CoverRound>
           </View>
         ) : null}
       </View>

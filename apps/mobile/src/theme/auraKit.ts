@@ -471,6 +471,9 @@ export type { ButtonGlassKind } from './buttonGlass';
 // → 2.1); every other button's 600 (KIT_TYPE.btn).
 export const BTN_STRONG: TextStyle = { fontFamily: F[800] };
 
+// The raised grey has no shadow (the owner's call, 6 Aralık: its thin line is enough).
+const RAISED_SHADOW = '';
+
 export const KIT = {
   // The buttons are glass (theme/buttonGlass.ts; iskelet.md → 2.1).
   button: BUTTON_GLASS,
@@ -486,27 +489,30 @@ export const KIT = {
     glassInSheet: 'linear-gradient(180deg, #FFFFFF, #FFFFFF)',
     glassInSheetEdge: 'rgba(3, 27, 11, 0.09)',
     // U21: a sheet's still information row (--surface2; MekanSecenekler `.srow.info`).
-    infoRow: '#E6F0E8',
+    infoRow: '#F2F2F2',
     glassEdge: 'rgba(255, 255, 255, 0.86)',
     glassShadow: SHADOW.glass,
     // The light top edge of glass and of the primary (none in the dark: a white line on every
     // object, the owner's call, 28 Ekim).
     glassInset: 'inset 0px 1px 0px #FFFFFF',
     primaryInset: 'inset 0px 1px 0px rgba(255, 255, 255, 0.28)',
-    // A raised white (buttons, chips, round buttons, glassy tags).
-    raised: 'rgba(255, 255, 255, 0.74)',
+    // A raised grey (buttons, chips, round buttons, glassy tags): a light grey in a thin grey line
+    // with no shadow (the owner's picture, 6 Aralık; a 74 % white in a white edge before).
+    raised: '#F2F2F2',
     // A raised button inside a sheet: the sheet's card colour, apart from the sheet (8.1).
-    raisedInSheet: '#FFFFFF',
-    raisedRound: 'rgba(255, 255, 255, 0.74)',
-    raisedChip: 'rgba(255, 255, 255, 0.74)',
-    raisedEdge: '#FFFFFF',
-    raisedRoundEdge: '#FFFFFF',
+    raisedInSheet: '#F2F2F2',
+    raisedRound: '#F2F2F2',
+    raisedChip: '#F2F2F2',
+    raisedEdge: '#D9D9D9',
+    raisedRoundEdge: '#D9D9D9',
     // Süsle's filter chip's words (`.flt span`: --muted; in the dark the text at 60 %).
     filterInk: '#4A6550',
-    raisedShadow: SHADOW.soft,
+    raisedShadow: RAISED_SHADOW,
     primaryShadow: SHADOW.primary,
     cardShadow: SHADOW.card,
-    chipShadow: SHADOW.chip,
+    // A chip not chosen: the raised grey (the owner's picture, 6 Aralık).
+    chipShadow: RAISED_SHADOW,
+    chipEdge: '#D9D9D9',
     chipOn: '#031B0B',
     onChipOn: '#FFFFFF',
     day: 'rgba(255, 255, 255, 0.74)',
@@ -515,15 +521,15 @@ export const KIT = {
     fieldLg: '#FFFFFF',
     // U34: a field on a card: the surface, 1 divider inside.
     fieldOnCard: '#FFFFFF',
-    fieldOnCardEdge: '#D6E6DA',
+    fieldOnCardEdge: '#D9D9D9',
     // The seg's chosen part (yeni arayüz, skall.css `.seg span.on`, 16 Kasım): the ink with white
-    // words and a soft shadow; in the dark the 94 % white with #0B0E0D.
+    // words and a soft shadow; in the dark the 94 % white with #0D0D0D.
     segOn: '#031B0B',
     segOnInk: '#FFFFFF',
     segShadow: '0px 2px 6px rgba(3, 27, 11, 0.18)',
     // In a sheet the track is sunk, so the chosen white shows (the owner's report, 10 Kasım:
     // Ayarlar's two switches were white on white).
-    segTrackInSheet: 'linear-gradient(180deg, #E0EDE2, #E0EDE2)',
+    segTrackInSheet: 'linear-gradient(180deg, #EFEFEF, #EFEFEF)',
     // An empty step on a light ground (Paketler's page dots, the login bar's parts): --track
     // vanished on the pale canvas.
     emptyMark: 'rgba(3, 27, 11, 0.18)',
@@ -531,21 +537,21 @@ export const KIT = {
     // opaque (the owner's call, 29 Ekim: Bildirimler and Ayarlar showed too much under them); its
     // top and bottom colours are what scrolls under its edges fades into.
     sheet: 'linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.54))',
-    sheetBase: '#EFF7F1',
+    sheetBase: '#FFFFFF',
     // The sheet and the menu on the live glass (iskelet.md → 2.2): the same face, over the frost.
     sheetFrost: 'linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.54))',
     // The sheet's top and bottom colours, for what scrolls under its edges to fade into.
     sheetFadeTop:
-      'linear-gradient(180deg, rgba(251, 253, 252, 1) 0%, rgba(251, 253, 252, 1) 55%, rgba(251, 253, 252, 0) 100%)',
-    sheetFadeBottom: 'linear-gradient(180deg, rgba(247, 251, 248, 0), rgba(247, 251, 248, 1))',
-    grab: '#C6E0CC',
+      'linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 1) 55%, rgba(255, 255, 255, 0) 100%)',
+    sheetFadeBottom: 'linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1))',
+    grab: '#D4D4D4',
     // A sheet's handle and its shadow (tuval Mesajlar, Dm, Sohbet, Ayarlar, Mekan: 40 × 5, ink 14 %;
     // 0 -8 40, ink 22 %).
     sheetGrab: 'rgba(3, 27, 11, 0.14)',
     sheetShadow: '0px -8px 40px rgba(3, 27, 11, 0.22)',
     scrim: 'rgba(3, 27, 11, 0.20)',
     // The switch off: --control.
-    switchOff: '#C6E0CC',
+    switchOff: '#D4D4D4',
     switchInset: 'inset 0px 1px 3px rgba(3, 27, 11, 0.10)',
     // Masa kur (aura v47): a text link and a note's warning on the sheet, at 4.5:1 or more.
     link: '#0B783D',
@@ -554,9 +560,9 @@ export const KIT = {
     friendPill: '#CDEFD9',
     friendPillInk: '#0F5C31',
     // A disabled button (U10): the neutral fill and its label, never faded; on a card the same.
-    disabled: '#DCE9DE',
+    disabled: '#EBEBEB',
     onDisabled: '#4A6550',
-    disabledOnCard: '#DCE9DE',
+    disabledOnCard: '#EBEBEB',
     // .btn.danger: the soft red and its ink.
     dangerSoft: '#FBE1DB',
     onDangerSoft: '#A8301A',
@@ -586,63 +592,64 @@ export const KIT = {
     muted: '#A3AEA8',
     hair: 'rgba(255, 255, 255, 0.07)',
     placeholder: 'rgba(255, 255, 255, 0.10)',
-    glass: '#121614',
+    glass: '#141414',
     // U2: the card inside a sheet.
-    glassInSheet: '#1B211F',
+    glassInSheet: '#1E1E1E',
     glassInSheetEdge: 'rgba(255, 255, 255, 0.09)',
-    infoRow: '#1B211F',
+    infoRow: '#1E1E1E',
     glassEdge: 'rgba(255, 255, 255, 0.09)',
     glassShadow: '',
     glassInset: '',
     primaryInset: '',
-    raised: '#121614',
-    raisedInSheet: '#1B211F',
-    // A shade stronger than the canvas: the round buttons on Masa's dark stage were hard to see.
-    raisedRound: '#121614',
-    raisedChip: '#121614',
-    raisedEdge: 'rgba(255, 255, 255, 0.10)',
-    // A round button's line (`.dark .ptop .round`, `.gt`, `.ktop`: #121614 in a 1 px line at 8 %).
-    raisedRoundEdge: 'rgba(255, 255, 255, 0.08)',
+    // A raised dark grey in a thin grey line, no shadow (the owner's picture, 6 Aralık; #141414 in
+    // a white line at 8–10 % before).
+    raised: '#141414',
+    raisedInSheet: '#1E1E1E',
+    raisedRound: '#141414',
+    raisedChip: '#141414',
+    raisedEdge: '#2A2A2A',
+    raisedRoundEdge: '#2A2A2A',
     filterInk: 'rgba(238, 243, 240, 0.6)',
     raisedShadow: '',
     primaryShadow: '0px 10px 22px rgba(0, 0, 0, 0.35)',
     cardShadow: '',
     chipShadow: '',
+    chipEdge: '#2A2A2A',
     chipOn: '#EEF3F0',
-    onChipOn: '#0B0E0D',
-    day: '#121614',
-    field: '#151A18',
-    fieldLg: '#151A18',
-    fieldOnCard: '#1B211F',
+    onChipOn: '#0D0D0D',
+    day: '#141414',
+    field: '#171717',
+    fieldLg: '#171717',
+    fieldOnCard: '#1E1E1E',
     fieldOnCardEdge: 'rgba(255, 255, 255, 0.08)',
     segOn: 'rgba(255, 255, 255, 0.94)',
-    segOnInk: '#0B0E0D',
+    segOnInk: '#0D0D0D',
     segShadow: '',
     // As before: the sheet's card colour.
-    segTrackInSheet: '#1B211F',
-    emptyMark: '#1B211F',
+    segTrackInSheet: '#1E1E1E',
+    emptyMark: '#1E1E1E',
     // A shade under the cards, as in the light (the cards' glass is the old sheet's colour).
-    sheet: '#121614',
-    sheetBase: '#121614',
-    sheetFrost: 'linear-gradient(180deg, rgba(18, 22, 20, 0.80), rgba(18, 22, 20, 0.54))',
+    sheet: '#141414',
+    sheetBase: '#141414',
+    sheetFrost: 'linear-gradient(180deg, rgba(20, 20, 20, 0.80), rgba(20, 20, 20, 0.54))',
     sheetFadeTop:
-      'linear-gradient(180deg, rgba(18, 22, 20, 1) 0%, rgba(18, 22, 20, 1) 55%, rgba(18, 22, 20, 0) 100%)',
-    sheetFadeBottom: 'linear-gradient(180deg, rgba(18, 22, 20, 0), rgba(18, 22, 20, 1))',
-    grab: '#2A332F',
-    sheetGrab: '#2A332F',
+      'linear-gradient(180deg, rgba(20, 20, 20, 1) 0%, rgba(20, 20, 20, 1) 55%, rgba(20, 20, 20, 0) 100%)',
+    sheetFadeBottom: 'linear-gradient(180deg, rgba(20, 20, 20, 0), rgba(20, 20, 20, 1))',
+    grab: '#2E2E2E',
+    sheetGrab: '#2E2E2E',
     sheetShadow: '',
     scrim: 'rgba(0, 0, 0, 0.45)',
-    switchOff: '#2A332F',
+    switchOff: '#2E2E2E',
     switchInset: '',
     link: '#3DDC84',
     warn: '#FF977E',
     // U31 (ProfilBaskasi, dark): the green at 14 % and its light ink.
     friendPill: 'rgba(61, 220, 132, 0.14)',
     friendPillInk: '#93EBB9',
-    disabled: '#1F2623',
+    disabled: '#232323',
     onDisabled: '#A3AEA8',
     // On a dark card the disabled fill is a step lighter (U10).
-    disabledOnCard: '#2A332F',
+    disabledOnCard: '#2E2E2E',
     dangerSoft: '#3A1E22',
     onDangerSoft: '#FF977E',
     stripDanger: 'rgba(255, 151, 126, 0.12)',
@@ -650,13 +657,13 @@ export const KIT = {
     stripWarn: 'rgba(255, 181, 71, 0.14)',
     onStripWarn: '#FFC86B',
     stepDot: 'rgba(255, 255, 255, 0.18)',
-    faceRing: '#151A18',
+    faceRing: '#171717',
     faceShadow: '',
     switchKnob: '#EEF3F0',
     switchKnobShadow: '',
     markLine: 'rgba(255, 255, 255, 0.30)',
     markOn: 'rgba(255, 255, 255, 0.94)',
-    onMarkOn: '#0B0E0D',
+    onMarkOn: '#0D0D0D',
   },
   // The same in both schemes.
   primary: '#0E8745',
@@ -701,7 +708,7 @@ export const KIT = {
     // The own bubble in the dark: a raised dark surface with light words, not the bright
     // off-white (the owner's call, 5 Aralık).
     dark: {
-      mine: '#2A3430',
+      mine: '#303030',
       mineInk: '#EEF3F0',
       mineMuted: '#A3AEA8',
       mineEdge: 'rgba(255, 255, 255, 0.08)',
@@ -806,6 +813,12 @@ export const KIT = {
   // U17 (KesfetMekan `.htop`): over the venue's scene, in both schemes, the back button on light
   // glass and the tags light, the calm one in the calm green.
   sceneRound: { bg: 'rgba(255, 255, 255, 0.82)', edge: '#FFFFFF', ink: '#031B0B' },
+  // A bar's round over a cover (motion/TopBar → CoverRound): see-through over the picture, gone
+  // on the bare ground (6 Aralık).
+  coverDisc: {
+    light: { fill: 'rgba(255, 255, 255, 0.55)', edge: 'rgba(255, 255, 255, 0.70)' },
+    dark: { fill: 'rgba(0, 0, 0, 0.40)', edge: 'rgba(255, 255, 255, 0.14)' },
+  },
   sceneTag: { bg: 'rgba(255, 255, 255, 0.82)', fg: '#031B0B' },
   // Aura v75 AktivitelerEtkinlik (`.tag.lively.gl`, `.tag.gl`): an event card's two tags over its
   // riso scene, the same in both schemes.
@@ -843,7 +856,7 @@ export const KIT = {
     },
     // The faces apart on the card's ground (2.4: 2.5 and a soft shadow), an empty seat dashed.
     face: { ring: 2.5, overlap: 8, shadow: '0px 2px 6px rgba(3, 27, 11, 0.16)', dash: 1.5 },
-    ground: { light: '#F7FBF8', dark: '#121614' },
+    ground: { light: '#F7FBF8', dark: '#141414' },
     // The thin fill under the faces: green while there is room, pink once full.
     meter: { height: 4, free: '#1C8C4E', full: '#FF4F8B' },
     // The strip it folds into: its picture 52, 14 round, 10 in.
@@ -901,7 +914,7 @@ export const KIT = {
   // message bar went): two 32 slots 2 apart in a sunk track 2 in; a spent change locks it (a 14
   // badge, its icon 10). While the change is on its way the whole toggle at `busy`. Yeni arayüz
   // tuvali `.tog`: the chosen one in a 2.5 ring, no fill; the other at 55 %; the track --surface2
-  // with a 1 px line inside (in the dark #1B211F without it). Both faces one size (28, 2 inside their
+  // with a 1 px line inside (in the dark #1E1E1E without it). Both faces one size (28, 2 inside their
   // slots, under the ring's inner half pixel) and the chosen one's ring right round its face, inside the
   // slot: nothing grows with the choice and no gap shows in the ring (the owner's call, 25 Kasım).
   identityToggle: {
@@ -913,11 +926,15 @@ export const KIT = {
     ringIn: true,
     dim: 0.55,
     ringColor: { light: '#0E8745', dark: '#3DDC84' },
-    track: { light: '#E6F0E8', dark: '#1B211F' },
+    track: { light: '#F2F2F2', dark: '#1E1E1E' },
     trackLine: { light: 'inset 0px 0px 0px 1px rgba(3, 27, 11, 0.06)', dark: '' },
     busy: 0.6,
     lock: 14,
     lockIcon: 10,
+    // The bare toggle's arrow between the faces (the chats' bar, 6 Aralık): 14, 1 on each side
+    // (its drawing stands 2 inside its box: close to the faces, never touching them).
+    arrowIcon: 14,
+    arrowGap: 1,
   },
   // Its empty note (`.day`): a glass pill 14 × 6 in, 13/17 600.
   chatEmptyPad: { x: 14, y: 6 },
@@ -1029,7 +1046,8 @@ export const KIT = {
       sm: 32,
       member: 36,
       // The DM's top bar (yeni arayüz tuvali, DmSohbet `.who .av`: 40).
-      bar: 40,
+      // 39 in the 43 capsule, 2 in (the owner's call, 6 Aralık; was 40).
+      bar: 39,
       list: 40,
       md: 44,
       row: 48,
@@ -1249,7 +1267,7 @@ export const KIT = {
     // The DM's top as Telegram Android draws it (the owner's call, 29 Ekim): the avatar this far
     // inside its pill, the pills all as tall as it.
     // The DM's name pill: as tall as the rounds beside it, 44 (the owner's call, 2 Kasım, 13.1).
-    dmPill: 44,
+    dmPill: 43,
     pill: 44,
     eventCard: 210,
     // Mekan's scene (210) and the words in it (20 in, 180 wide).
@@ -1311,7 +1329,7 @@ export const KIT = {
       holdDangerSoft: 0.175,
       // The sheet: the surface, its handle (skall.css `.grab`: --control) and its shadow.
       sheet: '#FFFFFF',
-      sheetGrab: '#C6E0CC',
+      sheetGrab: '#D4D4D4',
       sheetShadow: '0px -8px 40px rgba(3, 27, 11, 0.18)',
       // The toast: the ink with white words, its button and its shadow.
       toast: '#031B0B',
@@ -1332,7 +1350,7 @@ export const KIT = {
       onCheckOn: '#FFFFFF',
     },
     dark: {
-      dialog: '#151A18',
+      dialog: '#171717',
       // No shadow in the dark: a 1 px white ring.
       dialogShadow: '0px 0px 0px 1px rgba(255, 255, 255, 0.08)',
       dialogDanger: 'rgba(255, 151, 126, 0.12)',
@@ -1341,7 +1359,7 @@ export const KIT = {
       dialogIcon: '#FF977E',
       scrim: 'rgba(0, 0, 0, 0.70)',
       holdScrim: 'rgba(0, 0, 0, 0.62)',
-      menu: '#151A18',
+      menu: '#171717',
       menuShadow: '0px 18px 48px rgba(0, 0, 0, 0.70), 0px 0px 0px 1px rgba(255, 255, 255, 0.08)',
       menuHair: 'rgba(255, 255, 255, 0.10)',
       holdHair: 'rgba(255, 255, 255, 0.08)',
@@ -1354,9 +1372,9 @@ export const KIT = {
       holdIconSoft: 0.225,
       holdDangerBody: '#FF977E',
       holdDangerSoft: 0.175,
-      // SikayetEt's dark sheet: #121614 and a 1 px white ring.
-      sheet: '#121614',
-      sheetGrab: '#2A332F',
+      // SikayetEt's dark sheet: #141414 and a 1 px white ring.
+      sheet: '#141414',
+      sheetGrab: '#2E2E2E',
       sheetShadow: '0px 0px 0px 1px rgba(255, 255, 255, 0.08)',
       // The toast turned over: white with the ink.
       toast: '#FFFFFF',
@@ -1369,7 +1387,7 @@ export const KIT = {
       checkHair: 'rgba(255, 255, 255, 0.08)',
       checkLine: 'rgba(255, 255, 255, 0.30)',
       checkOn: 'rgba(255, 255, 255, 0.94)',
-      onCheckOn: '#0B0E0D',
+      onCheckOn: '#0D0D0D',
     },
     size: {
       // The dialog 28 in from the sides, 28 round, 24 / 20 / 20 inside; its icon's disc 56 (the

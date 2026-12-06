@@ -13,8 +13,9 @@ import type { SceneGlow } from './sceneGradient';
 type Ground = { top: string; bottom: string; glows: readonly SceneGlow[] };
 
 export const SPACE = {
-  // The card is taller than the crew's (196): the astronaut floats over the table.
-  height: 250,
+  // The card is taller than the crew's (196): the astronaut floats over the table. 214 (the
+  // owner's call, 6 Aralık; was 250): the astronaut a little smaller and lower, the tether with it.
+  height: 214,
   box: { width: 210 },
   ground: {
     light: {
@@ -47,11 +48,11 @@ export const SPACE = {
     size: i % 4 ? 2 : 3,
     late: i % 2 === 1,
   })),
-  astronaut: { look: 'c:krem e:koyu h:astronot n:gezegen', height: 120, left: 66, bottom: 118 },
+  astronaut: { look: 'c:krem e:koyu h:astronot n:gezegen', height: 112, left: 66, bottom: 98 },
   saturn: { look: 'c:nane e:ucgoz h:saturn m:gulumse', height: 160, left: 76, bottom: -40 },
   // The line from the astronaut's waist to the table, dashed.
   tether: {
-    path: 'M110 104 Q 104 150 128 172',
+    path: 'M110 90 Q 104 114 128 136',
     color: 'rgba(255, 255, 255, 0.6)',
     width: 1.5,
     dash: [3, 3],

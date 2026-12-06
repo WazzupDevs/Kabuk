@@ -10,7 +10,8 @@ export type AuraScheme = 'light' | 'dark';
 
 export const AURA = {
   light: {
-    ground: '#EFF7F1',
+    // White like X's light theme (the owner's call, 5 Aralık; the mint #EFF7F1 before).
+    ground: '#FFFFFF',
     glass: {
       fill: 'rgba(255, 255, 255, 0.70)',
       edge: 'rgba(255, 255, 255, 0.86)',
@@ -21,13 +22,13 @@ export const AURA = {
     // tuval Kesfet, Harita (`.glass` of the bar): white 60 %, a white 90 % edge, the 95 % top light
     // and a soft ink shadow; `solid` with "reduce transparency" or over the map.
     tab: {
-      // White 80 %: with the fades gone what scrolls under it showed through too much at 60 %
-      // (the owner's call, 5 Aralık).
-      fill: 'rgba(255, 255, 255, 0.80)',
-      solid: '#EFF7F1',
-      edge: 'rgba(255, 255, 255, 0.90)',
-      inset: 'inset 0px 1px 0px rgba(255, 255, 255, 0.95)',
-      shadow: '0px 6px 18px rgba(3, 27, 11, 0.08)',
+      // White in a very light grey line with a soft, wide shadow (the owner's picture, 6 Aralık;
+      // white 80 % in a white edge before).
+      fill: '#FFFFFF',
+      solid: '#FFFFFF',
+      edge: '#EFEFEF',
+      inset: '',
+      shadow: '0px 4px 20px rgba(0, 0, 0, 0.10)',
       disc: '#FFFFFF',
       discShadow: '0px 2px 8px rgba(3, 27, 11, 0.08)',
       off: '#4A6550',
@@ -45,38 +46,38 @@ export const AURA = {
     // iskelet.md → 3.1 and 3.3: the top bar's band (the ground at 84 %, its foot fading out) and the
     // tab bar's bottom edge (yeni arayüz tuvali `.fade`: from clear to the solid ground at 70 %).
     bar: {
-      band: 'rgba(239, 247, 241, 0.84)',
-      clear: 'rgba(239, 247, 241, 0)',
-      edge: '#EFF7F1',
+      band: 'rgba(255, 255, 255, 0.84)',
+      clear: 'rgba(255, 255, 255, 0)',
+      edge: '#FFFFFF',
     },
   },
-  // `.dark.pA`: a flat black ground with no clouds, flat glass #121614 with a 9 % white edge and no
+  // `.dark.pA`: a flat black ground with no clouds, flat glass #141414 with a 9 % white edge and no
   // shadow; the chosen tab's disc 94 % white, no shadow.
   dark: {
     ground: '#000000',
     glass: {
-      fill: '#121614',
+      fill: '#141414',
       edge: 'rgba(255, 255, 255, 0.09)',
       shadow: '',
     },
     // Not drawn on the boards: the clear glass of the dark buttons (theme/buttonGlass.ts).
     tab: {
-      // koyu.css: the bar's glass is the flat #121614 with a 7 % white ring.
-      fill: '#121614',
-      solid: '#121614',
-      edge: 'rgba(255, 255, 255, 0.07)',
+      // As the light bar (the owner's ask, 6 Aralık): the dark grey in a thin grey line with a
+      // soft, wide shadow, the icons a neutral white (a 7 % white ring and a green-white before).
+      fill: '#141414',
+      solid: '#141414',
+      edge: '#2A2A2A',
       inset: '',
-      shadow: '',
+      shadow: '0px 4px 20px rgba(0, 0, 0, 0.50)',
       disc: 'rgba(255, 255, 255, 0.94)',
       discShadow: '',
-      // `.dark .ti`: the ink at 55 %.
-      off: 'rgba(238, 243, 240, 0.55)',
+      off: 'rgba(255, 255, 255, 0.60)',
       // `.dark .tab.on .ci`: #0B783D on the near-white disc.
       on: '#0B783D',
       // `.dark .ti.on`: a near-white pill, no shadow, the label near-black.
       pill: 'rgba(255, 255, 255, 0.94)',
       pillShadow: '',
-      onInk: '#0B0E0D',
+      onInk: '#0D0D0D',
       // The chosen icon in the tickets' green (the owner's ask, 24 Kasım; TICKET_TONE.dark.edge).
       iconOn: '#3DDC84',
       iconOnBody: '#FF4F8B',
@@ -299,7 +300,7 @@ export const AURA = {
     [24, 150, 40, '#FFB547'],
   ],
   // Game cards arrive frosted, then resolve (docs/design/aura/project/hareket.json → frostedFirst).
-  frost: { fill: 'rgba(255, 255, 255, 0.86)', fillDark: 'rgba(18, 22, 20, 0.86)' },
+  frost: { fill: 'rgba(255, 255, 255, 0.86)', fillDark: 'rgba(20, 20, 20, 0.86)' },
   // The headcount as capsules (ekran.css `.pips`: --accent, --buzz, --signal first, 4 apart); at
   // most `max` drawn. Twelve colours, one a phone, so a full table never repeats one (the owner's
   // call, 2 Kasım, 7.5).

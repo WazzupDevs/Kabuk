@@ -109,20 +109,43 @@ export function useSentRequests() {
 }
 
 // The caller's own encounters (RLS: own rows once available; no id of the other side).
+const HISTORY_FIELDS =
+  'id, room_id, concept, own_alias, other_alias, other_headcount, reveal_mutual, friend_open, friend_action_at, played_at';
+// Postgres: the column does not exist.
+const NO_COLUMN = '42703';
+
 export function usePlayHistory() {
   return useQuery({
     queryKey: friendKeys.history,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('play_history')
-        .select(
-          'id, room_id, concept, own_alias, other_alias, other_headcount, reveal_mutual, friend_open, friend_action_at, played_at',
-        )
+        .select(`${HISTORY_FIELDS}, other_look`)
         .order('played_at', { ascending: false })
         .limit(100);
-      if (error) throw error;
-      return data;
+      if (!error) return data;
+      // A server from before the seat's capsule was kept (the app goes out before the migration, or
+      // after it): the history opens without the capsules instead of failing.
+      if (error.code !== NO_COLUMN) throw error;
+      const old = await supabase
+        .from('play_history')
+        .select(HISTORY_FIELDS)
+        .order('played_at', { ascending: false })
+        .limit(100);
+      if (old.error) throw old.error;
+      return old.data.map((r) => ({ ...r, other_look: null as string | null }));
     },
+  });
+}
+
+// The profiled people's photos in the caller's own records (rule 4: as they sat at the table), by
+// record id; read with the history.
+export function useHistoryPhotos(enabled: boolean) {
+  return useQuery({
+    queryKey: [...friendKeys.history, 'photos'] as const,
+    enabled,
+    queryFn: async () =>
+      new Map((await friendsApi.historyPhotos()).photos.map((p) => [p.historyId, p.photoUrl])),
   });
 }
 

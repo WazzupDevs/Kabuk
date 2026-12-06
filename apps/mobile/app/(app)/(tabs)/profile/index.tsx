@@ -26,6 +26,7 @@ import { useLabOff } from '@/lib/drawLab';
 import { useNarrow } from '@/lib/useNarrow';
 import {
   BarBand,
+  CoverRound,
   type Flight,
   FlyingFace,
   FlyingName,
@@ -321,7 +322,7 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
               {/* Both tabs stay built once built (TabPane): a switch only shows one. */}
               <TabPane built={built.has('posts')} shown={tab === 'posts'}>
                 <View style={{ marginTop: B.gap }}>
-                  <OwnPosts />
+                  <OwnPosts name={data.displayName ?? null} photoUrl={photoUrl} />
                 </View>
               </TabPane>
               <TabPane built={built.has('capsule')} shown={tab === 'capsule'}>
@@ -389,15 +390,17 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
           right: B.panelSide,
         }}
       >
-        <Round
-          glass="cover"
-          icon="settings"
-          side={KIT.size.topBtn}
-          iconSize={B.settingsIcon}
-          label={tr.settings.title}
-          testID="profile-settings"
-          onPress={() => router.push('/settings')}
-        />
+        <CoverRound from={B.band[0]} to={B.band[1]} side={KIT.size.topBtn}>
+          <Round
+            glass="cover"
+            icon="settings"
+            side={KIT.size.topBtn}
+            iconSize={B.settingsIcon}
+            label={tr.settings.title}
+            testID="profile-settings"
+            onPress={() => router.push('/settings')}
+          />
+        </CoverRound>
       </View>
     </View>
   );

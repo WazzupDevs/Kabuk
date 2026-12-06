@@ -1,7 +1,8 @@
 import type { VenuePost } from '@shared/venueFeed.ts';
 import { router } from 'expo-router';
 import { type ReactElement, type RefObject, useEffect, useRef } from 'react';
-import { type FlatList, View } from 'react-native';
+import type { FlashListRef } from '@shopify/flash-list';
+import { View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
 import { Btn } from '@/aura/kit';
@@ -49,7 +50,7 @@ export function FeedView({
   head: ReactElement;
   // How tall the pinned switch over the page is (the pull's buddy comes down under it).
   pinnedTop?: number;
-  listRef?: RefObject<FlatList<VenuePost> | null>;
+  listRef?: RefObject<FlashListRef<VenuePost> | null>;
   scrollY?: SharedValue<number>;
   onToTop?: () => void;
 }) {
@@ -126,12 +127,14 @@ export function FeedView({
       header={
         <View>
           {head}
-          <WriteField
-            testID="venue-feed-field"
-            label={tr.venueFeed.fieldLabel}
-            placeholder={tr.venueFeed.field}
-            onPress={write}
-          />
+          <View style={{ marginHorizontal: L.sidePull }}>
+            <WriteField
+              testID="venue-feed-field"
+              label={tr.venueFeed.fieldLabel}
+              placeholder={tr.venueFeed.field}
+              onPress={write}
+            />
+          </View>
           {actions.note ? (
             <View style={{ marginTop: L.note.top }}>
               <Banner tone="info" body={actions.note} testID="venue-feed-note" />
@@ -162,21 +165,23 @@ export function FeedView({
         )
       }
       renderItem={({ item, index }) => (
-        <PostRow
-          post={item}
-          now={now}
-          first={index === 0}
-          onOpen={open}
-          onOpenQuote={actions.onOpenQuote}
-          onProfile={actions.onProfile}
-          onReact={actions.onReact}
-          onHold={actions.onHold}
-          onQuote={actions.onQuote}
-          onDelete={actions.onDelete}
-          onReport={actions.onReport}
-          onMute={actions.onMute}
-          onBlock={actions.onBlock}
-        />
+        <View style={{ marginHorizontal: L.sidePull }}>
+          <PostRow
+            post={item}
+            now={now}
+            first={index === 0}
+            onOpen={open}
+            onOpenQuote={actions.onOpenQuote}
+            onProfile={actions.onProfile}
+            onReact={actions.onReact}
+            onHold={actions.onHold}
+            onQuote={actions.onQuote}
+            onDelete={actions.onDelete}
+            onReport={actions.onReport}
+            onMute={actions.onMute}
+            onBlock={actions.onBlock}
+          />
+        </View>
       )}
       footer={
         <View>

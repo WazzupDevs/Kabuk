@@ -5,7 +5,8 @@ import { tableState } from '@shared/tableCard.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { type FlatList, type ScrollView, useWindowDimensions, View } from 'react-native';
+import type { FlashListRef } from '@shopify/flash-list';
+import { type ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '@/components/Screen';
@@ -37,8 +38,7 @@ import { AURA } from '@/theme/aura';
 import { KIT } from '@/theme/auraKit';
 import { VENUE } from '@/theme/venue';
 import { VENUE_FEED_LOOK } from '@/theme/venueFeed';
-import { Btn, T, useKit } from '@/aura/kit';
-import { ScrollShow } from '@/motion/ScrollShow';
+import { T, useKit } from '@/aura/kit';
 import { TabPager, usePagerControl } from '@/motion/TabPager';
 import { usePagerScreen } from '@/lib/usePagerScreen';
 import { PageScroll } from '@/components/PageScroll';
@@ -79,7 +79,7 @@ export default function VenueScreen() {
   // Each view's own scroll (TabPager): moved to its top from the view itself.
   const tablesScroll = useRef<ScrollView>(null);
   const pager = usePagerControl(0);
-  const feedScroll = useRef<FlatList<VenuePost>>(null);
+  const feedScroll = useRef<FlashListRef<VenuePost>>(null);
   // The page's offset: the feed holds new posts back while the reader is down it.
   const scrollY = useScrollOffset();
   const [view, setView] = useState<VenueView>('tables');
@@ -250,52 +250,16 @@ export default function VenueScreen() {
         ]}
       />
     );
-    if (!pinned) return views;
-    // One tree in both views: a switch built again when the view changed lost its line's place
-    // and the line blinked once (the owner's report, 2 Aralık). Akış (yazma alanı, 2 Aralık): once
-    // the field has gone under the pinned switch, "Yaz" at its right opens the page to write.
-    return (
-      <View>
-        {views}
-        {view !== 'feed' ? null : (
-          // Over the switch's right end, its line running under it.
-          <View
-            pointerEvents="box-none"
-            style={{ position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' }}
-          >
-            <ScrollShow from={writeFrom} span={VENUE_FEED_LOOK.writeBtn.span}>
-              <Btn
-                sm
-                icon="compose"
-                fill={KIT.primary}
-                tint={KIT.onPrimary}
-                testID="venue-feed-write"
-                label={tr.venueFeed.writeShort}
-                accessibilityLabel={tr.venueFeed.fieldLabel}
-                onPress={() =>
-                  router.push({
-                    pathname: '/venue-feed/compose',
-                    params: { venueId: feedVenueId },
-                  })
-                }
-              />
-            </ScrollShow>
-          </View>
-        )}
-      </View>
-    );
+    return views;
   };
   // The switch is pinned under the bar from the top, over the venue's name (the owner's call,
   // 25 Kasım: where Mesajlar has its own); the cards take over once the table card reaches it.
   const pinAt = blockH > 0 ? blockAt + blockH : 0;
   const pinFrom = Math.max(1, pinAt - VENUE.pinned.padTop - switchHeight);
   const stackOn = pinAt > 0;
-  // Where Akış's field starts to go under the pinned switch: "Yaz" comes in as it goes (the
-  // owner's report, 2 Aralık: it came only once the field was long gone).
   // Akış's own head (its page scrolls by itself).
   const feedPinAt = feedBlockH > 0 ? feedBlockAt + feedBlockH : pinAt;
   const feedPinFrom = Math.max(1, feedPinAt - VENUE.pinned.padTop - switchHeight);
-  const writeFrom = feedPinFrom + VENUE_FEED_LOOK.field.top;
   // The page follows the finger with no stop on the way (the owner's report, 27 Kasım: the first
   // fling stopped where the switch pins); the cards' strips come in once both are under the stack
   // (StripReveal).
@@ -393,6 +357,9 @@ export default function VenueScreen() {
             leaving={leave.isPending}
             // The check-in's identity is for the table and the venue chat; the feed has none.
             feed={view === 'feed'}
+            onWrite={() =>
+              router.push({ pathname: '/venue-feed/compose', params: { venueId: feedVenueId } })
+            }
             nameBy={pinAt > 0 ? (view === 'feed' ? feedPinFrom : pinFrom) : undefined}
           />
         }

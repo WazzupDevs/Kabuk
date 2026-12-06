@@ -1503,6 +1503,7 @@ export type Database = {
           mode: string;
           other_alias: string;
           other_headcount: number;
+          other_look: string | null;
           other_profiled: boolean;
           other_user_id: string | null;
           own_alias: string;
@@ -1523,6 +1524,7 @@ export type Database = {
           mode: string;
           other_alias: string;
           other_headcount: number;
+          other_look?: string | null;
           other_profiled?: boolean;
           other_user_id?: string | null;
           own_alias: string;
@@ -1543,6 +1545,7 @@ export type Database = {
           mode?: string;
           other_alias?: string;
           other_headcount?: number;
+          other_look?: string | null;
           other_profiled?: boolean;
           other_user_id?: string | null;
           own_alias?: string;
@@ -3509,6 +3512,13 @@ export type Database = {
         Returns: string;
       };
       has_profile_photo: { Args: { target_user_id: string }; Returns: boolean };
+      history_photos_for: {
+        Args: { target_user_id: string };
+        Returns: {
+          history_id: string;
+          photo_path: string;
+        }[];
+      };
       history_report_photo: {
         Args: { target_history_id: string; target_user_id: string };
         Returns: string;
@@ -5836,7 +5846,10 @@ export type Database = {
           created_at: string;
           id: string;
           likes: number;
+          my_reaction: string;
+          quotes: number;
           replies: number;
+          top_reactions: string[];
           venue_id: string;
           venue_name: string;
         }[];

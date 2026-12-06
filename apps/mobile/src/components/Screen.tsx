@@ -16,6 +16,7 @@ import { type Edge, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-ar
 import Animated, { type SharedValue, useAnimatedScrollHandler } from 'react-native-reanimated';
 
 import { AuraBackground } from '@/aura/AuraBackground';
+import { InTopBar } from '@/aura/kit';
 import { useTabOpenings } from '@/aura/motion';
 import type { TabOpenings } from '@/lib/tabOpenings';
 import { Reveal } from '@/aura/Reveal';
@@ -236,7 +237,7 @@ export function Screen({
               zIndex: 1,
             }}
           >
-            {flowTop}
+            <InTopBar>{flowTop}</InTopBar>
           </View>
         ) : null}
         <KeyboardAvoidingView

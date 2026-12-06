@@ -37,6 +37,7 @@ export function VenueHead({
   onLeave,
   leaving,
   feed,
+  onWrite,
   nameBy,
 }: {
   venueName: string;
@@ -50,6 +51,8 @@ export function VenueHead({
   // The feed view (docs/SPEC_V4.md §4.Y): everyone writes with the profile, so the identity toggle
   // (the table's and the venue chat's choice) is not shown.
   feed?: boolean;
+  // Akış's "Yaz": opens the page to write.
+  onWrite?: () => void;
   // The scroll by which the bar's small name has fully come (Mekan: where its switch pins, so the
   // page never rests with the wordmark half under the name; the owner's report, 24 Kasım).
   nameBy?: number;
@@ -109,14 +112,20 @@ export function VenueHead({
           </View>
         </View>
         <View className="flex-row items-center" style={{ gap: VENUE.headGap }}>
-          {/* Hidden in the feed but kept in its place: the bar, the logo and the switch under it
-              stand where they do in Masalar (the owner's report, 25 Kasım). */}
-          <View
-            style={feed ? { opacity: 0 } : null}
-            pointerEvents={feed ? 'none' : 'auto'}
-            accessibilityElementsHidden={feed}
-            importantForAccessibility={feed ? 'no-hide-descendants' : 'auto'}
-          >
+          {feed ? (
+            // Akış: "Yaz" as a bare plus beside the menu (the owner's call, 6 Aralık: it was a
+            // green button over the switch once the field had scrolled away); the identity toggle
+            // has no part in the feed.
+            onWrite ? (
+              <Round
+                icon="plus"
+                side={KIT.size.topBtn}
+                label={tr.venueFeed.fieldLabel}
+                onPress={onWrite}
+                testID="venue-feed-write"
+              />
+            ) : null
+          ) : (
             <IdentityToggle
               testID="venue-identity"
               size={VENUE.toggle}
@@ -125,7 +134,7 @@ export function VenueHead({
               onPick={() => setAsking(true)}
               onLocked={() => setUsedNote(true)}
             />
-          </View>
+          )}
           <View ref={moreRef} collapsable={false}>
             <Round
               glass="clear"
@@ -250,8 +259,8 @@ export function WordmarkRow({ small }: { small?: boolean } = {}) {
 const WORDMARK_HEIGHT = 28;
 const WORDMARK_SMALL = 26;
 
-// The venue's name alone, large (`.vn`), and 8 under it "Mekandasın" on its green pill with its
-// beating dot, the spot's chip beside it (MekanMasa; iskelet.md → 5.11). A long name shrinks to
+// The venue's name alone, large (`.vn`), and 8 under it the spot's chip (MekanMasa; iskelet.md →
+// 5.11). A long name shrinks to
 // fit its two lines rather than ending in "…".
 // `compact` (the feed; ifade tuvali, Akış · sıkı üst, 2 Aralık): one small line, the name with
 // "Mekandasın" and its dot after it in green, no pill; the spot's chip after them.
@@ -307,46 +316,9 @@ export function VenueNameRow({
       <T v="venueName" accessibilityRole="header" testID="venue-name" lines={2} fit>
         {name}
       </T>
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          gap: VENUE.hereRowGap,
-        }}
-      >
-        <HereTag ink={here.ink} fill={here.fill} />
-        {/* U19: the spot as a chip beside it (the board's bar has no room for it); a press changes
-            it while there is no table. */}
-        {spotChip}
-      </View>
-    </View>
-  );
-}
-
-// "Mekandasın" on its green pill with the live dot.
-function HereTag({ ink, fill }: { ink: string; fill: string }) {
-  const H = VENUE.here;
-  const { scheme } = useKit();
-  return (
-    <View
-      style={{
-        minHeight: H.height,
-        paddingLeft: H.padLeft,
-        paddingRight: H.padRight,
-        borderRadius: H.height / 2,
-        backgroundColor: fill,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: H.gap,
-      }}
-    >
-      <LiveShine
-        text={tr.venue.here}
-        style={KIT_TYPE.hereTag}
-        color={ink}
-        light={KIT.liveShine.light[scheme]}
-      />
+      {/* "Mekandasın" over the table card went (the owner's call, 6 Aralık); the spot's chip
+          stays, a press changes it while there is no table (U19). */}
+      {spotChip ? <View style={{ flexDirection: 'row' }}>{spotChip}</View> : null}
     </View>
   );
 }

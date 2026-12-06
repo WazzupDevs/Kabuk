@@ -1,34 +1,30 @@
 import { groupHistory, historyDay, historyResult, historySessions } from '@shared/activities.ts';
 import { explorePlace, todayEvents } from '@shared/explore.ts';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Li, T, Tag, useKit } from '@/aura/kit';
+import { KIT } from '@/theme/auraKit';
 import { EmptyState } from '@/components/EmptyState';
-import { GameDisc } from '@/components/Glyph';
 import { useLoaderHold } from '@/components/Loader';
 import { Screen } from '@/components/Screen';
 import { EventCard } from '@/features/activities/EventCard';
+import { Thumb } from '@/features/activities/HistoryParts';
+import { SetPromoCard } from '@/features/activities/SetPromoCard';
 import { useGameResults } from '@/features/activities/useGameResults';
 import { GiftCard } from '@/features/gifts/GiftCard';
 import { EmptyCard } from '@/features/explore/EmptyCard';
 import { useExplorePlace } from '@/features/explore/placeStore';
 import { useCityVenues } from '@/features/explore/useExploreVenues';
-import {
-  HistoryActions,
-  HistoryAddHint,
-  useHistoryActions,
-} from '@/features/friends/historyActions';
-import { useHistoryFriends, usePlayHistory } from '@/features/friends/queries';
-import { GAME_GLYPH } from '@/features/games/GameCard';
+import { usePlayHistory } from '@/features/friends/queries';
 import { errorMessage } from '@/i18n/errors';
 import { type HistoryConcept, historyConcept, tr } from '@/i18n/tr';
 import { useNow } from '@/lib/useNow';
-import { Rise, Sheet } from '@/motion';
+import { Rise } from '@/motion';
 import { ACTIVITIES as A } from '@/theme/activities';
-import { KIT } from '@/theme/auraKit';
 import { FLAT } from '@/theme/flatLists';
-import { NARROW_SCREEN, SPACING } from '@/theme/tokens';
+import { SPACING } from '@/theme/tokens';
 import { openVenue } from '@/features/explore/openVenue';
 import { ViewSwitch } from '@/features/venue/ViewSwitch';
 import { TabPager, usePagerControl } from '@/motion/TabPager';
@@ -112,6 +108,10 @@ export default function ActivitiesScreen() {
           <View style={{ marginTop: A.listTop }}>
             <GiftCard />
           </View>
+          {/* A set's card under it (the owner's ask, 6 Aralık): the Yılbaşı set's living scene. */}
+          <View style={{ marginTop: SPACING[3] }}>
+            <SetPromoCard />
+          </View>
           <Events now={now} city={city} />
         </PageScroll>
         <PageScroll page={1} onRefresh={refresh}>
@@ -120,32 +120,6 @@ export default function ActivitiesScreen() {
       </TabPager>
     </Screen>
   );
-}
-
-// The board's three events (AktivitelerDolu), for a development build's empty day: tonight, each
-// two hours long.
-function sampleEvents(now: number) {
-  const at = (hour: number, minute: number) => {
-    const d = new Date(now);
-    d.setHours(hour, minute, 0, 0);
-    return d.toISOString();
-  };
-  const one = (
-    id: string,
-    name: string,
-    kind: 'campus' | 'cafe',
-    title: string,
-    h: number,
-    m: number,
-  ) => ({
-    venue: { id, name, kind },
-    event: { title, startsAt: at(h, m), endsAt: at(h + 2, m) },
-  });
-  return [
-    one('ornek-1', 'Kampüs bahçesi', 'campus', 'Tanışma ateşi: kamp gecesi', 20, 0),
-    one('ornek-2', 'Hush Coffee', 'cafe', 'Tüm kahveler 1+1', 10, 0),
-    one('ornek-3', 'Gölge Kafe', 'cafe', 'Vampir Köylü turnuvası', 21, 30),
-  ];
 }
 
 // Keşfet's city (K-38): the venues and the place chosen there.
@@ -160,16 +134,12 @@ function useCity() {
 
 function Events({ now, city }: { now: number; city: ReturnType<typeof useCity> }) {
   const { venues, cities, listed, place } = city;
-  const real = useMemo(
+  const events = useMemo(
     () =>
       // Every city unless one is chosen in Keşfet (5 Kasım).
       todayEvents(place ? listed.filter((v) => v.city === place.city) : listed, now),
     [listed, place, now],
   );
-  // A development build with no event today shows the board's three (AktivitelerDolu), so the list
-  // can be looked at (the owner's ask, 20 Kasım). Never in a release build.
-  const sample = __DEV__ && real.length === 0;
-  const events = sample ? sampleEvents(now) : real;
   const pending = venues.isPending || cities.isPending;
   const loading = useLoaderHold(pending);
 
@@ -228,10 +198,7 @@ function Events({ now, city }: { now: number; city: ReturnType<typeof useCity> }
             venue={venue}
             event={event}
             now={now}
-            onPress={() => {
-              if (sample) return;
-              openVenue(venue.id, 'navigate');
-            }}
+            onPress={() => openVenue(venue.id, 'navigate')}
           />
         </Rise>
       ))}
@@ -241,17 +208,9 @@ function Events({ now, city }: { now: number; city: ReturnType<typeof useCity> }
 
 function History({ now }: { now: number }) {
   const history = usePlayHistory();
-  const friends = useHistoryFriends();
   const results = useGameResults();
-  const { act, openMenu, sheets } = useHistoryActions();
-  const [open, setOpen] = useState<string | null>(null);
-  // Side by side the name and its actions do not fit at 320 dp with the largest text.
-  const { width, fontScale } = useWindowDimensions();
-  const narrow = width < NARROW_SCREEN * Math.max(1, fontScale);
   const loading = useLoaderHold(history.isPending);
   const today = new Date(now);
-  const { scheme } = useKit();
-  const S = A.sheet;
 
   // A failed refresh keeps the history (audit PRO-2).
   if (history.isError && !history.data) {
@@ -298,12 +257,12 @@ function History({ now }: { now: number }) {
     day: group.day,
     sessions: historySessions(group.rows),
   }));
-  const session = groups.flatMap((g) => g.sessions).find((x) => x.key === open) ?? null;
   return (
     <View>
       {groups.map((group) => (
         // Gecmis: a day's name with its number of games beside it (16/600 and 13/500 on one
-        // baseline, 8 apart), its games as flat rows 6 under it, no card and no hairline.
+        // baseline, 8 apart), its games as flat rows 6 under it, no card; a hairline between a day's rows from
+        // where the words start (the owner's call, 6 Aralık).
         <View key={group.day} style={{ marginTop: A.listTop + FLAT.day.headTop }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', columnGap: FLAT.day.gap }}>
             <T v="h3" ink accessibilityRole="header">
@@ -319,6 +278,7 @@ function History({ now }: { now: number }) {
               const result = historyResult(h, results.data ?? []);
               return (
                 <Rise key={x.key} index={i}>
+                  {i > 0 ? <RowHair /> : null}
                   <HistoryRow
                     concept={historyConcept(h.concept)}
                     alias={h.other_alias}
@@ -326,7 +286,11 @@ function History({ now }: { now: number }) {
                     when={tr.activities.when(h.played_at, historyDay(h.played_at, today))}
                     result={result ? tr.activities.results[result] : null}
                     variant={result ?? undefined}
-                    onPress={() => setOpen(x.key)}
+                    // The game's page: who sat there and what can be done (the owner's call, 6
+                    // Aralık: a page, not a sheet).
+                    onPress={() =>
+                      router.push({ pathname: '/history/[key]', params: { key: x.key } })
+                    }
                   />
                 </Rise>
               );
@@ -334,87 +298,21 @@ function History({ now }: { now: number }) {
           </View>
         </View>
       ))}
-
-      <Sheet
-        visible={session !== null}
-        onClose={() => setOpen(null)}
-        // GecmisMasa: the game's picture, its name, the day and time and how many sat there in
-        // the title; the note; then each person at that table (MASADAKİLER) as a flat row with
-        // what can be done. No "Kapat" (iskelet: a sheet closes on a tap outside, a drag and the
-        // back button; the owner's call, 5 Aralık).
-        title={session ? tr.activities.game(historyConcept(session.first.concept)) : ''}
-        titleType="title"
-        look={{
-          base: KIT.layer[scheme].sheet,
-          padX: KIT.layer.size.sheetPadX,
-          headTop: FLAT.game.headTop,
-        }}
-        titleArt={
-          session ? (
-            <Thumb
-              concept={historyConcept(session.first.concept)}
-              side={S.art}
-              radius={S.artRadius}
-            />
-          ) : null
-        }
-        subtitle={
-          session
-            ? tr.activities.sheetNote(
-                tr.activities.whenFull(
-                  session.first.played_at,
-                  historyDay(session.first.played_at, today),
-                ),
-                session.people.length,
-              )
-            : undefined
-        }
-      >
-        {session ? (
-          <View>
-            <HistoryAddHint records={session.people} />
-            <View style={{ marginTop: FLAT.game.labelTop, marginBottom: FLAT.game.labelBottom }}>
-              <T v="sectionHead" accessibilityRole="header">
-                {tr.activities.atTable}
-              </T>
-            </View>
-            {session.people.map((record, i) => (
-              <View
-                key={record.id}
-                style={{ minHeight: FLAT.person.height, justifyContent: 'center' }}
-              >
-                <HistoryActions
-                  record={record}
-                  friend={friends.data?.get(record.id)}
-                  act={act}
-                  narrow={narrow}
-                  row={{
-                    lead: <Kanki index={i} />,
-                    // One line, smaller where it does not fit: at 360 dp the name broke in its
-                    // middle (docs/denetim/pano-fark-2026-11.md → PF-27).
-                    title: (
-                      <T v="body" strong ink lines={1} fit>
-                        {record.other_alias}
-                      </T>
-                    ),
-                  }}
-                  onMore={() => {
-                    setOpen(null);
-                    openMenu(record.id);
-                  }}
-                />
-              </View>
-            ))}
-            {act.isError ? (
-              <T v="fine" color={KIT.danger}>
-                {errorMessage(act.error)}
-              </T>
-            ) : null}
-          </View>
-        ) : null}
-      </Sheet>
-      {sheets}
     </View>
+  );
+}
+
+// The hairline between a day's rows: from the words (after the icon and its gap) to the row's end.
+function RowHair() {
+  const { c } = useKit();
+  return (
+    <View
+      style={{
+        height: KIT.size.hair,
+        marginLeft: FLAT.thumb.side + FLAT.row.gap,
+        backgroundColor: c.hair,
+      }}
+    />
   );
 }
 
@@ -467,84 +365,5 @@ function HistoryRow({
         </View>
       </View>
     </Li>
-  );
-}
-
-// A person at the table (GecmisMasa `.kav`): a riso buddy standing in a tinted round, both by the
-// row's place in the list, never by who they are (the record carries no look of theirs, rule 4).
-function Kanki({ index }: { index: number }) {
-  const { scheme } = useKit();
-  const S = A.sheet;
-  const grounds = A[scheme].faces;
-  return (
-    <View
-      style={{
-        width: S.face,
-        height: S.face,
-        borderRadius: S.face / 2,
-        overflow: 'hidden',
-        backgroundColor: grounds[index % grounds.length],
-      }}
-    >
-      <Image
-        source={KANKI[index % KANKI.length]}
-        accessible={false}
-        resizeMode="contain"
-        style={{
-          position: 'absolute',
-          left: S.buddy.left,
-          top: S.buddy.top,
-          width: S.buddy.width,
-          height: S.buddy.height,
-        }}
-      />
-    </View>
-  );
-}
-
-// The riso pictures of the history row (Aura v65 §9.1): a chat and Vampir Köylü.
-const VAMPIR_THUMB = require('../../../assets/riso/history-vampir.webp');
-const CHAT_THUMB = require('../../../assets/riso/history-sohbet.webp');
-// The buddies of the table's people (assets/riso/buddies).
-const KANKI = [
-  require('../../../assets/riso/buddies/riso_1a80a9.webp'),
-  require('../../../assets/riso/buddies/riso_3c95b1.webp'),
-  require('../../../assets/riso/buddies/riso_4957ac.webp'),
-  require('../../../assets/riso/buddies/riso_6f419d.webp'),
-  require('../../../assets/riso/buddies/riso_7d5ef2.webp'),
-  require('../../../assets/riso/buddies/riso_b83534.webp'),
-] as const;
-
-// The game's picture (Gecmis `.th`: 52, 14 round, drawn 1.04 times; the sheet's 56), no shadow; a
-// chat without a game has the speech bubbles.
-function Thumb({
-  concept,
-  side = FLAT.thumb.side,
-  radius = FLAT.thumb.radius,
-}: {
-  concept: HistoryConcept;
-  side?: number;
-  radius?: number;
-}) {
-  return (
-    <View style={{ width: side, height: side, borderRadius: radius, overflow: 'hidden' }}>
-      <View style={{ width: side, height: side, transform: [{ scale: FLAT.thumb.scale }] }}>
-        <Picture concept={concept} side={side} />
-      </View>
-    </View>
-  );
-}
-
-// The riso pictures (Aura v65 §9.1); the other games keep their disc until theirs come (§9.2).
-function Picture({ concept, side }: { concept: HistoryConcept; side: number }) {
-  if (concept !== 'vampir' && concept !== 'chat') {
-    return <GameDisc name={GAME_GLYPH[concept]} size={side} />;
-  }
-  return (
-    <Image
-      source={concept === 'vampir' ? VAMPIR_THUMB : CHAT_THUMB}
-      accessible={false}
-      style={{ width: side, height: side }}
-    />
   );
 }

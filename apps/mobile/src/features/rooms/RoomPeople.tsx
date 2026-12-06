@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Av, Btn, T, useKit } from '@/aura/kit';
+import { Av, Btn, Round, T, useKit } from '@/aura/kit';
 import { Avatar, AVATAR_SIZE } from '@/components/Avatar';
 import { LookAvatar } from '@/components/LookAvatar';
 import { Menu, MenuItem } from '@/components/Menu';
@@ -20,6 +20,7 @@ import { confirm } from '@/lib/overlayStore';
 import { useNarrow } from '@/lib/useNarrow';
 import { KIT } from '@/theme/auraKit';
 import { ROOM } from '@/theme/room';
+import { ICON } from '@/theme/tokens';
 import { VENUE } from '@/theme/venue';
 import { Tap } from '@/motion';
 
@@ -161,12 +162,16 @@ export function PeopleSheet({
                         ) : null}
                       </View>
                       {iOwn && !mine ? (
-                        <Btn
-                          sm
-                          variant="danger"
+                        // An icon, not a worded button: the anonymous names had no room beside
+                        // "Çıkar" in the two columns (the owner's call, 6 Aralık).
+                        <Round
+                          glassy
+                          side={KIT.size.btnSm}
+                          icon="userMinus"
+                          iconSize={ICON.sm}
+                          color={KIT.danger}
                           testID={`person-kick-${p.alias}`}
-                          label={tr.table.kick}
-                          accessibilityLabel={tr.table.kickLabel(p.alias)}
+                          label={tr.table.kickLabel(p.alias)}
                           disabled={remove.isPending || safety.blocking}
                           onPress={() => kick(p)}
                         />

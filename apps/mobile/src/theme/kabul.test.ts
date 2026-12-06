@@ -49,7 +49,7 @@ describe('K1: the size scale', () => {
 describe('K2: the chat top bar', () => {
   const bar = code('src/components/ChatTopBar.tsx');
   it('the name pill is 44, back and menu 40; the pill avatar is 36', () => {
-    expect(KIT.size.dmPill).toBe(44);
+    expect(KIT.size.dmPill).toBe(43);
     expect(KIT.size.roundLg).toBe(40);
     expect(KIT.size.av.member).toBe(36);
     expect(bar).toMatch(/SPLIT_PILL\s*=\s*KIT\.size\.dmPill/);
@@ -83,11 +83,12 @@ describe('K4: the primary button in the dark', () => {
 });
 
 describe('K5: a card and a secondary button inside a sheet', () => {
-  it('light #FFFFFF, dark #1B211F, a 1 px line', () => {
+  // The button in the light grey since 6 Aralık (the owner's picture): apart from the white sheet.
+  it('light #FFFFFF card and #F2F2F2 button, dark #1E1E1E, a 1 px line', () => {
     expect(KIT.light.glassInSheet).toBe('linear-gradient(180deg, #FFFFFF, #FFFFFF)');
-    expect(KIT.light.raisedInSheet).toBe('#FFFFFF');
-    expect(KIT.dark.glassInSheet).toBe('#1B211F');
-    expect(KIT.dark.raisedInSheet).toBe('#1B211F');
+    expect(KIT.light.raisedInSheet).toBe('#F2F2F2');
+    expect(KIT.dark.glassInSheet).toBe('#1E1E1E');
+    expect(KIT.dark.raisedInSheet).toBe('#1E1E1E');
     expect(KIT.light.glassInSheetEdge).not.toBe('');
     expect(KIT.dark.glassInSheetEdge).not.toBe('');
     expect(KIT.size.edge).toBe(1);

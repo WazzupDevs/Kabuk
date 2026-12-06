@@ -12,10 +12,9 @@ export const FLAT = {
   // A list row (`.rw`): 10 above and under, 12 between its parts, 72 at least.
   row: { padY: 10, gap: 12, minHeight: 72 },
   // A day's heading in Geçmiş (`.hs`): the name 16/600 and its count 13/500 on one baseline, 8
-  // apart; its first row 6 under it (the list's -6 margin), a game's picture 52, 14 round, drawn
-  // 1.04 times (the board's `scale(1.04)`).
+  // apart; its first row 6 under it (the list's -6 margin), a game's icon 52, 16 round.
   day: { gap: 8, listTop: -6, headTop: 8 },
-  thumb: { side: 52, radius: 16, scale: 1.04 },
+  thumb: { side: 52, radius: 16 },
   // Bildirimler's sheet (`.nsh`): 12 under the handle, 20 from the sides, 28 under the last row;
   // the section label (`.sl`) 18 over and 4 under it; a row (`.nr`) 10 above and under, 12 between
   // its parts, its lines 2 apart; a new one's dot 6, 12 left of the row.

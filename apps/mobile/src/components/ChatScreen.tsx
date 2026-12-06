@@ -2,6 +2,7 @@ import {
   createContext,
   type ReactElement,
   type ReactNode,
+  type Ref,
   useCallback,
   useContext,
   useEffect,
@@ -16,22 +17,22 @@ import {
 } from 'react';
 import {
   BackHandler,
-  type CellRendererProps,
   Keyboard,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   Animated,
-  FlatList,
   type ImageSourcePropType,
-  type ViewToken,
   ScrollView,
   type ScrollViewProps,
+  type StyleProp,
   StyleSheet,
+  useWindowDimensions,
   View,
   type ViewStyle,
   Text as RNText,
 } from 'react-native';
+import { FlashList, type FlashListRef, type ViewToken } from '@shopify/flash-list';
 import Reanimated, { FadeIn, FadeOut, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -71,7 +72,7 @@ import { DM } from '@/theme/dm';
 import { CHAT_LOOK } from '@/theme/chatLook';
 import { ChatMetaContext } from './chatMeta';
 import { metaHiddenAt } from '@/lib/chatMeta';
-import { isPopOpen, usePopOpen } from './popHost';
+import { usePopOpen } from './popHost';
 import { floatingDay, type StreamDay } from '@/lib/chatDay';
 
 // How close to the end counts as "at the bottom" (a message's last line may sit under the edge).
@@ -623,25 +624,53 @@ const DayReportContext = createContext<
 // What a stream DayLine hands its view to (the cell measures it).
 const DayLineRefContext = createContext<((node: View | null) => void) | null>(null);
 
-// A stream cell (FlatList's own, its style and layout kept): the newest one (index 0, the bottom
-// row) hands its bubble a ref for the time line and reports the line's place.
-function MetaCell({ index, item, cellKey, style, onLayout, children }: CellRendererProps<unknown>) {
+// The row at a place in the stream (the list's rows as they are now), read when a cell measures:
+// a recycled cell keeps its component and is handed another place.
+const CellItemContext = createContext<(index: number) => ChatListItem | undefined>(() => undefined);
+// The room above every row (the stream's run gap), inside the row's cell so no row moves when one
+// comes or goes.
+const CellGapContext = createContext(0);
+
+// A stream cell (FlashList's own, its place, style and layout kept): the newest one (index 0, the
+// bottom row) hands its bubble a ref for the time line and reports the line's place.
+function MetaCell({
+  index,
+  style,
+  onLayout,
+  children,
+  ref,
+}: {
+  index: number;
+  style?: StyleProp<ViewStyle>;
+  onLayout?: (e: LayoutChangeEvent) => void;
+  children?: ReactNode;
+  ref?: Ref<View>;
+}) {
   const report = useContext(MetaReportContext);
   const reportDay = useContext(DayReportContext);
+  const itemAt = useContext(CellItemContext);
+  const gap = useContext(CellGapContext);
   const layout = useRef({ y: 0, h: 0 });
   const dayNode = useRef<View | null>(null);
+  // The row this cell last reported a day line for: a recycled cell takes it back first.
+  const reported = useRef<string | null>(null);
   const measureDay = () => {
     const c = cell.current;
     const d = dayNode.current;
     if (!reportDay || !c) return;
+    const item = itemAt(index);
+    const key = item?.key ?? null;
+    if (reported.current !== null && reported.current !== key) reportDay(reported.current, null);
+    reported.current = key;
+    if (key === null) return;
     if (!d || layout.current.h <= 0) {
-      reportDay(cellKey, null);
+      reportDay(key, null);
       return;
     }
     d.measureLayout(
       c,
-      (_x, y, _w, h) => reportDay(cellKey, { ...layout.current, lineTop: y, lineHeight: h, item }),
-      () => reportDay(cellKey, null),
+      (_x, y, _w, h) => reportDay(key, { ...layout.current, lineTop: y, lineHeight: h, item }),
+      () => reportDay(key, null),
     );
   };
   const measureDayRef = useRef(measureDay);
@@ -652,14 +681,32 @@ function MetaCell({ index, item, cellKey, style, onLayout, children }: CellRende
     dayNode.current = node;
     measureDayRef.current();
   });
+  useEffect(() => {
+    measureDayRef.current();
+  }, [index]);
   useEffect(
     () => () => {
-      reportDay?.(cellKey, null);
+      if (reported.current !== null) reportDay?.(reported.current, null);
+      reported.current = null;
     },
-    [reportDay, cellKey],
+    [reportDay],
   );
   const newest = index === 0 && report !== null;
-  const cell = useRef<View>(null);
+  const cell = useRef<View | null>(null);
+  const [cellRef] = useState(() => (node: View | null) => {
+    cell.current = node;
+  });
+  const outerRef = useRef(ref);
+  useEffect(() => {
+    outerRef.current = ref;
+  });
+  // The list's own ref (it measures the cell) and the cell's.
+  const [bothRefs] = useState(() => (node: View | null) => {
+    cellRef(node);
+    const r = outerRef.current;
+    if (typeof r === 'function') r(node);
+    else if (r) (r as RefObject<View | null>).current = node;
+  });
   const meta = useRef<View | null>(null);
   const height = useRef(0);
   const measure = () => {
@@ -691,8 +738,8 @@ function MetaCell({ index, item, cellKey, style, onLayout, children }: CellRende
     <ChatMetaContext.Provider value={newest ? metaRef : null}>
       <DayLineRefContext.Provider value={reportDay ? dayRef : null}>
         <View
-          ref={cell}
-          style={style}
+          ref={bothRefs}
+          style={[style, gap > 0 ? { paddingTop: gap } : null]}
           onLayout={(e) => {
             height.current = e.nativeEvent.layout.height;
             layout.current = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
@@ -718,13 +765,25 @@ function MetaCell({ index, item, cellKey, style, onLayout, children }: CellRende
 // reader's place); while a held message's layer is open it holds still (the keyboard it puts away
 // moves nothing under it). Only this part reads the layer's state (popHost.tsx), so opening a held
 // message redraws no row and not the chat (CLAUDE.md → Çizim bütçesi).
-function HeldScroll(props: ScrollViewProps & { inverted: boolean; offset: number }) {
+// Its keyboard offset and direction come from the stream (contexts), so the list is handed one
+// scroll view for its life: FlashList mounts a new one, with every row, when that function changes.
+function HeldScroll(props: ScrollViewProps) {
   const held = usePopOpen();
   const awake = useContext(ChatAwake);
+  const inverted = useContext(ChatInvertedContext);
+  const offset = useContext(StreamKeyboardOffset);
   return (
-    <KeyboardChatScrollView {...props} keyboardLiftBehavior="whenAtEnd" freeze={held || !awake} />
+    <KeyboardChatScrollView
+      {...props}
+      inverted={inverted}
+      offset={offset}
+      keyboardLiftBehavior="whenAtEnd"
+      freeze={held || !awake}
+    />
   );
 }
+const StreamKeyboardOffset = createContext(0);
+const renderHeldScroll = (props: ScrollViewProps) => <HeldScroll {...props} />;
 
 function ChatList<T extends ChatListItem>({
   items,
@@ -751,7 +810,7 @@ function ChatList<T extends ChatListItem>({
     // bar (P2).
     band?: ReactNode;
   }) {
-  const list = useRef<FlatList<T>>(null);
+  const list = useRef<FlashListRef<T>>(null);
   const outerBar = useChatBar();
   const ownBar = useChatBarState();
   const bar = outerBar ?? ownBar.bar;
@@ -765,42 +824,14 @@ function ChatList<T extends ChatListItem>({
   const [metaHidden, setMetaHidden] = useState(false);
   const scrollY = useRef(0);
   // Following the end (Telegram Android's chat, `wasManualScroll`): only the reader's own drag or
-  // fling away from the end lets go; the keyboard, a taller message bar and new rows never do, and
-  // while it holds the list is put back at its end whenever any of them moves it (the owner's
-  // report, 6 Kasım: a message sent with the keyboard up stayed under the keyboard and the bar).
+  // fling away from the end lets go; the keyboard, a taller message bar and new rows never do.
+  // The end is the list's offset 0 (it is drawn from the newest up): a taller bar, a row that grows
+  // and the keyboard's room all grow the content from there, so nothing has to put it back; a new
+  // row at the end is followed by the list itself (FOLLOW), with no scroll of ours.
   const pinned = useRef(true);
   const dragging = useRef(false);
   // The last drag's fling: its momentum is the reader's (not one of the list's own scrolls).
   const flung = useRef(false);
-  const settleFrame = useRef<number | null>(null);
-  const stayAtEnd = () => {
-    list.current?.scrollToOffset({ offset: 0, animated: false });
-    if (settleFrame.current !== null) cancelAnimationFrame(settleFrame.current);
-    // Again two frames later: on Android a scroll asked for with new content (a row, a taller
-    // bar) can run before the content's new size reaches the screen.
-    settleFrame.current = requestAnimationFrame(() => {
-      settleFrame.current = requestAnimationFrame(() => {
-        settleFrame.current = null;
-        if (pinned.current && !dragging.current) {
-          list.current?.scrollToOffset({ offset: 0, animated: false });
-        }
-      });
-    });
-  };
-  useEffect(
-    () => () => {
-      if (settleFrame.current !== null) cancelAnimationFrame(settleFrame.current);
-    },
-    [],
-  );
-  // The message bar grew or shrank (a reply, the identity strip, a note, more lines): at the end,
-  // the stream stays at its end above it.
-  const seenUnder = useRef(bottomInset);
-  useEffect(() => {
-    if (seenUnder.current === bottomInset) return;
-    seenUnder.current = bottomInset;
-    if (pinned.current && !dragging.current) stayAtEnd();
-  });
   const [reportMeta] = useState(() => (next: MetaCellReport) => {
     setMetaCell((prev) =>
       prev && prev.cellHeight === next.cellHeight && prev.metaTop === next.metaTop ? prev : next,
@@ -853,24 +884,45 @@ function ChatList<T extends ChatListItem>({
     // Followed to the end (below): the arrow goes with the stale offset.
     if (newestMine || atBottom) setMetaHidden(false);
   }
+  // The reader's own message sent from up the stream: one scroll down to it (Telegram's
+  // `moveScrollToLastMessage`), a frame later, once the list has kept the rows on the screen in
+  // place for the new one (it would stop a scroll started before).
   const followed = useRef(newestKey);
+  const followFrame = useRef<number | null>(null);
   useEffect(() => {
     if (newestKey === followed.current) return;
     followed.current = newestKey;
+    const away = scrollY.current > BOTTOM_SLACK;
     if (newestMine) pinned.current = true;
-    if (newestMine || pinned.current) stayAtEnd();
+    if (pinned.current && away) {
+      if (followFrame.current !== null) cancelAnimationFrame(followFrame.current);
+      followFrame.current = requestAnimationFrame(() => {
+        followFrame.current = null;
+        if (pinned.current && !dragging.current) {
+          list.current?.scrollToOffset({ offset: 0, animated: true });
+        }
+      });
+    }
     // The list ends at the new message (the reader's own is followed, at the bottom the list keeps
     // to the end by itself): the last scroll offset is stale, and with the new cell's time line
     // measured (a sent message gets its line) it put the down arrow up at the bottom (ui 1.2).
     if (newestMine || atBottom || pinned.current) scrollY.current = 0;
   });
+  useEffect(
+    () => () => {
+      if (followFrame.current !== null) cancelAnimationFrame(followFrame.current);
+    },
+    [],
+  );
 
   // The same for the whole list (a new one would draw every row again): it reads the rows as they
   // are when a quote is tapped.
+  // Before the cells' own effects: a cell handed a new place reads its row from here.
   const shownItems = useRef(items);
-  useEffect(() => {
+  useLayoutEffect(() => {
     shownItems.current = items;
   });
+  const [itemAt] = useState(() => (index: number) => shownItems.current[index]);
   const [store] = useState(createRowStore);
   syncRowStore(store, live, newestKey);
   const jump = useMemo<ChatJump>(
@@ -880,7 +932,8 @@ function ChatList<T extends ChatListItem>({
         const index = shownItems.current.findIndex((i) => i.id === id);
         if (index < 0) return false;
         pinned.current = false;
-        list.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
+        // FlashList reaches a row not drawn yet by itself (it measures on the way).
+        void list.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
         flashRow(store, id);
         return true;
       },
@@ -889,7 +942,7 @@ function ChatList<T extends ChatListItem>({
   );
 
   // Opening at the first unread message: once, when it is among the rows, its top under the top
-  // bar (in a list drawn from the bottom up a negative offset puts it lower).
+  // bar (in a list drawn from the bottom up a larger offset puts it lower).
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current || !openAt || items.length === 0) return undefined;
@@ -897,14 +950,14 @@ function ChatList<T extends ChatListItem>({
     const index = items.findIndex((i) => i.id === openAt);
     if (index <= 0) return undefined;
     pinned.current = false;
-    const frame = requestAnimationFrame(() =>
-      list.current?.scrollToIndex({
+    const frame = requestAnimationFrame(() => {
+      void list.current?.scrollToIndex({
         index,
         animated: false,
         viewPosition: 1,
-        viewOffset: -(topInset + SPACING[2]),
-      }),
-    );
+        viewOffset: topInset + SPACING[2],
+      });
+    });
     return () => cancelAnimationFrame(frame);
   }, [openAt, items, topInset]);
 
@@ -917,7 +970,7 @@ function ChatList<T extends ChatListItem>({
   useEffect(() => {
     timeOfRef.current = timeOf;
   });
-  // The same function for the list's life (FlatList takes no new one).
+  // The same function for the list's life.
   const [movers, setMovers] = useState<ReadonlySet<string>>(() => new Set());
   const [onViewable] = useState(() => ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
     // The faces that move: the newest few of the rows on the screen.
@@ -970,11 +1023,14 @@ function ChatList<T extends ChatListItem>({
     const time = timeOfRef.current;
     if (!time || listHeight.current <= 0) return;
     const lines: StreamDay[] = [];
+    // The cells' places are within the rows' own container, past the list's padding and the
+    // newest end's part (`latest`).
+    const first = list.current?.getFirstItemOffset() ?? 0;
     for (const cell of dayCells.current.values()) {
       const ms = time(cell.item as T);
       if (!Number.isFinite(ms)) continue;
       lines.push({
-        top: listHeight.current - (cell.y + cell.h - scrollY.current) + cell.lineTop,
+        top: listHeight.current - (first + cell.y + cell.h - scrollY.current) + cell.lineTop,
         height: cell.lineHeight,
         day: dayOf(ms),
       });
@@ -1023,12 +1079,16 @@ function ChatList<T extends ChatListItem>({
   // Çizim ölçümü's `ters` (a preview build only): the list not flipped, to measure what the flip
   // costs a frame; it reads newest first then.
   const flipped = !useLabOff('ters');
-  const renderScroll = useCallback(
-    (props: ScrollViewProps) => (
-      <HeldScroll {...props} inverted={flipped} offset={keyboardOffset} />
-    ),
-    [keyboardOffset, flipped],
-  );
+  // Rows ready a screen above and below the one shown (Telegram keeps the rows round the screen
+  // laid out): a fast fling reaches drawn rows, not empty room.
+  const drawAhead = useWindowDimensions().height;
+  // One function while the rows' own function stays: a new one draws every row on the screen again.
+  const renderRow = useCallback(({ item }: { item: T }) => renderItem(item), [renderItem]);
+  // The run gap goes inside the cells (CellGapContext) and under the newest end's part: in the
+  // list's content it would also stand between the list's own parts.
+  const listStyle = contentContainerStyle
+    ? { ...contentContainerStyle, gap: undefined, rowGap: undefined }
+    : undefined;
 
   return (
     <View className="flex-1" onTouchStart={outerBar ? undefined : ownBar.onTouchStart}>
@@ -1053,96 +1113,84 @@ function ChatList<T extends ChatListItem>({
                   ) : (
                     <MetaReportContext.Provider value={reportMeta}>
                       <DayReportContext.Provider value={timeOf ? reportDay : null}>
-                        <FlatList
-                          ref={list}
-                          testID={testID}
-                          data={items}
-                          inverted={flipped}
-                          keyExtractor={(item) => item.key}
-                          renderItem={({ item }) => renderItem(item)}
-                          renderScrollComponent={renderScroll}
-                          CellRendererComponent={MetaCell}
-                          onLayout={(e) => {
-                            listHeight.current = e.nativeEvent.layout.height;
-                            placeDay();
-                          }}
-                          showsVerticalScrollIndicator={false}
-                          showsHorizontalScrollIndicator={false}
-                          // The first screenful at once, from the newest up; the rest as it nears.
-                          initialNumToRender={INITIAL_ROWS}
-                          maxToRenderPerBatch={BATCH_ROWS}
-                          windowSize={WINDOW}
-                          // Rows added under the reader leave what is shown where it is; at the bottom the
-                          // list goes on to the new one.
-                          maintainVisibleContentPosition={FOLLOW}
-                          onEndReached={onReachOld}
-                          onEndReachedThreshold={OLD_THRESHOLD}
-                          ListFooterComponent={older ? <>{older}</> : null}
-                          ListHeaderComponent={
-                            latest ? (
-                              <View onLayout={(e) => setLatestHeight(e.nativeEvent.layout.height)}>
-                                {latest}
-                              </View>
-                            ) : null
-                          }
-                          // Dragging the messages puts the keyboard away, like any chat app.
-                          keyboardDismissMode="on-drag"
-                          keyboardShouldPersistTaps="handled"
-                          contentContainerStyle={contentContainerStyle}
-                          scrollEventThrottle={64}
-                          onScroll={onScroll}
-                          onScrollBeginDrag={() => {
-                            dragging.current = true;
-                            flung.current = true;
-                            pinned.current = false;
-                            bar.setOpen(null);
-                            showDay();
-                          }}
-                          onScrollEndDrag={(e) => {
-                            dragging.current = false;
-                            if (e.nativeEvent.contentOffset.y <= BOTTOM_SLACK) {
-                              pinned.current = true;
-                            }
-                            hideDaySoon();
-                          }}
-                          // Only the reader's own fling shows the floating day: the list's own
-                          // scrolls (to the end on a send, with the keyboard) showed it over a day
-                          // line still on the screen, two "Bugün" (the owner's report, 25 Kasım).
-                          onMomentumScrollBegin={() => {
-                            if (flung.current) showDay();
-                          }}
-                          onMomentumScrollEnd={(e) => {
-                            flung.current = false;
-                            if (e.nativeEvent.contentOffset.y <= BOTTOM_SLACK) {
-                              pinned.current = true;
-                            }
-                            hideDaySoon();
-                          }}
-                          // A row came or grew (a photo, a quote): at the end it stays at the end.
-                          onContentSizeChange={() => {
-                            if (pinned.current && !dragging.current && !isPopOpen()) {
-                              stayAtEnd();
-                            }
-                          }}
-                          onViewableItemsChanged={onViewable}
-                          viewabilityConfig={VIEWABLE}
-                          onScrollToIndexFailed={(info) => {
-                            // A row not drawn yet: near it first, then to it.
-                            list.current?.scrollToOffset({
-                              offset: info.averageItemLength * info.index,
-                              animated: true,
-                            });
-                            setTimeout(
-                              () =>
-                                list.current?.scrollToIndex({
-                                  index: info.index,
-                                  animated: true,
-                                  viewPosition: 0.5,
-                                }),
-                              JUMP_RETRY_MS,
-                            );
-                          }}
-                        />
+                        <CellItemContext.Provider value={itemAt}>
+                          <CellGapContext.Provider value={rowGap}>
+                            <StreamKeyboardOffset.Provider value={keyboardOffset}>
+                              <FlashList
+                                ref={list}
+                                testID={testID}
+                                data={items}
+                                inverted={flipped}
+                                keyExtractor={(item) => item.key}
+                                renderItem={renderRow}
+                                renderScrollComponent={renderHeldScroll}
+                                drawDistance={drawAhead}
+                                CellRendererComponent={MetaCell}
+                                onLayout={(e) => {
+                                  listHeight.current = e.nativeEvent.layout.height;
+                                  placeDay();
+                                }}
+                                showsVerticalScrollIndicator={false}
+                                showsHorizontalScrollIndicator={false}
+                                // Rows added under the reader leave what is shown where it is (the
+                                // first row on the screen keeps its place, Telegram's anchor); at
+                                // the end the list goes on to the new one.
+                                maintainVisibleContentPosition={FOLLOW}
+                                onEndReached={onReachOld}
+                                onEndReachedThreshold={OLD_THRESHOLD}
+                                ListFooterComponent={older ? <>{older}</> : null}
+                                ListHeaderComponent={
+                                  latest ? (
+                                    <View
+                                      onLayout={(e) => setLatestHeight(e.nativeEvent.layout.height)}
+                                    >
+                                      {latest}
+                                    </View>
+                                  ) : null
+                                }
+                                ListHeaderComponentStyle={
+                                  latest && rowGap > 0 ? { marginBottom: rowGap } : undefined
+                                }
+                                // Dragging the messages puts the keyboard away, like any chat app.
+                                keyboardDismissMode="on-drag"
+                                keyboardShouldPersistTaps="handled"
+                                contentContainerStyle={listStyle}
+                                scrollEventThrottle={64}
+                                onScroll={onScroll}
+                                onScrollBeginDrag={() => {
+                                  dragging.current = true;
+                                  flung.current = true;
+                                  pinned.current = false;
+                                  bar.setOpen(null);
+                                  showDay();
+                                }}
+                                onScrollEndDrag={(e) => {
+                                  dragging.current = false;
+                                  if (e.nativeEvent.contentOffset.y <= BOTTOM_SLACK) {
+                                    pinned.current = true;
+                                  }
+                                  hideDaySoon();
+                                }}
+                                // Only the reader's own fling shows the floating day: the list's
+                                // own scrolls (to the end on a send, with the keyboard) showed it
+                                // over a day line still on the screen, two "Bugün" (the owner's
+                                // report, 25 Kasım).
+                                onMomentumScrollBegin={() => {
+                                  if (flung.current) showDay();
+                                }}
+                                onMomentumScrollEnd={(e) => {
+                                  flung.current = false;
+                                  if (e.nativeEvent.contentOffset.y <= BOTTOM_SLACK) {
+                                    pinned.current = true;
+                                  }
+                                  hideDaySoon();
+                                }}
+                                onViewableItemsChanged={onViewable}
+                                viewabilityConfig={VIEWABLE}
+                              />
+                            </StreamKeyboardOffset.Provider>
+                          </CellGapContext.Provider>
+                        </CellItemContext.Provider>
                       </DayReportContext.Provider>
                     </MetaReportContext.Provider>
                   )}
@@ -1191,12 +1239,9 @@ const DAY_HIDE_MS = 1200;
 const FLOAT_GAP = SPACING[2];
 const FLOAT_GUESS = SPACING[6];
 
-const INITIAL_ROWS = 15;
-const BATCH_ROWS = 10;
-const WINDOW = 11;
 const OLD_THRESHOLD = 0.6;
-const JUMP_RETRY_MS = 120;
-const FOLLOW = { minIndexForVisible: 0, autoscrollToTopThreshold: BOTTOM_SLACK } as const;
+// At the end (within this of it) a new row is followed: the list goes to it in the same frame.
+const FOLLOW = { autoscrollToTopThreshold: BOTTOM_SLACK } as const;
 
 // The stream a chat's message bar shows through its glass (the owner's call, 27 Ekim): the id of
 // the GlassTarget around the wallpaper and the stream; null where there is none.

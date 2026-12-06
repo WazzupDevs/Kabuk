@@ -204,6 +204,9 @@ Deno.serve(
             createdAt: r.created_at,
             likes: r.likes,
             replies: r.replies,
+            reaction: reaction(r.my_reaction),
+            topReactions: r.top_reactions.map(reaction).filter((k) => k !== null),
+            quotes: r.quotes ?? 0,
           })),
         };
       }

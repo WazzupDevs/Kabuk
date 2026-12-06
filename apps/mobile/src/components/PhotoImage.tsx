@@ -21,6 +21,9 @@ export function PhotoImage({
   return (
     <Image
       source={{ uri: url, cacheKey: photoCacheKey(url) }}
+      // A row of a list that hands its cell to another row (FlashList) drops the last photo at
+      // once instead of showing it until the new one comes.
+      recyclingKey={photoCacheKey(url)}
       cachePolicy="memory-disk"
       transition={0}
       contentFit="cover"

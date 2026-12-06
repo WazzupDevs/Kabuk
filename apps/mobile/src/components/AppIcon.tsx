@@ -1,13 +1,10 @@
-import { View } from 'react-native';
-
 import { CapIcon, type CapIconName } from '@/aura/CapIcon';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ICON } from '@/theme/tokens';
 
-// Every icon of the app comes from the one capsule family (Aura v65, U6: Ikonlar, IkonlarYeni,
-// IkonlarRevize; aura/CapIcon.tsx). There is no other family and no Ionicons fallback. A screen
-// names an icon by its capsule name, or by the earlier name it used, which maps to its capsule
-// drawing here (IkonlarYeni → "Tek aileye geçiş").
+// Every icon of the app outside the tab bar comes from the one family (aura/CapIcon.tsx: Lucide
+// since 6 Aralık). A screen names an icon by its name there, or by the earlier name it used, which
+// maps to it here.
 const LEGACY = {
   'chevron-back': 'back',
   'chevron-forward': 'chevron',
@@ -74,9 +71,8 @@ const LEGACY = {
   'megaphone-outline': 'list',
 } as const satisfies Record<string, CapIconName>;
 
-// A warning's exclamation: the info icon turned over, as the canvas draws it (its own drawing is an
-// open decision, report §12.5).
-const TURNED = { warning: 'info', 'alert-circle': 'info' } as const satisfies Record<
+// A warning: Lucide's own triangle (the info icon turned over before, 6 Aralık).
+const TURNED = { warning: 'warn', 'alert-circle': 'warn' } as const satisfies Record<
   string,
   CapIconName
 >;
@@ -98,6 +94,5 @@ export function AppIcon({
   color?: string;
 }) {
   const { colors } = useTheme();
-  const icon = <CapIcon name={capIconName(name)} color={color ?? colors.text} size={size} />;
-  return name in TURNED ? <View style={{ transform: [{ rotate: '180deg' }] }}>{icon}</View> : icon;
+  return <CapIcon name={capIconName(name)} color={color ?? colors.text} size={size} />;
 }

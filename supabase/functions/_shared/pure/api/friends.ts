@@ -33,6 +33,9 @@ export type FriendsRequest =
   // answer is { ok: true } whatever happened, an unknown id included.
   | { action: 'sent' }
   | { action: 'withdraw'; sentId: string }
+  // Oyun geçmişi's profiled people as they sat (the owner's call, 6 Aralık; rule 4): the photo of
+  // each of the caller's own records where the other sat profiled; none hidden, deleted or blocked.
+  | { action: 'history-photos' }
   // The bell's list (docs/SPEC_V4.md §4.G, step 4.7), newest first.
   | { action: 'notifications' };
 
@@ -62,6 +65,10 @@ export type FriendsMutualResponse = { count: number; friends: MutualFriend[] };
 // anonymously); no photo, no profile id, and never what became of the request.
 export type SentRequest = { id: string; name: string | null; sentAt: string };
 export type FriendsSentResponse = { sent: SentRequest[] };
+
+// Signed for an hour, by the caller's own record (historyId); no profile id, no account id.
+export type HistoryPhoto = { historyId: string; photoUrl: string };
+export type FriendsHistoryPhotosResponse = { photos: HistoryPhoto[] };
 
 export type VenueChatIncoming = {
   requestId: string;

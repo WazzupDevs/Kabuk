@@ -49,10 +49,10 @@ import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { confirm } from '@/lib/overlayStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { AURA } from '@/theme/aura';
+import { CoverRound } from '@/motion/TopBar';
 import { KIT } from '@/theme/auraKit';
 import { ROOM } from '@/theme/room';
 import { SPACING } from '@/theme/tokens';
-import { VENUE } from '@/theme/venue';
 import { AuraBackground, AuraBand, useGroundSize } from '@/aura/AuraBackground';
 import { Btn, Glass, Round, T } from '@/aura/kit';
 import { FxMoves } from '@/components/FxSvg';
@@ -418,6 +418,7 @@ function TableScreenBody() {
   // "7/12 · Lobide açık"; the owner changes the table's card and name from it, the owner's call, 29
   // Ekim), the chat with its unread count (its own screen, the owner's call, 28 Ekim) and the ⋮
   // menu (MasaSecenek).
+  const disc = KIT.coverDisc[scheme];
   const bar = (
     <View
       testID="table-top"
@@ -429,11 +430,15 @@ function TableScreenBody() {
         paddingTop: ROOM.bar.top,
       }}
     >
-      <Round
-        icon="back"
-        label={tr.table.back}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/venue'))}
-      />
+      {/* The page's pictures pass under the bar: its rounds and the table's capsule see-through,
+          as in the chats (the owner's call, 6 Aralık). */}
+      <CoverRound side={KIT.size.round}>
+        <Round
+          icon="back"
+          label={tr.table.back}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/venue'))}
+        />
+      </CoverRound>
       <Pressable
         testID="table-icon"
         accessibilityRole={owner ? 'button' : undefined}
@@ -444,7 +449,7 @@ function TableScreenBody() {
       >
         <Glass
           radius={ROOM.bar.pill / 2}
-          face={VENUE[scheme].card}
+          face={{ fill: disc.fill, edge: disc.edge, inset: '', shadow: '' }}
           style={{
             minHeight: ROOM.bar.pill,
             paddingHorizontal: ROOM.bar.pillPadX,
@@ -459,15 +464,19 @@ function TableScreenBody() {
           </T>
         </Glass>
       </Pressable>
-      <Round
-        icon="chat"
-        label={tr.table.chatOpen(unread)}
-        badge={unread}
-        testID="table-chat"
-        onPress={() => router.push({ pathname: '/room-chat/[id]', params: { id } })}
-      />
+      <CoverRound side={KIT.size.round}>
+        <Round
+          icon="chat"
+          label={tr.table.chatOpen(unread)}
+          badge={unread}
+          testID="table-chat"
+          onPress={() => router.push({ pathname: '/room-chat/[id]', params: { id } })}
+        />
+      </CoverRound>
       <View ref={moreRef} collapsable={false}>
-        <Round icon="moreV" label={tr.table.menu} testID="table-menu" onPress={openOptions} />
+        <CoverRound side={KIT.size.round}>
+          <Round icon="moreV" label={tr.table.menu} testID="table-menu" onPress={openOptions} />
+        </CoverRound>
       </View>
     </View>
   );
@@ -680,5 +689,5 @@ function TableScreenBody() {
 }
 
 const SOLO_GAP = 6;
-// The owner's two buttons share the card's row equally.
-const EQUAL = { flex: 1 };
+// The owner's two buttons one width, at the row's left (6 Aralık; they shared the row).
+const EQUAL = { width: ROOM.buttons.width };

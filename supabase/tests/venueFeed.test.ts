@@ -785,6 +785,15 @@ describe('venue feed: the own posts', () => {
     await post(b, 'Burak yazdı');
     expect(await feed(b, { action: 'like', postId: second })).toEqual(OK);
     await post(b, 'ikinciye yanıt', second);
+    await sql`update public.venue_post_rate set last_sent_at = '-infinity', count = 0`;
+    const quoting = await feed(b, {
+      action: 'post',
+      venueId: venue[V],
+      body: 'alıntı',
+      quoteOf: second,
+      clientId: randomUUID(),
+    });
+    expect(quoting.status, JSON.stringify(quoting.body)).toBe(200);
 
     const own = await mine(a);
     // Posts only, newest first, the venue's name with each; replies are counted, never listed.
@@ -797,14 +806,29 @@ describe('venue feed: the own posts', () => {
       venueName: venueRow?.name,
       likes: 1,
       replies: 1,
+      // As the feed draws them: the author's own reaction, the top three, the shown quotes.
+      reaction: null,
+      topReactions: ['like'],
+      quotes: 1,
     });
     expect(Object.keys(own[0] ?? {}).sort()).toEqual(
-      ['body', 'createdAt', 'id', 'likes', 'replies', 'venueId', 'venueName'].sort(),
+      [
+        'body',
+        'createdAt',
+        'id',
+        'likes',
+        'quotes',
+        'reaction',
+        'replies',
+        'topReactions',
+        'venueId',
+        'venueName',
+      ].sort(),
     );
     expect(await mine(a)).toEqual(own);
     expect((await mine(a, own[0]?.createdAt)).map((p) => p.body)).toEqual(['ilk']);
     // Another reader gets only their own.
-    expect((await mine(b)).map((p) => p.body)).toEqual(['Burak yazdı']);
+    expect((await mine(b)).map((p) => p.body)).toEqual(['alıntı', 'Burak yazdı']);
   });
 
   it('drops a deleted post, keeps an old one, and needs no check-in', async () => {

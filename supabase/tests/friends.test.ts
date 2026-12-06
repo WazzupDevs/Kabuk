@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type {
   DmInboxResponse,
+  FriendsHistoryPhotosResponse,
   FriendsListResponse,
   FriendsSentResponse,
   FriendsMutualResponse,
@@ -30,6 +31,7 @@ import {
   errorBody,
   onboarded,
   PHONES,
+  setTestPhoto,
   waitForBroadcast,
   waitUntilBlocked,
   withPhotoForChoice,
@@ -185,7 +187,7 @@ async function seatNames(roomId: string, a: Client, b: Client) {
 // Every column the app may read; the rest (other_user_id, other_profiled, encounter_id, user_id)
 // is refused.
 const HISTORY_COLUMNS =
-  'id, room_id, concept, mode, intent, own_alias, other_alias, other_headcount, reveal_mutual, friend_action_at, played_at, available_at';
+  'id, room_id, concept, mode, intent, own_alias, other_alias, other_look, other_headcount, reveal_mutual, friend_action_at, played_at, available_at';
 
 async function history(client: Client) {
   const { data, error } = await client
@@ -319,6 +321,7 @@ describe('play history', () => {
         'mode',
         'other_alias',
         'other_headcount',
+        'other_look',
         'own_alias',
         'played_at',
         'reveal_mutual',
@@ -333,6 +336,51 @@ describe('play history', () => {
       from public.play_history
     `;
     expect(shared).toEqual({ encounters: 1, rows: 2 });
+  });
+});
+
+describe('play history: the faces', () => {
+  // Each person as they sat (the owner's call, 6 Aralık; rule 4): the anonymous seat's capsule on
+  // the record, the profiled person's photo through friends/history-photos.
+  it('keeps the anonymous seat’s capsule and gives the profiled person’s photo', async () => {
+    const [a, b] = await Promise.all([named(PHONES[0], 'Ayşe'), named(PHONES[1], 'Burak')]);
+    await setTestPhoto(b);
+    const roomId = await encounter(a, b, { modes: ['anonymous', 'profile'] });
+    const [seat] = await sql<{ look: string | null }[]>`
+      select rm.look from public.room_members rm
+      join public.table_sessions ts on ts.id = rm.session_id
+      where rm.room_id = ${roomId} and ts.user_id = ${await userIdOf(a)}
+    `;
+    await endByGuestLeaving(b, roomId);
+
+    const [rowA] = await history(a);
+    const [rowB] = await history(b);
+    // b sat profiled: no capsule on a's record; a sat anonymously: its seat's capsule on b's.
+    expect(rowA?.other_look).toBeNull();
+    expect(rowB?.other_look).toBe(seat?.look || null);
+
+    const photosOf = async (client: Client) => {
+      const res = await friends(client, { action: 'history-photos' });
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      return (res.body as FriendsHistoryPhotosResponse).photos;
+    };
+    const photosA = await photosOf(a);
+    expect(photosA).toEqual([{ historyId: rowA?.id, photoUrl: expect.any(String) }]);
+    expect(Object.keys(photosA[0] ?? {}).sort()).toEqual(['historyId', 'photoUrl']);
+    // a sat anonymously: no photo of a goes to b.
+    expect(await photosOf(b)).toEqual([]);
+    // The same when sent twice.
+    expect((await photosOf(a)).map((p) => p.historyId)).toEqual([rowA?.id]);
+
+    // A hidden photo, and a block of b's profiled identity, give none.
+    await sql`update public.profiles set photo_hidden_at = now() where id = ${await userIdOf(b)}`;
+    expect(await photosOf(a)).toEqual([]);
+    await sql`update public.profiles set photo_hidden_at = null where id = ${await userIdOf(b)}`;
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias, scope)
+      values (${await userIdOf(a)}, ${await userIdOf(b)}, ${rowA?.other_alias ?? ''}, 'profiled')
+    `;
+    expect(await photosOf(a)).toEqual([]);
   });
 });
 

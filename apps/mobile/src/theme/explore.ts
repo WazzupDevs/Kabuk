@@ -9,13 +9,16 @@ const LIGHT_GLASS = {
   shadow: '0px 10px 30px rgba(3, 27, 11, 0.08)',
 } as const;
 
-// The dark scheme's flat glass (koyu.css: #121614, a 9 % white edge, no shadow, no top light).
+// The dark scheme's flat glass (koyu.css: #141414, a 9 % white edge, no shadow, no top light).
 const DARK_GLASS = {
-  fill: '#121614',
+  fill: '#141414',
   edge: 'rgba(255, 255, 255, 0.09)',
   inset: '',
   shadow: '',
 } as const;
+
+// The dark scheme's raised grey (the owner's picture, 6 Aralık).
+const DARK_RAISED = { fill: '#141414', edge: '#2A2A2A', inset: '', shadow: '' } as const;
 
 export const EXPLORE = {
   // The list (`.content`: 60 from the board's top, 13 under the status bar; 20 from the sides): the
@@ -194,24 +197,19 @@ export const EXPLORE = {
       notch: 8,
       lineIn: 12,
     },
-    // The list's pill (the owner's pick, 2 Aralık, K · Hap; it replaces the ticket in the list,
-    // the map's card keeps the ticket): fully round ends, the 60 round picture 8 in, the words 14
-    // from it, 18 in at the right; how lively fills the pill from the left like a gauge, a fade
-    // to the bucket's colour ending in a 2 line: quiet a little, a few tables half, crowded
-    // nearly all. Quiet in the muted ink, a few tables green, crowded pink.
+    // The list's row (the owner's pick, 2 Aralık, K · Hap; flat with no pill since 6 Aralık, A):
+    // the 60 round picture, the words 14 from it; how lively fills the row from the left like a
+    // gauge, a fade to the bucket's colour: a few tables half, crowded nearly all (quiet none).
+    // A few tables green, crowded pink.
     pill: {
       minHeight: 76,
       picture: 60,
-      padLeft: 8,
-      padRight: 18,
       padY: 8,
       gap: 14,
       edge: 2,
       // The gauge's fade starts clear.
       fadeFrom: 'rgba(0, 0, 0, 0)',
       fill: { calm: '14%', lively: '52%', buzzing: '92%' },
-      ground: { light: '#FFFFFF', dark: '#121614' },
-      border: { light: 'rgba(3, 27, 11, 0.08)', dark: 'rgba(255, 255, 255, 0.08)' },
       // The gauge's colour: its fade ends at `tint`, its line is `line`.
       tone: {
         calm: {
@@ -357,6 +355,21 @@ export const EXPLORE = {
       inset: 'inset 0px 1px 0px #FFFFFF',
       shadow: '0px 18px 44px rgba(4, 73, 35, 0.10), 0px 2px 6px rgba(4, 73, 35, 0.05)',
     },
+    // On the white ground (the owner's pick, 6 Aralık, A: X's light theme): a chip not chosen
+    // as the search (the owner's picture, 6 Aralık).
+    // The owner's picture, 6 Aralık: a light grey fill in a thin grey line, no shadow.
+    search: {
+      fill: '#F2F2F2',
+      edge: '#D9D9D9',
+      inset: '',
+      shadow: '',
+    },
+    outline: {
+      fill: '#F2F2F2',
+      edge: '#D9D9D9',
+      inset: '',
+      shadow: '',
+    },
     pictureShadow: '0px 4px 12px rgba(3, 27, 11, 0.12)',
     calm: { bg: '#E3F4E9', fg: '#0B5E30', dot: '#0E8745' },
     // Semte Git's ink ground: a deep green to the ink, a green glow at its top right.
@@ -379,6 +392,10 @@ export const EXPLORE = {
     glass: DARK_GLASS,
     card: DARK_GLASS,
     solid: DARK_GLASS,
+    // The owner's picture, 6 Aralık: the search and a chip not chosen a dark grey in a thin grey
+    // line.
+    search: DARK_RAISED,
+    outline: DARK_RAISED,
     pictureShadow: '',
     calm: { bg: 'rgba(61, 220, 132, 0.14)', fg: '#93EBB9', dot: '#3DDC84' },
     // The dark scheme keeps its own feature card (theme.ts → feature).

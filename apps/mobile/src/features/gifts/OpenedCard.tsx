@@ -41,7 +41,6 @@ const CARD = { left: 70, top: 136, w: 250 };
 export function openedCardWidth(s: number): number {
   return CARD.w * s;
 }
-const HINT_AT = 584;
 const BUTTONS_FOOT = 46;
 // Each button as wide as its words, the room left shared; when the two do not fit side by side the
 // second goes under the first. Neither shrinks its words, so the pair keeps one size (the owner's
@@ -236,17 +235,6 @@ export function OpenedCard({
         </Reanimated.View>
       </View>
       <Reanimated.View
-        pointerEvents="none"
-        style={[
-          { position: 'absolute', left: 20 * s, right: 20 * s, top: stage.top(HINT_AT) },
-          shownStyle,
-        ]}
-      >
-        <T v="fine" center>
-          {tr.gifts.tiltHint}
-        </T>
-      </Reanimated.View>
-      <Reanimated.View
         pointerEvents="box-none"
         style={[
           {
@@ -259,6 +247,13 @@ export function OpenedCard({
           shownStyle,
         ]}
       >
+        {/* The hint just over the buttons (the owner's ask, 6 Aralık: it stood high, under the
+            name), moving with them when they go two rows. */}
+        <View style={{ marginBottom: SPACING[2] }}>
+          <T v="fine" center>
+            {tr.gifts.tiltHint}
+          </T>
+        </View>
         {equip.isError ? (
           <T v="fine" center color={colors.danger}>
             {errorMessage(equip.error)}

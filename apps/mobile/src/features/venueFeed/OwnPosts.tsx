@@ -1,24 +1,40 @@
-import type { OwnVenuePost } from '@shared/venueFeed.ts';
+import type { OwnVenuePost, VenuePost } from '@shared/venueFeed.ts';
 import { View } from 'react-native';
 
-import { CapIcon } from '@/aura/CapIcon';
-import { Btn, Glass, T, useKit } from '@/aura/kit';
+import { Btn } from '@/aura/kit';
 import { EmptyState } from '@/components/EmptyState';
 import { useLoaderHold } from '@/components/Loader';
 import { tr } from '@/i18n/tr';
+import { confirm } from '@/lib/overlayStore';
 import { useNow } from '@/lib/useNow';
 import { VENUE_FEED_LOOK } from '@/theme/venueFeed';
-import { SPACING } from '@/theme/tokens';
 
-import { ageLabel } from './PostRow';
-import { useOwnVenuePosts } from './queries';
+import { PostRow } from './PostRow';
+import { useFeedDelete, useOwnVenuePosts } from './queries';
 
 // The own profile's Gönderiler (docs/SPEC_V4.md §4.Y; the owner's call, 21 Kasım): the person's own
-// feed posts, newest first, each under the venue it was written at and its age,
-// its words, then its like and reply counts. Only the author sees this page (rule 4: the venue
-// goes to nobody else); a post goes from here when it goes from the feed.
-export function OwnPosts() {
+// feed posts, newest first, drawn as the feed draws them (the owner's call, 6 Aralık): the face, the
+// name, the venue and the age, the words, the reaction, reply and quote counts and the top faces;
+// the counts only shown, the ⋮ only "Sil". Only the author sees this page (rule 4: the venue goes
+// to nobody else); a post goes from here when it goes from the feed.
+export function OwnPosts({ name, photoUrl }: { name: string | null; photoUrl: string | null }) {
   const { query, posts } = useOwnVenuePosts(true);
+  const remove = useFeedDelete(noop);
+  // "Sil", asked first as in the feed (a thrown error leaves the dialog open).
+  const onDelete = (post: VenuePost) =>
+    confirm({
+      title: tr.venueFeed.deleteTitle,
+      note: tr.venueFeed.deleteBody,
+      icon: 'trash',
+      tone: 'danger',
+      confirmLabel: tr.venueFeed.deleteConfirm,
+      confirmIcon: 'trash',
+      cancelLabel: tr.common.cancel,
+      testID: 'venue-feed-delete-confirm',
+      onConfirm: async () => {
+        await remove.mutateAsync(post.id);
+      },
+    });
   const now = useNow(60_000);
   const loading = useLoaderHold(query.isPending);
   if (loading) return <EmptyState kind="loading" body={tr.common.loading} compact />;
@@ -50,9 +66,22 @@ export function OwnPosts() {
       />
     );
   return (
-    <View style={{ gap: SPACING[3] }} testID="profile-posts">
-      {posts.map((p) => (
-        <OwnPostCard key={p.id} post={p} now={now} />
+    // As the feed: the posts 16 from the screen's sides, one under the other between hairlines.
+    <View style={{ marginHorizontal: VENUE_FEED_LOOK.sidePull }} testID="profile-posts">
+      {posts.map((p, i) => (
+        <PostRow
+          key={p.id}
+          post={asFeedPost(p, name, photoUrl)}
+          now={now}
+          first={i === 0}
+          place={p.venueName}
+          still
+          onReact={noop}
+          onHold={noop}
+          onDelete={onDelete}
+          onReport={noop}
+          onMute={noop}
+        />
       ))}
       {query.hasNextPage ? (
         <View style={{ alignItems: 'center', marginTop: VENUE_FEED_LOOK.foot.top }}>
@@ -69,42 +98,27 @@ export function OwnPosts() {
   );
 }
 
-function OwnPostCard({ post, now }: { post: OwnVenuePost; now: number }) {
-  const { c } = useKit();
-  const L = VENUE_FEED_LOOK;
-  return (
-    <Glass pad="pad" style={{ gap: SPACING[2] }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACING[1.5] }}>
-        <CapIcon name="pin" color={c.muted} size={L.actions.icon} />
-        <View style={{ flexShrink: 1 }}>
-          <T v="fine" strong ink>
-            {post.venueName}
-          </T>
-        </View>
-        <T v="fine">{`· ${ageLabel(post.createdAt, now)}`}</T>
-      </View>
-      <T v="body" ink>
-        {post.body}
-      </T>
-      <View style={{ flexDirection: 'row', gap: L.actions.gap }}>
-        <Count icon="heart" n={post.likes} label={tr.venueFeed.likeCount(post.likes)} />
-        <Count icon="reply" n={post.replies} label={tr.venueFeed.mineReplies(post.replies)} />
-      </View>
-    </Glass>
-  );
-}
+function noop() {}
 
-function Count({ icon, n, label }: { icon: 'heart' | 'reply'; n: number; label: string }) {
-  const { c } = useKit();
-  const L = VENUE_FEED_LOOK;
-  return (
-    <View
-      accessible
-      accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: L.actions.iconGap }}
-    >
-      <CapIcon name={icon} color={c.muted} size={L.actions.icon} />
-      <T v="fine">{String(n)}</T>
-    </View>
-  );
+// The own post as the feed's row reads it: the author's own name and photo, "sen"; no reply
+// preview, no quote card (Gönderiler counts them only).
+function asFeedPost(post: OwnVenuePost, name: string | null, photoUrl: string | null): VenuePost {
+  return {
+    id: post.id,
+    displayName: name,
+    photoUrl,
+    body: post.body,
+    createdAt: post.createdAt,
+    fromMe: true,
+    likes: post.likes,
+    liked: post.reaction !== null,
+    // A server from before these fields (6 Aralık) sends none of them: they read as none.
+    reaction: post.reaction ?? null,
+    topReactions: post.topReactions ?? (post.likes > 0 ? ['like'] : []),
+    replies: post.replies,
+    quotes: post.quotes ?? 0,
+    lastReply: null,
+    quote: null,
+    answer: null,
+  };
 }

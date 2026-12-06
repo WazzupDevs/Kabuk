@@ -20,7 +20,8 @@ export const VENUE = {
   // slots 36 in a 2 rim), both faces 32, the chosen one's ring right round its face, inside the
   // slot (the owner's call, 25 Kasım: nothing grows with the choice, no gap in the ring).
   headGap: 8,
-  toggle: { slot: 36, pad: 2, faceIn: 2, ringIn: true },
+  // Bare since 6 Aralık, as in the chats: no track, an arrow between the faces (the owner's call).
+  toggle: { slot: 36, pad: 2, faceIn: 2, ringIn: true, bare: true },
   // The name and "Mekandasın" 8 apart; the tag 28 high, 12 in, its dot 7 and 6 from the words; the
   // spot's chip 8 after it.
   titleGap: 8,
@@ -141,17 +142,21 @@ export const VENUE = {
     // over its name at the left, a pill for each phone, the state under them; the table's picture in
     // a round at the right in a white ring; its people in one row under (all of them on the card);
     // "Lobiye aç" in the logo's purple and "Davet et" white under them.
+    // As tall as the no-table card (SPACE.height, 214; the owner's call, 6 Aralık): the gaps a
+    // little tighter and the buttons the kit's small 32; more (an intent, a tag) still grows it.
     hero: {
-      pad: 20,
+      pad: 16,
       nameTop: 2,
-      pillsTop: 10,
+      pillsTop: 6,
       pill: { width: 9, height: 20, gap: 4 },
-      stateTop: 8,
-      round: 96,
+      stateTop: 6,
+      round: 88,
       ring: 5,
       roundShadow: '0px 10px 24px rgba(60, 30, 120, 0.22)',
-      facesTop: 16,
-      buttonsTop: 16,
+      facesTop: 10,
+      buttonsTop: 10,
+      // Both buttons this wide: "Lobiden çek" with its icon at the small button's words.
+      buttonWidth: 132,
       // One colour a phone, none twice (the owner's call, 27 Kasım), for the table's twelve.
       pills: [
         '#7B5CFF',
@@ -290,7 +295,7 @@ export const VENUE = {
     dot: { off: '#9AA8A0', open: '#0E8745', full: '#FF4F8B' },
     faceRing: '#FFFFFF',
     faceShadow: '0px 2px 6px rgba(3, 27, 11, 0.16)',
-    meter: { track: '#E6F0E8', free: '#0E8745', full: '#FF4F8B' },
+    meter: { track: '#F2F2F2', free: '#0E8745', full: '#FF4F8B' },
     sentence: '#4A6550',
     clearInk: '#0B5A2D',
     // The soft buttons' icons (--accent) and a passive one's words (--muted).
@@ -298,11 +303,11 @@ export const VENUE = {
     off: '#4A6550',
     stripSub: '#4A6550',
     // The lobby's intent tag (--surface2, --text).
-    tag: { bg: '#E6F0E8', fg: '#031B0B' },
+    tag: { bg: '#F2F2F2', fg: '#031B0B' },
     chevron: '#9AAEA1',
     // The chat strip's tile (the pinned stack).
     chatTile: '#EEF3F0',
-    field: 'rgba(23, 131, 77, 0.08)',
+    field: '#F2F2F2',
     hint: '#6B7E71',
     count: '#4A6550',
     // The menu's first row.
@@ -312,11 +317,11 @@ export const VENUE = {
   },
   // The dark scheme is not drawn on the board: the kit's dark card and inks.
   dark: {
-    segFace: { fill: '#151A18', edge: 'rgba(255, 255, 255, 0.09)', inset: '', shadow: '' },
+    segFace: { fill: '#171717', edge: 'rgba(255, 255, 255, 0.09)', inset: '', shadow: '' },
     segOnShadow: '',
-    // `.dark .st`: #121614 in a 1 white 8 % edge, no shadow.
+    // `.dark .st`: #141414 in a 1 white 8 % edge, no shadow.
     card: {
-      fill: '#121614',
+      fill: '#141414',
       edge: 'rgba(255, 255, 255, 0.08)',
       inset: '',
       shadow: '',
@@ -330,20 +335,20 @@ export const VENUE = {
     } satisfies ExploreFace,
     here: { fill: 'rgba(61, 220, 132, 0.14)', ink: '#93EBB9', dot: '#93EBB9' },
     frame: 'rgba(255, 255, 255, 0.18)',
-    panel: { fill: 'rgba(18, 22, 20, 0.95)', shadow: '' },
-    status: { fill: '#121614', ink: '#EEF3F0', shadow: '0px 4px 12px rgba(0, 0, 0, 0.18)' },
+    panel: { fill: 'rgba(20, 20, 20, 0.95)', shadow: '' },
+    status: { fill: '#141414', ink: '#EEF3F0', shadow: '0px 4px 12px rgba(0, 0, 0, 0.18)' },
     dot: { off: '#9AA8A0', open: '#3DDC84', full: '#FF4F8B' },
-    faceRing: '#121614',
+    faceRing: '#141414',
     faceShadow: '',
-    meter: { track: '#1B211F', free: '#3DDC84', full: '#FF4F8B' },
+    meter: { track: '#1E1E1E', free: '#3DDC84', full: '#FF4F8B' },
     sentence: '#A6BFAB',
     clearInk: '#EEF3F0',
     accent: '#3DDC84',
     off: 'rgba(238, 243, 240, 0.36)',
     stripSub: '#A6BFAB',
-    tag: { bg: '#1B211F', fg: '#EEF3F0' },
+    tag: { bg: '#1E1E1E', fg: '#EEF3F0' },
     chevron: '#A3AEA8',
-    chatTile: '#1B211F',
+    chatTile: '#1E1E1E',
     field: 'rgba(61, 220, 132, 0.10)',
     hint: '#A3AEA8',
     count: '#A3AEA8',

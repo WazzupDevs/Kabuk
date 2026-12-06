@@ -54,7 +54,7 @@ export const LOBBY_COLORS: Record<
     team: { purple: 'rgba(123, 92, 255, 0.08)', pink: 'rgba(232, 51, 111, 0.08)' },
   },
   dark: {
-    soft: '#151A18',
+    soft: '#171717',
     warn: '#FFC861',
     team: { purple: 'rgba(156, 134, 255, 0.10)', pink: 'rgba(255, 126, 168, 0.10)' },
   },
