@@ -65,15 +65,17 @@ export default function ActivitiesScreen() {
       barTop={A.top}
       padTop={0}
       top={
-        // The title and the tabs stay at the top (the owner's call, 2 Aralık): U15's place as an
-        // eyebrow over the title (both tabs), 4 apart; the title 32/500 (the new boards'
-        // `.display`).
+        // The title and the tabs stay at the top (the owner's call, 2 Aralık). The place's line
+        // over the title went (the owner's call, 6 Aralık: it moved the title and the tabs down).
         <View>
-          <View style={{ gap: SPACING[1], marginBottom: A.tabsTop }}>
-            {city.place ? <T v="eyebrow">{tr.activities.fromVenues(city.place.city)}</T> : null}
-            <T v="display" accessibilityRole="header">
-              {tr.tabs.activities}
-            </T>
+          <View style={{ marginBottom: A.tabsTop }}>
+            {/* The title in the rounds' 40 row, as Mesajlar's, Keşfet's and Mekan's: the title and
+                the tabs' line stand at one height on every tab (the owner's ask, 6 Aralık). */}
+            <View style={{ minHeight: KIT.size.round, justifyContent: 'center' }}>
+              <T v="display" accessibilityRole="header">
+                {tr.tabs.activities}
+              </T>
+            </View>
           </View>
           <ViewSwitch<Tab>
             value={tab}

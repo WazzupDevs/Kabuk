@@ -64,7 +64,6 @@ import { usePagerScreen } from '@/lib/usePagerScreen';
 import { PageScroll } from '@/components/PageScroll';
 import { AURA } from '@/theme/aura';
 import { KIT, KIT_TYPE, VENUE_THUMB } from '@/theme/auraKit';
-import { LogoPattern } from '@/motion/LogoPattern';
 import { EXPLORE } from '@/theme/explore';
 import { WORDMARK_BOX } from '@/theme/wordmark';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -1044,14 +1043,6 @@ function SkallLabel() {
     </View>
   );
 }
-// Skall Üniversitesi's picture: its logo pattern in the scheme's colours.
-function SkallPattern() {
-  const { scheme } = useKit();
-  const p = EXPLORE.special.pattern;
-  // On the screen's own ground, white or black (the owner's call, 6 Aralık; the purple before):
-  // Keşfet's row only, Skall Semti's card keeps its purple.
-  return <LogoPattern look={{ ...p, ground: AURA[scheme].ground, ink: p.ink[scheme] }} />;
-}
 // The height Wordmark draws the label's logo at before it is scaled down.
 const WORDMARK_DRAWN = 20;
 
@@ -1085,11 +1076,7 @@ function PlaceRow({
   const B = EXPLORE.special.badge;
   return (
     <Tap testID={testID} accessibilityLabel={accessibilityLabel} onPress={onPress}>
-      <VenuePill
-        bucket={bucket}
-        art={special ? <SkallPattern /> : undefined}
-        picture={ownTicketPicture(name) ?? TICKET_PICTURE[kind]}
-      >
+      <VenuePill bucket={bucket} picture={ownTicketPicture(name) ?? TICKET_PICTURE[kind]}>
         {/* Every pill alike: the name on one line, cut at its edge with "…" (shortVenueName),
             under it the type and district and how lively, the latter going under when they do not
             fit side by side. */}

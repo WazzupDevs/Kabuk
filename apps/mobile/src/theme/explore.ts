@@ -42,7 +42,7 @@ export const EXPLORE = {
     hereBelow: 16,
     // The page's title "Keşfet" in a 40 row, the Mekan | Semt tabs 12 under it (Mesajlar: its row's
     // 4 and its page's 8), the tab's own heading 20 under them (the owner's call, 26 Kasım).
-    tabsTop: 12,
+    tabsTop: 8,
     // The live dot before "Semt" (the owner's ask, 26 Kasım): 7 across, growing to 1.4 and back
     // over 900 ms each way, still with reduce motion.
     headTop: 20,
@@ -329,7 +329,8 @@ export const EXPLORE = {
       lineDark: 'rgba(255, 255, 255, 0.3)',
     },
     goIcon: 18,
-    control: 48,
+    // The map's rounds as big as the head's list round (the field's 44; the owner's ask, 6 Aralık).
+    control: 44,
     controlOver: 12,
     // The two rounds at the right 12 apart (the spacing scale).
     controlGap: 12,

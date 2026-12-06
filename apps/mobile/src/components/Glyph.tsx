@@ -15,6 +15,8 @@ export const TYPE_PIN_IMAGES = {
   yemek: require('../../assets/pin/pin-yemek.png') as ImageSourcePropType,
   kampus: require('../../assets/pin/pin-kampus.png') as ImageSourcePropType,
 };
+// Skall Üniversitesi's pin: its crest's mark and cap (the owner's pick, 6 Aralık).
+export const SKALL_PIN_IMAGE = require('../../assets/pin/pin-skall.png') as ImageSourcePropType;
 
 // A table's avatar icon (canvas: Aşama 8 · Saha → Masa avatarları), in the order of
 // scripts/icon/glyphs.ts → TABLE_AVATARS (scripts/icon/avatars.test.ts checks it).

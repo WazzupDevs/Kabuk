@@ -3,12 +3,12 @@
 // bar 47 high) where docs/design/iskelet.md → 5.3 gives no value of its own. The gift card's own
 // values: theme/gifts.ts → GIFT_CARD; the list's (theme/flatLists.ts) are shared with Mesajlar's.
 export const ACTIVITIES = {
-  // The page: 13 under the status bar (60 on the board), 20 from the sides; the tabs 14 under the
-  // title, where Mesajlar's stand under its title, as thick as them (the owner's call, 24 Kasım:
+  // The page: 13 under the status bar (60 on the board), 20 from the sides; the tabs 8 under the
+  // title's 40 row, where Mesajlar's stand under its title, as thick as them (the owner's call, 24 Kasım:
   // the two screens' tabs at one height and size); the list 12 under the tabs.
   top: 13,
   side: 20,
-  tabsTop: 14,
+  tabsTop: 8,
   listTop: 12,
   // The empty state keeps this much under the gift card on a short screen.
   emptyMin: 240,
