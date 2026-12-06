@@ -15,6 +15,7 @@ import { Sheet } from '@/components/Sheet';
 import { PageScroll } from '@/components/PageScroll';
 import { Toast, type ToastMessage } from '@/components/Toast';
 import { pruneDmCache } from '@/features/friends/dmCache';
+import { keepConversations } from '@/features/push/skallPush';
 import { ArchivedRow, InboxList, useThreadMenu } from '@/features/friends/InboxRows';
 import { openDmFromInbox } from '@/features/friends/openDm';
 import { useSessionStore } from '@/features/auth/session';
@@ -339,7 +340,9 @@ function Chats({ now, query, onCleared }: { now: Date; query: string; onCleared:
     : null;
   useEffect(() => {
     if (!userId || allThreads === null) return;
-    void pruneDmCache(userId, new Set(allThreads ? allThreads.split(' ') : []));
+    const threads = allThreads ? allThreads.split(' ') : [];
+    void pruneDmCache(userId, new Set(threads));
+    keepConversations(threads);
   }, [userId, allThreads]);
 
   if (inbox.isPending || loading) {

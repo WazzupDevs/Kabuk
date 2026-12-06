@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
     return hookError(500, 'SMS provider is not configured.');
   }
 
-  const outcome = await send(provider, recipient, otpMessage(otp));
+  const outcome = await send(provider, recipient, otpMessage(otp, env('SMS_APP_HASH')));
   if (outcome === 'sent')
     return new Response('{}', { headers: { 'content-type': 'application/json' } });
   // Provider name and outcome only: never the number or the code.

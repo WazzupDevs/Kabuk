@@ -1,4 +1,5 @@
 import { pushRoute } from '@shared/navigation.ts';
+import { useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
@@ -6,7 +7,14 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { DISTRICT_NOTICE_TARGET } from '@/features/district/continueNotice';
-import { configureNativePush, hasNativePush, setDeviceKey } from '@/features/push/skallPush';
+import { preloadDm } from '@/features/friends/queries';
+import {
+  configureNativePush,
+  hasNativePush,
+  onPushArrived,
+  setDeviceKey,
+} from '@/features/push/skallPush';
+import { useSessionStore } from '@/features/auth/session';
 import { callAccount } from '@/lib/api';
 
 // In the app, requests and answers show in the UI; system banners are for the background.
@@ -126,4 +134,23 @@ export function usePushNavigation(): void {
     });
     return () => sub.remove();
   }, []);
+}
+
+// A DM's push reads its conversation at once (the owner's call, 6 Aralık; Telegram's chats open
+// with the message already in): only while the app's process lives; a closed app reads it on
+// opening as before.
+export function usePushPreload(): void {
+  const queryClient = useQueryClient();
+  const userId = useSessionStore((s) => s.session?.user.id);
+  useEffect(() => {
+    if (!userId) return;
+    return onPushArrived((groups) => {
+      for (const group of groups) {
+        if (!group.startsWith('dm:')) continue;
+        void preloadDm(queryClient, userId, group.slice(3), new Date().toISOString()).catch(
+          () => undefined,
+        );
+      }
+    });
+  }, [queryClient, userId]);
 }

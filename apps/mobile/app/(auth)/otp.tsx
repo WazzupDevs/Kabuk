@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { CodeInput } from '@/components/CodeInput';
 import { authErrorMessage } from '@/features/auth/authErrors';
+import { useSmsCode } from '@/features/auth/smsCode';
 import { SignupStep } from '@/features/onboarding/SignupStep';
 import { SIGNUP_FONT_SCALE, useSignupLook } from '@/features/onboarding/look';
 import { tr } from '@/i18n/tr';
@@ -23,6 +24,9 @@ export default function OtpStep() {
   const [verifying, setVerifying] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const look = useSignupLook();
+  // The code read from its SMS (Android, no permission); a code sent again listens anew.
+  const [sends, setSends] = useState(0);
+  useSmsCode(CODE_LENGTH, sends, (heard) => onChange(heard));
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -45,6 +49,7 @@ export default function OtpStep() {
     if (!phone) return;
     setError(null);
     setSecondsLeft(RESEND_SECONDS);
+    setSends((n) => n + 1);
     const { error: otpError } = await supabase.auth.signInWithOtp({ phone });
     if (otpError) setError(authErrorMessage(otpError));
   }

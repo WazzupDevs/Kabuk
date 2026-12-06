@@ -104,6 +104,22 @@ Sıra:
 
 Play inceleme hesabının kodu ve değiştirilmesi: `.claude/skills/supabase-ops` → "İnceleme hesabı".
 
+## SMS kodunu otomatik okuma (`SMS_APP_HASH`, 0.16.0)
+
+Android giriş kodunu SMS'ten izinsiz okur (SMS Retriever, `modules/skall-auth`): Google Play services uygulamaya yalnız sonu o build'in 11 karakterlik uygulama koduyla biten mesajı verir. Sunucu kodu `SMS_APP_HASH` sırrından ekler (`_shared/pure/sms.ts` → `otpMessage`); sır yoksa ya da 11 karakterlik bir kod değilse mesaj eskisi gibi gider ve kod elle yazılır.
+
+- Kod imza sertifikasına bağlıdır: Play'den inen uygulamanınki Play'in uygulama imzalama sertifikasından çıkar (Play Console → Uygulama bütünlüğü → Uygulama imzalama → `deployment_cert.der`), preview APK'sınınki başkadır. Hesap: `SHA-256("app.kabuk.mobile <sertifikanın onaltılık hâli>")`, ilk 9 bayt base64, ilk 11 karakter (uygulamada `SkallAuth.smsHash()` aynısını verir).
+- Yalnız üretim projesinde: `pnpm supabase secrets set SMS_APP_HASH=<kod>`, sonra `sms` fonksiyonu yayınlanır. Dev projesinde SMS yoktur, sır tanımlanmaz. Netgsm şablonu değişiyorsa (mesajın sonuna kod eklendi) şablon onayı yenilenir.
+- Play Integrity: build yalnız belirteci veren yerel kodu taşır; sunucu denetimi Play Console'un Google Cloud projesine bağlanmasından sonra ayrı işle gelir.
+
+## Başlangıç profili (`apps/mobile/assets/baseline-prof.txt`, 0.16.0)
+
+Açılışta ve ilk ekranlarda çalışan Java ve Kotlin kodunun listesi (React Native'in ve modüllerin kodu; JS'i etkilemez): build araçları APK'nın profiline çevirir, Play'den inmeyen kurulumda `profileinstaller` kurar (`app.config.ts` → `withBaselineProfile`). Elle düzenlenmez; native bağımlılıklar çok değişince yeniden alınır:
+
+1. Yerel ölçüm derlemesi küçültme kapalı alınır (sınıf adları özgün kalsın): `gradlew.bat assembleRelease -PreactNativeArchitectures=x86_64 -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false -x lintVitalAnalyzeRelease` ve emülatöre kurulur (`app.kabuk.mobile.olcum`).
+2. Uygulama birkaç kez soğuk açılır, ekranlar gezilir; `adb root`, `adb shell killall -s SIGUSR1 app.kabuk.mobile.olcum`, `adb shell pm dump-profiles --dump-classes-and-methods app.kabuk.mobile.olcum`, dosya `/data/misc/profman/` altından çekilir.
+3. Yalnız sınıf satırları ve `S` (açılış) işaretli yöntemler tutulur; `androidx/` satırları atılır (o kitaplıklar kendi profilini taşır).
+
 ## Push (isteğe bağlı; hesaplar olmadan build kırılmaz)
 
 - Expo proje id'si (`@wazzupdevs/masa`) `app.config.ts`'te sabit (`EAS_PROJECT_ID`); push token kaydı ve OTA onu kullanır. Ortam değişkeninden okunmaz (bkz. `docs/arsiv/DECISIONS.md` → "EAS proje kimliği").

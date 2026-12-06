@@ -4,7 +4,8 @@
 
 - Proje sahibi (6 Aralık 03:50): "yaptığımız her şeyi commitle ve pr aç, yeni build için seçtiğim her şeyi uygula, uyandığımda build dahil her şey hazır olsun; onay gerektiren her şeyi şimdiden onaylıyorum". Onay bu gecenin PR'larını kapsar (kural 4'ü değiştiren revize PR'ı dahil); üretim yayını yine proje sahibinin.
 - Sıra: (1) `sohbet-flashlist` dalındaki revizeler tek PR (FlashList, açık tema beyaz, Lucide, sohbet balonları, geçmiş yüzleri + iki migration, set kartı ve vitrin Skia'da), `guvenlik`, `ci`, birleştir. (2) main'den `build-016` dalı: aşağıdaki "Sıradaki build'de toplananlar" maddeleri, `version` 0.16.0. (3) preview build (geçici `.easignore`), 16 KB denetimi.
-- Durum bu notun altına işlenir.
+- Durum (6 Aralık sabah): revizeler main'de (WazzupDevs/Kabuk#794). `build-016` (0.16.0): MMKV (`lib/kv.ts`), NetInfo ("Bağlantı yok" şeridi ağ gidince hemen), `modules/skall-auth` (SMS kodu okuma, Play Integrity belirteci), konuşma kısayolları ve DM ön okuması (`skall-push`), başlangıç profili (`assets/baseline-prof.txt`). Yerel release derlemesi emülatörde açıldı (MMKV yüklendi, çökme yok).
+- Proje sahibinin yapacakları: üretimde `SMS_APP_HASH` (Play imza sertifikasından; `docs/OPS.md` → SMS kodunu otomatik okuma) ve Netgsm şablonu; Play Integrity için Play Console'u Google Cloud projesine bağlamak (sunucu denetimi ondan sonra ayrı iş). Yapılmayanlar: balon ve paylaş menüsünde kişi (yeni ekran ve davranış ister), kapalı uygulamada ön indirme (bildirim metni dışında mesaj telefona inmez), "Bağlanıyor…" görünüşü (var olan şerit kullanıldı).
 
 ## Devir notu (3 Aralık 2026): telefon bildirimleri, beş paket
 
@@ -334,16 +335,7 @@ Proje sahibinin "bitti"sine kadar toplanan hata ve revizeler; "bitti"de paketler
 Native değişiklik isteyen, onaylanmış ama yeni build beklediği için yapılmamış işler. Build alınacağı zaman hepsi tek PR'da yapılır (`app.json` → `version` artar, `.claude/skills/yayin`), yapılan madde buradan silinir.
 
 - 0.15.0 build'ine girdi (5 Aralık): bildirimlerin gelmemesi (`SkallMessagingService.kt`), yerel kapsül oynatıcısı, cam hedefi ve durgun buzlu cam, SVG yerleşim olayı.
-- Proje sahibinin onayladıkları (6 Aralık; büyük uygulamaların yöntemleri taraması):
-  - **MMKV:** DM önbelleği ve okuma önbelleği AsyncStorage'dan MMKV'ye; eski veri bir kez taşınır.
-  - **Başlangıç profili** (Baseline Profile): yalnız derleme ayarı.
-  - **SMS kodunu otomatik okuma:** Netgsm şablonuna uygulama kodu eklenir.
-  - **Play Integrity:** SMS kodu istenmeden önce doğrulama; sunucu değişikliği, `guvenlik`.
-  - **Bildirim gelince mesajı önceden indirme** (`skall-push`).
-  - **Konuşma kısayolları:** öncelikli sohbet, balon, paylaş menüsünde kişi.
-  - **Bağlantı durumu** ("Bağlanıyor…", NetInfo): önce Atölye'de taslak, onaydan sonra.
-  - **16 KB bellek sayfası:** build alınınca Google'ın aracıyla bir kez denetlenir.
-  - Girmeyecek: Android 16 geri tuşu kuralı ve geri hareketi önizlemesi (proje sahibi: hayır). Karar bekleyen: uygulama içi puanlama.
+- 0.16.0 build'ine girdi (6 Aralık): MMKV, başlangıç profili, SMS kodunu otomatik okuma (sunucu sırrı üretimde proje sahibinde), Play Integrity'nin yerel yarısı (sunucu denetimi Play Console bağlantısını bekler), konuşma kısayolları (balon ve paylaş menüsü yok), uygulama açıkken DM ön okuması, ağ durumu (NetInfo). Girmeyecek: Android 16 geri tuşu kuralı ve geri hareketi önizlemesi (proje sahibi: hayır). Karar bekleyen: uygulama içi puanlama, gerçek telefonda hız ölçümü.
 - Aynı taramadan, build istemeyen onaylılar (6 Aralık): DM gönderim kuyruğu (sunucu, mesaja telefonda kimlik), fotoğraflarda bulanık ön izleme (sunucuya küçük alan), Sentry'de Play çökme ve donma eşiği alarmı (ücret çıkarsa önce sorulur), bütün sohbetlerde taslak ("Taslak" satırı yalnız Mesajlar'da; ürün belgesine yazılacak). Karar bekleyen: gerçek telefonlardan hız ölçümü (Sentry kotası).
 - **Süsle kasması** (proje sahibi, 3 Aralık: hâlâ kasıyor): `performans` (3 Aralık) native değişiklik gerekmediğine hükmetti, düzeltme OTA ile gider, build beklemez. Olası nedenler: çekmece ızgarası pencereli değil (`profile/capsule.tsx` → `OptionGrid`, `onScroll` her karede), bütün kapsül Skia çizimi UI iş parçacığında (`capsuleSkia.ts` → `CAPSULE_SKIA_WHOLE`), 17 Kasım'dan beri ölçülmedi; önce telefonda iz alınır.
 

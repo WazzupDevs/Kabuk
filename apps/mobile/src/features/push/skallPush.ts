@@ -13,6 +13,15 @@ type SkallPush = {
   setVisibleGroup(group: string | null): void;
   clearGroup(group: string): void;
   refresh(): Promise<void>;
+  // 0.16.0 on.
+  keepConversations?(groups: string[]): void;
+  forgetAccount?(): void;
+  addListener?(
+    name: 'arrived',
+    listener: (event: { groups?: string[] }) => void,
+  ): {
+    remove(): void;
+  };
 };
 
 const native =
@@ -39,4 +48,21 @@ export function setVisibleGroup(group: string | null): void {
 
 export function clearPushGroup(group: string): void {
   native?.clearGroup(group);
+}
+
+// The conversations the account still has (`dm:<thread>`): the launcher's shortcut of any other
+// (a friendship ended) goes, the friend's name and photo with it.
+export function keepConversations(threadIds: readonly string[]): void {
+  native?.keepConversations?.(threadIds.map((id) => `dm:${id}`));
+}
+
+// The groups a push just brought, while the app's process lives (0.16.0 on).
+export function onPushArrived(listener: (groups: string[]) => void): () => void {
+  const sub = native?.addListener?.('arrived', (event) => listener(event.groups ?? []));
+  return () => sub?.remove();
+}
+
+// Another account, or none: the last one's cards leave the shade and its shortcuts the launcher.
+export function forgetPushAccount(): void {
+  native?.forgetAccount?.();
 }

@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.skallauth'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.skallauth"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // The sign-in code read from its SMS with no permission (SMS Retriever).
+  implementation 'com.google.android.gms:play-services-auth-api-phone:18.1.0'
+  // A token that says the request comes from the real app on a real phone (Play Integrity).
+  implementation 'com.google.android.play:integrity:1.6.0'
+  implementation 'androidx.core:core:1.17.0'
+}

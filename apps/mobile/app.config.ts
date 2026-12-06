@@ -27,6 +27,7 @@ import {
   withAndroidColorsNight,
   withAndroidManifest,
   withAndroidStyles,
+  withAppBuildGradle,
   withDangerousMod,
   withMainActivity,
 } from 'expo/config-plugins';
@@ -241,6 +242,36 @@ export const withShortcuts: ConfigPlugin = (config) => {
   );
 };
 
+// The start-up profile (Baseline Profile; the owner's call, 6 Aralık): the Java and Kotlin the
+// launch and the first screens run (React Native's own, the modules'), compiled at install instead
+// of interpreted on the first launches. assets/baseline-prof.txt was read from a release build on
+// the emulator (`pm dump-profiles`, docs/OPS.md → Başlangıç profili); the build tools turn it
+// into the APK's profile and profileinstaller installs it where Play does not.
+export const withBaselineProfile: ConfigPlugin = (config) =>
+  withAppBuildGradle(
+    withDangerousMod(config, [
+      'android',
+      (mod) => {
+        const from = resolve(mod.modRequest.projectRoot, 'assets/baseline-prof.txt');
+        if (existsSync(from)) {
+          const main = join(mod.modRequest.platformProjectRoot, 'app/src/main');
+          mkdirSync(main, { recursive: true });
+          copyFileSync(from, join(main, 'baseline-prof.txt'));
+        }
+        return mod;
+      },
+    ]),
+    (mod) => {
+      const dep = "implementation 'androidx.profileinstaller:profileinstaller:1.4.1'";
+      if (!mod.modResults.contents.includes(dep)) {
+        mod.modResults.contents = mod.modResults.contents.replace(/dependencies\s*\{/, (open) =>
+          [open, `    ${dep}`].join(String.fromCharCode(10)),
+        );
+      }
+      return mod;
+    },
+  );
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
   const hasGoogleServices = existsSync(resolve(__dirname, googleServicesFile));
@@ -250,31 +281,33 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   // stay as they are.
   const webPreview = process.env.SKALL_WEB_ONIZLEME === '1';
 
-  return withShortcuts(
-    withNotificationIcons(
-      withClearNavigationBar(
-        withHighRefreshRate(
-          withGwpAsanOff({
-            ...config,
-            name: config.name,
-            slug: config.slug ?? 'masa',
-            ...(webPreview
-              ? {
-                  platforms: [...(config.platforms ?? []), 'web'],
-                  web: { bundler: 'metro', output: 'single' },
-                }
-              : {}),
-            android: {
-              ...config.android,
-              ...(hasGoogleServices ? { googleServicesFile } : {}),
-            },
-            extra: {
-              ...config.extra,
-              eas: { projectId: EAS_PROJECT_ID },
-            },
-            runtimeVersion: { policy: 'appVersion' },
-            updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}`, enabled: true },
-          }),
+  return withBaselineProfile(
+    withShortcuts(
+      withNotificationIcons(
+        withClearNavigationBar(
+          withHighRefreshRate(
+            withGwpAsanOff({
+              ...config,
+              name: config.name,
+              slug: config.slug ?? 'masa',
+              ...(webPreview
+                ? {
+                    platforms: [...(config.platforms ?? []), 'web'],
+                    web: { bundler: 'metro', output: 'single' },
+                  }
+                : {}),
+              android: {
+                ...config.android,
+                ...(hasGoogleServices ? { googleServicesFile } : {}),
+              },
+              extra: {
+                ...config.extra,
+                eas: { projectId: EAS_PROJECT_ID },
+              },
+              runtimeVersion: { policy: 'appVersion' },
+              updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}`, enabled: true },
+            }),
+          ),
         ),
       ),
     ),

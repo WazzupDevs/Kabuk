@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { hookRecipient, isOtp, otpMessage, parseSmsProvider, toSmsAscii } from './sms.ts';
+import {
+  hookRecipient,
+  isOtp,
+  isSmsAppHash,
+  otpMessage,
+  parseSmsProvider,
+  toSmsAscii,
+} from './sms.ts';
 import {
   netgsmNumber,
   netgsmOtpBody,
@@ -12,6 +19,17 @@ describe('sms', () => {
   it('sends only the app name and the code, in ASCII', () => {
     expect(otpMessage('123456')).toBe('skall kodun: 123456. Kimseyle paylasma.');
     expect(toSmsAscii('Çiğ şöİü')).toBe('Cig soIu');
+    // With the app hash (Android reads the code from a message that ends with it).
+    expect(otpMessage('123456', 'FA+9qCX9VSu')).toBe(
+      'skall kodun: 123456. Kimseyle paylasma. FA+9qCX9VSu',
+    );
+    expect(otpMessage('123456', 'FA+9qCX9VSu').length).toBeLessThanOrEqual(140);
+    expect(otpMessage('123456', undefined)).toBe('skall kodun: 123456. Kimseyle paylasma.');
+    // Not a hash: left out, never sent as it is.
+    expect(otpMessage('123456', 'short')).toBe('skall kodun: 123456. Kimseyle paylasma.');
+    expect(otpMessage('123456', '<b>FA+9qCX9')).toBe('skall kodun: 123456. Kimseyle paylasma.');
+    expect(isSmsAppHash('FA+9qCX9VSu')).toBe(true);
+    expect(isSmsAppHash('FA+9qCX9VSu1')).toBe(false);
     expect(otpMessage('123456')).toMatch(/^[\x20-\x7e]+$/);
   });
 

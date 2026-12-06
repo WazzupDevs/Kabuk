@@ -15,6 +15,23 @@ class SkallPushModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("SkallPush")
 
+    // The groups a push just brought (`dm:<thread>` …): the app reads those conversations.
+    Events("arrived")
+
+    OnCreate {
+      PushStore.onArrived = { groups ->
+        try {
+          sendEvent("arrived", mapOf("groups" to groups))
+        } catch (_: Exception) {
+          // No listener yet.
+        }
+      }
+    }
+
+    OnDestroy {
+      PushStore.onArrived = null
+    }
+
     Function("configure") { url: String, apiKey: String, texts: Map<String, String> ->
       val c = context() ?: return@Function
       PushStore.configure(c, url, apiKey, texts)
@@ -24,7 +41,7 @@ class SkallPushModule : Module() {
     Function("setDeviceKey") { key: String? ->
       val c = context() ?: return@Function
       PushStore.setKey(c, key)
-      if (key == null) NotificationManagerCompat.from(c).cancelAll()
+      if (key == null) PushDrawer.forgetAccount(c)
     }
 
     Function("setVisibleGroup") { group: String? ->
@@ -34,6 +51,15 @@ class SkallPushModule : Module() {
 
     Function("clearGroup") { group: String ->
       context()?.let { NotificationManagerCompat.from(it).cancel(PushDrawer.idOf(group)) }
+    }
+
+    // Another account, or none (a session that dropped by itself): the key stays as it is.
+    Function("forgetAccount") {
+      context()?.let { PushDrawer.forgetAccount(it) }
+    }
+
+    Function("keepConversations") { groups: List<String> ->
+      context()?.let { PushDrawer.keepShortcuts(it, groups) }
     }
 
     AsyncFunction("refresh") {

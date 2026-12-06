@@ -19,6 +19,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
+import androidx.core.content.LocusIdCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import org.json.JSONObject
 
@@ -77,6 +80,8 @@ internal object PushDrawer {
       }
       list.forEach { done.add(it.getString("id")) }
     }
+    // The app, if it is alive, reads those conversations now: they open with the message in.
+    if (groups.isNotEmpty()) PushStore.onArrived?.invoke(groups.keys.toList())
     return done
   }
 
@@ -110,7 +115,10 @@ internal object PushDrawer {
       if (left > 0) b.setTimeoutAfter(left)
     }
     when {
-      kind == "dm" -> messaging(c, b, id, list, photos)
+      kind == "dm" -> {
+        messaging(c, b, id, list, photos)
+        conversation(c, b, group, last, photos)
+      }
       group.startsWith("feed:") -> feedLines(c, b, id, list)
       else -> b.setStyle(NotificationCompat.BigTextStyle().bigText(withContext(last)))
     }
@@ -139,6 +147,72 @@ internal object PushDrawer {
       style.addMessage(item.getString("body"), time(item.optString("createdAt")), sender.build())
     }
     b.setStyle(style).setNumber(style.messages.size)
+  }
+
+  // A conversation's shortcut (Android 11's "Conversations" in the shade, the launcher's long
+  // press): the friend's name and photo, opening the conversation. Long lived, one per
+  // conversation, the phone keeps the newest few; all of them go on sign-out (forgetShortcuts).
+  private fun conversation(
+    c: Context,
+    b: NotificationCompat.Builder,
+    group: String,
+    item: JSONObject,
+    photos: HashMap<String, Bitmap?>,
+  ) {
+    try {
+      val p = item.optJSONObject("person")
+      val name = p?.optString("name")?.takeIf { it.isNotEmpty() } ?: item.getString("title")
+      val photo = p?.let { photoOf(it, photos) }
+      val person = Person.Builder().setName(name).setKey(group)
+      photo?.let { person.setIcon(IconCompat.createWithBitmap(it)) }
+      val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link(item))).setPackage(c.packageName)
+      val shortcut = ShortcutInfoCompat.Builder(c, group)
+        .setShortLabel(name)
+        .setLongLived(true)
+        .setLocusId(LocusIdCompat(group))
+        .setPerson(person.build())
+        .setIntent(intent)
+      photo?.let { shortcut.setIcon(IconCompat.createWithBitmap(it)) }
+      ShortcutManagerCompat.pushDynamicShortcut(c, shortcut.build())
+      b.setShortcutId(group).setLocusId(LocusIdCompat(group))
+    } catch (_: Exception) {
+      // A launcher that refuses shortcuts: the card is drawn as before.
+    }
+  }
+
+  // The account left this phone (sign-out, another account, a key the server no longer knows):
+  // its cards leave the shade and its shortcuts the launcher.
+  fun forgetAccount(c: Context) {
+    NotificationManagerCompat.from(c).cancelAll()
+    forgetShortcuts(c)
+  }
+
+  // No friend's name or photo stays on the launcher.
+  fun forgetShortcuts(c: Context) {
+    try {
+      val ids = ShortcutManagerCompat.getShortcuts(
+        c,
+        ShortcutManagerCompat.FLAG_MATCH_DYNAMIC or ShortcutManagerCompat.FLAG_MATCH_CACHED,
+      ).map { it.id }
+      ShortcutManagerCompat.removeAllDynamicShortcuts(c)
+      if (ids.isNotEmpty()) ShortcutManagerCompat.removeLongLivedShortcuts(c, ids)
+    } catch (_: Exception) {
+      // Nothing to forget.
+    }
+  }
+
+  // The shortcuts of conversations that are no longer the account's (a friendship ended): `keep`
+  // is every conversation the inbox lists.
+  fun keepShortcuts(c: Context, keep: List<String>) {
+    try {
+      val gone = ShortcutManagerCompat.getShortcuts(
+        c,
+        ShortcutManagerCompat.FLAG_MATCH_DYNAMIC or ShortcutManagerCompat.FLAG_MATCH_CACHED,
+      ).map { it.id }.filter { it !in keep }
+      if (gone.isNotEmpty()) ShortcutManagerCompat.removeLongLivedShortcuts(c, gone)
+    } catch (_: Exception) {
+      // Nothing to forget.
+    }
   }
 
   // A post's replies and quotes: "Gönderine 3 yeni yanıt" with a line each, the own post under.

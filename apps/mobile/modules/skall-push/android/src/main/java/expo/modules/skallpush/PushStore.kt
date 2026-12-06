@@ -14,6 +14,9 @@ internal object PushStore {
   // taken off the outbox but not drawn. Only while this process lives.
   @Volatile var visibleGroup: String? = null
 
+  // The groups a fetch just brought, to the app while its process lives (SkallPushModule).
+  @Volatile var onArrived: ((List<String>) -> Unit)? = null
+
   private fun prefs(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
   fun configure(c: Context, url: String, apiKey: String, texts: Map<String, String>) {

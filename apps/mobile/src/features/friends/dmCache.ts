@@ -1,5 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { DmPageRow } from '@shared/dmInbox.ts';
+
+import { kv } from '@/lib/kv';
 
 // A conversation's newest page kept on the phone (Telegram Android opens a chat from its own
 // database at once, then brings it up to date; the owner's call, 29 Ekim): opened again, even after
@@ -32,7 +33,7 @@ function isRows(value: unknown): value is DmPageRow[] {
 
 export async function readDmCache(userId: string, threadId: string): Promise<DmPageRow[] | null> {
   try {
-    const raw = await AsyncStorage.getItem(key(userId, threadId));
+    const raw = await kv.getItem(key(userId, threadId));
     if (!raw) return null;
     const rows: unknown = JSON.parse(raw);
     return isRows(rows) ? rows : null;
@@ -50,7 +51,7 @@ export function writeDmCache(userId: string, threadId: string, rows: readonly Dm
     k,
     setTimeout(() => {
       timers.delete(k);
-      void AsyncStorage.setItem(k, JSON.stringify(rows.slice(0, KEEP))).catch(() => undefined);
+      void kv.setItem(k, JSON.stringify(rows.slice(0, KEEP))).catch(() => undefined);
     }, WRITE_MS),
   );
 }
@@ -61,7 +62,7 @@ export function writeDmCache(userId: string, threadId: string, rows: readonly Dm
 export async function pruneDmCache(userId: string, keep: ReadonlySet<string>): Promise<void> {
   const mine = `${PREFIX}${userId}:`;
   try {
-    const gone = (await AsyncStorage.getAllKeys()).filter(
+    const gone = (await kv.getAllKeys()).filter(
       (k) => k.startsWith(mine) && !keep.has(k.slice(mine.length)),
     );
     for (const k of gone) {
@@ -69,7 +70,7 @@ export async function pruneDmCache(userId: string, keep: ReadonlySet<string>): P
       if (pending) clearTimeout(pending);
       timers.delete(k);
     }
-    if (gone.length > 0) await AsyncStorage.multiRemove(gone);
+    if (gone.length > 0) await kv.multiRemove(gone);
   } catch {
     // Storage away: the next inbox read tries again.
   }
@@ -83,7 +84,7 @@ export async function dropDmCache(userId: string, threadId: string): Promise<voi
   if (pending) clearTimeout(pending);
   timers.delete(k);
   try {
-    await AsyncStorage.removeItem(k);
+    await kv.removeItem(k);
   } catch {
     // Storage away: the inbox's prune takes it when the conversation is not listed.
   }
@@ -93,8 +94,8 @@ export async function clearDmCache(): Promise<void> {
   timers.forEach(clearTimeout);
   timers.clear();
   try {
-    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(PREFIX));
-    if (keys.length > 0) await AsyncStorage.multiRemove(keys);
+    const keys = (await kv.getAllKeys()).filter((k) => k.startsWith(PREFIX));
+    if (keys.length > 0) await kv.multiRemove(keys);
   } catch {
     // Nothing to clear, or storage away: the next account's keys carry its own id anyway.
   }
