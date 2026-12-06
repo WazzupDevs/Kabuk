@@ -243,7 +243,7 @@ export const VENUE = {
   // where Mesajlar's does, 61 under the status bar), its
   // parts 8 apart, 24 under the last strip (its shadow's room: cut at 8 it drew a line across the
   // ground, the owner's report, 27 Kasım) and a 24 fade to the page under it.
-  pinned: { padTop: 8, padBottom: 24, gap: 8 },
+  pinned: { padTop: 4, padBottom: 24, gap: 8 },
   // "Masalar  Akış" as title words (Mekan · Masalar / Akış anahtarı, C; 2 Aralık): 36 high, 18
   // apart, the other one at 55 %.
   // A dot before a word, a count after it, 6 from it.

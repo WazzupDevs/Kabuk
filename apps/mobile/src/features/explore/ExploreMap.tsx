@@ -24,7 +24,7 @@ import { useKeyboardState } from 'react-native-keyboard-controller';
 import { CapIcon } from '@/aura/CapIcon';
 import { Glass, Li, RowList, Round, T, useKit } from '@/aura/kit';
 import { VenueThumb } from '@/aura/VenueThumb';
-import { TYPE_PIN_IMAGES } from '@/components/Glyph';
+import { SKALL_PIN_IMAGE, TYPE_PIN_IMAGES } from '@/components/Glyph';
 import { tr } from '@/i18n/tr';
 import { PopIn, Tap } from '@/motion';
 import { useNarrow } from '@/lib/useNarrow';
@@ -71,6 +71,7 @@ const MAP_IMAGES = {
   'pin-cay': { source: TYPE_PIN_IMAGES.cay },
   'pin-yemek': { source: TYPE_PIN_IMAGES.yemek },
   'pin-kampus': { source: TYPE_PIN_IMAGES.kampus },
+  'pin-skall': { source: SKALL_PIN_IMAGE },
 };
 
 // The pin's shadow (KesfetHarita `.pin .pc`).
@@ -142,7 +143,8 @@ export function ExploreMap({
       ]),
     );
     const types: Record<string, string> = Object.fromEntries(
-      venues.map((v) => [v.id, venueType(v)]),
+      // Skall Üniversitesi (entered from anywhere) has its own pin.
+      venues.map((v) => [v.id, v.openCheckin ? 'skall' : venueType(v)]),
     );
     return {
       stacks: byStack,
@@ -424,6 +426,8 @@ export function ExploreMap({
                 'pin-yemek',
                 'kampus',
                 'pin-kampus',
+                'skall',
+                'pin-skall',
                 'pin-kafe',
               ],
               'icon-size': [
@@ -614,14 +618,9 @@ function MapControls({
           <CapIcon name="info" color={c.ink} />
         </Round>
         <Round side={m.control} label={tr.explore.recentre} onPress={onRecentre}>
-          {/* In the tickets' green (the owner's ask, 24 Kasım): its disc wholly the edge's green
-              (not the icon's usual half-strength body), the needle in the ticket's paper. */}
-          <CapIcon
-            name="compass"
-            color={TICKET_TONE[scheme].paper}
-            second={TICKET_TONE[scheme].edge}
-            soft={1}
-          />
+          {/* In the tickets' green (the owner's ask, 24 Kasım; the icons are one tone now, so the
+              line itself is the green: 6 Aralık). */}
+          <CapIcon name="compass" color={TICKET_TONE[scheme].edge} />
         </Round>
       </View>
     </>

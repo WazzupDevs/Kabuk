@@ -525,7 +525,6 @@ export const tr = {
     // Not the page's own name again (the owner's call, 30 Ekim).
     events: 'Etkinlikler',
     history: 'Geçmiş',
-    fromVenues: (city: string) => `${inflectTr(city, 'locative')}ki mekanlardan`,
     eventKind: 'Etkinlik',
     eventLabel: (title: string, venue: string, when: string) => `${title}, ${venue}, ${when}`,
     noEvents: 'Bugün etkinlik yok',

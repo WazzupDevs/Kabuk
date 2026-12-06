@@ -124,7 +124,7 @@ function CoverPage({ venue, y }: { venue: Venue; y: ReturnType<typeof useScrollO
   const onBar = useScrollPast((V.band[0] + V.band[1]) / 2);
   const here = active.data?.venue_id === venue.id;
   const type = venueType(venue);
-  const scene = ownScenePicture(venue.name) ?? SCENE;
+  const scene = ownScenePicture(venue.name, scheme === 'dark') ?? SCENE;
   const place = tr.explore.venuePlace([venue.district, city].filter((p): p is string => !!p));
   const barTop = insets.top + D.barTop;
   const look = D[scheme];
