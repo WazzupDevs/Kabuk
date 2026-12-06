@@ -134,7 +134,7 @@ export function Menu({
     <View
       // docs/design/aura (`.glass.list`): the rows in one glass card, a hairline between them.
       style={[
-        // U2: in a sheet the card is the sheet's card colour (#1B211F in the dark).
+        // U2: in a sheet the card is the sheet's card colour (#1E1E1E in the dark).
         gradientStyle(KIT[scheme].glassInSheet),
         {
           borderRadius: KIT.size.glassRadiusSm,

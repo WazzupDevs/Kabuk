@@ -47,7 +47,7 @@ export const OWN_PROFILE = {
   dark: {
     panel: '',
     panelShadow: '',
-    grab: '#2A332F',
+    grab: '#2E2E2E',
     chevron: '#A3AEA8',
     more: { bg: 'rgba(61, 220, 132, 0.14)', fg: '#93EBB9' },
   },

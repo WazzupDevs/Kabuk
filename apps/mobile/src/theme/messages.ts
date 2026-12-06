@@ -62,14 +62,14 @@ export const MESSAGES = {
     fresh: '#0B783D',
     // The bell's dot (--buzz) in a ring of the ground (--canvas).
     dot: '#FF4F8B',
-    dotRing: '#EFF7F1',
+    dotRing: '#FFFFFF',
   },
   // koyu.css: the surface for the face's ring, no shadow, its accent and black ground.
   dark: {
     tabsGlass: ACTIVITIES.dark.tabsGlass,
     tabOnShadow: ACTIVITIES.dark.tabOnShadow,
-    lifted: { fill: '#151A18', edge: 'rgba(255, 255, 255, 0.08)', shadow: '' },
-    faceRing: '#151A18',
+    lifted: { fill: '#171717', edge: 'rgba(255, 255, 255, 0.08)', shadow: '' },
+    faceRing: '#171717',
     faceShadow: '',
     fresh: '#3DDC84',
     dot: '#FF4F8B',

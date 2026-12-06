@@ -6,7 +6,7 @@ import { AURA } from '@/theme/aura';
 import { useTheme } from '@/theme/ThemeProvider';
 
 // The ground behind a screen: flat, no colour clouds (yeni arayüz tuvali ekran.css `.aura {
-// display: none }`; docs/decisions/yeni-tuval.md → "Tuvale sadık kalınır"): `--canvas`, #EFF7F1 in
+// display: none }`; docs/decisions/yeni-tuval.md → "Tuvale sadık kalınır"): `--canvas`, #FFFFFF in
 // the light scheme and #000000 in the dark (`AURA[scheme].ground`).
 
 // The ground's size on the screen, as the last ground laid out (every ground fills its screen's

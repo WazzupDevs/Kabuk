@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
-import { Animated, Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
-import { CapIcon } from '@/aura/CapIcon';
-import { Glass, Round, T, useKit, usePress } from '@/aura/kit';
-import { LiveDot } from '@/motion/LiveDot';
+import { Glass, Round, T } from '@/aura/kit';
+import { CoverRound } from '@/motion/TopBar';
 import { FxMoves } from '@/components/FxSvg';
 import { tr } from '@/i18n/tr';
 import { isNarrow } from '@/lib/narrow';
 import { KIT } from '@/theme/auraKit';
 import { CHAT_LOOK } from '@/theme/chatLook';
 import { DM } from '@/theme/dm';
+import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
 
 type Props = {
@@ -18,9 +18,6 @@ type Props = {
   // name at 320 dp). Unset: it wraps freely.
   titleLines?: number;
   subtitle?: string;
-  // A live dot before the subtitle (skall tuvali: Mekan sohbeti, `.sub i.live`); without a
-  // subtitle, after the title on its line.
-  live?: boolean;
   // An avatar (or two) before the name.
   leading?: ReactNode;
   onBack?: () => void;
@@ -29,7 +26,7 @@ type Props = {
   titleAccessibilityLabel?: string;
   // The last writers' faces: the first thing to go when the bar is narrow (320 dp, the largest text).
   stack?: ReactNode;
-  // Small faces on a second line under the title, after the live dot (the venue chat's last
+  // Small faces on a second line under the title (the venue chat's last
   // writers, the owner's call, 8 Kasım): the title keeps its full size. Gone when narrow, as `stack`.
   under?: ReactNode;
   // Who the viewer writes as (IdentityToggle), just left of the actions.
@@ -46,7 +43,7 @@ type Props = {
 };
 
 // The top of every chat (the owner's call, 8 Kasım; Telegram Android's chat top): the back button a
-// frosted round of its own, then one frosted capsule: the avatar and the name (with its live dot) on
+// frosted round of its own, then one frosted capsule: the avatar and the name on
 // the left, the writers' faces, the identity toggle and the menu on the right. Narrow, the faces go
 // first and then the name shrinks; the back, the toggle and the menu never move. No capsule in the
 // bar moves (its accessories drawn still, the owner's call, 8 Kasım).
@@ -54,7 +51,6 @@ export function ChatTopBar({
   title,
   titleLines,
   subtitle,
-  live,
   leading,
   onBack,
   onPressTitle,
@@ -66,8 +62,6 @@ export function ChatTopBar({
   more,
   dm = false,
 }: Props) {
-  const { c } = useKit();
-  const press = usePress();
   const { width, fontScale } = useWindowDimensions();
   const narrow = isNarrow(width, fontScale);
   const faces = narrow ? null : (stack ?? null);
@@ -89,17 +83,14 @@ export function ChatTopBar({
           >
             {title}
           </T>
-          {live && !subtitle && !below ? <LiveDot /> : null}
         </View>
         {below && !subtitle ? (
           <View className="flex-row items-center" style={{ gap: SPACING[1.5] }}>
-            {live ? <LiveDot /> : null}
             {below}
           </View>
         ) : null}
         {subtitle ? (
           <View className="flex-row items-center" style={{ gap: SPACING[1.5] }}>
-            {live ? <LiveDot /> : null}
             <T v={dm ? 'dmSub' : 'fine'} style={{ flexShrink: 1 }}>
               {subtitle}
             </T>
@@ -110,6 +101,7 @@ export function ChatTopBar({
   );
   // The DM's capsule (yeni arayüz tuvali, DmSohbet `.who`): 52 high.
   const pill = dm ? DM.bar.pill : PILL;
+  const disc = KIT.coverDisc[useTheme().scheme];
   // The avatar and the name sit straight in the capsule's row: a two-line name grows the capsule,
   // never spills out of it.
   const whoStyle = {
@@ -134,43 +126,23 @@ export function ChatTopBar({
           paddingBottom: SPACING[1.5],
         }}
       >
-        {onBack && dm ? (
-          // DmSohbet: the soft round 44 (`.round.soft`).
-          <Round
-            side={KIT.size.round}
-            icon="back"
-            label={tr.common.back}
-            onPress={onBack}
-            testID="chat-back"
-          />
-        ) : onBack ? (
-          // The whole circle is the button and sinks as one.
-          <Pressable
-            testID="chat-back"
-            accessibilityRole="button"
-            accessibilityLabel={tr.common.back}
-            onPress={onBack}
-            onPressIn={press.onPressIn}
-            onPressOut={press.onPressOut}
-          >
-            <Animated.View style={{ transform: [{ scale: press.scale }] }}>
-              <Glass
-                frost
-                radius={ROUND / 2}
-                style={{
-                  width: ROUND,
-                  height: ROUND,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <CapIcon name="back" color={c.ink} size={KIT.size.roundIcon} />
-              </Glass>
-            </Animated.View>
-          </Pressable>
+        {onBack ? (
+          // Over the chat's wallpaper (not a flat ground): the see-through disc behind the round
+          // (the owner's ask, 6 Aralık). The DM's 44 (`.round.soft`), the group chats' 48.
+          <CoverRound side={dm ? KIT.size.round : ROUND}>
+            <Round
+              glassy
+              side={dm ? KIT.size.round : ROUND}
+              icon="back"
+              label={tr.common.back}
+              onPress={onBack}
+              testID="chat-back"
+            />
+          </CoverRound>
         ) : null}
+        {/* As see-through as the back button beside it, over the wallpaper (6 Aralık). */}
         <Glass
-          frost
+          face={{ fill: disc.fill, edge: disc.edge, inset: '', shadow: '' }}
           radius={pill / 2}
           style={{
             flex: 1,

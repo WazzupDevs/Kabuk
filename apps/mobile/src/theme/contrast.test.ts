@@ -234,7 +234,7 @@ describe('buttons', () => {
   });
 
   // Disabled: the disabled fill and words (`.btn.off`), as text. In the dark every kind is the same
-  // (the owner's call, 19 Kasım, docs/decisions/temel.md): the board's #1B211F and the text at 40 %
+  // (the owner's call, 19 Kasım, docs/decisions/temel.md): the board's #1E1E1E and the text at 40 %
   // (`.dark .btn.primary.off`), 3.5:1: measured so a change shows, at least the large text's 3:1.
   it.each(['light', 'dark'] as const)('disabled (%s)', (s) => {
     const ground = AURA[s].ground;
@@ -262,7 +262,7 @@ describe('buttons', () => {
 });
 
 // Yeni arayüz (16 Kasım, skall.css `.seg span.on`; Ayarlar.dc.html): the seg's chosen part (the ink
-// with white words; in the dark the 94 % white with #0B0E0D) and its other parts' muted words on the
+// with white words; in the dark the 94 % white with #0D0D0D) and its other parts' muted words on the
 // sunk track; Ayarlar's rows, section heads, notes and Çıkış yap on the ground.
 describe('the seg and Ayarlar (yeni arayüz)', () => {
   it.each(['light', 'dark'] as const)('the chosen part reads (%s)', (scheme) => {
@@ -273,7 +273,7 @@ describe('the seg and Ayarlar (yeni arayüz)', () => {
 
   it('the chosen part: the ink with white words; in the dark the 94 % white', () => {
     expect([KIT.light.segOn, KIT.light.segOnInk]).toEqual(['#031B0B', '#FFFFFF']);
-    expect([KIT.dark.segOn, KIT.dark.segOnInk]).toEqual(['rgba(255, 255, 255, 0.94)', '#0B0E0D']);
+    expect([KIT.dark.segOn, KIT.dark.segOnInk]).toEqual(['rgba(255, 255, 255, 0.94)', '#0D0D0D']);
   });
 
   it.each(['light', 'dark'] as const)('the other parts and the page read (%s)', (scheme) => {

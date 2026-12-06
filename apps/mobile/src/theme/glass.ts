@@ -23,9 +23,11 @@ export const TAB_BAR_GLASS = false;
 // tab bar, the message bar, the cards and the chips still drawn. The backdrop a button looks
 // through is drawn again only where what is under the button changes (GlassTargetView). `fill`
 // is the button's own colour over the frost: see-through, so the frost shows.
+// Off (the owner's call, 6 Aralık): the buttons are a flat grey in a thin line now, the frost
+// under their 94 % fill no longer showed; every button takes its drawn fill.
 export const BUTTON_FROST = {
-  on: true,
-  fill: { light: 'rgba(251, 253, 251, 0.55)', dark: 'rgba(27, 33, 31, 0.55)' },
+  on: false,
+  fill: { light: 'rgba(242, 242, 242, 0.94)', dark: 'rgba(20, 20, 20, 0.94)' },
 } as const;
 
 // skall's glass under the tab bar and the message bar: frosted (the owner's call, 29 Ekim: frosted
@@ -69,8 +71,8 @@ export const GLASS_FACE = {
     inset: 'inset 0px 1.5px 1px 0px rgba(255, 255, 255, 0.95)',
   },
   dark: {
-    // `.dark.pA`: the flat glass #121614 and its 9 % white edge.
-    gradient: 'linear-gradient(135deg, rgba(18, 22, 20, 0.62), rgba(18, 22, 20, 0.2))',
+    // `.dark.pA`: the flat glass #141414 and its 9 % white edge.
+    gradient: 'linear-gradient(135deg, rgba(20, 20, 20, 0.62), rgba(20, 20, 20, 0.2))',
     border: { width: 1, color: 'rgba(255, 255, 255, 0.09)' },
     inset: 'inset 0px 1.5px 1px 0px rgba(255, 255, 255, 0.067)',
   },

@@ -145,7 +145,7 @@ const MIN_FIT = 0.5;
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
 // .glass (.sm, .pad, .pad-lg): frosted white, a white edge, the soft green shadow and a light top
-// line; in the dark flat #121614 with a 9 % white edge.
+// line; in the dark flat #141414 with a 9 % white edge.
 // Inside a sheet a glass card lies flat: the sheet is the surface, and its scroll clips a card's
 // soft shadow into square corners outside the round ones (the owner's report, 28 Ekim).
 const FlatGlass = createContext(false);
@@ -156,6 +156,13 @@ export function InSheet({ children }: { children: ReactNode }) {
 // On a card (a Glass) a button lies on the card, not on the screen's backdrop: it keeps its own
 // fill over the card, unfrosted (a frost there would show the clouds through the card).
 const OnCard = createContext(false);
+
+// In a screen's top bar, on its plain ground (the owner's call, 6 Aralık): a clear round there is
+// its icon alone, no fill, line nor shadow (X's and Instagram's bars).
+const OnBar = createContext(false);
+export function InTopBar({ children }: { children: ReactNode }) {
+  return <OnBar.Provider value>{children}</OnBar.Provider>;
+}
 
 // Whether a clear button here is frosted (ui/LiquidGlass → Frost): where the glass blurs, straight
 // on the screen (not on a card, not in a sheet). Çizim ölçümü's `buzlu` (lib/drawLab.ts) unfrosts it:
@@ -229,7 +236,7 @@ export function Glass({
   const canFrost = useFrost();
   const frosted = !!frost && canFrost;
   const radius = round ?? (sm ? KIT.size.glassRadiusSm : KIT.size.glassRadius);
-  // In a sheet the card takes the sheet's card colour (U2: #1B211F in the dark).
+  // In a sheet the card takes the sheet's card colour (U2: #1E1E1E in the dark).
   const fill = flat ? c.glassInSheet : c.glass;
   const shadow = shadowParts(
     shadowOff,
@@ -600,10 +607,11 @@ export function Round({
   const inSheet = useContext(FlatGlass);
   const onSurface = onCard || inSheet;
   const off = disabled && !loading;
+  const bare = useContext(OnBar) && !onSurface && !primary && !light && glass !== 'prominent';
   // DENEME (19 Kasım, temel): three looks. `primary` is the main button's ink (not the green), and
   // the `clear` glass is the raised round itself.
   const g = primary || glass === 'prominent' ? KIT.button[scheme].prominent : null;
-  const frosted = frost && glassy && !off && !light && !g;
+  const frosted = frost && glassy && !off && !light && !g && !bare;
   const fg = off
     ? c.onDisabled
     : g
@@ -626,7 +634,7 @@ export function Round({
         )
       : primary
         ? shadowParts(shadowOff, c.primaryShadow, c.primaryInset, s / 2)
-        : glassy
+        : glassy && !bare
           ? shadowParts(
               shadowOff,
               c.raisedShadow || undefined,
@@ -682,7 +690,7 @@ export function Round({
                       borderWidth: KIT.size.edge,
                       borderColor: KIT.sceneRound.edge,
                     }
-                  : glassy
+                  : glassy && !bare
                     ? {
                         backgroundColor: frosted
                           ? undefined
@@ -929,7 +937,7 @@ export function Chip({
           gap: KIT.size.chipGap,
           backgroundColor: on ? c.chipOn : filter ? c.infoRow : frosted ? undefined : c.raisedChip,
           borderWidth: filter ? 0 : KIT.size.edge,
-          borderColor: on ? c.chipOn : c.raisedEdge,
+          borderColor: on ? c.chipOn : c.chipEdge,
           boxShadow: shadow.boxShadow,
           transform: [{ scale: press.scale }],
         }}
@@ -1478,6 +1486,7 @@ export function Av({
               </View>
               <PhotoView
                 source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
+                recyclingKey={photoCacheKey(photoUrl)}
                 cachePolicy="memory-disk"
                 transition={0}
                 style={{ width: inner, height: inner }}
@@ -1497,8 +1506,8 @@ export function Av({
     );
   }
   const ring = !big ? 0 : size === 'hero' ? KIT.size.avRingHero : KIT.size.avRingXl;
-  // The ring in the surface's colour (yeni arayüz tuvali ekran.css `.av`: --surface, #151A18 in the
-  // dark). U31: the profile's face in the dark sits in a ring of the dark card (#121614).
+  // The ring in the surface's colour (yeni arayüz tuvali ekran.css `.av`: --surface, #171717 in the
+  // dark). U31: the profile's face in the dark sits in a ring of the dark card (#141414).
   const ringColor = size === 'hero' && scheme === 'dark' ? KIT.dark.raised : KIT[scheme].faceRing;
   const pick = avatarGround(name, scheme);
   // The face clips its photo, so its native shadow sits beside it in a box of the same size; none
@@ -1553,6 +1562,7 @@ export function Av({
           </View>
           <PhotoView
             source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
+            recyclingKey={photoCacheKey(photoUrl)}
             cachePolicy="memory-disk"
             transition={0}
             style={{ width: side, height: side }}

@@ -56,6 +56,10 @@ export type OwnVenuePost = {
   createdAt: string;
   likes: number;
   replies: number;
+  // The author's own reaction, the top three and the shown quotes, as the feed's page gives them.
+  reaction: VenuePostReaction | null;
+  topReactions: VenuePostReaction[];
+  quotes: number;
 };
 
 // One post as venue-feed/page returns it, and one reply as venue-feed/replies does (a reply has

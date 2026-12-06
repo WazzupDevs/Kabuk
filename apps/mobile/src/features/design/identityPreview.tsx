@@ -1,24 +1,23 @@
 import { useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
-import { CapIcon } from '@/aura/CapIcon';
+import { CAP_ICON_NAMES, CapIcon } from '@/aura/CapIcon';
 import { CapsuleAvatar } from '@/components/CapsuleAvatar';
 import { ChatBubble } from '@/components/ChatBubble';
 import { ChatWallpaper } from '@/components/ChatWallpaper';
 import { EventCard } from '@/features/activities/EventCard';
 import { tr } from '@/i18n/tr';
-import { CAP_ICONS } from '@/theme/capIcons.generated';
 import { CAPSULE_KEYS } from '@/theme/capsules';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
 
 import { PreviewBlock } from './PreviewBlock';
 
-const ICONS = Object.keys(CAP_ICONS) as (keyof typeof CAP_ICONS)[];
+const ICONS = CAP_ICON_NAMES;
 const WALL = 260;
 
 // Bileşen önizleme → Kapsül ve ikonlar (docs/SPEC_V4.md §4.C, step 4.2b): the 28 capsules and the
-// ghost, the capsule icon family (Aura v65), and the chat wallpaper under two messages, in the run's scheme.
+// ghost, the icon family (Lucide, 6 Aralık), and the chat wallpaper under two messages, in the run's scheme.
 export function IdentitySet() {
   const { colors, shape } = useTheme();
   const window = useWindowDimensions();

@@ -1,8 +1,9 @@
 import { upperTr } from '@shared/trText.ts';
 import type { VenueChatMode } from '@shared/venueChat.ts';
 import { Image as PhotoView } from 'expo-image';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { CapIcon } from '@/aura/CapIcon';
 import { avatarGround, useKit } from '@/aura/kit';
@@ -10,10 +11,34 @@ import { useOwnLook } from '@/features/profile/useOwnLook';
 import { useOwnPhoto } from '@/features/profile/useOwnPhoto';
 import { tr } from '@/i18n/tr';
 import { photoCacheKey } from '@/lib/usePhoto';
+import { useReduceMotion } from '@/lib/useReduceMotion';
+import { MOTION } from '@/theme/aura';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { gradientStyle } from '@/theme/gradient';
 
 import { LookAvatar } from './LookAvatar';
+
+// The bare toggle's arrow: from the chosen face to the other, so it turns round (180) on the
+// segmented control's spring as the choice changes (the owner's call, 6 Aralık); with reduce
+// motion it turns at once. Only its rotation moves, on the UI thread.
+function TurningArrow({ back, color }: { back: boolean; color: string }) {
+  const still = useReduceMotion();
+  const turn = useSharedValue(back ? 180 : 0);
+  useEffect(() => {
+    const to = back ? 180 : 0;
+    turn.set(still ? to : withSpring(to, MOTION.springs.seg));
+  }, [back, still, turn]);
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
+  return (
+    <Animated.View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={style}
+    >
+      <CapIcon name="forward" color={color} size={BASE.arrowIcon} />
+    </Animated.View>
+  );
+}
 
 const BASE = KIT.identityToggle;
 
@@ -40,10 +65,21 @@ export function IdentityToggle({
   // `faceIn`: the face inside its slot; `ringIn`: the chosen slot's ring drawn inside it, so both
   // faces are one size and the toggle as tall as its rim (Mekan's bar, 40 as the round beside it,
   // the owner's call, 25 Kasım).
-  size?: { slot: number; pad: number; faceIn?: number; ringIn?: boolean };
+  // `bare` (the chats' bar, the owner's call, 6 Aralık): no track behind the faces, an arrow
+  // between them, `arrowGap` on each side of it.
+  size?: {
+    slot: number;
+    pad: number;
+    faceIn?: number;
+    ringIn?: boolean;
+    bare?: boolean;
+    arrowGap?: number;
+  };
 }) {
   const { c, scheme } = useKit();
   const S = size ? { ...BASE, ...size } : BASE;
+  const bare = size?.bare === true;
+  const arrowGap = size?.arrowGap ?? BASE.arrowGap;
   // Yeni arayüz tuvali `.tog`: the face 2 inside its 36 slot (32); the chosen slot's ring outside.
   const FACE = S.slot - S.faceIn * 2;
   // The ring's offset from the slot's edge: outside it, or on its edge inside it.
@@ -153,15 +189,16 @@ export function IdentityToggle({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: S.gap,
-        padding: S.pad,
+        gap: bare ? arrowGap : S.gap,
+        padding: bare ? 0 : S.pad,
         borderRadius: S.slot / 2 + S.pad,
-        backgroundColor: S.track[scheme],
-        boxShadow: S.trackLine[scheme] || undefined,
+        backgroundColor: bare ? undefined : S.track[scheme],
+        boxShadow: bare ? undefined : S.trackLine[scheme] || undefined,
         opacity: busy ? S.busy : 1,
       }}
     >
       {slot('anonymous', tr.district.room.anonymous, capsule, 'anonymous')}
+      {bare ? <TurningArrow back={mode === 'profiled'} color={c.muted} /> : null}
       {slot('profiled', tr.district.room.profiled, face, 'profiled')}
     </View>
   );

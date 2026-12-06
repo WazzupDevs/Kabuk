@@ -9,15 +9,18 @@ export const VENUE_FEED_LOOK = {
   // Where a post begins (Akış · yazma alanı, C, 2 Aralık): 12 under the venue's line, no box, the
   // face 40 and the words 12 from it, 4 over and 14 under, the hairline under it. Scrolled away
   // under the pinned "Masalar  Akış", the "Yaz" button there (`writeBtn`) takes its place.
-  field: { top: 12, padTop: 4, padBottom: 14, gap: 12, face: 40 },
+  field: { top: 12, padTop: 4, padBottom: 14, gap: 8, face: 40 },
   // "Yaz" fades in over 40 of scroll as the field goes under the switch.
   writeBtn: { span: 40 },
   note: { top: 8, left: 4 },
   // The posts start 2 under the line (`.fd`).
   listTop: 2,
-  // A post (`.po`): 14 over and 8 under, the face 40 and 12 from the words; the hairline between
-  // posts from 52 in to 8 from the right edge.
-  post: { padTop: 14, padBottom: 8, gap: 12, hairLeft: 52, hairRight: 8 },
+  // A post (`.po`): 12 over and 12 under, as X (the owner's call, 6 Aralık; was 14 and 8), the face
+  // 40 and 8 from the words; the hairline between posts from 48 in to 8 from the right edge.
+  post: { padTop: 12, padBottom: 12, gap: 8, hairLeft: 48, hairRight: 8 },
+  // The posts and the field 16 from the screen's sides, as X's feed (the owner's call, 6 Aralık):
+  // the page's 20 less 4 on each side; the venue's head over them keeps the page's 20.
+  sidePull: -4,
   // Name, time and the ⋮ on one row 20 high, 6 apart; the ⋮ 28 across, its icon 18; the words 2
   // under it.
   head: { height: 20, gap: 6, more: 28, moreIcon: 18, textTop: 2 },

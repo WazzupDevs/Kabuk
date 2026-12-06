@@ -201,7 +201,7 @@ export function TableCard({ checkIn, room, state, onCreate, onOpenLobby, band }:
         <Fly fill style={PICTURE_FILL}>
           <View style={[PICTURE_FILL, ground]} />
         </Fly>
-        <View style={{ padding: TH.pad }}>
+        <View style={{ padding: TH.pad, minHeight: SPACE.height, justifyContent: 'space-between' }}>
           <Tap
             testID="go-to-table"
             sink={false}
@@ -304,12 +304,13 @@ export function TableCard({ checkIn, room, state, onCreate, onOpenLobby, band }:
                   <View
                     pointerEvents={full ? 'none' : 'auto'}
                     style={{
-                      borderRadius: KIT.size.btn / 2,
+                      borderRadius: KIT.size.btnSm / 2,
                       boxShadow: full ? undefined : NH.button.glow,
                       opacity: full ? TH.offOpacity : 1,
                     }}
                   >
                     <Btn
+                      sm
                       icon="list"
                       testID="lobby-open"
                       label={tr.venue.openLobby}
@@ -322,6 +323,7 @@ export function TableCard({ checkIn, room, state, onCreate, onOpenLobby, band }:
                 ) : (
                   <View style={[RAISED_ROUND, TH.raised[scheme]]}>
                     <Btn
+                      sm
                       variant="glassy"
                       icon="close"
                       testID="withdraw-table"
@@ -340,6 +342,7 @@ export function TableCard({ checkIn, room, state, onCreate, onOpenLobby, band }:
                   style={[RAISED_ROUND, TH.raised[scheme], { opacity: full ? TH.offOpacity : 1 }]}
                 >
                   <Btn
+                    sm
                     variant="glassy"
                     icon="invite"
                     testID="invite-open"
@@ -366,9 +369,10 @@ export function TableCard({ checkIn, room, state, onCreate, onOpenLobby, band }:
   );
 }
 
-// "Lobiye aç" (or "Lobiden çek") and "Davet et" share the row equally (27 Kasım).
-const EQUAL = { flex: 1 };
-const RAISED_ROUND = { borderRadius: KIT.size.btn / 2 };
+// "Lobiye aç" (or "Lobiden çek") and "Davet et" one width, only as wide as the longest needs, at
+// the row's left (the owner's call, 6 Aralık; they shared the whole row since 27 Kasım).
+const EQUAL = { width: V.table.hero.buttonWidth };
+const RAISED_ROUND = { borderRadius: KIT.size.btnSm / 2 };
 
 function PictureGround({ picture }: { picture: ImageSourcePropType | undefined }) {
   const { c } = useKit();

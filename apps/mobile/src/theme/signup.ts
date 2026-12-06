@@ -110,7 +110,7 @@ export const SIGNUP = {
   dark: {
     ink: '#EEF3F0',
     muted: '#A3AEA8',
-    field: '#121614',
+    field: '#141414',
     line: 'rgba(255, 255, 255, 0.08)',
     frame: 'rgba(255, 255, 255, 0.18)',
     hint: 'rgba(255, 255, 255, 0.40)',
@@ -122,7 +122,7 @@ export const SIGNUP = {
     link: 'rgba(238, 243, 240, 0.40)',
     markLine: 'rgba(255, 255, 255, 0.30)',
     markOn: 'rgba(255, 255, 255, 0.94)',
-    onMarkOn: '#0B0E0D',
+    onMarkOn: '#0D0D0D',
     danger: '#FF977E',
   },
 } as const;

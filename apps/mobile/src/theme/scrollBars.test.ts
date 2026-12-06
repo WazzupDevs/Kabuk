@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 const mobile = join(import.meta.dirname, '..', '..');
 // A JSX tag, not a type argument (`useRef<ScrollView>`): nothing word-like right before its `<`.
 const TAG =
-  /(?<![\w.])<(ScrollView|FlatList|SectionList|Animated\.ScrollView|Reanimated\.ScrollView|Animated\.FlatList)(?=[\s>/])/g;
+  /(?<![\w.])<(ScrollView|FlatList|FlashList|SectionList|Animated\.ScrollView|Reanimated\.ScrollView|Animated\.FlatList)(?=[\s>/])/g;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

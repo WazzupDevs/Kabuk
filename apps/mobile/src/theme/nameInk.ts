@@ -35,3 +35,13 @@ export function nameInk(scheme: ColorScheme, name: string): string {
   const inks = nameInks(scheme);
   return inks[nameInkIndex(name) % inks.length] ?? CHAT_NAME_INKS[scheme][0];
 }
+
+// The sender's name inside another's plain bubble (WhatsApp's way, the owner's call, 6 Aralık): one
+// of five light tints that read on every group chat's solid bubble (the venue and the semt green,
+// the table's pink, both schemes); the same one every time for the same name, so the colours look
+// dealt at random yet never change. A set's balloon names in its own colour (theme/setBalloons.ts).
+export const BUBBLE_NAME_INKS = ['#FFF0A6', '#CFF4FF', '#E6DBFF', '#FFDCC2', '#D9FFE6'] as const;
+
+export function bubbleNameInk(name: string): string {
+  return BUBBLE_NAME_INKS[nameInkIndex(name) % BUBBLE_NAME_INKS.length] ?? BUBBLE_NAME_INKS[0];
+}

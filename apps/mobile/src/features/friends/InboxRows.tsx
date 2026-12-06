@@ -356,7 +356,7 @@ function InboxRow({
 
 // The held row raised over the long press's scrim at its place (tuval MesajlarUzunBas `.rw.ub`):
 // the surface card 12 in from the screen's sides, 22 round, its words where the row's were (10 / 8
-// inside), its shadow; in the dark #151A18 in a hairline.
+// inside), its shadow; in the dark #171717 in a hairline.
 function LiftedRow({ thread: t, now }: { thread: DmInboxThread; now: Date }) {
   const { scheme } = useKit();
   const look = M[scheme].lifted;

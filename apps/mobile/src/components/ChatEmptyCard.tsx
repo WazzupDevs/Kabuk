@@ -95,8 +95,8 @@ export function ChatSuggestions({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       // iskelet 3.4: a strip that runs on fades at its edges, as the other strips (SnapStrip); not
-      // cut hard (the owner's call, 5 Aralık).
-      fadingEdgeLength={{ start: KIT.size.stripFade, end: KIT.size.stripFade }}
+      // cut hard (the owner's call, 5 Aralık). Only at the right: the left edge plain (6 Aralık).
+      fadingEdgeLength={{ start: 0, end: KIT.size.stripFade }}
       // The stream's 12 at the left; at the right out to the screen's edge.
       style={{ flexGrow: 0, marginRight: -DM.side }}
       contentContainerStyle={{ gap: S.gap, paddingRight: DM.side }}

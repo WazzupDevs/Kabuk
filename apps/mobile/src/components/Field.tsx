@@ -13,7 +13,7 @@ import { Glass, Round, useKit } from '@/aura/kit';
 import { tr } from '@/i18n/tr';
 import { noteTyping } from '@/lib/haptics';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
-import type { ExploreFace } from '@/theme/explore';
+import { EXPLORE, type ExploreFace } from '@/theme/explore';
 import { PROFILE_EDIT } from '@/theme/profileEdit';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
@@ -213,13 +213,15 @@ export function SearchField({
   autoFocus?: boolean;
   face?: ExploreFace;
 }) {
-  const { c } = useKit();
+  const { c, scheme } = useKit();
   const S = KIT.size;
   const h = S.field;
+  // A grey fill in a thin grey line in both schemes (the owner's pictures, 6 Aralık).
+  const look = face ?? EXPLORE[scheme].search;
   return (
     <Glass
-      frost={!face}
-      face={face}
+      frost={!look}
+      face={look}
       radius={h / 2}
       style={{
         height: h,

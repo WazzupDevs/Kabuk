@@ -40,14 +40,14 @@ export const SETTINGS = {
   // link's underline 1.5 thick, 3 under the words (`text-underline-offset`, the web's only).
   legal: { top: 6, metaGap: 8, metaBottom: 6, draftBottom: 14, h2Top: 22, h2Bottom: 8, p: 12 },
   draftPill: { height: 24, padX: 9 },
-  // The back button is the kit's soft round (`.round.soft`; in the dark #121614, no shadow).
+  // The back button is the kit's soft round (`.round.soft`; in the dark #141414, no shadow).
   // `switch`: the board's own (`.toggle`; in the dark `.dark .toggle`): the track off and on, the
   // knob off and on. `status`: `.stt` (--success-soft, --on-success-soft). `draft`: `.drf`.
   // `link`: `.doc a`'s underline. `text`: `.doc p.b` (in the dark the ink at 88 %).
   light: {
     hair: 'rgba(3, 27, 11, 0.10)',
-    track: '#E0EDE2',
-    switch: { off: '#C6E0CC', on: '#0E8745', knob: '#FFFFFF', knobOn: '#FFFFFF' },
+    track: '#EFEFEF',
+    switch: { off: '#D4D4D4', on: '#0E8745', knob: '#FFFFFF', knobOn: '#FFFFFF' },
     status: { bg: '#CDEFD9', fg: '#0F5C31' },
     draft: { bg: '#FFF1D6', fg: '#8A5A00' },
     link: 'rgba(3, 27, 11, 0.35)',
@@ -55,8 +55,8 @@ export const SETTINGS = {
   },
   dark: {
     hair: 'rgba(255, 255, 255, 0.10)',
-    track: '#1B211F',
-    switch: { off: '#262E2B', on: '#3DDC84', knob: '#EEF3F0', knobOn: '#0B0E0D' },
+    track: '#1E1E1E',
+    switch: { off: '#2A2A2A', on: '#3DDC84', knob: '#EEF3F0', knobOn: '#0D0D0D' },
     status: { bg: 'rgba(61, 220, 132, 0.14)', fg: '#93EBB9' },
     draft: { bg: 'rgba(255, 181, 71, 0.14)', fg: '#FFC86B' },
     link: 'rgba(238, 243, 240, 0.40)',

@@ -3,7 +3,7 @@ import { createContext, type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { Round, T } from '@/aura/kit';
+import { InTopBar, Round, T } from '@/aura/kit';
 import { Text } from '@/components/Text';
 import { tr } from '@/i18n/tr';
 import { AURA, barBandCss, MOTION } from '@/theme/aura';
@@ -75,6 +75,52 @@ export function BarBand({ from, to }: { from: number; to: number }) {
   );
 }
 
+// A bar's round over what is not a flat ground (the owner's ask, 6 Aralık): a see-through disc
+// behind it. Over a cover, as the band comes in over `from`–`to` (the white or black ground under
+// it) the disc fades out and the icon stands bare, like the bar's other rounds; only the disc's
+// opacity moves. Without `from`–`to` (a chat's wallpaper, which never scrolls away) it stays.
+export function CoverRound({
+  from,
+  to,
+  side,
+  children,
+}: {
+  from?: number;
+  to?: number;
+  side: number;
+  children: ReactNode;
+}) {
+  const scroll = useScreenScroll();
+  const { scheme } = useTheme();
+  const disc = KIT.coverDisc[scheme];
+  const fades = from !== undefined && to !== undefined;
+  const style = useAnimatedStyle(() => ({
+    opacity: scroll && fades ? 1 - arriveAt(scroll.y.get(), from, to) : 1,
+  }));
+  return (
+    <View style={{ width: side, height: side }}>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          {
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: side,
+            height: side,
+            borderRadius: side / 2,
+            backgroundColor: disc.fill,
+            borderWidth: KIT.size.edge,
+            borderColor: disc.edge,
+          },
+          style,
+        ]}
+      />
+      <InTopBar>{children}</InTopBar>
+    </View>
+  );
+}
+
 // The bar's glass back button (44, iskelet.md → 2.1; a board's own side where it gives one).
 export function BarBack({ onBack, side }: { onBack?: () => void; side?: number }) {
   return (
@@ -94,7 +140,16 @@ export type InlineTop = { row: number; back: number; gap: number };
 // The bar: the back button at the left, `trailing` at the right and the small title centred
 // between them, coming in over `kind`'s range. Without a scroll the small title never shows (the
 // large one stays in place). `inline`: the title beside the back button instead, never moving.
-export function TopBarRow({
+// Its rounds stand bare on the bar's ground (kit → InTopBar).
+export function TopBarRow(props: Parameters<typeof TopBarRowParts>[0]) {
+  return (
+    <InTopBar>
+      <TopBarRowParts {...props} />
+    </InTopBar>
+  );
+}
+
+function TopBarRowParts({
   kind,
   title,
   back = true,

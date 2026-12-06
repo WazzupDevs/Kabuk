@@ -56,6 +56,7 @@ import { gradientStyle } from '@/theme/gradient';
 import { motionLimitsOff } from '@/lib/motionLimits';
 import { CHAT_LOOK } from '@/theme/chatLook';
 import { DM } from '@/theme/dm';
+import { bubbleNameInk } from '@/theme/nameInk';
 import type { BalloonCorner, SetBalloon } from '@/theme/setBalloons';
 
 // color: the quoted sender's name colour in the venue chat (v45: --qc); otherwise the second accent.
@@ -156,6 +157,9 @@ const DM_TICKS_ROOM = '\u2003\u2002\u2009';
 const HIDDEN_ALPHA = 0.004;
 
 const NAME_GAP = 3;
+// The name in a group chat's bubble, in the sender's colour, a little over the bubble's own top
+// padding (the owner's call, 6 Aralık); the face's top on the bubble's top.
+const NAME_LIFT = -3;
 // A bubble's share of the stream's width: the viewer's own (and a DM's other side), and a group
 // chat's others beside their photos.
 const MINE_SHARE = 0.84;
@@ -316,10 +320,13 @@ export function ChatBubble({
   const inside = !mine && nameInk !== undefined;
   const R = dm ? DM.bubble.radius : KIT.size.bubbleRadius;
   const near = KIT.size.bubbleInner;
-  const sideTop = dm || first ? R : near;
+  // The group chats (Mekan, Masa, Semt) point up: the run's first bubble has its 6 corner at the
+  // author's top, by the face and the name (the owner's call, 6 Aralık); the DM's last at its foot.
+  const up = kind !== 'dm';
+  const sideTop = dm ? (up && first ? DM.bubble.foot : R) : first ? R : near;
   // The run's last bubble has its tail at the foot (Telegram Android), the others' too; in a DM
   // the last's foot corner is 6 and the others round.
-  const sideFoot = dm ? (last ? DM.bubble.foot : R) : last ? 0 : near;
+  const sideFoot = dm ? (!up && last ? DM.bubble.foot : R) : last ? 0 : near;
   // [top left, top right, bottom right, bottom left]
   const radii = (mine ? [R, sideTop, sideFoot, R] : [sideTop, R, R, sideFoot]) as readonly [
     number,
@@ -537,9 +544,10 @@ export function ChatBubble({
               h={tail.height}
             />
           ) : null}
-          {/* Masa sohbeti: the writer's name inside the bubble, on its first line, level with the
-            face beside it (the owner's call, 28 Ekim). The venue chat's is over the bubble (P4). */}
-          {inside && !venue && first && name ? (
+          {/* The writer's name inside the bubble, on its first line, level with the face beside it
+            (Masa sohbeti since 28 Ekim; Mekan and Semt too, as WhatsApp, the owner's call, 6
+            Aralık: it stood over the bubble in a chip). */}
+          {inside && first && name ? (
             <Pressable
               testID={testID ? `${testID}-name` : undefined}
               accessibilityRole="button"
@@ -547,10 +555,14 @@ export function ChatBubble({
               disabled={!onPressSender}
               onPress={onPressSender}
               hitSlop={SPACING[1.5]}
-              style={{ alignSelf: 'flex-start', marginBottom: NAME_GAP }}
+              style={{ alignSelf: 'flex-start', marginTop: NAME_LIFT, marginBottom: NAME_GAP }}
             >
               <RNText
-                style={[KIT_TYPE.fine, KIT_TYPE.strong, { color: big ? fill : paint.themInk }]}
+                style={[
+                  KIT_TYPE.fine,
+                  KIT_TYPE.strong,
+                  { color: big ? fill : skin && skinned ? skin.name.ink : bubbleNameInk(name) },
+                ]}
               >
                 {name}
               </RNText>
@@ -789,10 +801,10 @@ export function ChatBubble({
   }
 
   if (inside) {
-    // The photo beside the run's last bubble, at its foot (Telegram Android's groups; the owner's
-    // call, 30 Ekim); the name stays in the first.
+    // The photo beside the run's first bubble, level with the name (the owner's call, 6 Aralık;
+    // at the last's foot since 30 Ekim).
     const photo =
-      last && avatar ? (
+      first && avatar ? (
         onPressSender ? (
           <Pressable
             accessibilityRole="button"
@@ -811,49 +823,10 @@ export function ChatBubble({
         style={{ gap: SPACING[1], alignSelf: 'flex-start', maxWidth: `${THEIRS_SHARE * 100}%` }}
       >
         {bar}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', columnGap: SPACING[2] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', columnGap: SPACING[2] }}>
           {/* Kept empty beside the run's later bubbles, so they stay in one column. */}
           <View style={{ width: faceSlot }}>{photo}</View>
           <View style={{ flexShrink: 1, alignItems: 'flex-start', gap: NAME_GAP }}>
-            {venue && first && name ? (
-              // Aura v46 → MekanSohbeti (`.nmc`): the name in the sender's colour over the bubble,
-              // in a soft chip so it reads on any part of the wallpaper.
-              <Pressable
-                testID={testID ? `${testID}-name` : undefined}
-                accessibilityRole="button"
-                accessibilityLabel={tr.chat.openProfile(name)}
-                disabled={!onPressSender}
-                onPress={onPressSender}
-                hitSlop={SPACING[1.5]}
-                style={
-                  skin
-                    ? skinName(skin)
-                    : {
-                        alignSelf: 'flex-start',
-                        borderRadius: KIT.size.chip,
-                        paddingVertical: CHAT_LOOK.name.padY,
-                        paddingHorizontal: CHAT_LOOK.name.padX,
-                        marginLeft: CHAT_LOOK.name.left,
-                        backgroundColor: CHAT_LOOK.name[scheme],
-                      }
-                }
-              >
-                {skin ? (
-                  <View style={{ width: SKIN_MARK, height: SKIN_MARK }}>
-                    <FxPicture xml={skin.name.mark} width={SKIN_MARK} height={SKIN_MARK} />
-                  </View>
-                ) : null}
-                <RNText
-                  style={[
-                    KIT_TYPE.fine,
-                    KIT_TYPE.strong,
-                    { color: skin ? skin.name.ink : nameInk },
-                  ]}
-                >
-                  {name}
-                </RNText>
-              </Pressable>
-            ) : null}
             <SwipeToReply onReply={onReply}>{holding}</SwipeToReply>
             {chips}
           </View>
@@ -915,10 +888,6 @@ export function ChatBubble({
     </View>
   );
 }
-
-// A full set's balloon (BalonElf `.e2`, BalonNinja `.n2`): no tail; 22 round with the corner
-// towards the author 6; its padding and the room round it for the ornaments.
-const SKIN_MARK = 10;
 
 // A run of set balloons from one sender reads as one (every set's rule, docs/SPEC_V4.md §4.U): the
 // top ornaments and the top strip only on the run's first, the foot's only on its last, the room
@@ -994,22 +963,6 @@ function stripSvg(strip: SetBalloon['strip'], tiles: number): string {
   return xml;
 }
 const STRIP_KEEP = 64;
-
-// The name's chip over a set's balloon (`.e2nm`, `.n2nm`): the set's mark, its colours.
-function skinName(skin: SetBalloon): ViewStyle {
-  return {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING[1],
-    paddingVertical: 1,
-    paddingLeft: SKIN_MARK / 2,
-    paddingRight: SPACING[2],
-    borderRadius: KIT.size.chip,
-    ...gradientStyle(skin.name.fill),
-    boxShadow: `inset 0 0 0 1px ${skin.name.ring}, 0 0 10px ${skin.name.glow}`,
-  };
-}
 
 // The balloon's ground under its words: the border's colours, the fill 2 in with its glows, the
 // vine or rope along the top (a run's first) and the foot (its last), the ornaments at those

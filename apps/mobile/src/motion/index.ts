@@ -37,7 +37,15 @@ export { StickyGroup } from './StickyGroup';
 export { Cover } from './Cover';
 export { CollapsingCard, PinLayer, useInStrip } from './CollapsingCard';
 export { type Flight, FlyingFace, FlyingName, RiseLayer, ScrollFade } from './ProfileMotion';
-export { BarArrive, BarBack, BarBand, LargeTitle, TopBarRow, type TopBarKind } from './TopBar';
+export {
+  BarArrive,
+  BarBack,
+  BarBand,
+  CoverRound,
+  LargeTitle,
+  TopBarRow,
+  type TopBarKind,
+} from './TopBar';
 export { TabBar, TabBarMotion, type TabItem, useTabShrink } from './TabBar';
 export { Fly, PinHide, PinMorph } from './PinReveal';
 export { StripReveal } from './StripReveal';

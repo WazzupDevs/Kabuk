@@ -51,7 +51,7 @@ export const SCENE_CUT = { gap: 4, radius: 28 } as const;
 export const SCENE_PHONE = {
   frame: '#031B0B',
   frameDark: '#2A332F',
-  screen: '#EFF7F1',
+  screen: '#FFFFFF',
   screenDark: '#000000',
   shadow: '0px 20px 50px rgba(3, 27, 11, 0.30)',
   notch: { top: 8, w: 76, h: 20 },
@@ -112,7 +112,7 @@ export const SCENE_SHUTTER = {
 
 // The board's grounds: the light ones to the app's ground, and to the dark scheme's (the figures
 // keep their colours).
-const LIGHT: Record<string, string> = { '#EEF5EF': '#EFF7F1' };
+const LIGHT: Record<string, string> = { '#EEF5EF': '#FFFFFF' };
 const DARK: Record<string, string> = {
   '#EEF5EF': '#000000',
   '#F6FAF7': '#0E1210',

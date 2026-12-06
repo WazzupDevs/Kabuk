@@ -28,6 +28,7 @@ import { venueType } from '@/lib/venueType';
 import {
   BarArrive,
   BarBand,
+  CoverRound,
   Cover,
   ScrollBody,
   ScrollFade,
@@ -354,13 +355,15 @@ function CoverPage({ venue, y }: { venue: Venue; y: ReturnType<typeof useScrollO
         }}
       >
         {/* Back stays where it is while the page scrolls (the owner's report, 2 Kasım, X4). */}
-        <Round
-          light
-          icon="back"
-          side={KIT.size.topBtn}
-          label={tr.explore.back}
-          onPress={() => router.back()}
-        />
+        <CoverRound from={V.band[0]} to={V.band[1]} side={KIT.size.topBtn}>
+          <Round
+            glassy
+            icon="back"
+            side={KIT.size.topBtn}
+            label={tr.explore.back}
+            onPress={() => router.back()}
+          />
+        </CoverRound>
         <View style={{ flex: 1, minWidth: 0 }}>
           <BarArrive from={V.barTitle[0]} to={V.barTitle[1]} rise={D.barRise}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: D.barNameGap }}>

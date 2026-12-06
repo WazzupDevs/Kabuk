@@ -9,8 +9,9 @@ export const CHAT_LOOK = {
   // capsule's words 14 in at the left and 4 at the right when the identity toggle sits in it
   // (`.who` override), 18 on both sides without it (the table's).
   bar: { toggleIn: 4, titleIn: 14, plainIn: 18, gap: 6 },
-  // The identity toggle (`.tog`): 3 inside its rim, its 36 slots 2 apart.
-  toggle: { slot: 36, pad: 3 },
+  // The identity toggle (`.tog`): its 32 faces bare on the bar, no track, an arrow between them
+  // (the owner's call, 6 Aralık; slots were 36 in a 3 rim).
+  toggle: { slot: 32, pad: 3, bare: true },
   // The sender's name over a bubble (`.nk`): 12/700 in a pill, 1 / 8 inside, 12 from the left.
   name: {
     padY: 1,
@@ -81,7 +82,7 @@ export const CHAT_LOOK = {
     },
   },
   dark: {
-    emptyCard: { fill: '#121614', shadow: '', edge: 'rgba(255, 255, 255, 0.08)' },
-    suggest: { fill: '#121614', shadow: '', edge: 'rgba(255, 255, 255, 0.10)' },
+    emptyCard: { fill: '#141414', shadow: '', edge: 'rgba(255, 255, 255, 0.08)' },
+    suggest: { fill: '#141414', shadow: '', edge: 'rgba(255, 255, 255, 0.10)' },
   },
 } as const;

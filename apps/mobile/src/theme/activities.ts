@@ -25,7 +25,7 @@ export const ACTIVITIES = {
   // round, the chosen one white (the ink in the dark), the words 14/600.
   tabs: { item: 36, radius: 24, pad: 3 },
   // The game's sheet (`.msh`): the picture 56, 14 round, 14 from the title, its lines 3 apart; a
-  // person's row 12 between its parts, the face 44 with its buddy 31 × 41 at 6, 4 in it; the name
+  // person's row 12 between its parts, the face 44 (as they sat: KIT.size.av.md); the name
   // and its line 2 apart; the small action 14 in at either side, its icon 16 and 4 from the
   // words; once pressed the soft pill 12 in, its check 15.
   sheet: {
@@ -34,8 +34,6 @@ export const ACTIVITIES = {
     artGap: 14,
     titleGap: 3,
     row: { gap: 12, nameGap: 2 },
-    face: 44,
-    buddy: { width: 31, height: 41, left: 6, top: 4 },
     action: { padLeft: 14, padRight: 14, icon: 16, gap: 4 },
     done: { padX: 12, icon: 15 },
   },
@@ -47,15 +45,12 @@ export const ACTIVITIES = {
       shadow: '0px 10px 30px rgba(3, 27, 11, 0.08)',
     },
     tabOnShadow: '0px 3px 10px rgba(3, 27, 11, 0.10)',
-    // A buddy's ground, by the row's place in the list.
-    faces: ['#FBE3EC', '#E3F3EC', '#FBF1DC', '#E0F2EA', '#FDEADF', '#E4EEF8'],
     added: { fill: 'rgba(14, 135, 69, 0.10)', ink: '#0B5E30' },
   },
   // The dark scheme: the kit's dark glass and hairline, soft tints.
   dark: {
-    tabsGlass: { fill: '#121614', edge: 'rgba(255, 255, 255, 0.09)', inset: '', shadow: '' },
+    tabsGlass: { fill: '#141414', edge: 'rgba(255, 255, 255, 0.09)', inset: '', shadow: '' },
     tabOnShadow: '',
-    faces: ['#3A1E28', '#1B2E24', '#33291A', '#1B2E26', '#36241C', '#1C2632'],
     added: { fill: 'rgba(61, 220, 132, 0.14)', ink: '#93EBB9' },
   },
 } as const;

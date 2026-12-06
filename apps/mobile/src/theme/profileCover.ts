@@ -73,7 +73,7 @@ export const PROFILE_PAGE = {
   footFrom: 0.72,
   footCss: {
     light:
-      'linear-gradient(180deg, rgba(239, 247, 241, 0) 0%, rgba(239, 247, 241, 0.45) 25%, rgba(239, 247, 241, 0.8) 50%, rgba(239, 247, 241, 0.95) 70%, #EFF7F1 85%, #EFF7F1 100%)',
+      'linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.45) 25%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0.95) 70%, #FFFFFF 85%, #FFFFFF 100%)',
     dark: 'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 25%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.95) 70%, #000000 85%, #000000 100%)',
   },
   // The blurred copy shows over the foot in these steps, each more opaque (no mask: a seam at its
@@ -126,7 +126,7 @@ export const RISO_PAPER = {
   cell: 7,
   dot: 1.1,
   light: { paper: '#FBF7EE', dots: 'rgba(15, 59, 34, 0.12)' },
-  dark: { paper: '#1B231E', dots: 'rgba(255, 255, 255, 0.07)' },
+  dark: { paper: '#1F1F1F', dots: 'rgba(255, 255, 255, 0.07)' },
 } as const;
 
 // The ticket (yeni arayüz tuvali, ProfilBen `.tk`; 16 Kasım, value for value): 128 high, 24 round, an

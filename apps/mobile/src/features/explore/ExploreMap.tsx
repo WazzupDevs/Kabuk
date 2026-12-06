@@ -705,7 +705,7 @@ function VenueCard({ venue }: { venue: ExploreVenue }) {
         picture={ownTicketPicture(venue.name) ?? TICKET_PICTURE[type]}
       >
         {/* Every card one size (the owner's ask, 24 Kasım): the name on one line (shortVenueName,
-            "…" past its limit), under it one line: the event when there is one, else the type,
+            cut at its edge with "…"), under it one line: the event when there is one, else the type,
             district and how lively. */}
         <View style={{ flex: 1, minWidth: 0, gap: EXPLORE.row.lineGap }}>
           <T v="mapName" lines={1}>

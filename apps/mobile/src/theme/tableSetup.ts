@@ -64,7 +64,7 @@ export const TABLE_SETUP = {
     padRight: 14,
     gap: 8,
     light: { ground: '#FFFFFF', ring: 'rgba(3, 27, 11, 0.10)' },
-    dark: { ground: '#1B211F', ring: 'transparent' },
+    dark: { ground: '#1E1E1E', ring: 'transparent' },
   },
   // Masa görseli (32c, `.grd`): two columns 12 apart, rows 14 apart, 16 under the title; the name 6
   // under its picture, its check after it (`.on2`: 20, the check 14); "Başka masada" at the top left
@@ -79,7 +79,7 @@ export const TABLE_SETUP = {
     check: 20,
     checkIcon: 14,
     light: { check: '#1C8C4E', onCheck: '#FFFFFF' },
-    dark: { check: '#3DDC84', onCheck: '#0B0E0D' },
+    dark: { check: '#3DDC84', onCheck: '#0D0D0D' },
     tag: {
       inset: 8,
       height: 24,

@@ -34,8 +34,8 @@ describe('the sheet (iskelet.md → 3.5, 4.3)', () => {
     expect(kitSize('grabW')).toBe(40);
     expect(kitSize('grabH')).toBe(4);
     expect(kitSize('sheetPadTop')).toBe(12);
-    expect(KIT.layer.light.sheetGrab).toBe('#C6E0CC');
-    expect(KIT.layer.dark.sheetGrab).toBe('#2A332F');
+    expect(KIT.layer.light.sheetGrab).toBe('#D4D4D4');
+    expect(KIT.layer.dark.sheetGrab).toBe('#2E2E2E');
     expect(code('src/motion/Sheet.tsx')).toMatch(/'sheetTitle'\)/);
   });
 

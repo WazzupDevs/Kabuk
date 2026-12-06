@@ -9,6 +9,6 @@ describe('gradientStyle', () => {
   });
 
   it('draws a flat colour (the dark glass) as the background colour', () => {
-    expect(gradientStyle('#121614')).toEqual({ backgroundColor: '#121614' });
+    expect(gradientStyle('#141414')).toEqual({ backgroundColor: '#141414' });
   });
 });

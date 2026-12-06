@@ -9,7 +9,7 @@ import { Avatar } from '@/components/Avatar';
 import { EmptyState } from '@/components/EmptyState';
 import { useLoaderHold } from '@/components/Loader';
 import { errorMessage } from '@/i18n/errors';
-import { type HistoryConcept, tr } from '@/i18n/tr';
+import { type HistoryConcept, historyConcept, tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
 import { friendsApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
@@ -26,8 +26,7 @@ import { LetterFace, RequestRowView } from './RequestRowView';
 import { useRetryAfterName } from './useRetryAfterName';
 
 // The last game of the encounter, or the chat (docs/SPEC_V3.md §5.5), as on Bildirimler.
-const concept = (c: string): HistoryConcept =>
-  c === 'tabu' ? 'tabu' : c === 'sohbet' ? 'sohbet' : 'chat';
+const concept = (c: string): HistoryConcept => historyConcept(c);
 
 type Row = {
   id: string;

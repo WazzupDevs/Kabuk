@@ -38,7 +38,7 @@ appId: app.kabuk.mobile
 - extendedWaitUntil:
     notVisible: Bu kişiyi engellemek istiyor musun\?
     timeout: 10000
-# The block may close the record's sheet by itself.
+# Back from the game's page (a page since 6 Aralık, no longer a sheet).
 - runFlow:
     when:
       visible: Masadakiler
