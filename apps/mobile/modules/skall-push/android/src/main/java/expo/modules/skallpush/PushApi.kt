@@ -26,6 +26,7 @@ internal object PushApi {
       val code = conn.responseCode
       if (code == 401) {
         PushStore.setKey(c, null)
+        PushDrawer.forgetAccount(c)
         return null
       }
       if (code !in 200..299) return null

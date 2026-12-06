@@ -1,7 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { dehydrate, hydrate, type Query, type QueryClient } from '@tanstack/react-query';
 
 import { keptQuery } from './keptQuery';
+import { kv } from './kv';
 
 // The reads a screen opens with, kept on the phone (the owner's call, 21 Kasım; docs/decisions/
 // onbellek.md): a screen opens at once with what was last read and brings it up to date behind
@@ -35,7 +35,7 @@ function ownPublicIdOf(client: QueryClient, userId: string): string | null {
 export async function startKeptQueries(client: QueryClient, userId: string): Promise<void> {
   stopKeptQueries();
   try {
-    const raw = await AsyncStorage.getItem(storageKey(userId));
+    const raw = await kv.getItem(storageKey(userId));
     if (raw) {
       const kept = JSON.parse(raw) as { at: number; state: Parameters<typeof hydrate>[1] };
       if (Date.now() - kept.at < KEPT_MAX_AGE_MS) hydrate(client, kept.state);
@@ -50,9 +50,9 @@ export async function startKeptQueries(client: QueryClient, userId: string): Pro
       shouldDehydrateQuery: (q: Query) =>
         q.state.status === 'success' && keptQuery(q.queryKey, own),
     });
-    void AsyncStorage.setItem(storageKey(userId), JSON.stringify({ at: Date.now(), state })).catch(
-      () => undefined,
-    );
+    void kv
+      .setItem(storageKey(userId), JSON.stringify({ at: Date.now(), state }))
+      .catch(() => undefined);
   };
   unsubscribe = client.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || event.action.type !== 'success') return;
@@ -72,8 +72,8 @@ export function stopKeptQueries(): void {
 export async function clearKeptQueries(): Promise<void> {
   stopKeptQueries();
   try {
-    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(PREFIX));
-    if (keys.length > 0) await AsyncStorage.multiRemove(keys);
+    const keys = (await kv.getAllKeys()).filter((k) => k.startsWith(PREFIX));
+    if (keys.length > 0) await kv.multiRemove(keys);
   } catch {
     // Storage away: the next account's key carries its own id anyway.
   }

@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CapIcon } from '@/aura/CapIcon';
 import { tr } from '@/i18n/tr';
 import { probeConnection } from '@/lib/api';
-import { noteSuccess, useConnection } from '@/lib/connection';
+import { noteOffline, noteSuccess, useConnection } from '@/lib/connection';
+import { watchNetwork } from '@/lib/netWatch';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { sampleCurve } from '@/theme/markMotion';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -22,7 +23,8 @@ const CHECK_MS = 4000;
 // şerit"): a band at the top of the app while the server cannot be reached. It takes the status
 // bar's place and pushes the screen down under it (the group's layout gives the screens the safe
 // area below the band), so it never covers a screen's top buttons, its title or the status bar's
-// icons (audit M15-19). It shows it is trying: a pulsing dot, "Yeniden deneniyor" with blinking
+// icons (audit M15-19). It comes the moment the phone's network goes (lib/netWatch.ts) or a request
+// cannot be sent. It shows it is trying: a pulsing dot, "Yeniden deneniyor" with blinking
 // dots and a line going to and fro at its foot. It checks again every few seconds and, back
 // online, fetches the screen's data again, turns green and says "Bağlandı" for a moment (A2),
 // then goes. It takes no touches.
@@ -46,18 +48,32 @@ export function ConnectionBanner() {
   useEffect(() => {
     if (!offline) return undefined;
     let stop = false;
-    const timer = setInterval(() => {
+    const check = () => {
       void probeConnection().then((ok) => {
         if (!ok || stop) return;
         noteSuccess();
         void queryClient.refetchQueries({ type: 'active' });
       });
-    }, CHECK_MS);
+    };
+    const timer = setInterval(check, CHECK_MS);
+    // The network back: asked at once, not at the next turn.
+    const unwatch = watchNetwork((connected) => {
+      if (connected) check();
+    });
     return () => {
       stop = true;
       clearInterval(timer);
+      unwatch();
     };
   }, [offline, queryClient]);
+  // The network gone: the band at once, before any request fails.
+  useEffect(
+    () =>
+      watchNetwork((connected) => {
+        if (!connected) noteOffline();
+      }),
+    [],
+  );
   if (!offline && !back) return null;
   return (
     <Reanimated.View

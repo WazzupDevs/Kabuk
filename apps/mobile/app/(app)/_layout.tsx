@@ -7,7 +7,7 @@ import { AppToast } from '@/components/AppToast';
 import { OverlayHost } from '@/components/OverlayHost';
 import { useDistrictLaunchLocate } from '@/features/district/launchLocate';
 import { useGiftLogin } from '@/features/gifts/queries';
-import { usePushNavigation, useSilentPushRegistration } from '@/features/push/push';
+import { usePushNavigation, usePushPreload, useSilentPushRegistration } from '@/features/push/push';
 import { IncomingRequestHost } from '@/features/rooms/IncomingRequest';
 import { useStackOptions } from '@/lib/stackOptions';
 import { MenuHost } from '@/motion/Menu';
@@ -28,6 +28,7 @@ const SHEET = {
 export default function GroupLayout() {
   const stackOptions = useStackOptions();
   usePushNavigation();
+  usePushPreload();
   useSilentPushRegistration();
   useGiftLogin();
   useDistrictLaunchLocate();

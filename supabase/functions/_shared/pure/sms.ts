@@ -25,8 +25,17 @@ export function toSmsAscii(text: string): string {
   return text.replace(/[çÇğĞıİöÖşŞüÜ]/g, (ch) => ASCII[ch] ?? ch);
 }
 
-export function otpMessage(otp: string): string {
-  return toSmsAscii(`${APP_NAME} kodun: ${otp}. Kimseyle paylaşma.`);
+// The app's SMS Retriever hash (Android reads the code from a message that ends with it, with no
+// permission; apps/mobile/modules/skall-auth): eleven base64 characters that follow the build's
+// signing certificate. Anything else is not a hash and is left out.
+export function isSmsAppHash(value: unknown): value is string {
+  return typeof value === 'string' && /^[A-Za-z0-9+/]{11}$/.test(value);
+}
+
+// `appHash` (the `SMS_APP_HASH` secret) ends the message when it is set; the text stays one SMS.
+export function otpMessage(otp: string, appHash?: string): string {
+  const text = toSmsAscii(`${APP_NAME} kodun: ${otp}. Kimseyle paylaşma.`);
+  return isSmsAppHash(appHash) ? `${text} ${appHash}` : text;
 }
 
 // A Turkish mobile number from the hook payload ("905…" or "+905…"); null for anything else, so
