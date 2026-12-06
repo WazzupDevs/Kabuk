@@ -1076,10 +1076,7 @@ function PlaceRow({
   const B = EXPLORE.special.badge;
   return (
     <Tap testID={testID} accessibilityLabel={accessibilityLabel} onPress={onPress}>
-      <VenuePill
-        bucket={bucket}
-        picture={ownTicketPicture(name) ?? TICKET_PICTURE[kind]}
-      >
+      <VenuePill bucket={bucket} picture={ownTicketPicture(name) ?? TICKET_PICTURE[kind]}>
         {/* Every pill alike: the name on one line, cut at its edge with "…" (shortVenueName),
             under it the type and district and how lively, the latter going under when they do not
             fit side by side. */}
