@@ -134,8 +134,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.integration == 'true'
     runs-on: ubuntu-24.04
-    # 25: the suite alone took 755 s with Signum and Sprengja (5 Kasım), and Kibrit adds its own.
-    timeout-minutes: 25
+    # 35: the suite alone took 755 s with Signum and Sprengja (5 Kasım); on a slow runner (5 Aralık)
+    # it passed 22 minutes of tests without a failure and was cut at 25.
+    timeout-minutes: 35
     env:
       # supabase/tests/local.ts writes here every call the local serve refused or cut off (refusal.ts),
       # and whether it sent the call again.
