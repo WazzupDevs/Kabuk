@@ -58,6 +58,7 @@ import { faceMovers, sameKeys } from '@/lib/faceMovers';
 import { ChatMotionContext, createChatMotion } from './chatScrolling';
 import { useTabBarSpace } from './TabBar';
 import { AppIcon } from './AppIcon';
+import { EASE_ON, EaseFade } from '@/motion/EaseFade';
 // Frame by frame with the keyboard (react-native-keyboard-controller), on the UI thread: the
 // message bar rises with it (KeyboardStickyView) and the stream keeps its end above it
 // (KeyboardChatScrollView), without laying the screen out again on every frame of the keyboard.
@@ -560,7 +561,21 @@ function NewMessages({
   onPress: () => void;
 }) {
   const { c } = useKit();
-  if (!show) return null;
+  // Once shown it stays mounted, so the fade out is the same view's (EaseFade draws nothing
+  // while hidden).
+  const [seen, setSeen] = useState(show);
+  if (show && !seen) setSeen(true);
+  if (EASE_ON ? !seen : !show) return null;
+  const round = (
+    <Round
+      testID="chat-new-messages"
+      label={count > 0 ? tr.chat.newMessagesLabel(count) : tr.chat.toLatest}
+      badge={count}
+      onPress={onPress}
+    >
+      <AppIcon name="chevron-down" size={ICON.md} color={c.ink} />
+    </Round>
+  );
   return (
     <KeyboardStickyView
       pointerEvents="box-none"
@@ -568,19 +583,18 @@ function NewMessages({
       offset={{ closed: 0, opened: keyboardOffset ?? 0 }}
       style={{ position: 'absolute', right: SPACING[4], bottom }}
     >
-      <Reanimated.View
-        entering={FadeIn.duration(JUMP_FADE_MS)}
-        exiting={FadeOut.duration(JUMP_FADE_MS)}
-      >
-        <Round
-          testID="chat-new-messages"
-          label={count > 0 ? tr.chat.newMessagesLabel(count) : tr.chat.toLatest}
-          badge={count}
-          onPress={onPress}
+      {EASE_ON ? (
+        <EaseFade show={show} ms={JUMP_FADE_MS}>
+          {round}
+        </EaseFade>
+      ) : (
+        <Reanimated.View
+          entering={FadeIn.duration(JUMP_FADE_MS)}
+          exiting={FadeOut.duration(JUMP_FADE_MS)}
         >
-          <AppIcon name="chevron-down" size={ICON.md} color={c.ink} />
-        </Round>
-      </Reanimated.View>
+          {round}
+        </Reanimated.View>
+      )}
     </KeyboardStickyView>
   );
 }
