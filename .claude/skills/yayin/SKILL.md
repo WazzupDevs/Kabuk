@@ -66,9 +66,13 @@ Tek seferlik kurulum (yukarıda) yapılmış bir projeye main'in güncel hâlini
 - Kurulum (tek seferlik, repo sahibi): GitHub → Settings → Environments → New environment `dev` → Deployment branches and tags: Selected branches and tags → `main`. Environment secrets: `SUPABASE_ACCESS_TOKEN` (Supabase → Account → Access Tokens), `SUPABASE_DB_PASSWORD` (dev projesinin veritabanı parolası), `EXPO_TOKEN` (expo.dev → Account settings → Access tokens). Sonra Actions → deploy-dev → Run workflow (main, `dry_run` açık): bağlanır, uygulanacak migration'ları ve fonksiyonları listeler, preview ortamının adresini denetler, hiçbir şey yayınlamaz; çıktısı koşunun özet sayfasında. Yeşilse Settings → Secrets and variables → Actions → **Variables** → New repository variable: `DEPLOY_DEV_AUTO` = `true` (ortam değişkeni değil: işin `if`'i yalnızca repo değişkenini okur). Değişken yokken birleşme hiçbir şey yayınlamaz, koşu "skipped" biter.
 - Durdurmak: `DEPLOY_DEV_AUTO` değişkenini sil ya da `false` yap; elle koşu çalışmaya devam eder. Hepsini kapatmak: Actions → deploy-dev → ⋯ → Disable workflow. Elle koşu seçenekleri: `dry_run` (yalnızca kontrol), `everything` (son yayına bakmadan hepsi), `force_ota`.
 
+## Üretimin bugünkü hâli
+
+Proje sahibinin bildirimi, 7 Aralık: Google Play'de etkin sürüm 0.16.0; üretimde `MIN_APP_BUILD` 33; 0.12 ve öncesi kullanılmıyor (kapıdan geçemez). Production kanalına OTA 0.16.0 build'lerine gider (`ota-production`, koşu `production` ortamında proje sahibinin onayını bekler). Üretim sürümü ya da eşik değişince bu bölüm aynı PR'da güncellenir.
+
 ## Tek sunucu yayını (Y-02)
 
-Kaynak: `docs/decisions/karar-belgesi.md` → Y-01, Y-02, Y-03. Sunucu ve veritabanı değişiklikleri 0.12 ile uyumlu tutulmaz (proje sahibinin kararı, 5 Aralık); bu yayın `MIN_APP_BUILD` kapısını beklemez. Üretimde 0.12 çalışırken üretime gitmesi 0.12'yi bozabilir: üretim yayını ve zamanı her zaman proje sahibinin onayıyla ve elle.
+Kaynak: `docs/decisions/karar-belgesi.md` → Y-01, Y-02, Y-03. Sunucu ve veritabanı değişiklikleri 0.12 ile uyumlu tutulmaz (proje sahibinin kararı, 5 Aralık). Üretimde 0.12 artık yok (aşağıda "Üretimin bugünkü hâli"); üretim yayını ve zamanı her zaman proje sahibinin onayıyla ve elle.
 
 Aynı yayında gidenler (tek PR, tek sunucu yayını):
 
