@@ -664,7 +664,7 @@ describe('cleanup jobs', () => {
       // The PostHog deletion queue (account.test.ts checks what it deletes).
       ['delete-old-analytics-deletions', '41 3 * * *'],
       // Ended check-ins and their tables after 90 days (its own test below).
-      ['delete-old-checkins', '37 * * * *'],
+      ['delete-old-checkins', '*/10 * * * *'],
       // An edited DM's earlier texts (dmManage.test.ts checks what it deletes).
       ['delete-old-dm-versions', '29 * * * *'],
       // A closed table's game rows, old requests and invites (D9; its own test below).
@@ -735,7 +735,7 @@ describe('cleanup jobs', () => {
     const left = async () =>
       (
         await sql`select id from public.table_sessions
-                  where id in ${sql([...ended, thirdSession])} order by id`
+                  where id in ${sql([ownerSession, guestSession, thirdSession])} order by id`
       ).map((r) => r.id as string);
 
     await endedAgo(89);
@@ -756,8 +756,32 @@ describe('cleanup jobs', () => {
     const [job] = await sql`select schedule, command from cron.job
                             where jobname = 'delete-old-checkins'`;
     expect(job).toEqual({
-      schedule: '37 * * * *',
+      schedule: '*/10 * * * *',
       command: 'select private.delete_old_checkins()',
     });
+  });
+
+  // Rule 10: the job picks a check-in `for no key update skip locked`; one a user action holds is
+  // skipped at once, not waited for, and goes on the next run.
+  it('skips an old check-in a user action holds and takes it on the next run', async () => {
+    const { owner, ownerSession, guestSession } = await roomWithGuest();
+    await invoke(owner, 'rooms', { action: 'end' });
+    await sql`update public.table_sessions
+              set status = 'ended', ended_at = now() - interval '91 days'
+              where id in ${sql([ownerSession, guestSession])}`;
+    const holding = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    try {
+      await holding.begin(async (tx) => {
+        await tx`select id from public.table_sessions where id = ${ownerSession} for no key update`;
+        // skip locked: this returns at once instead of waiting for the holder.
+        expect(await sql`select private.delete_old_checkins() as n`).toEqual([{ n: 1 }]);
+      });
+    } finally {
+      await holding.end();
+    }
+    expect(await sql`select private.delete_old_checkins() as n`).toEqual([{ n: 1 }]);
+    expect(
+      await sql`select 1 from public.table_sessions where id in ${sql([ownerSession, guestSession])}`,
+    ).toHaveLength(0);
   });
 });

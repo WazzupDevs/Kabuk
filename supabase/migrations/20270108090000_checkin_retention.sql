@@ -26,10 +26,13 @@ as $$ select interval '90 days' $$;
 
 revoke all on function private.checkin_keep() from public, anon, authenticated;
 
--- 3. The hourly job, in slices. A check-in is locked only `for no key update` (rule 10); rows a
--- user action holds are skipped and taken on a later run. Deleting a check-in takes its rooms,
--- their seats and the rest along by their keys (table_sessions → rooms → room_members → ...).
-create function private.delete_old_checkins(batch integer default 500, max_batches integer default 20)
+-- 3. The job, one slice of 500 every 10 minutes: a run is one transaction, so a small slice keeps
+-- what it holds short; a backlog goes over the next runs. A check-in is picked only `for no key
+-- update` (rule 10) and rows a user action holds are skipped and taken on a later run; the delete
+-- itself then takes the row's full lock, on a check-in that ended 90 days ago and that nothing
+-- refers to any more. Deleting a check-in takes its rooms, their seats and the rest along by their
+-- keys (table_sessions → rooms → room_members → ...), in rule 10's order.
+create function private.delete_old_checkins(batch integer default 500, max_batches integer default 1)
 returns integer
 language plpgsql
 security definer
@@ -60,4 +63,4 @@ $$;
 
 revoke all on function private.delete_old_checkins(integer, integer) from public, anon, authenticated;
 
-select cron.schedule('delete-old-checkins', '37 * * * *', $$select private.delete_old_checkins()$$);
+select cron.schedule('delete-old-checkins', '*/10 * * * *', $$select private.delete_old_checkins()$$);
