@@ -23,7 +23,7 @@ Organik büyüme için içerik sistemi. Yalnız pazarlama işidir: uygulama kodu
 | TikTok    | @skall.world  | @skallworld başka birinde                                   |
 | X         | @skallworld   | @skall.world alınamaz: X kullanıcı adında nokta kabul etmez |
 
-Görünen ad her yerde **skall**, profil fotoğrafı her yerde aynı logo. Bio'larda öteki hesaplar yazılır: IG ve TikTok'ta "X: @skallworld", X'te "IG ve TikTok: @skall.world".
+TikTok şimdilik kişisel hesaptır: işletme hesabı şirket bilgisi istiyor, şirket kurulunca çevrilir (ad, takipçi ve videolar korunur). Görünen ad her yerde **skall**, profil fotoğrafı her yerde aynı logo. Bio'larda öteki hesaplar yazılır: IG ve TikTok'ta "X: @skallworld", X'te "IG ve TikTok: @skall.world".
 
 ## Haftalık döngü
 

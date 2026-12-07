@@ -85,4 +85,4 @@ Söylenmez:
 - Tanınabilir her kişi çekimden önce `cekim-izni.md`'deki metni onaylar (yazılı ya da sesli kayıt). İzin yoksa yüz kadraja girmez: eller, telefon ekranı, masa üstü, arkadan çekim.
 - Mekan içinde çekim için mekan sorumlusunun izni alınır; arka plandaki diğer masalar bulanıklaştırılır ya da kadraj dışında kalır.
 - Ekran kaydı yalnız test hesaplarıyla, dev projesinde ve uydurma adlarla yapılır. Gerçek kullanıcının adı, kapsül adı, fotoğrafı, mesajı ve semt sohbeti içeriği hiçbir videoda görünmez. Telefon numarası, SMS kodu ve bildirim çubuğu kadraja girmez.
-- Müzik: yalnız platformun ticari ses kütüphanesi (IG ve TikTok'ta işletme hesabına açık olanlar) ya da kendi sesimiz. Popüler şarkı, başka markanın logosu, sesi, karakteri ya da içeriği kullanılmaz; trend formatı kendi içeriğimizle yeniden çekilir.
+- Müzik: yalnız ticari kullanıma açık sesler (TikTok'ta Creative Center'daki Ticari Müzik Kütüphanesi'nden seçilen sesler; kişisel hesap trend şarkıları da gösterir, onlar kullanılmaz) ya da kendi sesimiz. Popüler şarkı, başka markanın logosu, sesi, karakteri ya da içeriği kullanılmaz; trend formatı kendi içeriğimizle yeniden çekilir.
