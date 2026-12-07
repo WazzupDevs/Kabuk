@@ -1737,6 +1737,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 801,
+        "sebep": "Kapsül karakterler satırı kaldırıldı (proje sahibinin isteği, 7 Aralık); var olan satırlardan biri çıktı, görünüş başka değişmedi."
       }
     ]
   },
@@ -1762,6 +1766,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 801,
+        "sebep": "Kapsül karakterler satırı kaldırıldı (proje sahibinin isteği, 7 Aralık); var olan satırlardan biri çıktı, görünüş başka değişmedi."
       }
     ]
   },

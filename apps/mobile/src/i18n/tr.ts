@@ -901,17 +901,6 @@ export const tr = {
     unsavedBody: 'Kaydetmeden çıkarsan kapsülün eski hâline döner.',
     saveAndLeave: 'Kaydet ve çık',
     leaveUnsaved: 'Kaydetmeden çık',
-    galleryTitle: 'Kapsül karakterler',
-    gallerySub: (n: number) => `${n} anonim karakter`,
-    galleryBody:
-      'Anonim katılan kişi masada bu karakterlerden biriyle ve luna-ab12 gibi bir adla görünür. Kapsülün ölçüsü hep aynı; renk ve aksesuar değişir.',
-    threeStates: 'Üç durum',
-    statePhoto: 'Fotoğraflı profil',
-    stateHidden: 'Fotoğrafı kaldırılmış profil',
-    stateAnon: 'Anonim',
-    anonCapsules: 'Anonim kapsüller',
-    renewNames: 'İsimleri yenile',
-    sampleNames: ['Ece', 'Selin'] as const,
     // Yeni arayüz tuvali (KapsulSusle, TumAksesuarlar; 16 Kasım): the six tabs by their board names
     // (the catalog calls Gövde "Boyun"), "Tümüne bak" opening the catalog, the slot's accessory out.
     slotNames: { c: 'Renk', e: 'Göz', h: 'Baş', f: 'Yüz', m: 'Ağız', n: 'Gövde' } as const,
@@ -3168,7 +3157,6 @@ export const tr = {
       'Bildirimlerde mekân adı yazmaz; kilit ekranında kimin yazdığı ve ne yazdığı görünmez. Mekân sohbeti bildirim göndermez.',
     blocked: 'Engellenenler',
     muted: 'Sessize alınanlar',
-    capsules: 'Kapsül karakterler',
     nickPrivacy:
       'Anonim adın hesabına sabittir, anonimken ziyaretler arasında aynı adla tanınabilirsin. Adın ve profilin yalnızca profilinle girdiğinde ya da arkadaş olduğunda görünür.',
     phoneLabel: 'Telefon numaran',
