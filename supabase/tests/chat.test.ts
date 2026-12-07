@@ -663,6 +663,8 @@ describe('cleanup jobs', () => {
     expect(jobs.map((j) => [j.jobname, j.schedule])).toEqual([
       // The PostHog deletion queue (account.test.ts checks what it deletes).
       ['delete-old-analytics-deletions', '41 3 * * *'],
+      // Sign-in records after 2 years (its own test below).
+      ['delete-old-auth-audit', '47 * * * *'],
       // Ended check-ins and their tables after 90 days (its own test below).
       ['delete-old-checkins', '*/10 * * * *'],
       // An edited DM's earlier texts (dmManage.test.ts checks what it deletes).
@@ -711,6 +713,22 @@ describe('cleanup jobs', () => {
       expires_at = now() - interval '25 hours' where room_id = ${roomId}`;
     await sql`select private.delete_old_game_rows()`;
     expect(await left()).toEqual({ events: 0, secrets: 0, requests: 0, state: {} });
+  });
+
+  it('deletes sign-in records 2 years on', async () => {
+    const [kept, gone] = [randomUUID(), randomUUID()];
+    await sql`
+      insert into auth.audit_log_entries (id, payload, created_at, ip_address)
+      values (${kept}, '{}'::json, now() - interval '23 months', '127.0.0.1'),
+             (${gone}, '{}'::json, now() - interval '25 months', '127.0.0.1')
+    `;
+    await sql`select private.delete_old_auth_audit()`;
+    expect(
+      await sql`select id from auth.audit_log_entries where id in ${sql([kept, gone])}`,
+    ).toEqual([{ id: kept }]);
+    await sql`delete from auth.audit_log_entries where id = ${kept}`;
+    const [job] = await sql`select command from cron.job where jobname = 'delete-old-auth-audit'`;
+    expect(job?.command).toBe('select private.delete_old_auth_audit()');
   });
 
   it('deletes a check-in with its table 90 days after it ended; a report outlives it', async () => {
