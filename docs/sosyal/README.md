@@ -15,6 +15,16 @@ Organik büyüme için içerik sistemi. Yalnız pazarlama işidir: uygulama kodu
 | `gorsel/`                     | 9:16 kapak, gönderi ve animasyon üretimi (HTML + Playwright + ffmpeg)                                                  |
 | `raporlar/`                   | Haftalık raporlar (`YYYY-AA-GG.md`, haftanın pazartesisi)                                                              |
 
+## Hesaplar
+
+| Platform  | Kullanıcı adı | Not                                                         |
+| --------- | ------------- | ----------------------------------------------------------- |
+| Instagram | @skall.world  |                                                             |
+| TikTok    | @skall.world  | @skallworld başka birinde                                   |
+| X         | @skallworld   | @skall.world alınamaz: X kullanıcı adında nokta kabul etmez |
+
+Görünen ad her yerde **skall**, profil fotoğrafı her yerde aynı logo. Bio'larda öteki hesaplar yazılır: IG ve TikTok'ta "X: @skallworld", X'te "IG ve TikTok: @skall.world".
+
 ## Haftalık döngü
 
 1. **Pazartesi:** önceki haftanın raporu (`sablonlar/haftalik-rapor.md`), takvimin sonraki haftası rapora göre güncellenir.

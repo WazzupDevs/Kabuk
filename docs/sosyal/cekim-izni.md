@@ -6,7 +6,7 @@ Videoda tanınabilir olacak herkesten çekimden önce alınır. Yazılı (aşağ
 
 **skall sosyal medya çekim izni**
 
-skall ekibi (iletişim: support@skall.world) bugün [tarih], [mekan adı]'nda çekilen video ve fotoğraflarda görüntümün ve sesimin skall'ın Instagram, TikTok ve skall.world hesaplarında, tanıtım amacıyla, ücretsiz olarak yayımlanmasına izin veriyorum.
+skall ekibi (iletişim: support@skall.world) bugün [tarih], [mekan adı]'nda çekilen video ve fotoğraflarda görüntümün ve sesimin skall'ın Instagram (@skall.world), TikTok (@skall.world) ve X (@skallworld) hesaplarında ve skall.world sitesinde, tanıtım amacıyla, ücretsiz olarak yayımlanmasına izin veriyorum.
 
 - 18 yaşından büyüğüm.
 - Adım, kullanıcı adım ve telefonumdaki içerik (mesaj, profil) videoda gösterilmeyecek.

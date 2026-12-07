@@ -7,7 +7,7 @@ Genel hazırlık (pazar, 29 Kasım):
 - [ ] Dev projesinde 4 test hesabı: görünen adlar "Deniz", "Ece", "Can", "Mert" gibi uydurma; kapsülleri farklı renk ve aksesuarla süsle.
 - [ ] 4 telefon (kendi + 3 arkadaş, izinli) ya da 2 telefon + ekran kaydı.
 - [ ] Pilot mekanlardan birinden çekim izni (Beylikdüzü ya da Serdivan), sakin saat (16:00–18:00).
-- [ ] IG ve TikTok işletme hesapları; bio: "Aynı mekanda, aynı masada. Parti oyunları, kendi telefonundan. 18+ · Android kapalı test ↓" + link.
+- [ ] IG ve TikTok işletme hesapları (@skall.world, ikisi de); bio: "Aynı mekanda, aynı masada. Parti oyunları, kendi telefonundan. 18+ · Android kapalı test ↓" + link.
 
 ---
 
