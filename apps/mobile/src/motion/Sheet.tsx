@@ -31,12 +31,8 @@ import { useOverlaySlot } from '@/lib/useOverlaySlot';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ICON } from '@/theme/tokens';
 
+import { OVERLAY_HOST, OVERLAY_PORTAL } from './OverlayWindow';
 import { useSheetMotion } from './useSheetMotion';
-
-// Deneme (teleport-deneme): the sheet is drawn in the root's overlay host (react-native-teleport)
-// instead of a Modal window of its own: no window to wait for, the same React tree.
-export const SHEET_PORTAL = true;
-export const OVERLAY_HOST = 'overlay';
 
 // A closing slide that never reports its end: off the screen this long after it should have ended.
 const SLIDE_FALLBACK_MS = 250;
@@ -139,7 +135,7 @@ export function Sheet({
   // at once, most of the spring ran before anything was drawn and the sheet appeared already half
   // open. Telegram Android's sheet, a dialog window too, also starts its opening once it is shown.
   const [modalShown, setWindowShown] = useState(false);
-  const windowShown = SHEET_PORTAL ? mounted : modalShown;
+  const windowShown = OVERLAY_PORTAL ? mounted : modalShown;
   useLeaveKeyboard(visible);
   // While the sheet is on the screen the screen behind holds its loops (Loader.tsx → useLoopActive).
   useEffect(() => {
@@ -178,7 +174,7 @@ export function Sheet({
   }, [mounted, reset]);
   // In the root's window Android's back comes to the app, not to a Modal.
   useEffect(() => {
-    if (!SHEET_PORTAL || !visible) return undefined;
+    if (!OVERLAY_PORTAL || !visible) return undefined;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       onClose?.();
       return true;
@@ -317,7 +313,7 @@ export function Sheet({
       </Animated.View>
     </>
   );
-  if (SHEET_PORTAL) {
+  if (OVERLAY_PORTAL) {
     if (!mounted) return null;
     return (
       <Portal hostName={OVERLAY_HOST}>

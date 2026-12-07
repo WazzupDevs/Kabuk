@@ -209,8 +209,10 @@ describe('the centred confirmation (Hareket tablosu A2, Ortak kurallar C1, C2)',
     expect(dialog).toMatch(/disabled=\{pending\}/);
     expect(dialog).toMatch(/`\$\{testID\}-cancel`/);
     const host = code('src/components/OverlayHost.tsx');
-    expect(host).toMatch(/statusBarTranslucent/);
-    expect(host).toMatch(/navigationBarTranslucent/);
-    expect(host).toMatch(/onRequestClose=\{cancel\}/);
+    expect(host).toMatch(/<OverlayWindow\b.*onBack=\{cancel\}/);
+    const win = code('src/motion/OverlayWindow.tsx');
+    expect(win).toMatch(/statusBarTranslucent/);
+    expect(win).toMatch(/navigationBarTranslucent/);
+    expect(win).toMatch(/onRequestClose=\{onBack \?\? noop\}/);
   });
 });
