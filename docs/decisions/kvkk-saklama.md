@@ -1,0 +1,13 @@
+# KVKK paketi: check-in ve masa kayıtlarının saklama süresi (7 Aralık 2026)
+
+Karar (proje sahibi, 7 Aralık, sohbet): biten check-in'ler ve kapanmış masa kayıtları bitişten **90 gün** sonra silinir ("90 günün maliyeti yoksa okey"; silme işi maliyet getirmez, veritabanını küçültür). Karar belgesi K-04 ve 2.2'nin ilk kesin süresi.
+
+Gerekçe: check-in kaydı (hangi mekan, ne zaman, hangi kimlik) fiilen konum geçmişidir; hesap silinene kadar tutmak KVKK'nın amaçla sınırlılık ve ölçülülük ilkesine uymuyordu. 90 gün şikayet ve ban incelemesine yeter; oyun geçmişi ve arkadaşlık kendi kopyasını tuttuğu için sürer. Tek görünür etki: 90 günden eski oyun geçmişi satırında "Kazandın/Kaybettin" çipi görünmez (sonuç masanın kaydıyla gider).
+
+Uygulama: `supabase/migrations/20270108090000_checkin_retention.sql`, SPEC_V4 §4.AE, testler `chat.test.ts` (cleanup jobs) ve `venueFeed.test.ts`. Mekan akışı gönderisi check-in'inden uzun yaşar: `venue_posts.session_id` artık boş kalabilir.
+
+Metinler: gizlilik politikası (check-in, doğruluk payı, masa satırları) ve KVKK aydınlatma metni §5. Onay sürümü artırılmadı: değişiklik işlemeyi yalnız azaltıyor, yeni bir veri ya da amaç eklemiyor; herkese metni yeniden okutmak ve sunucu ile uygulamanın aynı anda yayınlanmasını zorunlu kılmak buna değmez. Güncel metin sitede ve uygulamada yayında olur.
+
+Paketin açık kalanları: giriş kayıtları (`auth.audit_log_entries`, metin "en fazla 2 yıl" diyor, silen iş yok), PostHog'un IP saklaması ve saklama süresi (panel), Sentry'nin saklama süresi (panel), silme istisnaları, yurt dışı aktarım sözleşmeleri (`docs/decisions/yasal-metinler.md` → açık işler).
+
+`guvenlik` denetimi (7 Aralık): iş koşu başına tek 500'lük dilim, 10 dakikada bir (bir koşu tek işlemdir, kilitler kısa kalır); silmenin satırın tam kilidini alması kural 10'a istisna olarak yazıldı, `chat.test.ts`'te kilitli satırın atlandığı test var. Bilinen küçük durum: gönderi tekrarını ayırt eden `prior.session_id <> ts.id` karşılaştırması, check-in'i silinmiş eski bir gönderide boş anahtarla eşleşmez; bunun için aynı rastgele `client_id`'nin 90 gün sonra yeniden gelmesi gerekir, düzeltilmedi.

@@ -1857,3 +1857,9 @@ Pano `Bildirimler.dc.html` bölüm 2 ve 3. Bu bölüm P1'in ve P2'nin (akış) s
 - Kabul edilen artık risk: cinsiyet sonradan sorulunca ya da `admin:set-gender` ile düzeltilince önek değişir, önekten sonrası aynı kalır; aynı kişinin eski ve yeni mesajlarını karşılaştıran biri cinsiyetin değiştiğini görebilir. Eski mesajlar yazıldıkları nick'i taşıdığı için bu geri alınmaz.
 - `CURRENT_KVKK_VERSION` `2026-12-03`'e çıkar: herkes yeni metni bir kez onaylar (proje sahibinin kararı, 3 Aralık).
 - Kayıt ekranındaki "Kimseye gösterilmez" ve cinsiyet sorusunun açıklaması, önekin cinsiyete bağlı olduğunu söyler.
+
+## 4.AE Check-in ve masa kayıtlarının saklanması (proje sahibinin kararı, 7 Aralık; `docs/decisions/kvkk-saklama.md`)
+
+- Biten check-in (`table_sessions`: mekan, nokta, zamanlar, kimlik, konumun doğruluk payı) bitişinden 90 gün sonra silinir (`private.checkin_keep()`, tek yer). Anahtarlarıyla birlikte sahibi olduğu masalar, koltuklar, katılma istekleri, davetler ve oyun satırları da gider.
+- İş `delete-old-checkins` (`*/10 * * * *`, `private.delete_old_checkins`): koşu başına tek 500'lük dilim (bir koşu tek işlemdir; birikme sonraki koşulara kalır), check-in `for no key update skip locked` ile seçilir, silme satırın tam kilidini alır (kural 10'un istisnası, `chat.test.ts` → cleanup jobs).
+- Kendi kuralı olan veriler kalır: oyun geçmişi (adların kendi kopyası; masası "artık yok" okunur, sonuç çipi "Kazandın/Kaybettin" masanın sonucuyla birlikte gider), arkadaşlıklar, DM'ler, şikayetler (30 gün; masası boşalır) ve mekan akışı gönderileri (yazarı silene kadar; gönderinin check-in anahtarı boşalır, `on delete set null`).
