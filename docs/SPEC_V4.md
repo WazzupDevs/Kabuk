@@ -1862,4 +1862,5 @@ Pano `Bildirimler.dc.html` bölüm 2 ve 3. Bu bölüm P1'in ve P2'nin (akış) s
 
 - Biten check-in (`table_sessions`: mekan, nokta, zamanlar, kimlik, konumun doğruluk payı) bitişinden 90 gün sonra silinir (`private.checkin_keep()`, tek yer). Anahtarlarıyla birlikte sahibi olduğu masalar, koltuklar, katılma istekleri, davetler ve oyun satırları da gider.
 - İş `delete-old-checkins` (`*/10 * * * *`, `private.delete_old_checkins`): koşu başına tek 500'lük dilim (bir koşu tek işlemdir; birikme sonraki koşulara kalır), check-in `for no key update skip locked` ile seçilir, silme satırın tam kilidini alır (kural 10'un istisnası, `chat.test.ts` → cleanup jobs).
+- Giriş ve bağlantı kayıtları (`auth.audit_log_entries`) 2 yıl sonra silinir (`private.auth_audit_keep()`; gecelik `delete-old-auth-audit`, `47 3 * * *`, koşu başına 5.000).
 - Kendi kuralı olan veriler kalır: oyun geçmişi (adların kendi kopyası; masası "artık yok" okunur, sonuç çipi "Kazandın/Kaybettin" masanın sonucuyla birlikte gider), arkadaşlıklar, DM'ler, şikayetler (30 gün; masası boşalır) ve mekan akışı gönderileri (yazarı silene kadar; gönderinin check-in anahtarı boşalır, `on delete set null`).
