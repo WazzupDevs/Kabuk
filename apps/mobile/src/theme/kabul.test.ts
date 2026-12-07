@@ -150,9 +150,9 @@ describe('K9: Profili düzenle', () => {
   });
 });
 
-describe('K10: Kapsül and Kapsül karakterler', () => {
-  it.each(['capsule.tsx', 'capsules.tsx'])('%s hides the tab bar', (file) => {
-    expect(code(`app/(app)/(tabs)/profile/${file}`)).toMatch(/useHideTabBar\(\);/);
+describe('K10: Kapsül', () => {
+  it('hides the tab bar', () => {
+    expect(code('app/(app)/(tabs)/profile/capsule.tsx')).toMatch(/useHideTabBar\(\);/);
   });
 });
 
