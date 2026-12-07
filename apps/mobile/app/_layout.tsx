@@ -4,9 +4,10 @@ import { needsOnboarding } from '@shared/consent.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { PortalHost, PortalProvider } from 'react-native-teleport';
 
 import { Loader } from '@/components/Loader';
 import { useProfile } from '@/features/account/useProfile';
@@ -93,7 +94,10 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <LaunchCurtain>
             <ThemeProvider>
-              <RootNavigator />
+              <PortalProvider>
+                <RootNavigator />
+                <PortalHost name="overlay" style={StyleSheet.absoluteFill} />
+              </PortalProvider>
               <DrawLabPanel />
             </ThemeProvider>
           </LaunchCurtain>

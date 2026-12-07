@@ -1,9 +1,18 @@
 import { memo, type ReactNode, useEffect, useState } from 'react';
-import { Animated, Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import {
+  Animated,
+  BackHandler,
+  Modal,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import type Reanimated from 'react-native-reanimated';
 import type { AnimatedRef } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Portal } from 'react-native-teleport';
 
 import { InSheet, T, useKit } from '@/aura/kit';
 import { Peek, type PeekKind } from '@/aura/Peek';
@@ -23,6 +32,11 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { ICON } from '@/theme/tokens';
 
 import { useSheetMotion } from './useSheetMotion';
+
+// Deneme (teleport-deneme): the sheet is drawn in the root's overlay host (react-native-teleport)
+// instead of a Modal window of its own: no window to wait for, the same React tree.
+export const SHEET_PORTAL = true;
+export const OVERLAY_HOST = 'overlay';
 
 // A closing slide that never reports its end: off the screen this long after it should have ended.
 const SLIDE_FALLBACK_MS = 250;
@@ -124,7 +138,8 @@ export function Sheet({
   // render (~170 ms measured on the emulator, 5 Aralık). The opening waits for it (`onShow`): started
   // at once, most of the spring ran before anything was drawn and the sheet appeared already half
   // open. Telegram Android's sheet, a dialog window too, also starts its opening once it is shown.
-  const [windowShown, setWindowShown] = useState(false);
+  const [modalShown, setWindowShown] = useState(false);
+  const windowShown = SHEET_PORTAL ? mounted : modalShown;
   useLeaveKeyboard(visible);
   // While the sheet is on the screen the screen behind holds its loops (Loader.tsx → useLoopActive).
   useEffect(() => {
@@ -157,10 +172,19 @@ export function Sheet({
     );
   }, [visible, mounted, windowShown, reduce, show, hide, leaveMs]);
   // Gone: the next opening starts from below again, in a new window.
-  if (!mounted && windowShown) setWindowShown(false);
+  if (!mounted && modalShown) setWindowShown(false);
   useEffect(() => {
     if (!mounted) reset();
   }, [mounted, reset]);
+  // In the root's window Android's back comes to the app, not to a Modal.
+  useEffect(() => {
+    if (!SHEET_PORTAL || !visible) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose?.();
+      return true;
+    });
+    return () => sub.remove();
+  }, [visible, onClose]);
 
   const head =
     title || icon ? (
@@ -232,6 +256,77 @@ export function Sheet({
       </View>
     ) : undefined;
 
+  const body = (
+    <>
+      <SheetScrim opacity={motion.scrim} />
+      <Pressable
+        accessibilityRole={onClose ? 'button' : undefined}
+        accessibilityLabel={onClose ? tr.common.close : undefined}
+        disabled={!onClose}
+        onPress={onClose}
+        className="absolute inset-0"
+      />
+      <Animated.View
+        accessibilityViewIsModal
+        onLayout={(e) => setTravel(Math.ceil(e.nativeEvent.layout.height) + LEAVE_OVER)}
+        // iskelet.md → 3.5, down to the screen's foot as Telegram Android's sheets (the owner's
+        // call, 30 Ekim). Pulled down, it closes like a tap outside (SheetCard).
+        style={{
+          ...(top !== undefined ? { height: height - top } : { maxHeight: '90%' }),
+          opacity: motion.opacity,
+          transform: [{ translateY: motion.translateY }],
+        }}
+      >
+        <Held frozen={!visible}>
+          <SheetCard
+            onClose={onClose}
+            bottomInset={insets.bottom}
+            above={peek ? <Peek kind={peek} /> : null}
+            head={
+              head ? (
+                <InSheet>
+                  <Quiet value>{head}</Quiet>
+                </InSheet>
+              ) : undefined
+            }
+            fill={top !== undefined}
+            scrollRef={scrollRef}
+            look={look}
+            footer={
+              footer ? (
+                <InSheet>
+                  <Quiet value>{footer}</Quiet>
+                </InSheet>
+              ) : undefined
+            }
+          >
+            <InSheet>
+              <Quiet value>
+                <View
+                  style={{
+                    gap: KIT.size.rowGap,
+                    flexGrow: top !== undefined ? 1 : undefined,
+                  }}
+                >
+                  {children}
+                </View>
+              </Quiet>
+            </InSheet>
+          </SheetCard>
+        </Held>
+      </Animated.View>
+    </>
+  );
+  if (SHEET_PORTAL) {
+    if (!mounted) return null;
+    return (
+      <Portal hostName={OVERLAY_HOST}>
+        <InSheetLoops.Provider value>
+          <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end' }]}>{body}</View>
+        </InSheetLoops.Provider>
+      </Portal>
+    );
+  }
   return (
     <Modal
       transparent
@@ -243,63 +338,7 @@ export function Sheet({
       {/* A Modal is a window of its own: the sheet's pull needs its own gesture root there. */}
       <InSheetLoops.Provider value>
         <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
-          <SheetScrim opacity={motion.scrim} />
-          <Pressable
-            accessibilityRole={onClose ? 'button' : undefined}
-            accessibilityLabel={onClose ? tr.common.close : undefined}
-            disabled={!onClose}
-            onPress={onClose}
-            className="absolute inset-0"
-          />
-          <Animated.View
-            accessibilityViewIsModal
-            onLayout={(e) => setTravel(Math.ceil(e.nativeEvent.layout.height) + LEAVE_OVER)}
-            // iskelet.md → 3.5, down to the screen's foot as Telegram Android's sheets (the owner's
-            // call, 30 Ekim). Pulled down, it closes like a tap outside (SheetCard).
-            style={{
-              ...(top !== undefined ? { height: height - top } : { maxHeight: '90%' }),
-              opacity: motion.opacity,
-              transform: [{ translateY: motion.translateY }],
-            }}
-          >
-            <Held frozen={!visible}>
-              <SheetCard
-                onClose={onClose}
-                bottomInset={insets.bottom}
-                above={peek ? <Peek kind={peek} /> : null}
-                head={
-                  head ? (
-                    <InSheet>
-                      <Quiet value>{head}</Quiet>
-                    </InSheet>
-                  ) : undefined
-                }
-                fill={top !== undefined}
-                scrollRef={scrollRef}
-                look={look}
-                footer={
-                  footer ? (
-                    <InSheet>
-                      <Quiet value>{footer}</Quiet>
-                    </InSheet>
-                  ) : undefined
-                }
-              >
-                <InSheet>
-                  <Quiet value>
-                    <View
-                      style={{
-                        gap: KIT.size.rowGap,
-                        flexGrow: top !== undefined ? 1 : undefined,
-                      }}
-                    >
-                      {children}
-                    </View>
-                  </Quiet>
-                </InSheet>
-              </SheetCard>
-            </Held>
-          </Animated.View>
+          {body}
         </GestureHandlerRootView>
       </InSheetLoops.Provider>
     </Modal>
