@@ -2783,7 +2783,7 @@ export type Database = {
           parent_id: string | null;
           quote_id: string | null;
           quoted: boolean;
-          session_id: string;
+          session_id: string | null;
           venue_id: string;
         };
         Insert: {
@@ -2799,7 +2799,7 @@ export type Database = {
           parent_id?: string | null;
           quote_id?: string | null;
           quoted?: boolean;
-          session_id: string;
+          session_id?: string | null;
           venue_id: string;
         };
         Update: {
@@ -2815,7 +2815,7 @@ export type Database = {
           parent_id?: string | null;
           quote_id?: string | null;
           quoted?: boolean;
-          session_id?: string;
+          session_id?: string | null;
           venue_id?: string;
         };
         Relationships: [

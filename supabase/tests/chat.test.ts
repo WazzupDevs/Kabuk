@@ -663,6 +663,8 @@ describe('cleanup jobs', () => {
     expect(jobs.map((j) => [j.jobname, j.schedule])).toEqual([
       // The PostHog deletion queue (account.test.ts checks what it deletes).
       ['delete-old-analytics-deletions', '41 3 * * *'],
+      // Ended check-ins and their tables after 90 days (its own test below).
+      ['delete-old-checkins', '37 * * * *'],
       // An edited DM's earlier texts (dmManage.test.ts checks what it deletes).
       ['delete-old-dm-versions', '29 * * * *'],
       // A closed table's game rows, old requests and invites (D9; its own test below).
@@ -709,5 +711,53 @@ describe('cleanup jobs', () => {
       expires_at = now() - interval '25 hours' where room_id = ${roomId}`;
     await sql`select private.delete_old_game_rows()`;
     expect(await left()).toEqual({ events: 0, secrets: 0, requests: 0, state: {} });
+  });
+
+  it('deletes a check-in with its table 90 days after it ended; a report outlives it', async () => {
+    const { owner, guest, third, roomId, ownerSession, guestSession } = await roomWithGuest();
+    await invoke(guest, 'safety', {
+      action: 'report',
+      roomId,
+      reason: 'spam',
+      sessionId: ownerSession,
+    });
+    await invoke(owner, 'rooms', { action: 'end' });
+    const thirdSession = (
+      await sql`select id from public.table_sessions
+                where user_id = ${await userIdOf(third)} and status = 'active'`
+    )[0]?.id as string;
+    const ended = [ownerSession, guestSession];
+    const endedAgo = async (days: number) => {
+      await sql`update public.table_sessions
+                set status = 'ended', ended_at = now() - make_interval(days => ${days})
+                where id in ${sql(ended)}`;
+    };
+    const left = async () =>
+      (
+        await sql`select id from public.table_sessions
+                  where id in ${sql([...ended, thirdSession])} order by id`
+      ).map((r) => r.id as string);
+
+    await endedAgo(89);
+    await sql`select private.delete_old_checkins()`;
+    expect(await left()).toEqual([...ended, thirdSession].sort());
+
+    await endedAgo(91);
+    expect(await sql`select private.delete_old_checkins() as n`).toEqual([{ n: 2 }]);
+    // The active check-in stays; the ended ones go with their table and its seats.
+    expect(await left()).toEqual([thirdSession]);
+    expect(await sql`select 1 from public.rooms where id = ${roomId}`).toHaveLength(0);
+    expect(await sql`select 1 from public.room_members where room_id = ${roomId}`).toHaveLength(0);
+    // The report keeps its own rule (30 days); its table reads as gone.
+    expect(
+      await sql`select room_id from public.reports where reporter_id = ${await userIdOf(guest)}`,
+    ).toEqual([{ room_id: null }]);
+
+    const [job] = await sql`select schedule, command from cron.job
+                            where jobname = 'delete-old-checkins'`;
+    expect(job).toEqual({
+      schedule: '37 * * * *',
+      command: 'select private.delete_old_checkins()',
+    });
   });
 });
