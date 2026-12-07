@@ -14,4 +14,4 @@ Paketin açık kalanları: PostHog'un IP saklaması ve saklama süresi (panel), 
 
 ## Giriş kayıtları (7 Aralık)
 
-Giriş ve bağlantı kayıtları (`auth.audit_log_entries`: zaman, IP, numara) metinlerin söylediği gibi en çok 2 yıl tutulur; önceden silen iş yoktu. `20270109090000_auth_audit_retention.sql`: `private.delete_old_auth_audit` her gece 03.47'de (UTC) 2 yılı geçenleri siler (koşu başına 5.000). Süre metinlerde zaten yazılı olduğundan metin değişmedi. Supabase Auth bu tabloya yazmıyorsa (panelde "audit log" yalnız günlüğe gidiyorsa) iş boş geçer.
+Giriş ve bağlantı kayıtları (`auth.audit_log_entries`: zaman, IP, numara) metinlerin söylediği gibi en çok 2 yıl tutulur; önceden silen iş yoktu. `20270109090000_auth_audit_retention.sql`: `private.delete_old_auth_audit` saatte bir (her saatin 47. dakikası) 2 yılı geçenleri siler (koşu başına en çok 20 × 5.000; token yenilemesi her oturumda saatte bir satır yazdığı için gecelik tek dilim yetişmezdi; satırlar kilitsiz seçilir, Auth yalnız ekler). Süre metinlerde zaten yazılı olduğundan metin değişmedi. Supabase Auth bu tabloya yazmıyorsa (panelde "audit log" yalnız günlüğe gidiyorsa) iş boş geçer.

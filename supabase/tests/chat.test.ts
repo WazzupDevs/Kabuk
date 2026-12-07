@@ -664,7 +664,7 @@ describe('cleanup jobs', () => {
       // The PostHog deletion queue (account.test.ts checks what it deletes).
       ['delete-old-analytics-deletions', '41 3 * * *'],
       // Sign-in records after 2 years (its own test below).
-      ['delete-old-auth-audit', '47 3 * * *'],
+      ['delete-old-auth-audit', '47 * * * *'],
       // Ended check-ins and their tables after 90 days (its own test below).
       ['delete-old-checkins', '*/10 * * * *'],
       // An edited DM's earlier texts (dmManage.test.ts checks what it deletes).

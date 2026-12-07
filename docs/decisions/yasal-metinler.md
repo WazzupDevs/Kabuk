@@ -18,7 +18,7 @@ Metinlerin doğru kalması için açık işler (proje sahibi ve sonraki paketler
 
 1. Yurt dışındaki sağlayıcılarla (Supabase, Expo, PostHog, Sentry) Kurul'un standart sözleşmesi imzalanır ve 5 iş günü içinde Kurul'a bildirilir; metinler aktarımı buna dayandırıyor.
 2. Yaş doğrulama: 5651 ek m. 4 ve 10 Ekim 2026 tarihli yönetmelik (1 Kasım 2026) sosyal ağ sağlayıcıdan hesap açılışında e-Devlet yaş belirteci istiyor; teknik kılavuz çıkınca kayıt akışına eklenir. Koşullar buna yer açtı (m. 2).
-3. Metinlerin söylediği süreler: giriş kayıtları (`auth.audit_log_entries`) en fazla 2 yıl (7 Aralık'tan beri gecelik iş siler, `docs/decisions/kvkk-saklama.md`), PostHog saklama süresi en fazla 1 yıl (panel ayarı), Sentry en fazla 90 gün (panel ayarı).
+3. Metinlerin söylediği süreler: giriş kayıtları (`auth.audit_log_entries`) en fazla 2 yıl (7 Aralık'tan beri saatlik iş siler, `docs/decisions/kvkk-saklama.md`), PostHog saklama süresi en fazla 1 yıl (panel ayarı), Sentry en fazla 90 gün (panel ayarı).
 4. Şikayetler 24 saatte incelenir (App Store 1.2); çocuk güvenliği iletişim noktası Play Console'a girilir.
 5. Hukukçu kontrolü: 5651 yer sağlayıcılık bildirimi ve trafik kaydı, masadaki anonimliğin cinsiyete bağlı olması (6701 sayılı Kanun), kapatılan hesabın numara özetinin süresi.
 
