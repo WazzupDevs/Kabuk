@@ -11,14 +11,11 @@ Kampüs hayatı bir doğa belgeseli gibi anlatılır. Öğrenciler kapsül kanki
 
 ## Görünüş
 
-İki aday kaldı; ilk Blender testinde ikisi de denenir, proje sahibi seçer:
+**Seçilen: gerçek masada minik kankiler** (proje sahibinin kararı, 8 Aralık 2026; ilk Blender testinden sonra). Gerçek kantin masası fotoğrafı (ChatGPT), üstünde avuç içi boyunda (~6 cm) kil kankiler (Blender), yanlarında dev çay bardağı ve dev telefon; makro objektif, sığ alan derinliği. Referans `referans/tarz-minik-gercek.webp`.
 
-| Aday                                        | Referans                          | Not                                                                                                                                                                   |
-| ------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Gerçek masada minik kankiler** (önerilen) | `referans/tarz-minik-gercek.webp` | Gerçek kantin masası, avuç içi boyunda (~6 cm) kil kankiler, yanlarında dev çay bardağı ve dev telefon. Makro objektif, sığ alan derinliği. En güçlü "bu ne?" etkisi. |
-| Kil dünya                                   | `referans/tarz-kil.webp`          | Her şey kilden: kantin, masalar, arka plandaki herkes kanki.                                                                                                          |
+İlk testten sonra istenen düzeltmeler: kil dokusu (parmak izi, ezik, alet izi, hafif dalgalı silüet, elle çizilmiş dikiş; vinil gibi durmasın), vizör ve gözler referanstaki gibi büyük, ezilme 0,88–1,08, öndeki yaprak yalnız bir köşede ve ince, stop-motion hareket (hazırlık, havada duraksama, inişte iki kare sabit, hafif titreme).
 
-Elenenler: riso çizim (çocuksu algı, Kling dokuyu kaydırır), kâğıt diorama (en düz, katmanlar kayar), gerçekçi insanlar (bize ait değil, yüz ve el bozulması).
+Elenenler: kil dünya (`referans/tarz-kil.webp`; minik tarzın "bu ne?" etkisi daha güçlü), riso çizim (çocuksu algı, Kling dokuyu kaydırır), kâğıt diorama (en düz, katmanlar kayar), gerçekçi insanlar (bize ait değil, yüz ve el bozulması).
 
 Kankiler (`referans/kanki-referans.webp`, kaynak `web/assets/kk-*.webp`): kapsül gövde, bir yanda ince dikey dikiş, iki yuvarlak gözlü vizör, aksesuar (parti şapkası, kulaklık, büyücü şapkası). **Kol, bacak ve ağız yoktur, asla eklenmez.** Kankinin görünüşü markanın parçasıdır; şekli ya da rengi bozulan çıktı kullanılmaz. Yalnız Kanki: yeşil, parti şapkalı (`kk-4957ac`).
 
