@@ -118,20 +118,14 @@
       },
       "dikis": 0.24,
       "sapka": {
-        "r": 0.48,
-        "boy": 0.72,
+        "r": 0.5,
+        "boy": 0.55,
         "egim": 3,
         "x": 0.0,
-        "kayma": 0.25,
+        "kayma": 0.18,
         "top": 0.11,
         "y": 1.94
       }
-    },
-    "golge": {
-      "dosya": "plakalar/riso-golge.png",
-      "kutu": [520, 1196, 420, 110],
-      "ayak": [774.5, 1214],
-      "birim": 181.7
     }
   }
 }

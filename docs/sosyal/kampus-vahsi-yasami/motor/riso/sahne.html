@@ -20,21 +20,13 @@
   <body>
     <script type="module">
       import * as THREE from 'three';
-      import {
-        kankiKur,
-        poz,
-        Riso,
-        kameraKur,
-        zemineIndir,
-        golgeMatrisi,
-        damgaKur,
-      } from './sahne.js';
+      import { kankiKur, poz, Riso, kameraKur, zemineIndir } from './sahne.js';
 
       const GORUS = 10; // kanki kamerasında kare yüksekliği (dünya birimi)
       const FPS = 12;
       let ctx;
 
-      // ayar: { w, h, plaka?: url, egim?, isik?: [x, y, z], kankiler: [{ konum: [u, v], boy, yon, eylemler }] }
+      // ayar: { w, h, plaka?: url, egim?, olcu?, kankiler: [{ konum: [u, v], boy, yon, eylemler }] }
       window.hazirla = async (ayar) => {
         const { w, h } = ayar;
         const renderer = new THREE.WebGLRenderer({
@@ -59,22 +51,9 @@
         const sahne = new THREE.Scene();
         // gövdenin tonlaması için ışık (görüş uzayında), sol önden: gölge sağa düşer
         const isik = new THREE.Vector3(-0.75, 0.4, 0.55);
-        let damgaDoku = null;
-        if (ayar.golge) {
-          damgaDoku = await new THREE.TextureLoader().loadAsync(ayar.golge.dosya);
-          damgaDoku.colorSpace = THREE.NoColorSpace;
-        }
-        const L = new THREE.Vector3(...(ayar.isik ?? [-0.44, -1, 0.7])).normalize();
-        const G = golgeMatrisi(L);
         const kankiler = ayar.kankiler.map((k) => {
           const m = kankiKur(isik, ayar.olcu);
           sahne.add(m.kok, m.golge);
-          // hedeften ölçülmüş damga varsa izdüşüm gölgesinin ve temas lekesinin yerini alır
-          if (damgaDoku) {
-            m.golge.children.forEach((c) => (c.visible = false));
-            m.damga = damgaKur(damgaDoku, ayar.golge, ayar.egim ?? 12);
-            m.golge.add(m.damga);
-          }
           const yer = zemineIndir(kamera, k.konum[0], k.konum[1]);
           const bas = { x: yer.x, z: yer.z, boy: k.boy, yaw: ((k.yon ?? 0) * Math.PI) / 180 };
           const eylemler = (k.eylemler ?? [])
@@ -89,8 +68,7 @@
             .sort((a, b) => a.t - b.t);
           return { m, bas, eylemler };
         });
-        const temas = { dx: -0.24, dz: 0.9, rx: 0.85, rz: 0.9, ...(ayar.temas ?? {}) };
-        ctx = { renderer, riso, sahne, kamera, kankiler, G, temas };
+        ctx = { renderer, riso, sahne, kamera, kankiler };
       };
 
       window.kare = (t) => {
@@ -98,7 +76,7 @@
         for (const k of ctx.kankiler) {
           const p = poz(k.eylemler, tq, { ...k.bas });
           const s = (p.boy * GORUS) / k.m.boyu; // boy: gövdenin kare yüksekliğine oranı
-          const { kok, ezil, vizor, golge, golgeM, kaynaklar, temas } = k.m;
+          const { kok, ezil, vizor, golge } = k.m;
           kok.position.set(p.x, p.yukseklik * s, p.z);
           kok.scale.setScalar(s);
           kok.rotation.set(0, p.yaw, p.egim);
@@ -106,28 +84,14 @@
           ezil.scale.set(yan, p.ezilY, yan);
           vizor.material.uniforms.uGoz.value = p.goz;
           kok.updateMatrixWorld(true);
-          kaynaklar.forEach((kay, i) =>
-            golge.children[i].matrix.multiplyMatrices(ctx.G, kay.matrixWorld),
-          );
-          // temas gölgesi: ölçüler gövde eni biriminde, havalanınca küçülür ve açılır
-          const T = ctx.temas;
+          // zemin gölgesi ayağın altında; havalanınca küçülür ve açılır
           const f = 1 / (1 + 0.5 * p.yukseklik);
-          temas.matrix.compose(
-            new THREE.Vector3(p.x + T.dx * s, 0.002, p.z + T.dz * s),
+          golge.matrix.compose(
+            new THREE.Vector3(p.x, 0.002, p.z),
             new THREE.Quaternion(),
-            new THREE.Vector3(T.rx * s * f, 1, T.rz * s * f),
+            new THREE.Vector3(s * f, 1, s * f),
           );
-          temas.material.uniforms.uKuvvet.value = f * f;
-          if (k.m.damga) {
-            k.m.damga.matrix.compose(
-              new THREE.Vector3(p.x, 0.002, p.z),
-              new THREE.Quaternion(),
-              new THREE.Vector3(s * f, 1, s * f),
-            );
-            k.m.damga.material.uniforms.uKuvvet.value = f * f;
-          }
-          golgeM.uniforms.uAyak.value.set(p.x, 0, p.z);
-          golgeM.uniforms.uOlcek.value = s;
+          golge.material.uniforms.uKuvvet.value = f * f;
         }
         // maske geçişinde düşen gölge saklanır: opak yalnız kankinin kendisi
         ctx.riso.ciz(ctx.sahne, ctx.kamera, (gor) =>
