@@ -83,7 +83,7 @@ Gerekenler: Node 22, ffmpeg ve ffprobe (6 ya da üstü, libvpx ile).
 
 ## Riso yolu (`riso/`)
 
-Arka plan ChatGPT'nin riso plakasıdır ve değiştirilmez. Kanki Three.js'te 3D kurulur ve plakanın üstüne basılır. Ölçüler `docs/design/kaynak/kapsul`'dan alınır:
+Arka plan ChatGPT'nin riso plakasıdır ve değiştirilmez. Kanki Three.js'te 3D kurulur ve plakanın üstüne basılır. Varsayılan ölçüler `docs/design/kaynak/kapsul`'dan alınır. Hedef görseli olan bir sahne bunları `riso.olcu` ile hedefe göre değiştirebilir:
 
 - gövde boyu enin 2 katı
 - vizör enin %71'i; gözler vizör yüksekliğinin %38'i, düz ve koyu
@@ -92,24 +92,32 @@ Arka plan ChatGPT'nin riso plakasıdır ve değiştirilmez. Kanki Three.js'te 3D
 
 Sahne renk değil mürekkep yoğunluğu çizer. Son işlem dört mürekkebi (teal, fluo pembe, sarı, lacivert) plakanın kendi renklerine çarparak basar:
 
-- Tram ekrana sabittir. Plakanınki gibi düzensiz noktalıdır: bant geçiren gürültü, mürekkep başına ayrı.
+- Tram ekrana sabittir. Kanki, plakadaki sandalye ve masalar gibi birbirine bağlanan hücrelerle basılır (hücre aralığı 8 px). Zemine düşen gölge, zemin gibi 7 px aralıklı noktalarla basılır. İkisi de plakadan ölçüldü.
 - Her mürekkebin sabit bir kayması vardır. Kâğıt dokusu plakadan gelir.
-- Dolu alanlar (kontur) tramsız basılır. Kanki ince lacivert konturlu, dışında soluk pembe bir saçak var.
-- Gölge iki parçadır: ayağın altında geniş bir temas lekesi ve ışık yönünde zemine düşen gövde izdüşümü. Pembe ve lacivertle tram üstünden basılır, kenara doğru açılır. Kanki zıplayınca gölge küçülür ve açılır.
+- Işık soldan gelir. Gövdenin sol yanı seyrek noktalıdır; sağ kenarı ve alt kısmı sık noktalıdır ve lacivert alır.
+- Dolu alanlar (kontur) tramsız basılır. Kanki ince lacivert konturludur; dışında soluk pembe bir saçak vardır.
+- Gölge: hedef görsel varsa onun gölgesi ölçülür ve damga olarak basılır (`riso/golge-damga.mjs`; karartma = 1 − hedef / plaka). Damga tabana yapışık başlar, en koyu yeri tabanın dibidir. Hedef yoksa ayağın altında geniş bir temas lekesi ile ışık yönünde zemine düşen gövde izdüşümü kullanılır. İki durumda da kanki zıplayınca gölge küçülür ve açılır.
 
 Her kare zamanın saf fonksiyonudur; kareden kareye titreme yoktur.
 
 Klip plakanın kendi çözünürlüğünde çizilir ve gölgesi plakaya basılmış olarak klibe girer. Bu yüzden klip yalnız kendi plakasıyla kullanılır. Montaj klibi plakayla aynı biçimde ölçekler. Sahneye özgü ayarlar bölüm dosyasının `riso` alanında durur:
 
 - `egim`: kameranın zemine bakış açısı (derece)
-- `isik`: düşen gölgenin ışık yönü
-- `temas`: temas gölgesinin kayması ve yarıçapları, gövde eni biriminde
+- `olcu`: kankinin ölçüleri, gövde eni biriminde (`govde`, `vizor`, `goz`, `dikis`, `sapka`; varsayılanlar `riso/sahne.js` → `OLCU`). Şapka eğik bir konidir: `kayma` tepeyi sağa kaydırır.
+- `golge`: hedeften ölçülmüş damga: `{ dosya, kutu: [x, y, en, boy], ayak: [x, y], birim }`. `birim`, hedefte gövde eninin piksel karşılığıdır.
+- `isik`, `temas`: damga yokken düşen gölgenin ışık yönü ve temas lekesi
 
 ```bash
 npm install --prefix docs/sosyal/kampus-vahsi-yasami/motor/riso
 ```
 
-Tek kare (`--kare <sn>`), hedefle karşılaştırma ve maske örtüşmesi:
+Gölge damgası (bir kez, hedef görselden):
+
+```bash
+cd docs/sosyal/kampus-vahsi-yasami/motor && node riso/golge-damga.mjs bolumler/plakalar/riso-sahne.png bolumler/plakalar/riso-plaka.png bolumler/plakalar/hedef-kanki-maske.png bolumler/plakalar/riso-golge.png 520 1196 420 110
+```
+
+Tek kare (`--kare <sn>`), hedefle karşılaştırma ve maske örtüşmesi (ham ve delikleri doldurulmuş maskeyle):
 
 ```bash
 node docs/sosyal/kampus-vahsi-yasami/motor/riso/render.mjs docs/sosyal/kampus-vahsi-yasami/motor/bolumler/riso-test.json test --kare 0

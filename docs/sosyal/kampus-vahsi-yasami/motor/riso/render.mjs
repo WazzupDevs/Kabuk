@@ -31,6 +31,9 @@ if (hata.length) {
 const cekim = bolum.cekimler.find((c) => c.id === cekimId);
 if (!cekim) throw new Error(`çekim yok: ${cekimId}`);
 const plaka = plakalar.get(cekim.plaka);
+// hedef görselden ölçülmüş gölge damgası (riso/golge-damga.mjs), bölüm klasörüne göre
+const golge = bolum.riso?.golge;
+const golgeYolu = golge ? join(dirname(bolumYolu), golge.dosya) : null;
 // klip plakanın kendi çözünürlüğünde çizilir: tram ve gölge plakayla piksel piksel hizalı olsun
 const [W, H] = execFileSync('ffprobe', [
   '-v',
@@ -60,9 +63,11 @@ async function sayfa(ayar) {
     const dosya =
       p === '/plaka'
         ? plaka._yol
-        : p.startsWith('/three/')
-          ? join(threeDir, 'build', p.slice(7))
-          : join(here, p.slice(1));
+        : p === '/golge'
+          ? golgeYolu
+          : p.startsWith('/three/')
+            ? join(threeDir, 'build', p.slice(7))
+            : join(here, p.slice(1));
     const tur =
       {
         '.html': 'text/html',
@@ -93,6 +98,7 @@ for (const o of cekim.oyuncular ?? []) {
     h: H,
     plaka: 'http://riso.yerel/plaka',
     ...(bolum.riso ?? {}),
+    golge: golge ? { ...golge, dosya: 'http://riso.yerel/golge' } : null,
     kankiler: [o],
   });
   if (kareAn !== null) {

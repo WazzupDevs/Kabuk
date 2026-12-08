@@ -21,12 +21,26 @@ const MUREKKEP = {
 // ---------- Kanki ölçüleri (gövde eni = 1) ----------
 // Gövde boyu enin 2 katı, vizör enin %71'i, dikiş soldan %71'de, pembe koni şapka 9° sağa yatık, mor top.
 const R = 0.5;
-const VIZOR = { en: 0.71, boy: 0.3, y: 1.56 };
-// göz yüksekliği vizör yüksekliğinin %38'i: r = 0.38 * 0.3 / 2
-const GOZ = { r: 0.057, ara: 0.13, kay: 0.02 };
-const DIKIS_X = 0.71 - 0.5; // gövde merkezinden sağa
-// şapka tabanı gövde eninin %57'si: r = 0.285
-const SAPKA = { r: 0.285, boy: 0.5, egim: (9 * Math.PI) / 180 };
+// Varsayılan ölçüler `docs/design/kaynak/kapsul`'tan; bir sahne hedef görsele göre `riso.olcu` ile değiştirebilir.
+// govde: silindir boyu (toplam boy = govde + 2R; 1 ise boy enin 2 katı)
+// sapka.egim derece; sapka tabanı başın küresine oturur.
+export const OLCU = {
+  govde: 1,
+  vizor: { en: 0.71, boy: 0.3, y: 1.56 },
+  // göz yüksekliği vizör yüksekliğinin %38'i: r = 0.38 * 0.3 / 2
+  goz: { r: 0.057, ara: 0.13, kay: 0.02 },
+  dikis: 0.71 - 0.5, // gövde merkezinden sağa
+  // şapka tabanı gövde eninin %57'si: r = 0.285
+  // y: tabanın yüksekliği (verilmezse başın küresinde şapkanın yarıçapına eşit genişliğe oturur)
+  sapka: { r: 0.285, boy: 0.5, egim: 9, x: 0.03, kayma: 0, top: 0.085, y: null },
+};
+const olcuBirlestir = (o = {}) => ({
+  ...OLCU,
+  ...o,
+  vizor: { ...OLCU.vizor, ...o.vizor },
+  goz: { ...OLCU.goz, ...o.goz },
+  sapka: { ...OLCU.sapka, ...o.sapka },
+});
 
 const yogunlukVS = /* glsl */ `
   varying vec3 vN; varying vec3 vP;
@@ -36,18 +50,18 @@ const yogunlukVS = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }`;
 
-// Gölgelendirme: üç basamak. Gölgede lacivert eklenir, ışıkta ana mürekkep azalır.
+// Gölgelendirme: ışık soldan. Işıklı yanda ana mürekkep seyrekleşir (nokta azalır), gölgeli yanda sıklaşır
+// ve lacivert eklenir. Basamak yok: yoğunluk yumuşak değişir, tram onu nokta sıklığına çevirir.
 const golge = /* glsl */ `
   uniform vec3 uIsik;
   vec4 golgele(vec4 d, vec3 n) {
     float l = dot(normalize(n), normalize(uIsik));
-    if (l < 0.0) { d.a = max(d.a, 0.22); }
-    else if (l < 0.35) { d.a = max(d.a, 0.08); }
-    else if (l > 0.85) { d.rgb *= 0.85; }
+    d.rgb = min(vec3(1.0), d.rgb * mix(1.3, 0.72, smoothstep(-0.5, 0.85, l)));
+    d.a = max(d.a, 0.45 * smoothstep(0.15, -0.65, l));
     return d;
   }`;
 
-function govdeMat(isik) {
+function govdeMat(isik, o) {
   return new THREE.ShaderMaterial({
     uniforms: { uIsik: { value: isik }, uYog: { value: new THREE.Vector4(0.75, 0, 0, 0) } },
     vertexShader: yogunlukVS,
@@ -57,11 +71,15 @@ function govdeMat(isik) {
       ${golge}
       void main() {
         vec4 d = golgele(uYog, vN);
+        // alt kısım koyulaşır: zemine yakın gövde ışık almaz
+        float alt = 1.0 - smoothstep(0.05, 0.75, vP.y);
+        d.r = min(1.0, d.r + 0.3 * alt);
+        d.a = max(d.a, 0.4 * alt);
         // dikiş: önden bakınca gövdenin solundan %71'de, vizörün altından tabana
         float aci = atan(vP.x, vP.z);
-        float hedef = asin(${DIKIS_X.toFixed(4)} / ${R.toFixed(2)});
+        float hedef = asin(${o.dikis.toFixed(4)} / ${R.toFixed(2)});
         float mesafe = abs(aci - hedef) * length(vP.xz);
-        if (mesafe < 0.008 && vP.y < ${(VIZOR.y - VIZOR.boy / 2 - 0.02).toFixed(3)} && vP.y > 0.06 && vP.z > 0.0)
+        if (mesafe < 0.008 && vP.y < ${(o.vizor.y - o.vizor.boy / 2 - 0.02).toFixed(3)} && vP.y > 0.06 && vP.z > 0.0)
           d = vec4(0.0, 0.0, 0.0, 1.0);
         gl_FragColor = d;
       }`,
@@ -100,7 +118,9 @@ const HALE = [0, 0.45, 0, 0];
 
 // Vizör: gövdeye sarılmış ızgara; yuvarlak köşeli dikdörtgen dışı atılır. Kâğıt rengi (mürekkep yok),
 // lacivert kenar, düz koyu iki göz; göz kırpma uGoz ile (1 açık, 0 kapalı).
-function vizorMesh() {
+function vizorMesh(o) {
+  const VIZOR = o.vizor,
+    GOZ = o.goz;
   const g = new THREE.PlaneGeometry(VIZOR.en, VIZOR.boy, 48, 12);
   const p = g.attributes.position;
   const rv = R + 0.004;
@@ -134,27 +154,39 @@ function vizorMesh() {
   return new THREE.Mesh(g, m);
 }
 
-export function kankiKur(isik) {
+export function kankiKur(isik, olcu) {
+  const o = olcuBirlestir(olcu);
+  const SAPKA = { ...o.sapka, egim: (o.sapka.egim * Math.PI) / 180 };
   const kok = new THREE.Group(); // konum ve dönme
   const ezil = new THREE.Group(); // ezilme ve esneme tabandan
   kok.add(ezil);
   const cizgi = cizgiMat(0.032);
   const hale = cizgiMat(0.042, HALE);
 
-  const govdeG = new THREE.CapsuleGeometry(R, 1, 16, 48);
-  govdeG.translate(0, 1, 0);
-  const govde = new THREE.Mesh(govdeG, govdeMat(isik));
+  const govdeG = new THREE.CapsuleGeometry(R, o.govde, 16, 48);
+  govdeG.translate(0, o.govde / 2 + R, 0);
+  const govde = new THREE.Mesh(govdeG, govdeMat(isik, o));
   ezil.add(govde);
   ezil.add(new THREE.Mesh(govdeG, cizgi));
   ezil.add(new THREE.Mesh(govdeG, hale));
-  const vizor = vizorMesh();
+  const vizor = vizorMesh(o);
   ezil.add(vizor);
 
   const sapka = new THREE.Group();
-  sapka.position.set(0.13, 1.92, 0); // hedefte şapka başın sağında durur
+  // taban başın küresinde şapkanın yarıçapına eşit genişliğe oturur
+  const tabanY = SAPKA.y ?? o.govde + R + Math.sqrt(Math.max(0, R * R - SAPKA.r * SAPKA.r)) - 0.02;
+  sapka.position.set(SAPKA.x, tabanY, 0);
   sapka.rotation.z = -SAPKA.egim; // sağa yatık
+  // eğik koni: taban yerinde kalır, tepe `kayma` × boy kadar sağa kayar
+  const kaydir = (g) => {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + SAPKA.kayma * p.getY(i));
+    g.computeVertexNormals();
+    return g;
+  };
   const koniG = new THREE.ConeGeometry(SAPKA.r, SAPKA.boy, 40, 8);
   koniG.translate(0, SAPKA.boy / 2, 0);
+  kaydir(koniG);
   // pembe koni, iki sarı şerit
   const koniM = duzMat(
     [0, 0.85, 0, 0],
@@ -167,10 +199,11 @@ export function kankiKur(isik) {
   // koninin ucu kabukta sivri bir çıkıntı yapar; konturu topa varmadan kesilmiş koniden çizilir
   const koniKabukG = new THREE.CylinderGeometry(SAPKA.r * 0.12, SAPKA.r, SAPKA.boy * 0.88, 40, 8);
   koniKabukG.translate(0, (SAPKA.boy * 0.88) / 2, 0);
+  kaydir(koniKabukG);
   sapka.add(new THREE.Mesh(koniKabukG, cizgiMat(0.032)));
-  const topG = new THREE.SphereGeometry(0.085, 24, 16);
-  topG.translate(0, SAPKA.boy + 0.045, 0);
-  const top = new THREE.Mesh(topG, duzMat([0, 0.7, 0, 0.4], isik)); // mor: pembe + lacivert
+  const topG = new THREE.SphereGeometry(SAPKA.top, 24, 16);
+  topG.translate(SAPKA.kayma * SAPKA.boy, SAPKA.boy + SAPKA.top * 0.5, 0);
+  const top = new THREE.Mesh(topG, duzMat([0, 0.6, 0, 0.3], isik)); // mor: pembe + lacivert
   sapka.add(top);
   sapka.add(new THREE.Mesh(topG, cizgiMat(0.032)));
   ezil.add(sapka);
@@ -220,7 +253,7 @@ export function kankiKur(isik) {
   temas.matrixAutoUpdate = false;
   temas.renderOrder = -2;
   golge.add(temas);
-  return { kok, ezil, vizor, golge, golgeM, kaynaklar, temas };
+  return { kok, ezil, vizor, golge, golgeM, kaynaklar, temas, boyu: o.govde + 2 * R };
 }
 
 // Düzlemsel gölge matrisi: ışık yönü L (ışıktan zemine), zemin y = 0.
@@ -305,33 +338,43 @@ export function poz(eylemler, t, baslangic) {
 // Stokastik tram: her mürekkep için ayrı, döşenebilir bant geçiren gürültü, eşit dağılıma çevrilir.
 // Yoğunluk eşiği geçen piksel mürekkep alır: az yoğunlukta ayrık noktalar, çokta ağ gibi bir doku.
 // Hedefin nokta aralığı 3–4 px (940 px enli karede); s1 ve s2 bunu verir.
-function tramDokusu(n = 512, s1 = 1, s2 = 2) {
+// Tram: plakadaki sandalye ve masalar gibi birbirine bağlanan hücreler. Hücre aralığı plakadan ölçüldü
+// (öz ilinti periyodu 8–9 px). Eşik hücre merkezinde düşük, hücre sınırında yüksek: mürekkep hücrelerin
+// ortasından dolar, yoğunluk artınca hücreler büyür ve aralarında açık çizgiler kalır. Mürekkep başına ayrı tohum.
+function tramDokusu(n = 512, hucre = 8, ilkTohum = 7) {
   const veri = new Uint8Array(n * n * 4);
-  let tohum = 7;
+  let tohum = ilkTohum;
   const rnd = () => (tohum = (tohum * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const kutu = (a, r) => {
-    const b = new Float32Array(a.length),
-      w = 2 * r + 1;
-    for (let gecis = 0; gecis < 2; gecis++) {
-      const [src, dst] = gecis === 0 ? [a, b] : [b, a];
-      for (let y = 0; y < n; y++)
-        for (let x = 0; x < n; x++) {
-          let t = 0;
-          for (let k = -r; k <= r; k++) {
-            const i = gecis === 0 ? y * n + ((x + k + n) % n) : ((y + k + n) % n) * n + x;
-            t += src[i];
-          }
-          dst[y * n + x] = t / w;
-        }
-    }
-  };
+  const m = n / hucre;
   for (let c = 0; c < 4; c++) {
-    const g = new Float32Array(n * n).map(rnd);
-    const a = g.slice(),
-      b = g.slice();
-    for (let i = 0; i < 3; i++) kutu(a, s1);
-    for (let i = 0; i < 3; i++) kutu(b, s2);
-    const v = a.map((x, i) => x - b[i]);
+    const nx = new Float32Array(m * m),
+      ny = new Float32Array(m * m);
+    for (let i = 0; i < m * m; i++) {
+      nx[i] = ((i % m) + rnd()) * hucre;
+      ny[i] = (Math.floor(i / m) + rnd()) * hucre;
+    }
+    const v = new Float32Array(n * n);
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const gx = Math.floor(x / hucre),
+          gy = Math.floor(y / hucre);
+        let f1 = 1e9,
+          f2 = 1e9;
+        for (let j = -1; j <= 1; j++)
+          for (let i = -1; i <= 1; i++) {
+            const cx = (gx + i + m) % m,
+              cy = (gy + j + m) % m,
+              k = cy * m + cx;
+            const dx = nx[k] + (gx + i - cx) * hucre - x,
+              dy = ny[k] + (gy + j - cy) * hucre - y;
+            const d = dx * dx + dy * dy;
+            if (d < f1) [f2, f1] = [f1, d];
+            else if (d < f2) f2 = d;
+          }
+        f1 = Math.sqrt(f1);
+        f2 = Math.sqrt(f2);
+        v[y * n + x] = (2 * f1) / (f1 + f2) + 0.03 * rnd();
+      }
     const sira = Array.from(v.keys()).sort((i, j) => v[i] - v[j]);
     sira.forEach((i, r) => (veri[i * 4 + c] = Math.round((r / (n * n - 1)) * 255)));
   }
@@ -342,9 +385,36 @@ function tramDokusu(n = 512, s1 = 1, s2 = 2) {
   return t;
 }
 
+// Gölge damgası: hedef görselden ölçülmüş zemin gölgesi (riso/golge-damga.mjs). Zemine yatık bir düzlem;
+// ayağa bağlı, kanki büyüdükçe büyür, havalanınca küçülür ve açılır. En koyu yeri tabanın dibidir.
+export function damgaKur(doku, b, egim) {
+  const [x0, y0, w, h] = b.kutu;
+  const sa = Math.sin((egim * Math.PI) / 180);
+  const g = new THREE.PlaneGeometry(w / b.birim, h / (b.birim * sa));
+  g.rotateX(-Math.PI / 2);
+  g.translate((x0 + w / 2 - b.ayak[0]) / b.birim, 0, (y0 + h / 2 - b.ayak[1]) / (b.birim * sa));
+  const m = new THREE.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { tDamga: { value: doku }, uKuvvet: { value: 1 } },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      varying vec2 vUv; uniform sampler2D tDamga; uniform float uKuvvet;
+      void main() {
+        float k = texture2D(tDamga, vUv).r * uKuvvet;
+        if (k < 0.02) discard;
+        gl_FragColor = vec4(0.0, 0.6 * k, 0.0, 0.65 * pow(k, 2.2));
+      }`,
+  });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.matrixAutoUpdate = false;
+  mesh.renderOrder = -3;
+  return mesh;
+}
+
 const risoFS = /* glsl */ `
   precision highp float;
-  uniform sampler2D tYog; uniform sampler2D tMaske; uniform sampler2D tTram; uniform sampler2D tPlaka;
+  uniform sampler2D tYog; uniform sampler2D tMaske; uniform sampler2D tTram; uniform sampler2D tZemin; uniform sampler2D tPlaka;
   uniform vec2 uCoz; uniform float uPlakaVar;
   uniform vec3 uMurekkep[4]; uniform vec2 uKayma[4]; uniform vec3 uKagitRenk;
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -355,8 +425,9 @@ const risoFS = /* glsl */ `
   float kanal(vec4 v, int i) { return i == 0 ? v.r : i == 1 ? v.g : i == 2 ? v.b : v.a; }
   void main() {
     vec2 px = gl_FragCoord.xy;
-    vec4 esik = texture2D(tTram, px / 512.0);
     float maske = texture2D(tMaske, px / uCoz).r;
+    // kanki gövdenin hücreli tramıyla, zemine düşen gölgesi zeminin nokta tramıyla basılır (ikisi plakadan ölçüldü)
+    vec4 esik = maske > 0.5 ? texture2D(tTram, px / 512.0) : texture2D(tZemin, px / 511.0);
     vec3 kagit = uKagitRenk * (0.97 + 0.03 * gurultu(px * 0.7) + 0.015 * gurultu(px * 0.04));
     vec3 alt = uPlakaVar > 0.5 ? mix(texture2D(tPlaka, px / uCoz).rgb, kagit, maske) : kagit;
     vec3 renk = alt;
@@ -390,6 +461,7 @@ export class Riso {
         tYog: { value: this.yog.texture },
         tMaske: { value: this.maske.texture },
         tTram: { value: tramDokusu() },
+        tZemin: { value: tramDokusu(511, 7, 31) },
         tPlaka: { value: plaka },
         uPlakaVar: { value: plaka ? 1 : 0 },
         uCoz: { value: new THREE.Vector2(w, h) },

@@ -20,7 +20,15 @@
   <body>
     <script type="module">
       import * as THREE from 'three';
-      import { kankiKur, poz, Riso, kameraKur, zemineIndir, golgeMatrisi } from './sahne.js';
+      import {
+        kankiKur,
+        poz,
+        Riso,
+        kameraKur,
+        zemineIndir,
+        golgeMatrisi,
+        damgaKur,
+      } from './sahne.js';
 
       const GORUS = 10; // kanki kamerasında kare yüksekliği (dünya birimi)
       const FPS = 12;
@@ -49,13 +57,24 @@
         const riso = new Riso(renderer, w, h, plaka);
         const kamera = kameraKur(w, h, GORUS, ayar.egim ?? 12);
         const sahne = new THREE.Scene();
-        // gövdenin tonlaması için ışık (görüş uzayında), sağ önden
-        const isik = new THREE.Vector3(0.6, 0.45, 0.65);
+        // gövdenin tonlaması için ışık (görüş uzayında), sol önden: gölge sağa düşer
+        const isik = new THREE.Vector3(-0.75, 0.4, 0.55);
+        let damgaDoku = null;
+        if (ayar.golge) {
+          damgaDoku = await new THREE.TextureLoader().loadAsync(ayar.golge.dosya);
+          damgaDoku.colorSpace = THREE.NoColorSpace;
+        }
         const L = new THREE.Vector3(...(ayar.isik ?? [-0.44, -1, 0.7])).normalize();
         const G = golgeMatrisi(L);
         const kankiler = ayar.kankiler.map((k) => {
-          const m = kankiKur(isik);
+          const m = kankiKur(isik, ayar.olcu);
           sahne.add(m.kok, m.golge);
+          // hedeften ölçülmüş damga varsa izdüşüm gölgesinin ve temas lekesinin yerini alır
+          if (damgaDoku) {
+            m.golge.children.forEach((c) => (c.visible = false));
+            m.damga = damgaKur(damgaDoku, ayar.golge, ayar.egim ?? 12);
+            m.golge.add(m.damga);
+          }
           const yer = zemineIndir(kamera, k.konum[0], k.konum[1]);
           const bas = { x: yer.x, z: yer.z, boy: k.boy, yaw: ((k.yon ?? 0) * Math.PI) / 180 };
           const eylemler = (k.eylemler ?? [])
@@ -78,7 +97,7 @@
         const tq = Math.floor(t * FPS + 1e-6) / FPS; // saniyede 12 kare: stop-motion
         for (const k of ctx.kankiler) {
           const p = poz(k.eylemler, tq, { ...k.bas });
-          const s = (p.boy * GORUS) / 2;
+          const s = (p.boy * GORUS) / k.m.boyu; // boy: gövdenin kare yüksekliğine oranı
           const { kok, ezil, vizor, golge, golgeM, kaynaklar, temas } = k.m;
           kok.position.set(p.x, p.yukseklik * s, p.z);
           kok.scale.setScalar(s);
@@ -99,6 +118,14 @@
             new THREE.Vector3(T.rx * s * f, 1, T.rz * s * f),
           );
           temas.material.uniforms.uKuvvet.value = f * f;
+          if (k.m.damga) {
+            k.m.damga.matrix.compose(
+              new THREE.Vector3(p.x, 0.002, p.z),
+              new THREE.Quaternion(),
+              new THREE.Vector3(s * f, 1, s * f),
+            );
+            k.m.damga.material.uniforms.uKuvvet.value = f * f;
+          }
           golgeM.uniforms.uAyak.value.set(p.x, 0, p.z);
           golgeM.uniforms.uOlcek.value = s;
         }
