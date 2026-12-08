@@ -60,7 +60,7 @@ export function PhotoSheet({ visible, onClose, canRemove = false, onSet }: Props
   const busy = setPhoto.isPending || removePhoto.isPending;
 
   return (
-    <Sheet visible={visible} onClose={busy ? undefined : onClose} title={tr.profile.photo}>
+    <Sheet native visible={visible} onClose={busy ? undefined : onClose} title={tr.profile.photo}>
       {/* skall tuvali (ProfilDuzenleFoto): the three ways in one menu, removing in red. */}
       <Menu>
         <MenuItem

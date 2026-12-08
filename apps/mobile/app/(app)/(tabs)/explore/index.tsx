@@ -1186,6 +1186,7 @@ function CampusSheet({
 }) {
   return (
     <Sheet
+      native
       visible={university !== null}
       onClose={onClose}
       title={university?.name ?? ''}
@@ -1244,6 +1245,7 @@ function PlaceSheet({
     // Şehir ve semt (aura v51, kabul raporu §6.3): the aura sheet with the kit's chips, the
     // buttons fixed under it.
     <Sheet
+      native
       visible={visible}
       onClose={onClose}
       title={tr.explore.placeTitle}

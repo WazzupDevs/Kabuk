@@ -32,6 +32,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { ICON } from '@/theme/tokens';
 
 import { OVERLAY_HOST, OVERLAY_PORTAL } from './OverlayWindow';
+import { NATIVE_SHEET, NativeSheet } from './NativeSheet';
 import { useSheetMotion } from './useSheetMotion';
 
 // A closing slide that never reports its end: off the screen this long after it should have ended.
@@ -45,7 +46,7 @@ const SUBTITLE_GAP = 4;
 // The title's line with a picture (`titleArt`): only the game's sheet has one (tuval Sohbet).
 const ART = ACTIVITIES.sheet;
 
-type Props = {
+export type SheetProps = {
   visible: boolean;
   // Without it the sheet can only be left through its own buttons (the join request).
   onClose?: () => void;
@@ -82,6 +83,9 @@ type Props = {
   look?: SheetLook;
   // The title's type where a board gives one (tuval Mekan's invite: 22/800).
   titleType?: KitTextVariant;
+  // Deneme (8 Aralık): the system's own bottom sheet (NativeSheet.tsx) on Android; `top`, `peek`,
+  // `look` and `scrollRef` are not carried there.
+  native?: boolean;
   children: ReactNode;
 };
 
@@ -96,6 +100,104 @@ const Held = memo(
   (_before, next) => next.frozen,
 );
 
+// The sheet's title block under its handle: the icon disc, the picture or the round button before
+// the title, the note beside it and the line under it.
+function SheetHead({
+  title,
+  titleNote,
+  subtitle,
+  icon,
+  titleIcon,
+  titleArt,
+  lead,
+  centered,
+  titleLarge,
+  titleType,
+}: Pick<
+  SheetProps,
+  | 'title'
+  | 'titleNote'
+  | 'subtitle'
+  | 'icon'
+  | 'titleIcon'
+  | 'titleArt'
+  | 'lead'
+  | 'centered'
+  | 'titleLarge'
+  | 'titleType'
+>) {
+  const { colors, shape } = useTheme();
+  const { c: kit } = useKit();
+  return (
+    <View className={`gap-3 ${centered ? 'items-center' : ''}`}>
+      {icon ? (
+        <View
+          className="mt-2 items-center justify-center"
+          style={{
+            width: ICON_DISC,
+            height: ICON_DISC,
+            borderRadius: shape.radius.pill,
+            backgroundColor: colors.surface2,
+          }}
+        >
+          <AppIcon name={icon} size={ICON.lg} color={colors.accent} />
+        </View>
+      ) : null}
+      {title ? (
+        <View
+          style={
+            titleArt
+              ? { flexDirection: 'row', alignItems: 'center', gap: ART.artGap }
+              : lead
+                ? { flexDirection: 'row', alignItems: 'center', gap: KIT.size.rowGap }
+                : { alignSelf: 'stretch' }
+          }
+        >
+          {titleArt ?? lead}
+          {/* With a picture (tuval Sohbet, the game's sheet): the title 22/800, its line 13/600,
+                3 apart. */}
+          <View
+            style={{
+              gap: titleArt ? ART.titleGap : SUBTITLE_GAP,
+              alignSelf: 'stretch',
+              flex: titleArt || lead ? 1 : undefined,
+              justifyContent: 'center',
+            }}
+          >
+            <View className="flex-row items-center" style={{ gap: KIT.size.titleIconGap }}>
+              {titleIcon ? (
+                <AppIcon name={titleIcon} size={KIT.size.titleIcon} color={colors.accent} />
+              ) : null}
+              <View className="flex-1">
+                <T
+                  v={
+                    titleType ??
+                    (titleArt ? 'sheetGame' : titleLarge ? 'sheetTitleLg' : 'sheetTitle')
+                  }
+                  center={centered}
+                  accessibilityRole="header"
+                >
+                  {title}
+                  {titleNote ? <T v="fine">{`  ${titleNote}`}</T> : null}
+                </T>
+              </View>
+            </View>
+            {subtitle ? (
+              <T
+                v={titleArt ? 'exploreCount' : 'fine'}
+                color={titleArt ? kit.muted : undefined}
+                center={centered}
+              >
+                {subtitle}
+              </T>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 // A bottom sheet over a scrim (iskelet.md → 3.5): menus, confirmations and the join request.
 // Always a trust surface (`Quiet`): hairlines, one clear action. Its handle and title stay put; no close
 // button (the owner's call, 18 Kasım), no "Tamam" or "Kapat" of its own. It opens on springs.sheet
@@ -103,7 +205,7 @@ const Held = memo(
 // screen; with reduce motion it appears and goes at once. A tap outside, Android's back button and a
 // pull down close it. Its card is the flat surface over a flat scrim (yeni
 // arayüz tuvali: SikayetEt, Masadakiler).
-export function Sheet({
+function JsSheet({
   visible,
   onClose,
   title,
@@ -122,9 +224,7 @@ export function Sheet({
   look,
   titleType,
   children,
-}: Props) {
-  const { colors, shape } = useTheme();
-  const { c: kit } = useKit();
+}: SheetProps) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [travel, setTravel] = useState(0);
@@ -184,72 +284,18 @@ export function Sheet({
 
   const head =
     title || icon ? (
-      <View className={`gap-3 ${centered ? 'items-center' : ''}`}>
-        {icon ? (
-          <View
-            className="mt-2 items-center justify-center"
-            style={{
-              width: ICON_DISC,
-              height: ICON_DISC,
-              borderRadius: shape.radius.pill,
-              backgroundColor: colors.surface2,
-            }}
-          >
-            <AppIcon name={icon} size={ICON.lg} color={colors.accent} />
-          </View>
-        ) : null}
-        {title ? (
-          <View
-            style={
-              titleArt
-                ? { flexDirection: 'row', alignItems: 'center', gap: ART.artGap }
-                : lead
-                  ? { flexDirection: 'row', alignItems: 'center', gap: KIT.size.rowGap }
-                  : { alignSelf: 'stretch' }
-            }
-          >
-            {titleArt ?? lead}
-            {/* With a picture (tuval Sohbet, the game's sheet): the title 22/800, its line 13/600,
-                3 apart. */}
-            <View
-              style={{
-                gap: titleArt ? ART.titleGap : SUBTITLE_GAP,
-                alignSelf: 'stretch',
-                flex: titleArt || lead ? 1 : undefined,
-                justifyContent: 'center',
-              }}
-            >
-              <View className="flex-row items-center" style={{ gap: KIT.size.titleIconGap }}>
-                {titleIcon ? (
-                  <AppIcon name={titleIcon} size={KIT.size.titleIcon} color={colors.accent} />
-                ) : null}
-                <View className="flex-1">
-                  <T
-                    v={
-                      titleType ??
-                      (titleArt ? 'sheetGame' : titleLarge ? 'sheetTitleLg' : 'sheetTitle')
-                    }
-                    center={centered}
-                    accessibilityRole="header"
-                  >
-                    {title}
-                    {titleNote ? <T v="fine">{`  ${titleNote}`}</T> : null}
-                  </T>
-                </View>
-              </View>
-              {subtitle ? (
-                <T
-                  v={titleArt ? 'exploreCount' : 'fine'}
-                  color={titleArt ? kit.muted : undefined}
-                  center={centered}
-                >
-                  {subtitle}
-                </T>
-              ) : null}
-            </View>
-          </View>
-        ) : null}
-      </View>
+      <SheetHead
+        title={title}
+        titleNote={titleNote}
+        subtitle={subtitle}
+        icon={icon}
+        titleIcon={titleIcon}
+        titleArt={titleArt}
+        lead={lead}
+        centered={centered}
+        titleLarge={titleLarge}
+        titleType={titleType}
+      />
     ) : undefined;
 
   const body = (
@@ -338,5 +384,20 @@ export function Sheet({
         </GestureHandlerRootView>
       </InSheetLoops.Provider>
     </Modal>
+  );
+}
+
+export function Sheet(props: SheetProps) {
+  if (!props.native || !NATIVE_SHEET) return <JsSheet {...props} />;
+  const { visible, onClose, footer, children, title, icon } = props;
+  return (
+    <NativeSheet
+      visible={visible}
+      onClose={onClose}
+      footer={footer}
+      head={title || icon ? <SheetHead {...props} /> : undefined}
+    >
+      {children}
+    </NativeSheet>
   );
 }
