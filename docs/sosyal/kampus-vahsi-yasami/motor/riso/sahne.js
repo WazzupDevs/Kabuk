@@ -17,9 +17,11 @@ const KAGIT = [0xf4 / 255, 0xee / 255, 0xe1 / 255];
 // Gövde boyu enin 2 katı, vizör enin %71'i, dikiş soldan %71'de, pembe koni şapka 9° sağa yatık, mor top.
 const R = 0.5;
 const VIZOR = { en: 0.71, boy: 0.3, y: 1.3 };
-const GOZ = { r: 0.068, ara: 0.135, kay: 0.02 };
+// göz yüksekliği vizör yüksekliğinin %38'i: r = 0.38 * 0.3 / 2
+const GOZ = { r: 0.057, ara: 0.13, kay: 0.02 };
 const DIKIS_X = 0.71 - 0.5; // gövde merkezinden sağa
-const SAPKA = { r: 0.23, boy: 0.5, egim: (9 * Math.PI) / 180 };
+// şapka tabanı gövde eninin %57'si: r = 0.285
+const SAPKA = { r: 0.285, boy: 0.5, egim: (9 * Math.PI) / 180 };
 
 const yogunlukVS = /* glsl */ `
   varying vec3 vN; varying vec3 vP;
