@@ -981,7 +981,6 @@ function SkinFrame({
   moves: boolean;
 }) {
   const radii = skinRadii(skin, mine, first);
-  const scrolling = useChatScrolling();
   const [w, setW] = useState(0);
   const round = (r: readonly [number, number, number, number], less: number): ViewStyle => ({
     borderTopLeftRadius: Math.max(r[0] - less, 0),
@@ -1028,7 +1027,7 @@ function SkinFrame({
           transform: [...turn, ...flip],
         }}
       >
-        <SkinOrnament xml={c.svg} width={c.w} height={c.h} moves={moves} scrolling={scrolling} />
+        <SkinOrnament xml={c.svg} width={c.w} height={c.h} moves={moves} />
       </View>
     );
   };
@@ -1070,15 +1069,15 @@ function SkinOrnament({
   width,
   height,
   moves,
-  scrolling,
 }: {
   xml: string;
   width: number;
   height: number;
   moves: boolean;
-  scrolling: boolean;
 }) {
-  if (useNativeFx(xml)) return <NativeFx xml={xml} width={width} height={height} />;
+  const player = useNativeFx(xml);
+  const scrolling = useChatScrolling(!player);
+  if (player) return <NativeFx xml={xml} width={width} height={height} />;
   return (
     <FxSvg
       xml={xml}
