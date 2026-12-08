@@ -83,30 +83,56 @@ Gerekenler: Node 22, ffmpeg ve ffprobe (6 ya da üstü, libvpx ile).
 
 ## Riso yolu (`riso/`)
 
-Kanki Three.js'te 3D kurulur. Ölçüler `docs/design/kaynak/kapsul` ve `web/assets/kk-4957ac.webp` referansından alınır:
+Arka plan ChatGPT'nin riso plakasıdır ve değiştirilmez. Kanki Three.js'te 3D kurulur ve plakanın üstüne basılır. Ölçüler `docs/design/kaynak/kapsul`'dan alınır:
 
-- gövde boyu enin 2 katı, vizör enin %71'i
-- düz koyu gözler; dikiş soldan %71'de
-- pembe koni şapka 9° sağa yatık, iki sarı şerit, mor top
+- gövde boyu enin 2 katı
+- vizör enin %71'i; gözler vizör yüksekliğinin %38'i, düz ve koyu
+- dikiş soldan %71'de
+- pembe koni şapka: tabanı enin %57'si, 9° sağa yatık, iki sarı şerit, mor top
 
-Sahne renk değil mürekkep yoğunluğu çizer. Son işlem dört mürekkebi basar: teal, fluo pembe, sarı ve lacivert. Her mürekkebin ekrana sabit, kendi açısında bir tramı ve sabit bir katman kayması vardır. Üstüne kâğıt dokusu ve mürekkep benekleri gelir. Her kare zamanın saf fonksiyonudur; kareden kareye titreme yoktur.
+Sahne renk değil mürekkep yoğunluğu çizer. Son işlem dört mürekkebi (teal, fluo pembe, sarı, lacivert) plakanın kendi renklerine çarparak basar:
+
+- Tram ekrana sabittir. Plakanınki gibi düzensiz noktalıdır: bant geçiren gürültü, mürekkep başına ayrı.
+- Her mürekkebin sabit bir kayması vardır. Kâğıt dokusu plakadan gelir.
+- Dolu alanlar (kontur) tramsız basılır. Kanki ince lacivert konturlu, dışında soluk pembe bir saçak var.
+- Gölge iki parçadır: ayağın altında geniş bir temas lekesi ve ışık yönünde zemine düşen gövde izdüşümü. Pembe ve lacivertle tram üstünden basılır, kenara doğru açılır. Kanki zıplayınca gölge küçülür ve açılır.
+
+Her kare zamanın saf fonksiyonudur; kareden kareye titreme yoktur.
+
+Klip plakanın kendi çözünürlüğünde çizilir ve gölgesi plakaya basılmış olarak klibe girer. Bu yüzden klip yalnız kendi plakasıyla kullanılır. Montaj klibi plakayla aynı biçimde ölçekler. Sahneye özgü ayarlar bölüm dosyasının `riso` alanında durur:
+
+- `egim`: kameranın zemine bakış açısı (derece)
+- `isik`: düşen gölgenin ışık yönü
+- `temas`: temas gölgesinin kayması ve yarıçapları, gövde eni biriminde
 
 ```bash
 npm install --prefix docs/sosyal/kampus-vahsi-yasami/motor/riso
 ```
 
+Tek kare (`--kare <sn>`), hedefle karşılaştırma ve maske örtüşmesi:
+
 ```bash
-node docs/sosyal/kampus-vahsi-yasami/motor/riso/render.mjs docs/sosyal/kampus-vahsi-yasami/motor/bolumler/riso-test.json test --plaka
+node docs/sosyal/kampus-vahsi-yasami/motor/riso/render.mjs docs/sosyal/kampus-vahsi-yasami/motor/bolumler/riso-test.json test --kare 0
+```
+
+```bash
+cd docs/sosyal/kampus-vahsi-yasami/motor && node riso/karsilastir.mjs bolumler/plakalar/riso-plaka.png bolumler/klipler/test-yalniz-kare.png bolumler/plakalar/riso-sahne.png bolumler/plakalar/hedef-kanki-maske.png bolumler/cikti/kare
+```
+
+Klip (`--mov` ile ProRes 4444 de yazılır) ve montaj:
+
+```bash
+node docs/sosyal/kampus-vahsi-yasami/motor/riso/render.mjs docs/sosyal/kampus-vahsi-yasami/motor/bolumler/riso-test.json test
 ```
 
 ```bash
 node docs/sosyal/kampus-vahsi-yasami/motor/montaj.mjs docs/sosyal/kampus-vahsi-yasami/motor/bolumler/riso-test.json
 ```
 
-`--plaka` yalnız deneme plakasını (`uret: "riso-kantin"`) çizer. Gerçek plaka ChatGPT'den gelir. Deneme müziği yer tutucudur:
+Deneme müziği yer tutucudur:
 
 ```bash
 ffmpeg -f lavfi -i "aevalsrc=0.12*sin(2*PI*110*t)*(0.6+0.4*sin(2*PI*0.25*t))+0.08*sin(2*PI*164.8*t):s=48000:d=8" -ac 2 docs/sosyal/kampus-vahsi-yasami/motor/bolumler/ses/muzik-deneme.wav
 ```
 
-Bilinen sınır: montajdaki kamera yakınlaşması tramı da büyütür. Sonuç, basılı bir kâğıdın filmle çekilmesi gibi görünür. Tram son ekranda da sabit kalsın isteniyorsa riso işlemi kameradan sonra yapılmalıdır. Bunun için riso yolunda kamera da Three.js'e taşınmalı ve ChatGPT plakası mürekkeplere ayrılmalıdır.
+Bilinen sınır: montajdaki kamera yakınlaşması plakayı ve klibi birlikte büyütür. Tram ikisinde de aynı oranda büyür, bu yüzden kanki plakadan ayrılmaz. Sonuç, basılı bir kâğıdın filmle çekilmesi gibi görünür.

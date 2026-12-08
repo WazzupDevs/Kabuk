@@ -9,6 +9,23 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { bolumOku, eksikDosyalar } from './bolum.mjs';
 
+const boyut = (dosya) =>
+  execFileSync('ffprobe', [
+    '-v',
+    'error',
+    '-select_streams',
+    'v:0',
+    '-show_entries',
+    'stream=width,height',
+    '-of',
+    'csv=p=0',
+    dosya,
+  ])
+    .toString()
+    .trim()
+    .split(',')
+    .map(Number);
+
 const [yol, ...bayrak] = process.argv.slice(2);
 if (!yol) {
   console.error('kullanım: node montaj.mjs <bolum.json> [--taslak]');
@@ -148,9 +165,17 @@ for (const c of b.cekimler) {
   g.push(
     `[0:v]sendcmd=f='${cmd}',scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},format=rgba,gblur@plaka=sigma=${odak.ilk('plaka')}[s0]`,
   );
+  // Riso klibi plakanın kendi çözünürlüğündedir (VP9 için çift sayıya doldurulmuş olabilir): önce plaka boyuna
+  // kırpılır, sonra plakayla aynı biçimde ölçeklenip kırpılır. Öteki klipler (Blender) çıktı karesindedir.
+  const [pw, ph] = boyut(plaka._yol);
   oyuncular.forEach((o, i) => {
+    const [kw, kh] = boyut(o._klip);
+    const yerlestir =
+      kw - pw >= 0 && kw - pw <= 1 && kh - ph >= 0 && kh - ph <= 1
+        ? `crop=${pw}:${ph}:0:0,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}`
+        : `scale=${W}:${H}:flags=lanczos`;
     g.push(
-      `[${i + 1}:v]fps=${FPS},scale=${W}:${H}:flags=lanczos,format=rgba,gblur@${ad(o.id)}=sigma=${odak.ilk(o.id)}[k${i}]`,
+      `[${i + 1}:v]fps=${FPS},${yerlestir},format=rgba,gblur@${ad(o.id)}=sigma=${odak.ilk(o.id)}[k${i}]`,
     );
     g.push(`[s${i}][k${i}]overlay=0:0:format=auto[s${i + 1}]`);
   });
