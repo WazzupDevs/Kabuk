@@ -26,7 +26,7 @@
       "ekle": [{ "id": "onYaprak", "tip": "yapraklar", "x": 9, "d": 40, "s": 0.36 }],
       "seksek": {
         "kahraman": [
-          { "bas": 0.2, "son": 2.75, "x0": -125, "x1": -30, "d0": 130, "sayi": 4, "yukseklik": 14 }
+          { "bas": 0.1, "son": 2.75, "x0": -95, "x1": -30, "d0": 130, "sayi": 4, "yukseklik": 14 }
         ]
       },
       "anahtarlar": { "kahraman": [{ "t": 0, "bak": 0.5 }] }
@@ -38,7 +38,7 @@
       "son": 6.5,
       "kamera": { "x": -14, "d": 0, "f": 2015, "kay": 2.5, "itme": 1.03 },
       "ekle": [
-        { "id": "onSandalye", "tip": "sandalye", "renk": "pembe", "x": -11.5, "d": 45, "s": 0.5 }
+        { "id": "onSandalye", "tip": "sandalye", "renk": "pembe", "x": -3, "d": 45, "s": 0.5 }
       ],
       "poz": { "kahraman": { "x": -30, "d": 130 } },
       "anahtarlar": {
