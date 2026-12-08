@@ -1,0 +1,9 @@
+{
+  "name": "kvy-riso",
+  "private": true,
+  "description": "Kampüs Vahşi Yaşamı riso yolu: Three.js kanki ve riso son işlemi",
+  "type": "module",
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

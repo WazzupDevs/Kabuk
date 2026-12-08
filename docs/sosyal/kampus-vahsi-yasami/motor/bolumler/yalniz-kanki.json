@@ -1,0 +1,298 @@
+{
+  "surum": 1,
+  "id": "yalniz-kanki",
+  "baslik": "Yalnız Kanki",
+  "bolum_no": 1,
+  "tarz": "kil",
+  "aciklama": "Kantin. Kampüsün en acımasız ekosistemi. Senin kampüsünde bu tür yaşıyor mu?",
+  "yapay_zeka_etiketi": true,
+  "plakalar": [
+    {
+      "id": "kantin-genis",
+      "dosya": "plakalar/kantin-genis.png",
+      "istem": "Dikey 9:16, kil stop-motion dioraması gibi el yapımı bir üniversite kantini. Her şey kilden: yuvarlak masalar, sarı sandalyeler, minik çay bardakları. Sıcak öğleden sonra ışığı, pencerelerde sonbahar ağaçları. Uzaktan teleobjektifle çekilmiş belgesel karesi, alçak kamera, sığ alan derinliği. Ön planın sol alt köşesinde odak dışı ince bir yaprak. Karenin alt üçte birinde, sol tarafta boş zemin. Hiç karakter, insan, hayvan, yazı ya da logo yok. Parmak izi ve alet izi görünen mat kil dokusu."
+    },
+    {
+      "id": "masa-yakin",
+      "dosya": "plakalar/masa-yakin.png",
+      "istem": "Dikey 9:16, aynı kil kantin, masa seviyesinde yakın çekim. Ortada kilden yuvarlak bir masa ve çevresinde üç sarı sandalye; sağdaki sandalye boş ve kameraya dönük. Masada iki minik çay bardağı ve ekranı kapalı küçük kilden bir telefon. Sıcak öğleden sonra ışığı, arka plan yumuşak odak dışı. Ön planın sağ üst köşesinde odak dışı ince bir yaprak. Karenin sol alt köşesinde boş zemin. Hiç karakter, insan, hayvan, yazı ya da logo yok. Parmak izi ve alet izi görünen mat kil dokusu."
+    }
+  ],
+  "kankiler": [
+    {
+      "id": "yalniz",
+      "ad": "Yalnız Kanki",
+      "renk": "yeşil",
+      "aksesuar": "parti şapkası",
+      "kaynak": "web/assets/kk-4957ac.webp"
+    },
+    {
+      "id": "pembe",
+      "ad": "Kulaklıklı",
+      "renk": "pembe",
+      "aksesuar": "kulaklık",
+      "kaynak": "referans/kanki-referans.webp, ortadaki"
+    },
+    {
+      "id": "sari",
+      "ad": "Büyücü",
+      "renk": "sarı",
+      "aksesuar": "büyücü şapkası",
+      "kaynak": "referans/kanki-referans.webp, sağdaki"
+    }
+  ],
+  "nesneler": [
+    {
+      "id": "telefon",
+      "ad": "Masadaki kil telefon",
+      "not": "isik: ekran yanar, masaya hafif ışık düşer"
+    }
+  ],
+  "cekimler": [
+    {
+      "id": "c1",
+      "ad": "Kantin, geniş",
+      "plaka": "kantin-genis",
+      "sure": 4.0,
+      "kamera": [
+        { "t": 0, "zum": 1.0, "merkez": [0.5, 0.55] },
+        { "t": 4.0, "zum": 1.07, "merkez": [0.4, 0.64] }
+      ],
+      "odak": [
+        { "t": 0, "hedef": "plaka" },
+        { "t": 1.5, "hedef": "yalniz", "gecis": 0.8 }
+      ],
+      "bulaniklik": { "plaka": 3 },
+      "oyuncular": [
+        {
+          "id": "yalniz",
+          "konum": [0.3, 0.8],
+          "boy": 0.09,
+          "eylemler": [
+            { "t": 0.5, "eylem": "sallan", "sure": 1.0, "genlik": 3, "tekrar": 1 },
+            { "t": 2.0, "eylem": "goz_kirp" },
+            { "t": 2.5, "eylem": "don", "aci": -25, "sure": 0.5 },
+            { "t": 3.25, "eylem": "don", "aci": 20, "sure": 0.5 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "ad": "Masa: sürü",
+      "plaka": "masa-yakin",
+      "sure": 3.5,
+      "kamera": [
+        { "t": 0, "zum": 1.0, "merkez": [0.5, 0.5] },
+        { "t": 3.5, "zum": 1.04, "merkez": [0.55, 0.52] }
+      ],
+      "odak": [{ "t": 0, "hedef": "pembe" }],
+      "oyuncular": [
+        {
+          "id": "pembe",
+          "konum": [0.35, 0.6],
+          "boy": 0.15,
+          "yon": 20,
+          "eylemler": [
+            { "t": 0.25, "eylem": "sallan", "sure": 1.5, "genlik": 4, "tekrar": 2 },
+            { "t": 2.25, "eylem": "goz_kirp" }
+          ]
+        },
+        {
+          "id": "sari",
+          "konum": [0.52, 0.57],
+          "boy": 0.14,
+          "yon": -20,
+          "eylemler": [
+            { "t": 0.5, "eylem": "zipla", "sure": 0.75, "yukseklik": 0.25 },
+            { "t": 1.75, "eylem": "sallan", "sure": 1.5, "genlik": 4, "tekrar": 2 }
+          ]
+        },
+        {
+          "id": "yalniz",
+          "konum": [0.12, 0.88],
+          "boy": 0.17,
+          "yon": 30,
+          "eylemler": [{ "t": 2.75, "eylem": "goz_kirp" }]
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "ad": "Üç deneme",
+      "plaka": "masa-yakin",
+      "sure": 5.5,
+      "kamera": [
+        { "t": 0, "zum": 1.12, "merkez": [0.45, 0.68] },
+        { "t": 5.5, "zum": 1.16, "merkez": [0.42, 0.7] }
+      ],
+      "odak": [{ "t": 0, "hedef": "yalniz" }],
+      "oyuncular": [
+        {
+          "id": "yalniz",
+          "konum": [0.22, 0.86],
+          "boy": 0.17,
+          "yon": 30,
+          "eylemler": [
+            { "t": 0.75, "eylem": "zipla", "sure": 0.75, "yukseklik": 0.4, "hedef": [0.38, 0.84] },
+            { "t": 1.5, "eylem": "goz_kirp" },
+            { "t": 2.0, "eylem": "zipla", "sure": 0.75, "yukseklik": 0.4, "hedef": [0.22, 0.86] },
+            { "t": 3.0, "eylem": "zipla", "sure": 0.75, "yukseklik": 0.4, "hedef": [0.42, 0.84] },
+            { "t": 3.75, "eylem": "zipla", "sure": 0.5, "yukseklik": 0.3, "hedef": [0.22, 0.86] },
+            { "t": 4.25, "eylem": "zipla", "sure": 0.5, "yukseklik": 0.15, "hedef": [0.28, 0.86] },
+            { "t": 4.75, "eylem": "egil", "aci": -8, "sure": 0.5 }
+          ]
+        },
+        {
+          "id": "pembe",
+          "konum": [0.35, 0.6],
+          "boy": 0.15,
+          "yon": 20,
+          "eylemler": [{ "t": 0.5, "eylem": "sallan", "sure": 4.0, "genlik": 4, "tekrar": 4 }]
+        },
+        {
+          "id": "sari",
+          "konum": [0.52, 0.57],
+          "boy": 0.14,
+          "yon": -20,
+          "eylemler": [{ "t": 1.0, "eylem": "sallan", "sure": 4.0, "genlik": 4, "tekrar": 4 }]
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "ad": "Sinyal",
+      "plaka": "masa-yakin",
+      "sure": 3.75,
+      "kamera": [
+        { "t": 0, "zum": 1.0, "merkez": [0.5, 0.55] },
+        { "t": 3.75, "zum": 1.03, "merkez": [0.5, 0.58] }
+      ],
+      "odak": [
+        { "t": 0, "hedef": "telefon" },
+        { "t": 1.75, "hedef": "yalniz", "gecis": 0.6 }
+      ],
+      "oyuncular": [
+        {
+          "id": "telefon",
+          "konum": [0.46, 0.55],
+          "boy": 0.03,
+          "eylemler": [{ "t": 0.25, "eylem": "isik", "sure": 1.5 }]
+        },
+        {
+          "id": "pembe",
+          "konum": [0.35, 0.6],
+          "boy": 0.15,
+          "yon": 20,
+          "eylemler": [
+            { "t": 0.75, "eylem": "don", "aci": -40, "sure": 0.5 },
+            { "t": 1.25, "eylem": "goz_kirp" }
+          ]
+        },
+        {
+          "id": "sari",
+          "konum": [0.52, 0.57],
+          "boy": 0.14,
+          "yon": -20,
+          "eylemler": [
+            { "t": 1.0, "eylem": "don", "aci": -40, "sure": 0.5 },
+            { "t": 1.5, "eylem": "goz_kirp" }
+          ]
+        },
+        {
+          "id": "yalniz",
+          "konum": [0.22, 0.86],
+          "boy": 0.17,
+          "yon": 30,
+          "eylemler": [
+            { "t": 1.5, "eylem": "goz_kirp" },
+            {
+              "t": 2.0,
+              "eylem": "zipla",
+              "sure": 1.25,
+              "yukseklik": 1.2,
+              "hedef": [0.66, 0.64],
+              "hedef_boy": 0.14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "ad": "Ritüel masa ve imza kapanış",
+      "plaka": "masa-yakin",
+      "sure": 5.25,
+      "kamera": [
+        { "t": 0, "zum": 1.0, "merkez": [0.55, 0.55] },
+        { "t": 5.25, "zum": 1.18, "merkez": [0.62, 0.6] }
+      ],
+      "odak": [{ "t": 0, "hedef": "yalniz" }],
+      "oyuncular": [
+        {
+          "id": "pembe",
+          "konum": [0.35, 0.6],
+          "boy": 0.15,
+          "yon": 15,
+          "eylemler": [{ "t": 0.25, "eylem": "sallan", "sure": 2.5, "genlik": 5, "tekrar": 2 }]
+        },
+        {
+          "id": "sari",
+          "konum": [0.52, 0.57],
+          "boy": 0.14,
+          "yon": -15,
+          "eylemler": [{ "t": 0.25, "eylem": "sallan", "sure": 2.5, "genlik": 5, "tekrar": 2 }]
+        },
+        {
+          "id": "yalniz",
+          "konum": [0.66, 0.64],
+          "boy": 0.14,
+          "yon": -10,
+          "eylemler": [
+            { "t": 0.25, "eylem": "sallan", "sure": 2.5, "genlik": 5, "tekrar": 2 },
+            { "t": 3.0, "eylem": "don", "aci": 0, "sure": 0.5 },
+            { "t": 4.5, "eylem": "goz_kirp" }
+          ]
+        }
+      ]
+    }
+  ],
+  "anlatici": {
+    "ses": "derin, ağır, büyülenmiş erkek belgesel sesi (ElevenLabs'te tasarlanan seri sesi)",
+    "satirlar": [
+      { "id": "a01", "t": 0.25, "metin": "Kantin.", "tahmini_sure": 0.9 },
+      { "id": "a02", "t": 1.25, "metin": "Kampüsün en acımasız ekosistemi.", "tahmini_sure": 2.4 },
+      {
+        "id": "a03",
+        "t": 4.25,
+        "metin": "Her birey bir masaya ait olmak ister.",
+        "tahmini_sure": 2.3
+      },
+      { "id": "a04", "t": 6.6, "metin": "Bu birey ise yalnız.", "tahmini_sure": 1.5 },
+      { "id": "a05", "t": 8.25, "metin": "Yaklaşır…", "tahmini_sure": 0.9 },
+      { "id": "a06", "t": 9.5, "metin": "…ve vazgeçer.", "tahmini_sure": 1.0 },
+      { "id": "a07", "t": 10.5, "metin": "Bir kez daha.", "tahmini_sure": 0.9 },
+      { "id": "a08", "t": 11.75, "metin": "Ve bir kez daha.", "tahmini_sure": 1.0 },
+      {
+        "id": "a09",
+        "t": 13.25,
+        "metin": "Ama bu çağda sürü, yalnızlarını skall'dan çağırır.",
+        "tahmini_sure": 3.2
+      },
+      { "id": "a10", "t": 17.0, "metin": "Ritüel masa yeniden toplandı.", "tahmini_sure": 2.0 },
+      { "id": "a11", "t": 19.25, "metin": "…ve doğa, yoluna devam ediyor.", "tahmini_sure": 2.4 }
+    ]
+  },
+  "muzik": {
+    "dosya": "ses/belgesel.wav",
+    "not": "Serinin tek ağır, telifsiz belgesel müziği; her bölümde aynı.",
+    "ses_db": -16,
+    "giris": 0.5,
+    "cikis": 1.5,
+    "kisma_orani": 5
+  },
+  "efektler": [
+    { "t": 13.25, "dosya": "ses/pit.wav", "not": "telefon sinyali" },
+    { "t": 16.25, "dosya": "ses/pit.wav", "ses_db": -10, "not": "sandalyeye iniş" }
+  ]
+}

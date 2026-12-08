@@ -11,7 +11,7 @@ Kampüs hayatı bir doğa belgeseli gibi anlatılır. Öğrenciler kapsül kanki
 
 ## Görünüş
 
-**Seçilen: kil dünya** (proje sahibinin kararı, 8 Aralık 2026; ilk Blender testinden sonra). Her şey kilden ve kanki boyunda: kantin, yuvarlak masalar, sarı sandalyeler, minik çay bardakları ve telefonlar, arka planda başka kankiler; sıcak öğleden sonra ışığı, pencerelerde sonbahar ağaçları. Sanat yönü `referans/tarz-kil.webp` (yalnız sahne için; kankinin kendisi referans kankiye birebir uyar, oradaki disk şapka ve halka gözler değil). Set tamamen Blender'dadır, fotoğraf kullanılmaz.
+**Seçilen: kil dünya** (proje sahibinin kararı, 8 Aralık 2026; ilk Blender testinden sonra). Her şey kilden ve kanki boyunda: kantin, yuvarlak masalar, sarı sandalyeler, minik çay bardakları ve telefonlar, arka planda başka kankiler; sıcak öğleden sonra ışığı, pencerelerde sonbahar ağaçları. Sanat yönü `referans/tarz-kil.webp` (yalnız sahne için; kankinin kendisi referans kankiye birebir uyar, oradaki disk şapka ve halka gözler değil). Sahne ChatGPT görselidir (plaka), kankiler 3D'dir (proje sahibinin kararı, 8 Aralık 2026, karma yöntem; aşağıda "Üretim").
 
 İlk testten sonra istenen düzeltmeler: kil dokusu (parmak izi, ezik, alet izi, hafif dalgalı silüet, elle çizilmiş dikiş; vinil gibi durmasın), vizör ve gözler referanstaki gibi büyük, ezilme 0,88–1,08, öndeki yaprak yalnız bir köşede ve ince, stop-motion hareket (hazırlık, havada duraksama, inişte iki kare sabit, hafif titreme).
 
@@ -40,11 +40,14 @@ Kankiler (`referans/kanki-referans.webp`, kaynak `web/assets/kk-*.webp`): kapsü
 
 ## Üretim
 
-- **Karakterler Blender'da**, bir kez modellenir ve her bölümde aynı model kullanılır (Kling her klipte kankiyi farklı çizer; seri için tutarlılık şart). Kankiler basit geometri: kapsül, vizör, iki göz, aksesuar; iskelet gerekmez, hareket anahtar karelerle.
+Karma yöntem (proje sahibinin kararı, 8 Aralık 2026). Bölüm tek bir JSON dosyasında yazılır; biçimi, montaj ve riso yolu `motor/README.md`'de.
+
+- **Sahne (plaka):** ChatGPT görseli, 9:16. İstemi bölüm dosyasındadır (`plakalar[].istem`); karakter, yazı ve logo içermez.
+- **Karakterler Blender'da**, bir kez modellenir ve her bölümde aynı model kullanılır (Kling her klipte kankiyi farklı çizer; seri için tutarlılık şart). Kankiler basit geometri: kapsül, vizör, iki göz, aksesuar; iskelet gerekmez, hareket anahtar karelerle. Her oyuncunun her çekimi plaka karesine hizalı, saydam bir klip olur (`motor/README.md` → "Klip sözleşmesi").
 - **Kil malzemesi:** mat yüzey, gürültü ve kabartmayla parmak izi ve alet izi, hafif alt yüzey saçılması; saniyede 12 kare.
-- **Set:** sahne tamamen Blender'da, kilden (kantin, masalar, sandalyeler, çay bardakları, arka plan kankileri); her bölümde aynı set.
 - **Çizim:** proje sahibinin bilgisayarında, ekran kartıyla (Cycles, OptiX/CUDA ya da Metal). Önce düşük çözünürlüklü önizleme, onaydan sonra 1080x1920 tam kalite; gürültü temizleyici açık.
-- **Birleştirme:** Remotion ya da ffmpeg (ses, müzik, "pıt" sesi).
+- **Riso yolu (deneme):** kanki Three.js'te 3D ve riso son işlemiyle (`motor/riso/`).
+- **Montaj:** ffmpeg (`motor/montaj.mjs`): plaka, klipler, kamera kırpmasıyla yakınlaşma, odak, anlatıcı, müzik, efekt; kalite kontrolü (ilk kare, donmuş kare, ses yüksekliği).
 - Kling yalnız gerekirse ara görüntü için.
 
 ## Kalite kapısı (her bölüm)

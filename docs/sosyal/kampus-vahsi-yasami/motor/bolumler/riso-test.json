@@ -1,0 +1,47 @@
+{
+  "surum": 1,
+  "id": "riso-test",
+  "baslik": "Riso yolu denemesi: Yalnız Kanki zıplar ve döner",
+  "tarz": "riso",
+  "test": true,
+  "kalite": { "sure": [4, 6] },
+  "plakalar": [{ "id": "riso-kantin", "dosya": "plakalar/riso-kantin.png", "uret": "riso-kantin" }],
+  "kankiler": [{ "id": "yalniz", "kaynak": "kk-4957ac", "renk": "yesil", "aksesuar": "parti" }],
+  "cekimler": [
+    {
+      "id": "test",
+      "plaka": "riso-kantin",
+      "sure": 5,
+      "kamera": [
+        { "t": 0, "zum": 1.0, "merkez": [0.5, 0.5] },
+        { "t": 5, "zum": 1.08, "merkez": [0.42, 0.62] }
+      ],
+      "odak": [{ "t": 0, "hedef": "yalniz" }],
+      "bulaniklik": { "plaka": 0 },
+      "oyuncular": [
+        {
+          "id": "yalniz",
+          "konum": [0.34, 0.8],
+          "boy": 0.2,
+          "eylemler": [
+            { "t": 0.25, "eylem": "goz_kirp" },
+            { "t": 0.5, "eylem": "zipla", "sure": 1.0, "yukseklik": 0.6 },
+            { "t": 1.75, "eylem": "goz_kirp" },
+            {
+              "t": 2.0,
+              "eylem": "zipla",
+              "sure": 1.5,
+              "yukseklik": 1.0,
+              "don": 360,
+              "hedef": [0.42, 0.8]
+            },
+            { "t": 3.75, "eylem": "don", "aci": 35, "sure": 0.5 },
+            { "t": 4.25, "eylem": "goz_kirp" },
+            { "t": 4.5, "eylem": "sallan", "sure": 0.5, "genlik": 3, "tekrar": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "muzik": { "dosya": "ses/muzik-deneme.wav", "ses_db": 0 }
+}

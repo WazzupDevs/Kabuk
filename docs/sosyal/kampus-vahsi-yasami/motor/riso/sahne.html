@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>riso sahne</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "/three/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      import * as THREE from 'three';
+      import { kankiKur, poz, Riso, kameraKur, zemineIndir, plakaKantin } from './sahne.js';
+
+      const GORUS = 10; // kanki kamerasında kare yüksekliği (dünya birimi)
+      const FPS = 12;
+      let ctx;
+
+      // ayar: { w, h, mod: 'plaka' | 'kanki', plaka?, kankiler?: [{ konum: [u, v], boy, yon, eylemler }] }
+      window.hazirla = (ayar) => {
+        const { w, h } = ayar;
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+          preserveDrawingBuffer: true,
+          premultipliedAlpha: false,
+        });
+        renderer.setPixelRatio(1);
+        renderer.setSize(w, h);
+        renderer.autoClear = false;
+        document.body.appendChild(renderer.domElement);
+        const riso = new Riso(renderer, w, h);
+        if (ayar.mod === 'plaka') {
+          const p = plakaKantin(w, h);
+          ctx = { renderer, riso, sahne: p.sahne, kamera: p.kamera, kagit: true, kankiler: [] };
+          return;
+        }
+        const kamera = kameraKur(w, h, GORUS);
+        const sahne = new THREE.Scene();
+        const isik = new THREE.Vector3(-0.55, 0.7, 0.6);
+        const kankiler = ayar.kankiler.map((k) => {
+          const m = kankiKur(isik);
+          sahne.add(m.kok, m.golge);
+          const yer = zemineIndir(kamera, k.konum[0], k.konum[1]);
+          const bas = { x: yer.x, z: yer.z, boy: k.boy, yaw: ((k.yon ?? 0) * Math.PI) / 180 };
+          const eylemler = (k.eylemler ?? [])
+            .map((e) => {
+              const kopya = { ...e };
+              if (e.hedef) {
+                const hy = zemineIndir(kamera, e.hedef[0], e.hedef[1]);
+                kopya._hedef = { x: hy.x, z: hy.z, boy: e.hedef_boy ?? k.boy };
+              }
+              return kopya;
+            })
+            .sort((a, b) => a.t - b.t);
+          return { m, bas, eylemler };
+        });
+        ctx = { renderer, riso, sahne, kamera, kagit: false, kankiler };
+      };
+
+      window.kare = (t) => {
+        const tq = Math.floor(t * FPS + 1e-6) / FPS; // saniyede 12 kare: stop-motion
+        for (const k of ctx.kankiler) {
+          const p = poz(k.eylemler, tq, { ...k.bas });
+          const s = (p.boy * GORUS) / 2;
+          const { kok, ezil, vizor, golge, golgeM } = k.m;
+          kok.position.set(p.x, p.yukseklik * s, p.z);
+          kok.scale.setScalar(s);
+          kok.rotation.set(0, p.yaw, p.egim);
+          const yan = 1 / Math.sqrt(p.ezilY);
+          ezil.scale.set(yan, p.ezilY, yan);
+          vizor.material.uniforms.uGoz.value = p.goz;
+          const hava = Math.min(1, p.yukseklik / 1.2);
+          golge.position.set(p.x, 0.002, p.z);
+          golge.scale.setScalar(s * (1 - 0.35 * hava));
+          golgeM.uniforms.uG.value = 1 - 0.55 * hava;
+        }
+        // maske geçişinde yer gölgesi saklanır: alfayı yalnız mürekkebi verir
+        ctx.riso.ciz(ctx.sahne, ctx.kamera, ctx.kagit, (gor) =>
+          ctx.kankiler.forEach((k) => (k.m.golge.visible = gor)),
+        );
+        return ctx.renderer.domElement.toDataURL('image/png');
+      };
+      window.hazir = true;
+    </script>
+  </body>
+</html>

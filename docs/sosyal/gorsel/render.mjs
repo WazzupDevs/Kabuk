@@ -1,6 +1,7 @@
 // skall sosyal görselleri: sablon.html + icerik.json → 1080×1920 PNG ve MP4.
 // Kullanım: node docs/sosyal/gorsel/render.mjs <çıktı klasörü> [id ...]
 // Gerekenler: Playwright (Chromium'la) ve ffmpeg. Ayrıntı docs/sosyal/README.md → Görsel üretim.
+/* global window, document -- Playwright sayfasında çalışan işlevler */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
