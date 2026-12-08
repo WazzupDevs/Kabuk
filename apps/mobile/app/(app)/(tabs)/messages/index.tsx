@@ -2,7 +2,7 @@ import type { DmInboxThread } from '@shared/api/friends.ts';
 import { normalize, upperTr } from '@shared/trText.ts';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useDeferredValue, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useDeferredValue, useEffect, useState } from 'react';
 import { BackHandler, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -31,6 +31,7 @@ import { RequestList } from '@/features/friends/RequestList';
 import { NotificationsBell } from '@/features/notifications/Bell';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
+import { firstRows, useOpenRows } from '@/lib/afterTransition';
 import { splitInbox } from '@/lib/dmManage';
 import { useNow } from '@/lib/useNow';
 import { ListMove, ListMoveArea, useListMoves } from '@/motion';
@@ -261,56 +262,78 @@ function FriendPicker({ visible, onClose }: { visible: boolean; onClose: () => v
         <EmptyState kind="empty" compact body={tr.messages.emptyHint} />
       ) : (
         <View>
-          {list.map((f, i) => {
-            const name = f.displayName ?? tr.profile.noName;
-            const threadId = f.threadId;
-            return (
-              <View key={f.publicId}>
-                {i > 0 ? (
-                  <View
-                    style={{
-                      height: KIT.size.hair,
-                      marginLeft: I.hairIn,
-                      marginRight: I.hairOut,
-                      backgroundColor: KIT.layer[scheme].menuHair,
-                    }}
-                  />
-                ) : null}
-                <Li
-                  testID={`new-message-${name}`}
-                  accessibilityLabel={name}
-                  padY={I.padY}
-                  padX={0}
-                  gap={I.gap}
-                  minHeight={I.min}
-                  onPress={
-                    threadId
-                      ? () => {
-                          onClose();
-                          openDmFromInbox({ threadId, publicId: f.publicId, name: f.displayName });
-                        }
-                      : undefined
-                  }
-                >
-                  <Av size="md" name={name} photoUrl={f.photoUrl} board={NO_RING} />
-                  <View style={{ flex: 1 }}>
-                    <T v="settingsRow" ink>
-                      {name}
-                    </T>
+          <StagedRows rows={list}>
+            {(rows) =>
+              rows.map((f, i) => {
+                const name = f.displayName ?? tr.profile.noName;
+                const threadId = f.threadId;
+                return (
+                  <View key={f.publicId}>
+                    {i > 0 ? (
+                      <View
+                        style={{
+                          height: KIT.size.hair,
+                          marginLeft: I.hairIn,
+                          marginRight: I.hairOut,
+                          backgroundColor: KIT.layer[scheme].menuHair,
+                        }}
+                      />
+                    ) : null}
+                    <Li
+                      testID={`new-message-${name}`}
+                      accessibilityLabel={name}
+                      padY={I.padY}
+                      padX={0}
+                      gap={I.gap}
+                      minHeight={I.min}
+                      onPress={
+                        threadId
+                          ? () => {
+                              onClose();
+                              openDmFromInbox({
+                                threadId,
+                                publicId: f.publicId,
+                                name: f.displayName,
+                              });
+                            }
+                          : undefined
+                      }
+                    >
+                      <Av size="md" name={name} photoUrl={f.photoUrl} board={NO_RING} />
+                      <View style={{ flex: 1 }}>
+                        <T v="settingsRow" ink>
+                          {name}
+                        </T>
+                      </View>
+                    </Li>
                   </View>
-                </Li>
-              </View>
-            );
-          })}
+                );
+              })
+            }
+          </StagedRows>
         </View>
       )}
     </Sheet>
   );
 }
+
+// A long list opens with its first screenfuls each time the sheet opens (useOpenRows).
+function StagedRows<T>({
+  rows,
+  children,
+}: {
+  rows: readonly T[];
+  children: (rows: readonly T[]) => ReactNode;
+}) {
+  const shown = useOpenRows(rows.length, true);
+  return children(firstRows(rows, shown));
+}
 const NO_RING: AvBoard = { ring: 0, ringColor: 'transparent', shadow: '' };
 
 function Chats({ now, query, onCleared }: { now: Date; query: string; onCleared: () => void }) {
   const inbox = useDmInbox();
+  // A long inbox opens with its first screenfuls, the rest right after in steps (useOpenRows).
+  const shown = useOpenRows(inbox.data?.length ?? 0, true);
   // The motion table's A3: the rows move for Sabitle, Arşivle and Sohbeti sil.
   const moves = useListMoves();
   const menu = useThreadMenu(inbox.data ?? [], { moves, onCleared, now });
@@ -423,7 +446,12 @@ function Chats({ now, query, onCleared }: { now: Date; query: string; onCleared:
         </ListMove>
       ) : null}
       {rows.length > 0 ? (
-        <InboxList threads={rows} now={now} onHold={menu.open} version={version} />
+        <InboxList
+          threads={firstRows(rows, shown)}
+          now={now}
+          onHold={menu.open}
+          version={version}
+        />
       ) : null}
       {menu.menu}
     </ListMoveArea>
