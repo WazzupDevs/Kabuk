@@ -1,92 +1,123 @@
 {
   "id": "kantin",
-  "genislik": 1080,
-  "yukseklik": 1920,
-  "bantlar": [
-    { "ad": "tavan", "y0": -200, "y1": 210, "ton": [0, 0.24, 0, 0] },
-    { "ad": "duvar", "y0": 200, "y1": 890, "ton": [0.3, 0, 0.06, 0] },
-    { "ad": "supurgelik", "y0": 860, "y1": 900, "ton": [0.2, 0, 0, 0.55], "golge": true },
-    { "ad": "zemin", "y0": 895, "y1": 2200, "ton": [0, 0, 0.5, 0], "golge": true }
-  ],
+  "goz": 44,
+  "tavan": {
+    "yukseklik": 230,
+    "ton": [0, 0.22, 0, 0],
+    "kiris": { "aralik": 60, "ton": [0, 0.5, 0.2, 0] }
+  },
+  "ufuk": 0.56,
+  "duvar": { "d": 440, "ton": [0.25, 0, 0, 0], "alt": { "boy": 55, "ton": [0.55, 0, 0.06, 0] } },
+  "zemin": { "ton": [0, 0, 0.42, 0], "karo": { "boyut": 22, "ton": [0, 0.08, 0.72, 0] } },
   "nesneler": [
-    { "id": "pencere1", "tip": "pencere", "x": 280, "y": 720, "s": 1, "en": 118, "boy": 125 },
-    { "id": "pencere2", "tip": "pencere", "x": 790, "y": 720, "s": 1, "en": 118, "boy": 125 },
-    { "id": "lamba1", "tip": "lamba", "x": 180, "y": 205, "s": 1.6, "boy": 40, "z": 60000 },
-    { "id": "lamba2", "tip": "lamba", "x": 540, "y": 205, "s": 1.6, "boy": 30, "z": 60000 },
-    { "id": "lamba3", "tip": "lamba", "x": 900, "y": 205, "s": 1.6, "boy": 40, "z": 60000 },
+    { "id": "pencere0", "tip": "pencere", "x": -270, "d": 439, "yer": 62, "en": 80, "boy": 100 },
+    { "id": "pencere1", "tip": "pencere", "x": -120, "d": 439, "yer": 62, "en": 80, "boy": 100 },
+    { "id": "pano", "tip": "pano", "x": -30, "d": 439, "yer": 78, "en": 54, "boy": 40 },
+    { "id": "pencere2", "tip": "pencere", "x": 70, "d": 439, "yer": 62, "en": 80, "boy": 100 },
+    { "id": "pencere3", "tip": "pencere", "x": 220, "d": 439, "yer": 62, "en": 80, "boy": 100 },
+    { "id": "lamba1", "tip": "lamba", "x": -70, "d": 190, "yer": 230, "boy": 105 },
+    { "id": "lamba2", "tip": "lamba", "x": 60, "d": 260, "yer": 230, "boy": 105 },
+    { "id": "lamba3", "tip": "lamba", "x": -190, "d": 300, "yer": 230, "boy": 105 },
+    { "id": "lamba4", "tip": "lamba", "x": 160, "d": 340, "yer": 230, "boy": 105 },
 
     {
-      "id": "arka",
+      "id": "arkaA",
       "tip": "masa",
-      "x": 330,
-      "y": 1010,
-      "s": 0.7,
-      "en": 150,
-      "renk": "teal",
+      "x": -110,
+      "d": 340,
+      "en": 60,
+      "renk": [0.85, 0, 0, 0],
       "koltuklar": [
-        { "dx": -50, "kanki": { "renk": "limon", "bak": 0.6 } },
-        { "dx": -17, "kanki": { "renk": "mercan", "bak": -0.5 } },
-        { "dx": 17, "kanki": { "renk": "gok", "bak": 0.4 } },
-        { "dx": 50, "kanki": { "renk": "lavanta", "bak": -0.7 } }
+        { "dx": -14, "dd": 10, "sandalye": "pembe", "kanki": { "renk": "limon", "bak": 0.5 } },
+        { "dx": 14, "dd": 10, "sandalye": "pembe", "kanki": { "renk": "mercan", "bak": -0.4 } },
+        { "dx": -42, "yan": true, "sandalye": "pembe", "kanki": { "renk": "gok", "bak": 1 } }
       ],
       "ustunde": [
-        { "tip": "bardak", "dx": -30 },
-        { "tip": "bardak", "dx": 8 },
-        { "tip": "telefon", "dx": 34 }
+        { "tip": "bardak", "dx": -8 },
+        { "tip": "telefon", "dx": 10 }
       ]
     },
-    { "id": "saksi", "tip": "saksi", "x": 1000, "y": 1040, "s": 0.9 },
     {
-      "id": "kose",
+      "id": "arkaB",
       "tip": "masa",
-      "x": 870,
-      "y": 1080,
-      "s": 0.8,
-      "en": 62,
+      "x": 115,
+      "d": 370,
+      "en": 60,
       "renk": "pembe",
-      "koltuklar": [{ "dx": 0, "sandalye": "sari" }]
+      "koltuklar": [
+        { "dx": -14, "dd": 10, "sandalye": "teal", "kanki": { "renk": "lavanta", "bak": 0.6 } },
+        { "dx": 14, "dd": 10, "sandalye": "teal", "kanki": { "renk": "gok", "bak": -0.6 } },
+        {
+          "dx": 42,
+          "yan": true,
+          "ayna": true,
+          "sandalye": "teal",
+          "kanki": { "renk": "mercan", "bak": -1 }
+        }
+      ],
+      "ustunde": [{ "tip": "bardak", "dx": 0 }]
     },
+    {
+      "id": "arkaC",
+      "tip": "masa",
+      "x": 0,
+      "d": 410,
+      "en": 50,
+      "renk": [0.85, 0, 0, 0],
+      "koltuklar": [
+        { "dx": -12, "dd": 8, "sandalye": "pembe", "kanki": { "renk": "limon", "bak": 0.3 } },
+        { "dx": 12, "dd": 8, "sandalye": "pembe", "kanki": { "renk": "lavanta", "bak": -0.3 } }
+      ]
+    },
+    { "id": "ayakta", "tip": "kanki", "x": 175, "d": 330, "renk": "limon", "bak": -1 },
+    { "id": "gecen", "tip": "kanki", "x": 75, "d": 300, "renk": "mercan", "bak": -0.5 },
 
     {
       "id": "uclu",
       "tip": "masa",
-      "x": 640,
-      "y": 1330,
-      "s": 1,
-      "en": 140,
-      "renk": [0, 0.55, 0.12, 0],
+      "x": 50,
+      "d": 255,
+      "en": 80,
+      "renk": [0.55, 0, 0.3, 0],
       "koltuklar": [
-        { "dx": -48, "sandalye": "sari" },
-        { "dx": -16, "kanki": { "id": "pembe", "renk": "pembe", "bak": 0.35 } },
-        { "dx": 16, "kanki": { "id": "sari", "renk": "sari", "bak": -0.3 } },
-        { "dx": 48, "kanki": { "id": "mor", "renk": "mor", "bak": -0.5 } }
+        { "dx": -52, "yan": true, "sandalye": "turuncu" },
+        {
+          "dx": -24,
+          "dd": 12,
+          "sandalye": "turuncu",
+          "kanki": { "id": "pembe", "renk": "pembe", "bak": 0.3 }
+        },
+        {
+          "dx": 0,
+          "dd": 12,
+          "sandalye": "turuncu",
+          "kanki": { "id": "sari", "renk": "sari", "bak": -0.2 }
+        },
+        {
+          "dx": 24,
+          "dd": 12,
+          "sandalye": "turuncu",
+          "kanki": { "id": "mor", "renk": "mor", "bak": -0.4 }
+        }
       ],
       "ustunde": [
         { "tip": "telefon", "dx": -22 },
-        { "tip": "bardak", "dx": -8 },
-        { "tip": "bardak", "dx": 24 },
-        { "tip": "telefon", "dx": 38 },
-        { "tip": "bardak", "dx": 54 }
+        { "tip": "bardak", "dx": -10 },
+        { "tip": "bardak", "dx": 8 },
+        { "tip": "telefon", "dx": 18 },
+        { "tip": "bardak", "dx": 30 }
       ]
     },
 
+    { "id": "saksi", "tip": "saksi", "x": -205, "d": 275, "s": 1.1 },
     {
-      "id": "on",
+      "id": "kose",
       "tip": "masa",
-      "x": 830,
-      "y": 1830,
-      "s": 1.35,
-      "en": 120,
-      "renk": "sari",
-      "koltuklar": [
-        { "dx": -30, "kanki": { "renk": "gok", "bak": 0.5 } },
-        { "dx": 2, "kanki": { "renk": "lavanta", "bak": -0.4 } }
-      ],
-      "ustunde": [
-        { "tip": "bardak", "dx": -14 },
-        { "tip": "telefon", "dx": 18 }
-      ]
-    },
-    { "id": "gecen", "tip": "kanki", "x": 520, "y": 1720, "s": 1.2, "renk": "mercan", "bak": -0.6 }
+      "x": -130,
+      "d": 260,
+      "en": 40,
+      "renk": "pembe",
+      "koltuklar": [{ "dx": -26, "yan": true, "sandalye": "turuncu" }]
+    }
   ]
 }

@@ -18,7 +18,8 @@ export const KAYMA = [
   [0.8, 0.6],
 ];
 export const HUCRE = 9; // tram hücre aralığı (px); 8'in altına inmez
-const GOLGE = { dx: 3.5, dy: 4.5, lacivert: 0.5 }; // kâğıt gölgesi: dünya pikseli, yakınlıkla büyür
+// kâğıt gölgesi: kanki birimi (katmanın ölçeğiyle büyür), ince ve düz lacivert: tram lekesi bırakmaz
+const GOLGE = { dx: 0.22, dy: 0.34, lacivert: 1 };
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
@@ -173,7 +174,7 @@ export class Baski {
   }
 
   // katmanlar: sahne.kare() çıktısı (ekran pikseli)
-  bas(katmanlar, zum) {
+  bas(katmanlar, zum = 1) {
     const a = this.A.getContext('2d'),
       b = this.B.getContext('2d');
     for (const c of [a, b]) {
@@ -181,9 +182,9 @@ export class Baski {
       c.fillStyle = '#000';
       c.fillRect(0, 0, this.w, this.h);
     }
-    const gx = GOLGE.dx * zum,
-      gy = GOLGE.dy * zum;
     for (const k of katmanlar) {
+      const gx = GOLGE.dx * (k.olcek ?? zum),
+        gy = GOLGE.dy * (k.olcek ?? zum);
       if (k.golge) {
         // kâğıt gölgesi: altındakinin rengini silmez, lacivert ekler
         b.globalCompositeOperation = 'lighter';

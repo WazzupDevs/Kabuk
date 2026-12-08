@@ -19,7 +19,7 @@
   window.kare = (t) => {
     const { bolum, mekan, w, h, baski } = durum;
     const s = sahneKare(bolum, mekan, t, { genislik: w, yukseklik: h });
-    return baski.bas(s.katmanlar, s.zum).toDataURL('image/png');
+    return baski.bas(s.katmanlar).toDataURL('image/png');
   };
   window.hazir = true;
 </script>
