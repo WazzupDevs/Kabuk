@@ -59,7 +59,7 @@ describe('the sheet (iskelet.md → 3.5, 4.3)', () => {
     expect(code('src/motion/Sheet.tsx')).toMatch(/onShow=\{\(\) => setWindowShown\(true\)\}/);
     const sheet = code('src/motion/Sheet.tsx');
     // PF-25: the motion goes back to its start only once the sheet is off the screen.
-    expect(sheet).toMatch(/\(\) => setMounted\(false\),/);
+    expect(sheet).toMatch(/\(\) => \{\s*setMounted\(false\);\s*gone\.current\?\.\(\);\s*\},/);
     expect(sheet).toMatch(/if \(!mounted\) reset\(\);/);
     // PF-57: what it shows is held while it leaves.
     expect(sheet).toMatch(/<Held frozen=\{!visible\}>/);
@@ -96,7 +96,7 @@ describe('the menu grown from its button (iskelet.md → 3.5)', () => {
     expect(KIT.layer.size).toMatchObject({ holdWidth: 268, holdRadius: 24, holdBand: 6 });
     const menu = code('src/motion/Menu.tsx');
     expect(menu).not.toMatch(/MENU_GLASS|BackdropBlur|useSheetFrost/);
-    expect(menu).toMatch(/\{hold \? \(\s*<SheetScrim/);
+    expect(menu).toMatch(/\{hold \? \(?\s*<SheetScrim/);
   });
 
   it('sheets, menus and the held message hold their place in the one store', () => {

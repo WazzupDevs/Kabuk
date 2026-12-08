@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useEffect, useState } from 'react';
+import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   BackHandler,
@@ -83,9 +83,9 @@ export type SheetProps = {
   look?: SheetLook;
   // The title's type where a board gives one (tuval Mekan's invite: 22/800).
   titleType?: KitTextVariant;
-  // Deneme (8 Aralık): the system's own bottom sheet (NativeSheet.tsx) on Android; `top`, `peek`,
-  // `look` and `scrollRef` are not carried there.
-  native?: boolean;
+  // Once it has left the screen: a screen that mounts its sheet only while it is open takes it
+  // down here, after its leaving (Masa kur, Lobiye aç).
+  onGone?: () => void;
   children: ReactNode;
 };
 
@@ -223,6 +223,7 @@ function JsSheet({
   scrollRef,
   look,
   titleType,
+  onGone,
   children,
 }: SheetProps) {
   const insets = useSafeAreaInsets();
@@ -248,6 +249,12 @@ function JsSheet({
   // tap outside does.
   useOverlaySlot('sheet', visible, onClose);
 
+  // The latest `onGone`, read when the sheet has left: a new one each render must not start the
+  // slide again.
+  const gone = useRef(onGone);
+  useEffect(() => {
+    gone.current = onGone;
+  }, [onGone]);
   const { show, hide, reset, leaveMs, reduce } = motion;
   useEffect(() => {
     if (!mounted) return undefined;
@@ -263,7 +270,10 @@ function JsSheet({
       // Only off the screen here: putting the motion back to its start while the sheet is still
       // drawn showed it once more at the opening's first frame, faded, a moment after it had left
       // (docs/denetim/pano-fark-2026-11.md → PF-25).
-      () => setMounted(false),
+      () => {
+        setMounted(false);
+        gone.current?.();
+      },
       leaveMs + SLIDE_FALLBACK_MS,
     );
   }, [visible, mounted, windowShown, reduce, show, hide, leaveMs]);
@@ -388,13 +398,18 @@ function JsSheet({
 }
 
 export function Sheet(props: SheetProps) {
-  if (!props.native || !NATIVE_SHEET) return <JsSheet {...props} />;
-  const { visible, onClose, footer, children, title, icon } = props;
+  // On Android the system's own bottom sheet (NativeSheet.tsx); the buddies over the edge and a
+  // scroll the screen moves itself stay with the app's own.
+  if (!NATIVE_SHEET || props.peek || props.scrollRef) return <JsSheet {...props} />;
+  const { visible, onClose, footer, children, title, icon, top, look, onGone } = props;
   return (
     <NativeSheet
       visible={visible}
       onClose={onClose}
       footer={footer}
+      top={top}
+      look={look}
+      onGone={onGone}
       head={title || icon ? <SheetHead {...props} /> : undefined}
     >
       {children}

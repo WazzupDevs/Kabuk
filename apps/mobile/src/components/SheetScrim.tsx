@@ -9,7 +9,11 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { BackdropBlur, HAS_BACKDROP } from './LiquidGlass';
 
 type Props = {
-  opacity: Animated.Value | Animated.AnimatedInterpolation<number> | number;
+  opacity:
+    | Animated.Value
+    | Animated.AnimatedInterpolation<number>
+    | Animated.AnimatedMultiplication<number>
+    | number;
   // The long-press menu's scrim (Menu → hold, MessagePop): lighter, over a still copy of the screen
   // blurred at SCRIM_GLASS when Çizim ölçümü's switch turns it on.
   hold?: boolean;

@@ -31,7 +31,6 @@ export function ReportModal<R extends GameFlowReportReason>({
 }: Props<R>) {
   return (
     <Sheet
-      native
       visible={visible}
       onClose={onClose}
       title={tr.safety.reportTitle}

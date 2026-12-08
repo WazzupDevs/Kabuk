@@ -237,7 +237,6 @@ function FriendPicker({ visible, onClose }: { visible: boolean; onClose: () => v
   const I = ROOM.invite;
   return (
     <Sheet
-      native
       visible={visible}
       onClose={onClose}
       title={tr.messages.newMessage}
