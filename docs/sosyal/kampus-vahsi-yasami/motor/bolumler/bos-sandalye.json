@@ -1,0 +1,200 @@
+{
+  "id": "bos-sandalye",
+  "baslik": "Boş Sandalye (tat testi)",
+  "mekan": "../kesik/mekanlar/kantin.json",
+  "boyut": [1080, 1920],
+  "sure": 15,
+  "oyuncular": [
+    {
+      "id": "kahraman",
+      "tip": "kanki",
+      "renk": "teal",
+      "sapka": true,
+      "tepsi": true,
+      "x": -80,
+      "y": 1450,
+      "s": 1.1,
+      "z": 5
+    }
+  ],
+  "planlar": [
+    {
+      "id": "p1",
+      "cekim": "genis",
+      "bas": 0,
+      "son": 3,
+      "kamera": { "merkez": [540, 960], "zum": 1, "itme": 1.03 },
+      "seksek": {
+        "kahraman": [
+          { "bas": 0.2, "son": 2.75, "x0": -80, "x1": 360, "y0": 1450, "sayi": 4, "yukseklik": 16 }
+        ]
+      },
+      "anahtarlar": { "kahraman": [{ "t": 0, "bak": 0.5 }] }
+    },
+    {
+      "id": "p2",
+      "cekim": "orta",
+      "bas": 3,
+      "son": 6.5,
+      "kamera": { "merkez": [520, 1330], "zum": 1.7, "itme": 1.05 },
+      "gizle": ["gecen"],
+      "poz": { "kahraman": { "x": 360, "y": 1450 } },
+      "anahtarlar": {
+        "kahraman": [
+          { "t": 0, "bak": 0.5, "gozX": 0, "sapkaDik": 1, "sapkaAci": 0 },
+          { "t": 1.2, "bak": 0.5, "gozX": 0 },
+          { "t": 1.6, "bak": 0.9, "gozX": 1.4 },
+          { "t": 2.1, "sapkaDik": 1, "sapkaAci": 0 },
+          { "t": 2.35, "sapkaDik": 1.16, "sapkaAci": 6 },
+          { "t": 2.6, "sapkaDik": 1.1, "sapkaAci": -3 },
+          { "t": 2.85, "sapkaDik": 1.12, "sapkaAci": 1 }
+        ]
+      }
+    },
+    {
+      "id": "p3a",
+      "cekim": "yakin",
+      "bas": 6.5,
+      "son": 8,
+      "kamera": { "merkez": [430, 1345], "zum": 3.1, "itme": 1.04 },
+      "gizle": ["gecen"],
+      "poz": { "kahraman": { "x": 360, "y": 1450, "bak": 0.9, "gozX": 1.4, "sapkaDik": 1.12 } },
+      "anahtarlar": {
+        "kahraman": [
+          { "t": 0, "egim": 0, "ezil": 1, "sapkaAci": 0 },
+          { "t": 0.35, "egim": -4, "ezil": 0.9, "sapkaAci": 4 },
+          { "t": 0.9, "egim": 11, "ezil": 1.04, "sapkaAci": -2 },
+          { "t": 1.15, "egim": 9, "ezil": 1, "sapkaAci": -8 },
+          { "t": 1.5, "egim": 10, "sapkaAci": -5 }
+        ]
+      }
+    },
+    {
+      "id": "p3b",
+      "cekim": "yakin",
+      "bas": 8,
+      "son": 9.5,
+      "kamera": { "merkez": [660, 1190], "zum": 2.4, "itme": 1.02 },
+      "gizle": ["gecen", "on.k0", "on.k1"],
+      "poz": { "kahraman": { "x": 360, "y": 1450, "egim": 10 } },
+      "anahtarlar": {
+        "pembe": [
+          { "t": 0, "bak": 0.35, "kirp": 0 },
+          { "t": 0.25, "bak": 0.35 },
+          { "t": 0.42, "bak": -1, "gozX": -1 }
+        ],
+        "sari": [
+          { "t": 0, "bak": -0.3, "kirp": 0 },
+          { "t": 0.25, "bak": -0.3 },
+          { "t": 0.42, "bak": -1, "gozX": -1 }
+        ],
+        "mor": [
+          { "t": 0, "bak": -0.5, "kirp": 0 },
+          { "t": 0.25, "bak": -0.5 },
+          { "t": 0.42, "bak": -1, "gozX": -1 }
+        ]
+      },
+      "ses": [{ "t": 0.5, "ad": "kasik" }]
+    },
+    {
+      "id": "p4",
+      "cekim": "orta",
+      "bas": 9.5,
+      "son": 13,
+      "kamera": { "merkez": [640, 1230], "zum": 1.45, "itme": 1.04 },
+      "poz": {
+        "kahraman": { "sapkaDik": 1 },
+        "pembe": { "bak": -0.4 },
+        "sari": { "bak": 0.2 },
+        "mor": { "bak": -0.2 }
+      },
+      "seksek": {
+        "kahraman": [
+          {
+            "bas": 0.55,
+            "son": 2.6,
+            "x0": 360,
+            "x1": 870,
+            "y0": 1450,
+            "y1": 1080,
+            "s0": 1.1,
+            "s1": 0.8,
+            "sayi": 4,
+            "yukseklik": 13
+          }
+        ]
+      },
+      "anahtarlar": {
+        "kahraman": [
+          { "t": 0, "bak": 0.9, "egim": 10, "ezil": 1 },
+          { "t": 0.12, "bak": 0.9, "egim": 0, "ezil": 0.88, "ani": true },
+          { "t": 0.2, "bak": -0.9, "ayna": true, "ani": true },
+          { "t": 0.29, "bak": 0, "ani": true },
+          { "t": 0.37, "bak": 0.9, "ayna": false, "ani": true },
+          { "t": 0.46, "ezil": 1 },
+          { "t": 2.6, "z": 5 },
+          {
+            "t": 2.75,
+            "z": -2,
+            "oturma": 35,
+            "ezil": 0.9,
+            "tepsi": false,
+            "bardakEl": true,
+            "ani": true
+          },
+          { "t": 2.95, "ezil": 1.03, "bardakAci": 7 },
+          { "t": 3.08, "ezil": 1, "bardakAci": -5 },
+          { "t": 3.2, "bardakAci": 3 },
+          { "t": 3.32, "bardakAci": -1 },
+          { "t": 3.45, "bardakAci": 0 }
+        ]
+      }
+    },
+    {
+      "id": "p5",
+      "cekim": "genis",
+      "bas": 13,
+      "son": 15,
+      "kamera": { "merkez": [540, 960], "zum": 1, "itme": 1.03 },
+      "poz": {
+        "kahraman": {
+          "x": 870,
+          "y": 1080,
+          "s": 0.8,
+          "z": -2,
+          "oturma": 35,
+          "tepsi": false,
+          "bardakEl": true,
+          "bak": -0.3
+        },
+        "pembe": { "bak": 0.5 },
+        "sari": { "bak": -0.4 },
+        "mor": { "bak": 0.2 }
+      },
+      "seksek": {
+        "gecen": [
+          {
+            "bas": 0,
+            "son": 2,
+            "x0": -120,
+            "x1": 420,
+            "y0": 1640,
+            "s0": 1.2,
+            "sayi": 3,
+            "yukseklik": 12
+          }
+        ]
+      },
+      "anahtarlar": {
+        "kahraman": [
+          { "t": 0, "yudum": 0 },
+          { "t": 0.5, "yudum": 0 },
+          { "t": 0.9, "yudum": 1 },
+          { "t": 1.5, "yudum": 1 },
+          { "t": 1.85, "yudum": 0.2 }
+        ],
+        "gecen": [{ "t": 0, "bak": 0.8 }]
+      }
+    }
+  ]
+}

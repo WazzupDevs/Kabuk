@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>kesik</title>
+<style>
+  html,
+  body {
+    margin: 0;
+    background: #000;
+  }
+</style>
+<script type="module">
+  import { kare as sahneKare } from './sahne.js';
+  import { Baski } from './baski.js';
+  let durum;
+  // ayar: { bolum, mekan, w, h } (bolum ve mekan JSON nesneleri)
+  window.hazirla = async ({ bolum, mekan, w, h }) => {
+    durum = { bolum, mekan, w, h, baski: new Baski(w, h) };
+  };
+  window.kare = (t) => {
+    const { bolum, mekan, w, h, baski } = durum;
+    const s = sahneKare(bolum, mekan, t, { genislik: w, yukseklik: h });
+    return baski.bas(s.katmanlar, s.zum).toDataURL('image/png');
+  };
+  window.hazir = true;
+</script>
