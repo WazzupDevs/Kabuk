@@ -11,6 +11,7 @@ Organik büyüme için içerik sistemi. Yalnız pazarlama işidir: uygulama kodu
 | `sablonlar/senaryo.md`        | Video senaryo şablonu (kanca 0–2 sn, akış, kapanış ve çağrı), kanca kalıpları                                          |
 | `sablonlar/aciklama.md`       | Açıklama yapısı, hashtag havuzu, çağrı bankası                                                                         |
 | `sablonlar/haftalik-rapor.md` | Haftalık rapor şablonu                                                                                                 |
+| `kampus-vahsi-yasami/`        | Kalıcı video serisi: tarz, kurallar, bölümler, üretim (Blender, kil kankiler)                                          |
 | `cekim-izni.md`               | Kişi ve mekan çekim izni metni                                                                                         |
 | `gorsel/`                     | 9:16 kapak, gönderi ve animasyon üretimi (HTML + Playwright + ffmpeg)                                                  |
 | `raporlar/`                   | Haftalık raporlar (`YYYY-AA-GG.md`, haftanın pazartesisi)                                                              |

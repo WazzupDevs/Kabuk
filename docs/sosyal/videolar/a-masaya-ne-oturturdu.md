@@ -1,5 +1,7 @@
 # Video A: "Seni o masaya ne oturturdu?"
 
+> Bırakıldı (8 Aralık 2026): durağan görsel ve dış ses slayt gösterisi gibi durdu. Yerine kalıcı seri `../kampus-vahsi-yasami/` geldi.
+
 TikTok ve Instagram Reels, 1080×1920, 30 fps, yaklaşık 22 saniye. Hedef: Sakarya Üniversitesi ve İstanbul Gelişim Üniversitesi öğrencileri (18–25) ve sıradaki kampüsler.
 
 Biçim: ChatGPT'de üretilen gerçekçi kantin görüntüleri, üstüne sitenin riso kankileri, ElevenLabs'te Türkçe seslendirme, kurgu Remotion'da. Videoya yazı gömülmez; paylaşırken platformun otomatik altyazısı açılır. Son soru sabitlenmiş yoruma da yazılır.
