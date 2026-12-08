@@ -40,6 +40,7 @@
     "fetch:venues": "pnpm --filter scripts fetch:venues",
     "latency": "pnpm --filter scripts latency",
     "latency:sprengja": "pnpm --filter scripts latency:sprengja",
+    "load": "pnpm --filter scripts load",
     "functions:deploy": "pnpm --filter scripts functions:deploy",
     "visual:accept": "pnpm --filter scripts visual:accept",
     "visual:kapsam": "pnpm --filter scripts visual:kapsam",

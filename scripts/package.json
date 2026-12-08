@@ -33,7 +33,8 @@
     "visual:kanit": "node --experimental-strip-types visual/kanit.ts",
     "visual:rapor": "node --experimental-strip-types visual/rapor.ts",
     "visual:yerel": "node --experimental-strip-types visual/yerel.ts",
-    "ota:production": "node --experimental-strip-types ota-production.ts"
+    "ota:production": "node --experimental-strip-types ota-production.ts",
+    "load": "node --experimental-strip-types load/run.ts"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
