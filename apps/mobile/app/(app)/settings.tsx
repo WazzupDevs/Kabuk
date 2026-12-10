@@ -23,7 +23,7 @@ import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { profileApi } from '@/lib/api';
 import { appBuild } from '@/lib/appBuild';
-import { openDrawLab } from '@/lib/drawLab';
+import { openDrawLab, toggleLabJank, toggleLabJankWho } from '@/lib/drawLab';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { KIT } from '@/theme/auraKit';
 import { capsuleSkiaOn } from '@/theme/capsuleSkia';
@@ -177,6 +177,18 @@ function TestRows() {
           icon="eye"
           label={tr.design.drawLab.open}
           onPress={() => openDrawLab(true, capsuleSkiaOn(Platform.OS))}
+        />
+        <SettingsPageRow
+          testID="jank-open"
+          icon="eye"
+          label={tr.design.drawLab.jankOpen}
+          onPress={toggleLabJank}
+        />
+        <SettingsPageRow
+          testID="jank-who-open"
+          icon="eye"
+          label={tr.design.drawLab.jankWhoOpen}
+          onPress={toggleLabJankWho}
         />
         {errorReportingOn ? (
           <SettingsPageRow

@@ -1,12 +1,12 @@
-import { type ReactNode, useEffect, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { type ReactNode, useMemo } from 'react';
+import { View } from 'react-native';
 
-import { useLoopActive } from '@/components/Loader';
-import { useReduceMotion } from '@/lib/useReduceMotion';
+import { loopMove, swing } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 
 // A pattern of one small thing repeated in tilted rows, every other row moved back, drifting slowly
 // along its rows and back (Keşfet's district card, the owner's pick, 2 Aralık, A: the district's
-// own name). Drawn once; only the rows' block moves, on the native driver. Still with reduce
+// own name). Drawn once; only the rows' block moves, on the player's clock (NativeLoop). Still with reduce
 // motion, and only while its screen is in view.
 export function DriftPattern({
   item,
@@ -24,26 +24,11 @@ export function DriftPattern({
     ms: number;
   };
 }) {
-  const reduce = useReduceMotion();
-  const active = useLoopActive();
-  const [t] = useState(() => new Animated.Value(0));
-  const moving = !reduce && active;
-  useEffect(() => {
-    if (!moving) {
-      t.setValue(0);
-      return undefined;
-    }
-    const leg = (toValue: number) =>
-      Animated.timing(t, {
-        toValue,
-        duration: look.ms,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver: true,
-      });
-    const loop = Animated.loop(Animated.sequence([leg(1), leg(0)]));
-    loop.start();
-    return () => loop.stop();
-  }, [moving, t, look.ms]);
+  // Along its rows and back, `ms` each way, on the player's clock (NativeLoop).
+  const move = useMemo(
+    () => loopMove({ ms: 2 * look.ms, ease: 'sine', x: swing(0, -look.drift) }),
+    [look.ms, look.drift],
+  );
   return (
     <View
       pointerEvents="none"
@@ -58,26 +43,24 @@ export function DriftPattern({
         overflow: 'hidden',
       }}
     >
-      <Animated.View
-        style={{
-          gap: look.gapY,
-          transform: [
-            { rotate: `${look.tilt}deg` },
-            { translateX: t.interpolate({ inputRange: [0, 1], outputRange: [0, -look.drift] }) },
-          ],
-        }}
-      >
-        {Array.from({ length: look.rows }, (_, r) => (
-          <View
-            key={r}
-            style={{ flexDirection: 'row', gap: look.gapX, marginLeft: r % 2 ? -look.stagger : 0 }}
-          >
-            {Array.from({ length: look.cols }, (_, c) => (
-              <View key={c}>{item}</View>
-            ))}
-          </View>
-        ))}
-      </Animated.View>
+      <View style={{ transform: [{ rotate: `${look.tilt}deg` }] }}>
+        <NativeLoop move={move} style={{ gap: look.gapY }}>
+          {Array.from({ length: look.rows }, (_, r) => (
+            <View
+              key={r}
+              style={{
+                flexDirection: 'row',
+                gap: look.gapX,
+                marginLeft: r % 2 ? -look.stagger : 0,
+              }}
+            >
+              {Array.from({ length: look.cols }, (_, c) => (
+                <View key={c}>{item}</View>
+              ))}
+            </View>
+          ))}
+        </NativeLoop>
+      </View>
     </View>
   );
 }

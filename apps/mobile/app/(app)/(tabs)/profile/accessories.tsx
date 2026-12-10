@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { REST } from '@/capsule/prepQueue';
+import { capsulePrep, makeArt } from '@/capsule/useArt';
 import { SearchField } from '@/components/Field';
 import { Btn, Chip, Round, T } from '@/aura/kit';
 import { EmptyState } from '@/components/EmptyState';
+import { useWholeKit } from '@/components/skiaInside';
 import { useHideTabBar } from '@/components/TabBar';
 import { useProfile } from '@/features/account/useProfile';
 import {
@@ -22,10 +25,12 @@ import { CatalogTile } from '@/features/capsule/CatalogTile';
 import { useLookDraft } from '@/features/capsule/draft';
 import { parse } from '@/features/capsule/look';
 import { slotOptions } from '@/features/capsule/options';
+import { optionArt } from '@/features/capsule/tileArt';
 import { useGiftState } from '@/features/gifts/queries';
 import { useProfileView } from '@/features/profile/queries';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
+import { useLabOff } from '@/lib/drawLab';
 import { haptic } from '@/lib/haptics';
 import { BarBack, PopScale } from '@/motion';
 import { GridWindow, type GridWindowHandle } from '@/motion/GridWindow';
@@ -145,6 +150,35 @@ function Catalog({ saved }: { saved: string }) {
   const nameHeight = Math.ceil(C.name * Math.min(fontScale, MAX_TEXT_SCALE));
   const rowHeight = side + C.nameGap + nameHeight;
 
+  // The tiles as ready pictures, as Süsle's strips (the same switches), every piece read ahead in
+  // idle time, one a job, in the list's order: scrolling finds them made (CatalogTile).
+  const tilesOff = useLabOff('karo');
+  const kitTile = useWholeKit()?.tileNeed;
+  const tileNeed = tilesOff ? undefined : kitTile;
+  useEffect(() => {
+    if (!tileNeed) return;
+    const gen = capsulePrep.generation;
+    for (const s of sections) {
+      for (const item of s.items) {
+        capsulePrep.ahead(
+          `catalog|${item.key}|${color ?? ''}|${side}`,
+          () => {
+            const first = item.pieces?.[0];
+            const xml = first
+              ? optionArt('h', { accessory: first }, color)
+              : item.option && item.slot
+                ? optionArt(item.slot, item.option, color)
+                : null;
+            if (xml) makeArt(tileNeed(xml, side), REST);
+          },
+          REST,
+          gen,
+          true,
+        );
+      }
+    }
+  }, [tileNeed, sections, color, side]);
+
   const pick = useCallback(
     (item: CatalogItem) => {
       haptic('selection');
@@ -163,11 +197,12 @@ function Catalog({ saved }: { saved: string }) {
           side={side}
           nameHeight={nameHeight}
           ringed={item.key === picked || isWorn(item, look)}
+          tileNeed={tileNeed}
           onPress={pick}
         />
       );
     },
-    [itemsOf, color, side, nameHeight, picked, look, pick],
+    [itemsOf, color, side, nameHeight, picked, look, tileNeed, pick],
   );
   const renderHeader = useCallback(
     (key: string) => {

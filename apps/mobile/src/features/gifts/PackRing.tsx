@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { Animated, Image, Pressable, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Image, Pressable, View } from 'react-native';
+
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Reanimated, {
   type SharedValue,
@@ -20,7 +22,7 @@ import { GIFT_MOTION } from '@/theme/giftMotion';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { PACK_ART, PACK_RATIO, type ShownPack } from './art';
-import { useFloat } from './loops';
+import { floatMove } from './loops';
 import { packName, type PackViewOf } from './model';
 import { BADGE, CanOpenBadge, SoonTag } from './parts';
 import type { Rect, Stage } from './stage';
@@ -248,7 +250,7 @@ function RingPack({
 }) {
   const { scheme } = useTheme();
   const { px, ms, stepMs } = GIFT_MOTION.ringFloat;
-  const float = useFloat(px, ms, index * stepMs);
+  const float = useMemo(() => floatMove(px, ms, index * stepMs), [px, ms, index, stepMs]);
   const w = FRONT_W * s;
   const h = FRONT_H * s;
   const style = useAnimatedStyle(() => {
@@ -281,9 +283,7 @@ function RingPack({
     <Reanimated.View
       style={[{ position: 'absolute', left: 0, top: 0, width: w, height: h }, style]}
     >
-      <Animated.View
-        style={{ flex: 1, opacity: hidden ? 0 : 1, transform: [{ translateY: float }] }}
-      >
+      <NativeLoop move={float} plainRest style={{ flex: 1, opacity: hidden ? 0 : 1 }}>
         <Pressable
           disabled={!isFront || !onOpen}
           onPress={onOpen}
@@ -339,7 +339,7 @@ function RingPack({
             </View>
           ) : null}
         </Pressable>
-      </Animated.View>
+      </NativeLoop>
     </Reanimated.View>
   );
 }

@@ -1,5 +1,8 @@
 import { router } from 'expo-router';
-import { Animated, Image, View } from 'react-native';
+import { useMemo } from 'react';
+import { Image, View } from 'react-native';
+
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 
 import { CapIcon } from '@/aura/CapIcon';
 import { Btn, Glass, T } from '@/aura/kit';
@@ -17,7 +20,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
 
 import { isShownPack, PACK_ART, PACK_RATIO } from './art';
-import { useFloat } from './loops';
+import { floatMove } from './loops';
 import { cardState, packName } from './model';
 import { BADGE, CanOpenBadge, LoginBar } from './parts';
 import { useGiftState } from './queries';
@@ -217,17 +220,12 @@ function FloatingPack({
   badge: number;
 }) {
   const { px, ms, stepMs } = GIFT_MOTION.cardFloat;
-  const y = useFloat(px, ms, index * stepMs);
+  const move = useMemo(() => floatMove(px, ms, index * stepMs), [px, ms, index, stepMs]);
   return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        right,
-        top,
-        width,
-        zIndex: pack === 'bronz' ? 2 : 1,
-        transform: [{ translateY: y }],
-      }}
+    <NativeLoop
+      move={move}
+      plainRest
+      style={{ position: 'absolute', right, top, width, zIndex: pack === 'bronz' ? 2 : 1 }}
     >
       <View style={{ transform: [{ rotate: turn }] }}>
         {/* The filter on the picture only: it cuts what lies past its view (Android), and the
@@ -262,6 +260,6 @@ function FloatingPack({
           </View>
         ) : null}
       </View>
-    </Animated.View>
+    </NativeLoop>
   );
 }

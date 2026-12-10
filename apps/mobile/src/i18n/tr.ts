@@ -2912,6 +2912,23 @@ export const tr = {
       keepSwitch: 'Kalıcı tuval',
       // The long-press menu's scrim over a blurred still copy (lib/drawLab.ts → scrimGlass).
       scrimGlassSwitch: 'Uzun basma bulanıklığı',
+      // Kare sayacı (JankPill): the screen's frames by the system's timing; a tap starts over.
+      jankOpen: 'Kare sayacı',
+      jankWhoOpen: 'Çizdireni bul',
+      // "kaçan": past the screen's own deadline; "ağır": past twice that.
+      jankLine: (
+        hz: number,
+        frames: number,
+        missed: number,
+        pct: string,
+        late: number,
+        worst: number,
+      ) =>
+        `${hz} Hz · ${frames} kare · ${missed} kaçan (%${pct}) · ${late} ağır · en uzun ${worst} ms`,
+      jankNone: 'Kare sayacı bu sürümde yok',
+      spriteLine: (made: number, again: number, failed: number) =>
+        `Kapsül resmi: ${made} yapıldı, ${again} yeniden çizildi, ${failed} yapılamadı`,
+      jankReset: 'Kare sayacını sıfırla',
       // The capsule's preparation queue (capsule/useArt.ts → artStats).
       prepStats: (prepared: number, pending: number, failed: number) =>
         `Hazırlanan ${prepared} / bekleyen ${pending} / hata ${failed}`,

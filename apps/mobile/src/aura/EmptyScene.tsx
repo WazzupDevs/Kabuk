@@ -1,7 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, View, type ViewStyle } from 'react-native';
 
 import { CachedSvg } from '@/components/CachedSvg';
+import { loopMove } from '@/components/capsulePlayer/loopKit';
+import { hasPlayer, NativeScene } from '@/components/capsulePlayer/NativeFx';
+import {
+  imageOf,
+  type SpriteImage,
+  type SpriteNode,
+  type SpriteScene,
+} from '@/components/capsulePlayer/scene';
 import { useLoopActive } from '@/components/Loader';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import {
@@ -30,10 +38,52 @@ type Props = {
   testID?: string;
 };
 
-// An empty, error or offline state's drawn scene (theme/emptyScenes.ts): its layers drawn once
-// each (CachedSvg: one picture a text and size), the moving ones moved whole on the native driver
-// (loopGuard.test.ts), only transform and opacity. The motions run only while the screen is on top
-// with the app in front (useLoopActive); with reduce motion the scene stands still.
+// The scene for the player (components/capsulePlayer): each layer one picture, a moving one under
+// its move (the board's keyframes, each stretch eased; a delay is where on the shared clock it
+// starts), about its own turning point or its box's middle.
+function playerScene(layers: readonly SceneLayer[], s: number): SpriteScene {
+  const images = new Map<string, SpriteImage>();
+  const nodes = layers.map((layer): SpriteNode => {
+    const [x, y, w, h] = layer.box;
+    const img: SpriteNode = {
+      k: 'img',
+      img: imageOf(images, layer.svg, w * s, h * s),
+      x: x * s,
+      y: y * s,
+      w: w * s,
+      h: h * s,
+      win: null,
+    };
+    const move = layer.move;
+    if (!move) return img;
+    const f = FRAMES[move.kind];
+    const origin = move.origin ?? [x + w / 2, y + h / 2];
+    return {
+      k: 'move',
+      move: loopMove({
+        ms: move.ms,
+        delay: move.delay,
+        times: f.times,
+        origin: [origin[0] * s, origin[1] * s],
+        x: f.x?.map((v) => v * s),
+        y: f.y?.map((v) => v * s),
+        rotate: f.rotate,
+        scale: f.scale,
+        opacity: f.opacity,
+      }),
+      kids: [img],
+    };
+  });
+  return { width: SCENE_W * s, height: SCENE_H * s, nodes, images: [...images.values()] };
+}
+
+// An empty, error or offline state's drawn scene (theme/emptyScenes.ts). Where the player is
+// (Android 10 and later; docs/decisions/kapsul-hareket-yontemi.md → "Kalan döngüler") the whole
+// scene is one view: its layers pictures made once off the screen's thread, the moving ones moved
+// by the player's clock. Elsewhere its layers are drawn once each (CachedSvg) and the moving ones
+// moved whole on the native driver (loopGuard.test.ts), only transform and opacity. The motions
+// run only while the screen is on top with the app in front (useLoopActive); with reduce motion
+// the scene stands still.
 export function EmptyScene({ scene, width, height, testID }: Props) {
   const { scheme } = useTheme();
   const layers = sceneLayers(scene, scheme);
@@ -41,6 +91,19 @@ export function EmptyScene({ scene, width, height, testID }: Props) {
   const active = useLoopActive();
   const go = active && !reduce;
   const s = Math.min(width / SCENE_W, height / SCENE_H);
+  const played = useMemo(
+    () => (hasPlayer && !reduce ? playerScene(layers, s) : null),
+    [layers, s, reduce],
+  );
+  const drawn = layers.map((layer, i) =>
+    layer.move ? (
+      <Moving key={i} layer={layer} move={layer.move} s={s} go={go && !played} />
+    ) : (
+      <View key={i} style={place(layer, s)}>
+        <CachedSvg xml={layer.svg} width={layer.box[2] * s} height={layer.box[3] * s} />
+      </View>
+    ),
+  );
   return (
     <View
       testID={testID}
@@ -58,14 +121,10 @@ export function EmptyScene({ scene, width, height, testID }: Props) {
           height: SCENE_H * s,
         }}
       >
-        {layers.map((layer, i) =>
-          layer.move ? (
-            <Moving key={i} layer={layer} move={layer.move} s={s} go={go} />
-          ) : (
-            <View key={i} style={place(layer, s)}>
-              <CachedSvg xml={layer.svg} width={layer.box[2] * s} height={layer.box[3] * s} />
-            </View>
-          ),
+        {played ? (
+          <NativeScene scene={played} width={SCENE_W * s} height={SCENE_H * s} waiting={drawn} />
+        ) : (
+          drawn
         )}
       </View>
     </View>

@@ -1,3 +1,5 @@
+import { loopMove, swing } from '@/components/capsulePlayer/loopKit';
+import type { WholeMove } from '@/theme/capsuleSkia';
 import { useEffect, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 
@@ -8,7 +10,13 @@ import { useReduceMotion } from '@/lib/useReduceMotion';
 // never a Reanimated loop): only while the screen is on top and the app in front, none with reduce
 // motion.
 
-// A float: up and down by `px` over `ms`, starting `delayMs` late (the packs in the air).
+// A float as a move for the player's clock (NativeLoop): up and down by `px` over `ms`, starting
+// `delayMs` late (the packs in the air); unmoved with reduce motion (NativeLoop → plainRest).
+export function floatMove(px: number, ms: number, delayMs: number): WholeMove {
+  return loopMove({ ms, ease: 'sine', delay: delayMs, y: swing(-px, px) });
+}
+
+// The same float as a value on the native driver (the gift screen's own parts).
 export function useFloat(
   px: number,
   ms: number,

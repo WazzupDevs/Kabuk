@@ -377,7 +377,7 @@ function LiftedRow({ thread: t, now }: { thread: DmInboxThread; now: Date }) {
         gap: M.row.gap,
       }}
     >
-      <RowBody thread={t} now={now} listen={false} ground={look.fill} />
+      <RowBody thread={t} now={now} listen={false} ground={look.fill} copy />
     </View>
   );
 }
@@ -388,11 +388,14 @@ function RowBody({
   now,
   listen,
   ground,
+  copy,
 }: {
   thread: DmInboxThread;
   now: Date;
   listen: boolean;
   ground: string;
+  // The held row's copy over the scrim (Av → board.copy).
+  copy?: boolean;
 }) {
   const { c, scheme } = useKit();
   const look = M[scheme];
@@ -413,6 +416,7 @@ function RowBody({
           ringColor: look.faceRing,
           shadow: look.faceShadow,
           letter: KIT_TYPE.inboxLetter,
+          copy,
         }}
       />
       <View style={{ flex: 1, minWidth: 0, gap: M.row.lineGap }}>

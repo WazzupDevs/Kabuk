@@ -170,6 +170,14 @@ const WIDEN_SLACK = 4;
 const CHIP_ALPHA = 0.12;
 const CHIP_ALPHA_ON = 0.22;
 const DOUBLE_TAP_MS = 280;
+// The held message and its copy in the layer change hands over two frames, both drawn at the same
+// place meanwhile: the layer is drawn in the root's host, and its copy and the cell's own did not
+// always change on the same frame, so the message went out and came back as the layer closed (the
+// owner's report, 8 Aralık). Opening, the copy comes first; closing, the cell's own comes back first.
+function afterFrames(run: () => void) {
+  requestAnimationFrame(() => requestAnimationFrame(run));
+}
+
 // The longest wait for the keyboard to go before a held message is measured anyway.
 const KEYBOARD_AWAY_MS = 450;
 
@@ -264,8 +272,8 @@ export function ChatBubble({
   const open = (at: PopAnchor) => {
     // The layer draws itself in the app's layer (MessagePop → motion/menuLayer.tsx): this cell
     // stays as it is and nothing else redraws (CLAUDE.md → Çizim bütçesi).
-    setHeld(true);
     setPop(at);
+    afterFrames(() => setHeld(true));
   };
   // Telegram Android's bubble (the owner's call, 30 Ekim; iskelet.md → 5.5: 20 round, 7 tight): on
   // the author's side (left for others, right for the viewer's own) the corners inside a run are
@@ -729,7 +737,7 @@ export function ChatBubble({
   const bar = pop
     ? popLayer(pop, () => {
         setHeld(false);
-        setPop(null);
+        afterFrames(() => setPop(null));
       })
     : null;
 

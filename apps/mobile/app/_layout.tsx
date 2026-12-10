@@ -13,6 +13,7 @@ import { Loader } from '@/components/Loader';
 import { useProfile } from '@/features/account/useProfile';
 import { startSessionSync, useSessionStore } from '@/features/auth/session';
 import { DrawLabPanel } from '@/features/design/DrawLabPanel';
+import { JankPill } from '@/features/design/JankPill';
 import { LaunchCurtain } from '@/features/launch/LaunchCurtain';
 import { markLaunchReady } from '@/features/launch/launchStore';
 import { useOnboardingStore } from '@/features/onboarding/store';
@@ -99,6 +100,7 @@ export default function RootLayout() {
                 <PortalHost name="overlay" style={StyleSheet.absoluteFill} />
               </PortalProvider>
               <DrawLabPanel />
+              <JankPill />
             </ThemeProvider>
           </LaunchCurtain>
         </QueryClientProvider>
