@@ -44,6 +44,7 @@ let waits: Promise<unknown>[];
 let mails: { to: string[]; subject: string; text: string; reply_to?: string }[];
 let turnstileHost: string;
 let turnstileOk: boolean;
+let turnstileSecret: string;
 const ctx = { waitUntil: (p: Promise<unknown>) => waits.push(p) };
 
 beforeEach(() => {
@@ -66,7 +67,13 @@ beforeEach(() => {
     if (url.includes('turnstile')) {
       const form = init.body as FormData;
       const action = String(form.get('response'));
-      return Response.json({ success: turnstileOk, action, hostname: turnstileHost });
+      turnstileSecret = String(form.get('secret'));
+      return Response.json({
+        success: turnstileOk,
+        action,
+        hostname: turnstileHost,
+        'error-codes': turnstileOk ? [] : ['invalid-input-secret'],
+      });
     }
     mails.push(JSON.parse(String(init.body)));
     return Response.json({ id: 'm1' });
@@ -155,6 +162,22 @@ describe('worker', () => {
     headers.set('origin', 'https://example.com');
     expect((await call(new Request(foreign, { headers }))).status).toBe(403);
     expect(db.prepare('select count(*) as n from votes').get()).toEqual({ n: 0 });
+  });
+
+  it('trims the secret and logs why a check failed, without the person', async () => {
+    const first = await firstSchool();
+    env.TURNSTILE_SECRET_KEY = ' secret\n';
+    turnstileOk = false;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(
+      (await call(post('/api/oy', { schoolId: first.id, device: DEVICE_A, token: 'vote' }))).status,
+    ).toBe(403);
+    expect(turnstileSecret).toBe('secret');
+    expect(warn).toHaveBeenCalledOnce();
+    const line = String(warn.mock.calls[0]?.[0]);
+    expect(line).toContain('invalid-input-secret');
+    expect(line).not.toContain(DEVICE_A);
+    warn.mockRestore();
   });
 
   it('stays closed without its secrets', async () => {
