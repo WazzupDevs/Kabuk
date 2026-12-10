@@ -1,0 +1,73 @@
+// In-app moderation (docs/SPEC_V4.md §4.AF): what a moderator may hide, and the evidence of a
+// report as it goes to the moderator's phone. Rule 4: no account id, profile id or check-in id
+// reaches any phone, a moderator's included; a photo goes only as the report's own copy.
+
+// The rows a moderator hides one by one (hidden_at, as enough reports would).
+export const MODERATION_HIDE_TARGETS = ['venue_post', 'venue_chat', 'district_chat'] as const;
+export type ModerationHideTarget = (typeof MODERATION_HIDE_TARGETS)[number];
+
+// The open reports one queue page shows, oldest first.
+export const MODERATION_QUEUE_SIZE = 50;
+
+// A moderator's note on an action (moderation_actions.note).
+export const MODERATION_NOTE_MAX = 500;
+
+// Keys dropped from a report's snapshots before they leave the server: every id that names an
+// account, a profile or a check-in, and storage paths (the photo goes as the report's copy).
+const DROPPED_KEY = /(^|_)(user_id|public_id|session_id|reporter_id|photo_path|cover_path)$/;
+
+// The snapshot with those keys taken out, at any depth; everything else as stored.
+export function moderationEvidence(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(moderationEvidence);
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, inner] of Object.entries(value)) {
+      if (DROPPED_KEY.test(key)) continue;
+      out[key] = moderationEvidence(inner);
+    }
+    return out;
+  }
+  return value;
+}
+
+// Which row of a report a moderator can hide, if any.
+export function hideTargetOf(report: {
+  venue_post_id: string | null;
+  venue_chat_message_id: string | null;
+  district_chat_message_id: string | null;
+}): { type: ModerationHideTarget; id: string } | null {
+  if (report.venue_post_id) return { type: 'venue_post', id: report.venue_post_id };
+  if (report.venue_chat_message_id) {
+    return { type: 'venue_chat', id: report.venue_chat_message_id };
+  }
+  if (report.district_chat_message_id) {
+    return { type: 'district_chat', id: report.district_chat_message_id };
+  }
+  return null;
+}
+
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function base64(bytes: readonly number[]): string {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i] ?? 0;
+    const b = bytes[i + 1];
+    const c = bytes[i + 2];
+    const n = (a << 16) | ((b ?? 0) << 8) | (c ?? 0);
+    out += B64.charAt((n >> 18) & 63) + B64.charAt((n >> 12) & 63);
+    out += b === undefined ? '=' : B64.charAt((n >> 6) & 63);
+    out += c === undefined ? '=' : B64.charAt(n & 63);
+  }
+  return out;
+}
+
+// A bytea column as PostgREST returns it ("\x" and hex) to a JPEG data URL; null if it is not one.
+export function photoDataUrl(hex: string | null): string | null {
+  if (!hex || !hex.startsWith('\\x') || hex.length < 4 || hex.length % 2 !== 0) return null;
+  const body = hex.slice(2);
+  if (!/^[0-9a-f]+$/i.test(body)) return null;
+  const bytes: number[] = [];
+  for (let i = 0; i < body.length; i += 2) bytes.push(parseInt(body.slice(i, i + 2), 16));
+  return `data:image/jpeg;base64,${base64(bytes)}`;
+}

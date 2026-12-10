@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+
+import { hideTargetOf, moderationEvidence, photoDataUrl } from './moderation.ts';
+
+describe('moderationEvidence', () => {
+  it('drops every account, profile and check-in id and storage path, at any depth', () => {
+    const snapshot = [
+      {
+        id: 'm1',
+        body: 'merhaba',
+        sender_alias: 'luna-ab12',
+        sender_user_id: 'u1',
+        session_id: 's1',
+        reported: true,
+        author: { public_id: 'p1', display_name: 'Ayşe', photo_path: 'p/x.jpg' },
+      },
+    ];
+    expect(moderationEvidence(snapshot)).toEqual([
+      {
+        id: 'm1',
+        body: 'merhaba',
+        sender_alias: 'luna-ab12',
+        reported: true,
+        author: { display_name: 'Ayşe' },
+      },
+    ]);
+    expect(
+      moderationEvidence({ reporter_id: 'u', reported_user_id: 'v', user_id: 'w', bio: 'x' }),
+    ).toEqual({ bio: 'x' });
+    expect(moderationEvidence({ cover_path: 'p/c.jpg', age: 25 })).toEqual({ age: 25 });
+  });
+
+  it('keeps plain values and null as they are', () => {
+    expect(moderationEvidence(null)).toBeNull();
+    expect(moderationEvidence('x')).toBe('x');
+    expect(moderationEvidence([1, null, 'a'])).toEqual([1, null, 'a']);
+  });
+});
+
+describe('hideTargetOf', () => {
+  const none = { venue_post_id: null, venue_chat_message_id: null, district_chat_message_id: null };
+
+  it('names the post or message a report points at', () => {
+    expect(hideTargetOf({ ...none, venue_post_id: 'a' })).toEqual({ type: 'venue_post', id: 'a' });
+    expect(hideTargetOf({ ...none, venue_chat_message_id: 'b' })).toEqual({
+      type: 'venue_chat',
+      id: 'b',
+    });
+    expect(hideTargetOf({ ...none, district_chat_message_id: 'c' })).toEqual({
+      type: 'district_chat',
+      id: 'c',
+    });
+  });
+
+  it('is null for a report about a profile, a table or a DM', () => {
+    expect(hideTargetOf(none)).toBeNull();
+  });
+});
+
+describe('photoDataUrl', () => {
+  it('turns a bytea hex string into a JPEG data URL', () => {
+    // "Man" → TWFu; "Ma" → TWE=; "M" → TQ==
+    expect(photoDataUrl('\\x4d616e')).toBe('data:image/jpeg;base64,TWFu');
+    expect(photoDataUrl('\\x4d61')).toBe('data:image/jpeg;base64,TWE=');
+    expect(photoDataUrl('\\x4d')).toBe('data:image/jpeg;base64,TQ==');
+    expect(photoDataUrl('\\xffd8ffe0')).toBe(
+      `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0]).toString('base64')}`,
+    );
+  });
+
+  it('is null for nothing or a malformed value', () => {
+    expect(photoDataUrl(null)).toBeNull();
+    expect(photoDataUrl('')).toBeNull();
+    expect(photoDataUrl('4d61')).toBeNull();
+    expect(photoDataUrl('\\x4d6')).toBeNull();
+    expect(photoDataUrl('\\xzz')).toBeNull();
+  });
+});

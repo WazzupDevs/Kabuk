@@ -1473,6 +1473,54 @@ export type Database = {
           },
         ];
       };
+      moderation_actions: {
+        Row: {
+          action: string;
+          created_at: string;
+          id: string;
+          moderator_id: string | null;
+          note: string | null;
+          report_id: string | null;
+          target_id: string | null;
+          target_type: string;
+        };
+        Insert: {
+          action: string;
+          created_at?: string;
+          id?: string;
+          moderator_id?: string | null;
+          note?: string | null;
+          report_id?: string | null;
+          target_id?: string | null;
+          target_type: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          id?: string;
+          moderator_id?: string | null;
+          note?: string | null;
+          report_id?: string | null;
+          target_id?: string | null;
+          target_type?: string;
+        };
+        Relationships: [];
+      };
+      moderators: {
+        Row: {
+          created_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       mutual_friend_intents: {
         Row: {
           created_at: string;
@@ -3817,6 +3865,25 @@ export type Database = {
           target_user_id: string;
         };
         Returns: Json;
+      };
+      moderation_hide: {
+        Args: {
+          new_note?: string;
+          target_id: string;
+          target_report_id?: string;
+          target_type: string;
+          target_user_id: string;
+        };
+        Returns: string;
+      };
+      moderation_report_target: {
+        Args: {
+          new_action: string;
+          new_note?: string;
+          target_report_id: string;
+          target_user_id: string;
+        };
+        Returns: string;
       };
       move_profile_photo: {
         Args: { new_path: string; old_path: string };
