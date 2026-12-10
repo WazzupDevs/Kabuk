@@ -83,7 +83,8 @@ async function verifyTurnstile(
   action: string,
 ): Promise<boolean> {
   const form = new FormData();
-  form.set('secret', env.TURNSTILE_SECRET_KEY ?? '');
+  // A value pasted into the dashboard can carry a trailing newline or space.
+  form.set('secret', (env.TURNSTILE_SECRET_KEY ?? '').trim());
   form.set('response', token);
   if (ip) form.set('remoteip', ip);
   try {
@@ -95,11 +96,25 @@ async function verifyTurnstile(
       success?: boolean;
       action?: string;
       hostname?: string;
+      'error-codes'?: unknown;
     };
-    return (
-      result.success === true && result.action === action && HOSTNAMES.has(result.hostname ?? '')
-    );
-  } catch {
+    const ok =
+      result.success === true && result.action === action && HOSTNAMES.has(result.hostname ?? '');
+    // Why a check failed, for the Worker's logs (Observability). Only Turnstile's own codes, the
+    // form's action and our hostname: no IP, token or anything about the person.
+    if (!ok)
+      console.warn(
+        `turnstile failed: ${JSON.stringify({
+          status: response.status,
+          errors: result['error-codes'] ?? null,
+          action: result.action ?? null,
+          expected: action,
+          hostname: result.hostname ?? null,
+        })}`,
+      );
+    return ok;
+  } catch (e) {
+    console.error('turnstile unreachable', e instanceof Error ? e.message : 'unknown');
     return false;
   }
 }
