@@ -119,6 +119,7 @@ function DriverLoop({
   }
   if (move.scale) transform.push({ scale: at(move.scale) });
   if (move.sx) transform.push({ scaleX: at(move.sx) });
+  if (move.sy) transform.push({ scaleY: at(move.sy) });
   return (
     <Animated.View
       style={[

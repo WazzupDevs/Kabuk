@@ -47,27 +47,3 @@ export function useFloat(
   }, [reduce, active, t, ms, delayMs]);
   return t.interpolate({ inputRange: [0, 1], outputRange: [-px, px] });
 }
-
-// A beat: 0 → 1 over `ms`, again and again (the "can open" badge); null with reduce motion.
-export function useBeat(ms: number): Animated.Value | null {
-  const reduce = useReduceMotion();
-  const active = useLoopActive();
-  const [t] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (reduce || !active) {
-      t.setValue(0);
-      return undefined;
-    }
-    const loop = Animated.loop(
-      Animated.timing(t, {
-        toValue: 1,
-        duration: ms,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduce, active, t, ms]);
-  return reduce ? null : t;
-}

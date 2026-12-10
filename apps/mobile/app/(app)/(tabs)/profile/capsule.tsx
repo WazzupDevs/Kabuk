@@ -509,7 +509,8 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
   const discMark = useAnimatedRef<Reanimated.View>();
   const discScale = useDerivedValue(() => sceneScale + (smallScale - sceneScale) * drawer.get());
   // The disc's centre in the body, from the same values that move the stage (stageMotion) and the
-  // float's lift: the rings move in the same frame as the capsule, never after it.
+  // drop's lift (FloatStage): the ground's middle moves in the same frame as the stage. The float
+  // is not in it: the rings float with the capsule, inside its stage.
   const lift = useSharedValue(0);
   const discY = useDerivedValue(() => {
     const d = drawer.get();

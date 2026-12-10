@@ -1,6 +1,6 @@
 import { Image as Photo } from 'expo-image';
 import { router } from 'expo-router';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -18,7 +18,8 @@ import { boxShadowParts } from '@/components/NativeShadow';
 import { Screen } from '@/components/Screen';
 import { tr } from '@/i18n/tr';
 import { useLabOff } from '@/lib/drawLab';
-import { useLoopActive } from '@/components/Loader';
+import { loopMove } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { AURA, MOTION } from '@/theme/aura';
 import { KIT } from '@/theme/auraKit';
@@ -69,7 +70,6 @@ const LAYER = {
 const bezier = (b: readonly [number, number, number, number]) =>
   Easing.bezier(b[0], b[1], b[2], b[3]);
 const ARRIVE = bezier(MOTION.curves.arrive);
-const SWAP = bezier(MOTION.curves.swap);
 
 // The scene as wide as the page (350 on the canvas's 390).
 export function useSceneWidth(): number {
@@ -321,172 +321,20 @@ export function GecitOpenScene({ label }: { label: string }) {
 }
 
 // GecitKapali (semteGit.gecitClosed): the padlock rocks ±4°, four drops fall from the cloud; slow
-// loops on the native driver (loopGuard.test.ts). Reduce motion: the full picture, still.
+// loops on the player's clock (NativeLoop), held while another screen or a sheet covers it and in
+// the background (A-36). Reduce motion: the full picture, still.
 export function GecitClosedScene({ label }: { label: string }) {
   const reduce = useReduceMotion();
-  // Stopped while another screen or a sheet covers it and in the background (A-36).
-  const active = useLoopActive();
   const m = MOTION.semteGit.gecitClosed;
-  const [v] = useState(() => ({
-    lock: new Animated.Value(0),
-    drops: Array.from({ length: m.drops.count }, () => new Animated.Value(0)),
-  }));
-  useEffect(() => {
-    if (reduce || !active) return undefined;
-    const half = m.lock.periodMs / 2;
-    const loops = [
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(v.lock, {
-            toValue: 1,
-            duration: half,
-            easing: SWAP,
-            useNativeDriver: true,
-          }),
-          Animated.timing(v.lock, {
-            toValue: 0,
-            duration: half,
-            easing: SWAP,
-            useNativeDriver: true,
-          }),
-        ]),
-      ),
-      ...v.drops.map((d, i) =>
-        Animated.loop(
-          Animated.sequence([
-            Animated.delay(i * m.drops.staggerMs),
-            Animated.timing(d, {
-              toValue: 1,
-              duration: m.drops.ms,
-              easing: Easing.linear,
-              useNativeDriver: true,
-            }),
-            Animated.timing(d, { toValue: 0, duration: 0, useNativeDriver: true }),
-            Animated.delay((m.drops.count - 1 - i) * m.drops.staggerMs),
-          ]),
-        ),
-      ),
-    ];
-    loops.forEach((l) => l.start());
-    return () => loops.forEach((l) => l.stop());
-  }, [reduce, active, v, m]);
   if (reduce) return <StillScene source={RISO.locked} height={SEMT.scene.gecit} label={label} />;
-  const L = SEMT_LAYERS;
   return (
     <SceneFrame height={SEMT.scene.gecit} label={label}>
-      {(k, w, h) => {
-        const lockLeft = (L.lock.x - L.lock.width / 2) * k;
-        const lockTop = (L.lock.y - L.lock.height / 2) * k;
-        return (
-          <>
-            <Layer source={LAYER.lockedGround} left={0} top={0} width={w} height={h} />
-            <Animated.View
-              style={{
-                position: 'absolute',
-                left: lockLeft,
-                top: lockTop,
-                width: L.lock.width * k,
-                height: L.lock.height * k,
-                transformOrigin: [m.lock.pivot[0] * k - lockLeft, m.lock.pivot[1] * k - lockTop, 0],
-                transform: [
-                  {
-                    rotate: v.lock.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [`${-m.lock.rotateDeg}deg`, `${m.lock.rotateDeg}deg`],
-                    }),
-                  },
-                ],
-              }}
-            >
-              <Layer
-                source={LAYER.lock}
-                left={0}
-                top={0}
-                width={L.lock.width * k}
-                height={L.lock.height * k}
-              />
-            </Animated.View>
-            {v.drops.map((d, i) => (
-              <Animated.View
-                key={i}
-                style={{
-                  position: 'absolute',
-                  left: ((L.drop.x[i] ?? 0) - L.drop.width / 2) * k,
-                  top: ((L.drop.y[i] ?? 0) - L.drop.height / 2) * k,
-                  width: L.drop.width * k,
-                  height: L.drop.height * k,
-                  opacity: d.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
-                  transform: [
-                    {
-                      translateY: d.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [0, m.drops.fallPx * k],
-                      }),
-                    },
-                  ],
-                }}
-              >
-                <Layer
-                  source={LAYER.drop}
-                  left={0}
-                  top={0}
-                  width={L.drop.width * k}
-                  height={L.drop.height * k}
-                />
-              </Animated.View>
-            ))}
-          </>
-        );
-      }}
-    </SceneFrame>
-  );
-}
-
-// SemtOdaBos (semteGit.typingDots): the bench, the buddy's three dots blinking one after another.
-export function BenchScene({ label, width }: { label: string; width?: number }) {
-  const reduce = useReduceMotion();
-  const active = useLoopActive();
-  const m = MOTION.semteGit.typingDots;
-  const [dots] = useState(() => Array.from({ length: m.count }, () => new Animated.Value(0)));
-  useEffect(() => {
-    if (reduce || !active) return undefined;
-    const half = m.periodMs / 2;
-    const loops = dots.map((d, i) =>
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(i * m.staggerMs),
-          Animated.timing(d, { toValue: 1, duration: half, easing: SWAP, useNativeDriver: true }),
-          Animated.timing(d, { toValue: 0, duration: half, easing: SWAP, useNativeDriver: true }),
-          Animated.delay((m.count - 1 - i) * m.staggerMs),
-        ]),
-      ),
-    );
-    loops.forEach((l) => l.start());
-    return () => loops.forEach((l) => l.stop());
-  }, [reduce, active, dots, m]);
-  if (reduce) {
-    return <StillScene source={RISO.bench} height={SEMT.scene.short} label={label} width={width} />;
-  }
-  const D = SEMT_LAYERS.dots;
-  return (
-    <SceneFrame height={SEMT.scene.short} label={label} width={width}>
       {(k, w, h) => (
         <>
-          <Layer source={LAYER.benchGround} left={0} top={0} width={w} height={h} />
-          {dots.map((d, i) => (
-            <Animated.View
-              key={i}
-              style={{
-                position: 'absolute',
-                left: ((D.x[i] ?? 0) - D.size / 2) * k,
-                top: (D.y - D.size / 2) * k,
-                width: D.size * k,
-                height: D.size * k,
-                opacity: d.interpolate({ inputRange: [0, 1], outputRange: [...m.opacity] }),
-              }}
-            >
-              <Layer source={LAYER.dot} left={0} top={0} width={D.size * k} height={D.size * k} />
-            </Animated.View>
+          <Layer source={LAYER.lockedGround} left={0} top={0} width={w} height={h} />
+          <GecitLock k={k} />
+          {Array.from({ length: m.drops.count }, (_, i) => (
+            <GecitDrop key={i} k={k} i={i} />
           ))}
         </>
       )}
@@ -494,39 +342,146 @@ export function BenchScene({ label, width }: { label: string; width?: number }) 
   );
 }
 
-// `.spin`: the waiting ring, a turn in 800 ms on the native driver.
-export function Spin({ color }: { color: string }) {
-  const reduce = useReduceMotion();
-  const [turn] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (reduce) return undefined;
-    const loop = Animated.loop(
-      Animated.timing(turn, {
-        toValue: 1,
-        duration: MOTION.semteGit.waitSpinner.msPerTurn,
-        easing: Easing.linear,
-        useNativeDriver: true,
+function GecitLock({ k }: { k: number }) {
+  const m = MOTION.semteGit.gecitClosed;
+  const L = SEMT_LAYERS;
+  const left = (L.lock.x - L.lock.width / 2) * k;
+  const top = (L.lock.y - L.lock.height / 2) * k;
+  const width = L.lock.width * k;
+  const height = L.lock.height * k;
+  const move = useMemo(
+    () =>
+      loopMove({
+        ms: m.lock.periodMs,
+        ease: MOTION.curves.swap,
+        origin: [m.lock.pivot[0] * k - left, m.lock.pivot[1] * k - top],
+        rotate: [-m.lock.rotateDeg, m.lock.rotateDeg, -m.lock.rotateDeg],
       }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduce, turn]);
+    [m, k, left, top],
+  );
+  return (
+    <NativeLoop move={move} style={{ position: 'absolute', left, top, width, height }}>
+      <Layer source={LAYER.lock} left={0} top={0} width={width} height={height} />
+    </NativeLoop>
+  );
+}
+
+// A drop falls and fades over `ms`, then waits at the cloud for the others' turns.
+function GecitDrop({ k, i }: { k: number; i: number }) {
+  const m = MOTION.semteGit.gecitClosed;
+  const L = SEMT_LAYERS;
+  const width = L.drop.width * k;
+  const height = L.drop.height * k;
+  const move = useMemo(() => {
+    const round = m.drops.ms + (m.drops.count - 1) * m.drops.staggerMs;
+    const fell = m.drops.ms / round;
+    return loopMove({
+      ms: round,
+      ease: 'linear',
+      times: [0, fell, Math.min(1, fell + 0.001), 1],
+      delay: i * m.drops.staggerMs,
+      y: [0, m.drops.fallPx * k, 0, 0],
+      opacity: [1, 0, 1, 1],
+    });
+  }, [m, k, i]);
+  return (
+    <NativeLoop
+      move={move}
+      style={{
+        position: 'absolute',
+        left: ((L.drop.x[i] ?? 0) - L.drop.width / 2) * k,
+        top: ((L.drop.y[i] ?? 0) - L.drop.height / 2) * k,
+        width,
+        height,
+      }}
+    >
+      <Layer source={LAYER.drop} left={0} top={0} width={width} height={height} />
+    </NativeLoop>
+  );
+}
+
+// SemtOdaBos (semteGit.typingDots): the bench, the buddy's three dots blinking one after another
+// on the player's clock (NativeLoop).
+export function BenchScene({ label, width }: { label: string; width?: number }) {
+  const reduce = useReduceMotion();
+  const m = MOTION.semteGit.typingDots;
+  if (reduce) {
+    return <StillScene source={RISO.bench} height={SEMT.scene.short} label={label} width={width} />;
+  }
+  return (
+    <SceneFrame height={SEMT.scene.short} label={label} width={width}>
+      {(k, w, h) => (
+        <>
+          <Layer source={LAYER.benchGround} left={0} top={0} width={w} height={h} />
+          {Array.from({ length: m.count }, (_, i) => (
+            <BenchDot key={i} k={k} i={i} />
+          ))}
+        </>
+      )}
+    </SceneFrame>
+  );
+}
+
+const BENCH_DOTS = (() => {
+  const m = MOTION.semteGit.typingDots;
+  const round = m.periodMs + (m.count - 1) * m.staggerMs;
+  const [lo, hi] = m.opacity;
+  return Array.from({ length: m.count }, (_, i) =>
+    loopMove({
+      ms: round,
+      ease: MOTION.curves.swap,
+      times: [0, m.periodMs / 2 / round, m.periodMs / round, 1],
+      delay: i * m.staggerMs,
+      opacity: [lo, hi, lo, lo],
+    }),
+  );
+})();
+
+function BenchDot({ k, i }: { k: number; i: number }) {
+  const D = SEMT_LAYERS.dots;
+  const side = D.size * k;
+  const move = BENCH_DOTS[i];
+  if (!move) return null;
+  return (
+    <NativeLoop
+      move={move}
+      style={{
+        position: 'absolute',
+        left: ((D.x[i] ?? 0) - D.size / 2) * k,
+        top: (D.y - D.size / 2) * k,
+        width: side,
+        height: side,
+      }}
+    >
+      <Layer source={LAYER.dot} left={0} top={0} width={side} height={side} />
+    </NativeLoop>
+  );
+}
+
+// `.spin`: the waiting ring, a turn in 800 ms on the player's clock.
+const SPIN = loopMove({
+  ms: MOTION.semteGit.waitSpinner.msPerTurn,
+  ease: 'linear',
+  times: [0, 1],
+  origin: [SEMT.spin.size / 2, SEMT.spin.size / 2],
+  rotate: [0, 360],
+});
+export function Spin({ color }: { color: string }) {
   const s = SEMT.spin.size;
   return (
-    <Animated.View
-      accessible={false}
-      style={{
-        width: s,
-        height: s,
-        borderRadius: s / 2,
-        borderWidth: SEMT.spin.line,
-        borderColor: color,
-        borderTopColor: 'transparent',
-        transform: [
-          { rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
-        ],
-      }}
-    />
+    <NativeLoop move={SPIN} style={{ width: s, height: s }}>
+      <View
+        accessible={false}
+        style={{
+          width: s,
+          height: s,
+          borderRadius: s / 2,
+          borderWidth: SEMT.spin.line,
+          borderColor: color,
+          borderTopColor: 'transparent',
+        }}
+      />
+    </NativeLoop>
   );
 }
 

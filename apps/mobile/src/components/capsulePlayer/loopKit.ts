@@ -5,9 +5,11 @@ import { bezier } from '../../theme/launchMotion';
 // skall-glass → Move): each property's values over one period, sampled; the player reads the
 // samples in a straight line between them, so an eased stretch is cut into CUTS pieces.
 
-export type LoopEase = 'linear' | 'io' | 'sine' | 'easeIo' | 'quad';
+// A name, or a cubic bezier's four numbers (the motion sheet's curves: theme/aura.ts → MOTION.curves).
+export type LoopEase =
+  'linear' | 'io' | 'sine' | 'easeIo' | 'quad' | readonly [number, number, number, number];
 
-const EASE: Record<LoopEase, (u: number) => number> = {
+const EASE: Record<Exclude<LoopEase, readonly number[]>, (u: number) => number> = {
   linear: (u) => u,
   // CSS's ease-in-out.
   io: (u) => bezier(0.42, 0, 0.58, 1, u),
@@ -30,7 +32,10 @@ export function keyed(
   phase = 0,
   by = 1,
 ): WholeCurve {
-  const e = EASE[ease];
+  const e =
+    typeof ease === 'string'
+      ? EASE[ease]
+      : (u: number) => bezier(ease[0], ease[1], ease[2], ease[3], u);
   const at = (p: number): number => {
     for (let i = 0; i < times.length - 1; i++) {
       const a = times[i] ?? 0;
@@ -86,6 +91,7 @@ export type LoopSpec = {
   rotate?: readonly number[];
   scale?: readonly number[];
   scaleX?: readonly number[];
+  scaleY?: readonly number[];
   opacity?: readonly number[];
 };
 
@@ -106,7 +112,7 @@ export function loopMove(spec: LoopSpec): WholeMove {
     rotate: c(spec.rotate, RAD),
     scale: c(spec.scale),
     sx: c(spec.scaleX),
-    sy: null,
+    sy: c(spec.scaleY),
     skewX: null,
     opacity: c(spec.opacity),
   };

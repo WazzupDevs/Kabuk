@@ -1,7 +1,7 @@
 import { emojiOnly } from '@shared/emojiOnly.ts';
 import { isReaction, type Reaction, REACTIONS } from '@shared/reactions.ts';
 import * as Clipboard from 'expo-clipboard';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import {
   Animated,
   Keyboard,
@@ -28,7 +28,6 @@ import { KIT, KIT_TYPE } from '@/theme/auraKit';
 
 import { tr } from '@/i18n/tr';
 import { haptic } from '@/lib/haptics';
-import { useLoopActive } from './Loader';
 import { TypingKanki } from './TypingDots';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { withAlpha } from '@/theme/contrast';
@@ -49,6 +48,8 @@ import { useChatMetaRef } from './chatMeta';
 import { useChatScrolling } from './chatScrolling';
 import { FxPicture } from './RasterSvg';
 import { NativeFx, useNativeFx } from './capsulePlayer/NativeFx';
+import { loopMove } from './capsulePlayer/loopKit';
+import { NativeLoop } from './capsulePlayer/NativeLoop';
 import { FxSvg } from './FxSvg';
 import { HOLD_MS } from '@/motion/Tap';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -1673,6 +1674,19 @@ const SENT_TICK = 'M5 12.5l4.2 4.2L17 8.4';
 const FAILED_BAR = 'M12 7.5v5.5';
 
 const TYPING_MS = 400;
+// Each dot up and down over TYPING_MS, a third of it after the one before, then all again: the
+// round is a dot's rise and the two starts after it. On the player's clock (NativeLoop).
+const TYPING_ROUND = (TYPING_MS * 5) / 3;
+const TYPING_MOVES = [0, 1, 2].map((i) =>
+  loopMove({
+    ms: TYPING_ROUND,
+    times: [0, 0.3, 0.6, 1],
+    ease: 'easeIo',
+    delay: (i * TYPING_MS) / 3,
+    opacity: [0.45, 1, 0.45, 0.45],
+    y: [0, -SPACING[1], 0, 0],
+  }),
+);
 
 // The other side is typing: three dots in a left bubble, rising in turn; still under reduce motion.
 // `label`: what a screen reader hears (DmSohbet `.typing`: "Fevve yazıyor").
@@ -1687,32 +1701,8 @@ export function TypingBubble({
 }) {
   const { shape } = useTheme();
   const reduce = useReduceMotion();
-  // Stopped while another screen or a sheet covers the chat and in the background (A-36).
-  const active = useLoopActive();
-  const [dots] = useState(() => [0, 1, 2].map(() => new Animated.Value(0)));
-  // Not moving, the dots stand in the board's frame (DM.typing), not faded at the loop's start.
-  const still = reduce || !active;
-
-  useEffect(() => {
-    if (reduce) {
-      dots.forEach((d) => d.setValue(0));
-      return undefined;
-    }
-    if (!active) return undefined;
-    const loop = Animated.loop(
-      Animated.stagger(
-        TYPING_MS / 3,
-        dots.map((d) =>
-          Animated.sequence([
-            Animated.timing(d, { toValue: 1, duration: TYPING_MS / 2, useNativeDriver: true }),
-            Animated.timing(d, { toValue: 0, duration: TYPING_MS / 2, useNativeDriver: true }),
-          ]),
-        ),
-      ),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduce, active, dots]);
+  // Held while another screen or a sheet covers the chat and in the background (A-36; NativeLoop).
+  // With reduce motion the dots stand in the board's frame (DM.typing).
 
   const { scheme } = useKit();
   const kind = useChatKind();
@@ -1756,27 +1746,27 @@ export function TypingBubble({
           borderBottomLeftRadius: DM.bubble.foot,
         }}
       >
-        {dots.map((d, i) => (
-          <Animated.View
-            key={i}
-            style={{
-              width: T.dot,
-              height: T.dot,
-              borderRadius: shape.radius.pill,
-              backgroundColor: dotsDm[i] ?? dotInk,
-              opacity: still ? 1 : d.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }),
-              transform: [
-                {
-                  translateY: still
-                    ? i === 1
-                      ? -T.lift
-                      : 0
-                    : d.interpolate({ inputRange: [0, 1], outputRange: [0, -SPACING[1]] }),
-                },
-              ],
-            }}
-          />
-        ))}
+        {TYPING_MOVES.map((move, i) => {
+          const dot = (
+            <View
+              style={{
+                width: T.dot,
+                height: T.dot,
+                borderRadius: shape.radius.pill,
+                backgroundColor: dotsDm[i] ?? dotInk,
+              }}
+            />
+          );
+          return reduce ? (
+            <View key={i} style={{ transform: [{ translateY: i === 1 ? -T.lift : 0 }] }}>
+              {dot}
+            </View>
+          ) : (
+            <NativeLoop key={i} move={move} style={{ width: T.dot, height: T.dot }}>
+              {dot}
+            </NativeLoop>
+          );
+        })}
       </View>
     </View>
   );

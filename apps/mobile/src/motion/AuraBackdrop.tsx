@@ -4,72 +4,64 @@ import {
   Circle,
   FractalNoise,
   Group,
-  RadialGradient,
   Rect,
   SweepGradient,
   vec,
 } from '@shopify/react-native-skia';
-import { useEffect } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Reanimated, {
   type AnimatedRef,
-  cancelAnimation,
-  Easing,
   measure,
   type SharedValue,
   useAnimatedReaction,
   useAnimatedRef,
-  useDerivedValue,
+  useAnimatedStyle,
   useSharedValue,
-  withRepeat,
-  withTiming,
 } from 'react-native-reanimated';
 
-import { useLoopActive } from '@/components/Loader';
-import { useReduceMotion } from '@/lib/useReduceMotion';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 import { AURA_BACKDROP, type AuraLook } from '@/theme/capsuleAura';
+import { gradientStyle } from '@/theme/gradient';
+
+import {
+  blobMoves,
+  glowDisc,
+  glowMove,
+  IRIS_TURN,
+  mote,
+  MOTES,
+  ringPicture,
+  RIPPLE_DRAWN,
+  rippleMove,
+  RIPPLES,
+  shimmerMove,
+  TURNS,
+} from './auraLoops';
 
 // Kapsülünü süsle's ground (tuval "Kapsül süsle çekmece", A3 İridesan hale; the owner's call, 26
 // Kasım): soft colour clouds drifting, a great rainbow turning slowly behind the capsule, a
 // breathing glow and a shimmering ring round it, rings going out from the capsule's own ring, motes
-// rising, a fine grain. The ground is one Skia canvas behind the whole screen (AuraBackdrop); what
-// goes round the capsule is drawn in its stage (AuraRings), so that it moves with it in the same
-// frame. One clock (CYCLE_MS) moves each, every motion a whole number of turns of it. Still with
-// reduce motion, held while the screen is not on top (useLoopActive).
-const CYCLE_MS = 60_000;
-const TAU = Math.PI * 2;
-// How many times each motion goes round in one cycle.
-const TURNS = { blobs: [4, 3, 2, 5], iris: 2, breath: 12, shimmer: 6, ripple: 10 } as const;
-// The rings: four, a quarter of a ring's run apart (RIPPLE_OUT below).
-const RIPPLES = [0, 0.25, 0.5, 0.75] as const;
-// Out to 2.2 times the capsule's ring (the board's), fading as they go.
-const RIPPLE_OUT = 1.2;
-const MOTES = 18;
-// The motes rise from about the large capsule's middle (a share of the screen's height).
-const MOTES_FROM = 0.3;
+// rising, a fine grain. Each of them is a picture made once (a view's gradient, or a small Skia
+// canvas that takes no shared value and so is drawn once), and the player's clock carries, turns,
+// scales and fades it (NativeLoop; auraLoops.ts has the moves): while they move nothing runs in
+// JavaScript or in Reanimated and no canvas is drawn again. The ground is behind the whole screen
+// (AuraBackdrop); what goes round the capsule is in its stage (AuraRings), so that it moves with
+// it in the same frame. Still with reduce motion, held while the screen is not on top (NativeLoop).
 
-// The one clock: 0 → 1 over CYCLE_MS, again and again; still with reduce motion, held while the
-// screen is not on top.
-function useAuraClock(): SharedValue<number> {
-  const reduce = useReduceMotion();
-  const active = useLoopActive();
-  const t = useSharedValue(0);
-  useEffect(() => {
-    if (reduce || !active) {
-      cancelAnimation(t);
-      return undefined;
-    }
-    const from = t.get();
-    t.set(
-      withRepeat(withTiming(from + 1, { duration: CYCLE_MS, easing: Easing.linear }), -1, false),
-    );
-    return () => cancelAnimation(t);
-  }, [reduce, active, t]);
-  return t;
-}
+// Where the capsule's middle is taken to be until it is measured, and where the motes rise from (a
+// share of the screen's height).
+const REST_AT = 0.3;
+// The rainbow is drawn this big and scaled up to the screen: a sweep of colour has no detail to
+// lose, and a canvas twice the screen's diagonal would be a texture of that size.
+const IRIS_SIDE = 128;
+// The shimmering ring is drawn at half its size (it is under a blur) and scaled up.
+const SHIMMER_DRAWN = 0.5;
+const SHIMMER_BLUR = 6;
+// The grain's strength laid plainly, for about the look its overlay had.
+const GRAIN_PLAIN = 0.35;
 
-// The ground behind the whole screen: the clouds, the turning rainbow, the glow, the shimmering ring
-// and the rings round the capsule, the motes, the grain.
+// The ground behind the whole screen: the clouds, the turning rainbow, the motes, the grain.
 export function AuraBackdrop({
   look,
   mark,
@@ -85,23 +77,28 @@ export function AuraBackdrop({
   scale: SharedValue<number>;
 }) {
   const { width, height } = useWindowDimensions();
-  const t = useAuraClock();
   const self = useAnimatedRef<Reanimated.View>();
 
   const P = AURA_BACKDROP[look];
   const k = width / 390;
-  // The disc's centre on this canvas: `discY` (it moves in the same frame as the capsule) plus how
-  // far the body is from the canvas. That distance is measured from the mark, only while the stage
-  // stands still (a measure is a frame late while it moves): the mark's place less the canvas's own,
-  // both measured the same way.
+  // The disc's centre on this ground: `discY` (it moves in the same frame as the stage) plus how
+  // far the body is from the ground. That distance is measured from the mark, only while the stage
+  // stands still (a measure is a frame late while it moves): the mark's place less the ground's
+  // own, both measured the same way. Asked for when the ground is laid out and twice after (the
+  // mark may be laid out later); nothing asks again once it is found.
   const off = useSharedValue<{ x: number; y: number } | null>(null);
   const lastScale = useSharedValue(-1);
+  const ask = useSharedValue(0);
+  useEffect(() => {
+    const timers = [120, 600].map((ms) => setTimeout(() => ask.set((v) => v + 1), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [ask]);
   useAnimatedReaction(
-    () => [t.get(), scale.get(), discY.get()] as const,
+    () => [ask.get(), scale.get(), discY.get()] as const,
     ([, s, y]) => {
       const still = Math.abs(s - lastScale.get()) < 1e-4;
       lastScale.set(s);
-      // Found once, while the stage stands still: measured again it would shake with the float.
+      // Found once, while the stage stands still.
       if (!still || off.get() !== null) return;
       const m = measure(mark);
       const own = measure(self);
@@ -112,173 +109,252 @@ export function AuraBackdrop({
       });
     },
   );
-  const center = useDerivedValue(() => {
+  // What is drawn round the capsule's middle (the ground's light, the rainbow, the vignette) is
+  // laid out round the resting middle and carried to the real one: this changes only while the
+  // drawer or a drop moves the stage.
+  const follow = useAnimatedStyle(() => {
     const o = off.get();
-    return o ? vec(o.x, discY.get() + o.y) : vec(width / 2, height * 0.3);
+    return {
+      transform: [
+        { translateX: o ? o.x - width / 2 : 0 },
+        { translateY: o ? discY.get() + o.y - height * REST_AT : 0 },
+      ],
+    };
   });
-  const irisRot = useDerivedValue(() => [{ rotate: t.get() * TAU * TURNS.iris }]);
-  const vignetteR = Math.max(width, height) * 0.75;
+  // A box round the resting middle that covers the screen wherever the middle goes; the light and
+  // the vignette end `r` from the middle and go on in their last colour, as the canvas's did.
+  const around = (r: number, stops: string) => ({
+    position: 'absolute' as const,
+    left: -width / 2,
+    top: height * REST_AT - height,
+    width: width * 2,
+    height: height * 2,
+    ...gradientStyle(
+      `radial-gradient(${(r / (width * 2)) * 100}% ${(r / (height * 2)) * 100}% at 50% 50%, ${stops})`,
+    ),
+  });
+  const blobs = useMemo(
+    () =>
+      P.blobs.map((b, i) => ({
+        blob: b,
+        r: b.r * k,
+        moves: blobMoves(i, TURNS.blobs[i] ?? 3, k, b.r * k),
+      })),
+    [P, k],
+  );
+  const motes = useMemo(
+    () =>
+      Array.from({ length: MOTES }, (_, i) => {
+        const m = mote(i, k);
+        return { ...m, glow: glowDisc(P.moteGlow, m.size * 3, 4) };
+      }),
+    [P, k],
+  );
+  // Wider than the screen's diagonal from wherever it turns: no edge shows, under the drawer down
+  // to the list's end either.
+  const irisSide = Math.hypot(width, height) * 2;
   return (
-    <Reanimated.View ref={self} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Canvas style={StyleSheet.absoluteFill}>
-        <Rect x={0} y={0} width={width} height={height}>
-          <RadialGradient c={center} r={height * 0.7} colors={[...P.base]} />
-        </Rect>
-        {P.blobs.map((b, i) => (
-          <Blob key={b.color} t={t} turns={TURNS.blobs[i] ?? 3} blob={b} k={k} index={i} />
-        ))}
-        <Group origin={center} transform={irisRot} opacity={P.irisOpacity}>
-          {/* Wider than the screen's diagonal from wherever it turns: no edge shows, under the
-              drawer down to the list's end either. */}
-          <Circle c={center} r={Math.hypot(width, height)}>
-            <SweepGradient c={center} colors={[...P.iris]} />
-          </Circle>
-        </Group>
-        {Array.from({ length: MOTES }, (_, i) => (
-          <Mote
-            key={i}
-            t={t}
-            index={i}
-            cx={width / 2}
-            top={height * MOTES_FROM}
-            k={k}
-            color={P.mote}
-            glow={P.moteGlow}
-          />
-        ))}
-        <Rect x={0} y={0} width={width} height={height} opacity={P.grain} blendMode="overlay">
-          <FractalNoise freqX={0.9} freqY={0.9} octaves={2} />
-        </Rect>
-        <Rect x={0} y={0} width={width} height={height}>
-          <RadialGradient c={center} r={vignetteR} colors={[...P.vignette]} positions={[0.55, 1]} />
-        </Rect>
-      </Canvas>
+    <Reanimated.View
+      ref={self}
+      onLayout={() => ask.set((v) => v + 1)}
+      style={[StyleSheet.absoluteFill, { backgroundColor: P.base[P.base.length - 1] }]}
+      pointerEvents="none"
+    >
+      <Reanimated.View style={[StyleSheet.absoluteFill, follow]}>
+        <View style={around(height * 0.7, P.base.join(', '))} />
+      </Reanimated.View>
+      {blobs.map(({ blob, r, moves }) => (
+        <NativeLoop
+          key={blob.color}
+          move={moves.outer}
+          style={{
+            position: 'absolute',
+            left: blob.x * k - r,
+            top: blob.y * k - r,
+            width: r * 2,
+            height: r * 2,
+          }}
+        >
+          <NativeLoop move={moves.inner} style={{ width: r * 2, height: r * 2 }}>
+            <View
+              style={{
+                width: r * 2,
+                height: r * 2,
+                ...gradientStyle(
+                  `radial-gradient(closest-side, ${blob.color} 0%, ${blob.color}00 100%)`,
+                ),
+              }}
+            />
+          </NativeLoop>
+        </NativeLoop>
+      ))}
+      <Reanimated.View style={[StyleSheet.absoluteFill, follow]}>
+        <NativeLoop
+          move={IRIS_MOVE}
+          style={{
+            position: 'absolute',
+            left: width / 2 - IRIS_SIDE / 2,
+            top: height * REST_AT - IRIS_SIDE / 2,
+            width: IRIS_SIDE,
+            height: IRIS_SIDE,
+          }}
+        >
+          <View
+            style={{
+              width: IRIS_SIDE,
+              height: IRIS_SIDE,
+              transform: [{ scale: irisSide / IRIS_SIDE }],
+            }}
+          >
+            <Canvas style={{ width: IRIS_SIDE, height: IRIS_SIDE }}>
+              <Rect x={0} y={0} width={IRIS_SIDE} height={IRIS_SIDE} opacity={P.irisOpacity}>
+                <SweepGradient c={vec(IRIS_SIDE / 2, IRIS_SIDE / 2)} colors={[...P.iris]} />
+              </Rect>
+            </Canvas>
+          </View>
+        </NativeLoop>
+      </Reanimated.View>
+      {motes.map((m, i) => (
+        <NativeLoop
+          key={i}
+          move={m.move}
+          style={{
+            position: 'absolute',
+            left: width / 2 + m.x - m.glow.half,
+            top: height * REST_AT + m.y - m.glow.half,
+            width: m.glow.half * 2,
+            height: m.glow.half * 2,
+          }}
+        >
+          <View
+            style={{
+              width: m.glow.half * 2,
+              height: m.glow.half * 2,
+              alignItems: 'center',
+              justifyContent: 'center',
+              ...gradientStyle(m.glow.css),
+            }}
+          >
+            <View
+              style={{
+                width: m.size * 2,
+                height: m.size * 2,
+                borderRadius: m.size,
+                backgroundColor: P.mote,
+              }}
+            />
+          </View>
+        </NativeLoop>
+      ))}
+      {/* The grain laid plainly over the ground: blended as an overlay it made the whole screen
+          a picture of its own every frame. */}
+      <View style={StyleSheet.absoluteFill}>
+        <Canvas style={StyleSheet.absoluteFill}>
+          <Rect x={0} y={0} width={width} height={height} opacity={P.grain * GRAIN_PLAIN}>
+            <FractalNoise freqX={0.9} freqY={0.9} octaves={2} />
+          </Rect>
+        </Canvas>
+      </View>
+      <Reanimated.View style={[StyleSheet.absoluteFill, follow]}>
+        <View
+          style={around(
+            Math.max(width, height) * 0.75,
+            `${P.vignette[0]} 55%, ${P.vignette[1]} 100%`,
+          )}
+        />
+      </Reanimated.View>
     </Reanimated.View>
   );
 }
 
-// The rings' canvas, drawn in the capsule's own stage (CapsuleStage → behind: under the same
-// float, move and scale, in the same frame): the breathing glow, the shimmering ring and the rings
-// leaving the capsule's ring, round its centre. `disc` is the capsule's round with its ring.
+// The rainbow turns about the middle of its own small picture.
+const IRIS_MOVE = { ...IRIS_TURN, ox: IRIS_SIDE / 2, oy: IRIS_SIDE / 2 };
+
+// What goes round the capsule, in its own stage (CapsuleStage → behind: under the same float, move
+// and scale, in the same frame): the breathing glow, the shimmering ring and the rings leaving the
+// capsule's ring, round its centre. `disc` is the capsule's round with its ring.
 export const AURA_RINGS_ROOM = 2.8;
 export function AuraRings({ look, disc }: { look: AuraLook; disc: number }) {
-  const t = useAuraClock();
   const side = disc * AURA_RINGS_ROOM;
   const P = AURA_BACKDROP[look];
-  const center = useSharedValue(vec(side / 2, side / 2));
-  const r = useSharedValue(disc / 2);
-  const shimmerRot = useDerivedValue(() => [{ rotate: t.get() * TAU * TURNS.shimmer }]);
-  const glowR = useDerivedValue(
-    () => (disc / 2) * 1.65 * (1 + 0.08 * Math.sin(t.get() * TAU * TURNS.breath)),
-  );
-  const glowOpacity = useDerivedValue(() => 0.85 + 0.15 * Math.sin(t.get() * TAU * TURNS.breath));
+  const made = useMemo(() => {
+    const glowHalf = (disc / 2) * 1.65;
+    const line = (disc / 2) * 0.17;
+    // The shimmering ring's box at its full size: its line and the blur's reach round it.
+    const shimmerHalf = (disc / 2) * 1.1 + line / 2 + SHIMMER_BLUR * 3;
+    const ring = ringPicture(P.ripple, (disc / 2) * RIPPLE_DRAWN, 3, 6, 6);
+    return {
+      glowHalf,
+      glow: glowMove(glowHalf),
+      line,
+      shimmerHalf,
+      shimmer: shimmerMove(shimmerHalf),
+      ring,
+      ripples: RIPPLES.map((at) => ({ at, move: rippleMove(at, ring.half) })),
+    };
+  }, [P, disc]);
+  // A box of `half` round the stage's middle.
+  const about = (half: number) => ({
+    position: 'absolute' as const,
+    left: side / 2 - half,
+    top: side / 2 - half,
+    width: half * 2,
+    height: half * 2,
+  });
+  const drawn = made.shimmerHalf * 2 * SHIMMER_DRAWN;
   return (
-    <Canvas style={{ width: side, height: side }}>
-      <Circle c={center} r={glowR} opacity={glowOpacity}>
-        <RadialGradient c={center} r={glowR} colors={[...P.glow]} positions={[0, 0.3, 0.6, 1]} />
-      </Circle>
-      <Group origin={center} transform={shimmerRot} opacity={P.shimmerOpacity}>
-        <Circle c={center} r={(disc / 2) * 1.1} style="stroke" strokeWidth={(disc / 2) * 0.17}>
-          <SweepGradient c={center} colors={[...P.shimmer]} />
-          <Blur blur={6} />
-        </Circle>
-      </Group>
-      {RIPPLES.map((at) => (
-        <Ripple key={at} t={t} at={at} center={center} r={r} color={P.ripple} />
+    <View style={{ width: side, height: side }}>
+      <NativeLoop move={made.glow} style={about(made.glowHalf)}>
+        <View
+          style={{
+            width: made.glowHalf * 2,
+            height: made.glowHalf * 2,
+            ...gradientStyle(
+              `radial-gradient(closest-side, ${P.glow[0]} 0%, ${P.glow[1]} 30%, ${P.glow[2]} 60%, ${P.glow[3]} 100%)`,
+            ),
+          }}
+        />
+      </NativeLoop>
+      <NativeLoop move={made.shimmer} style={about(made.shimmerHalf)}>
+        <View
+          style={{
+            position: 'absolute',
+            left: made.shimmerHalf - drawn / 2,
+            top: made.shimmerHalf - drawn / 2,
+            width: drawn,
+            height: drawn,
+            transform: [{ scale: 1 / SHIMMER_DRAWN }],
+          }}
+        >
+          <Canvas style={{ width: drawn, height: drawn }}>
+            <Group transform={[{ scale: SHIMMER_DRAWN }]} opacity={P.shimmerOpacity}>
+              <Circle
+                c={vec(made.shimmerHalf, made.shimmerHalf)}
+                r={(disc / 2) * 1.1}
+                style="stroke"
+                strokeWidth={made.line}
+              >
+                <SweepGradient
+                  c={vec(made.shimmerHalf, made.shimmerHalf)}
+                  colors={[...P.shimmer]}
+                />
+                <Blur blur={SHIMMER_BLUR} />
+              </Circle>
+            </Group>
+          </Canvas>
+        </View>
+      </NativeLoop>
+      {made.ripples.map(({ at, move }) => (
+        <NativeLoop key={at} move={move} style={about(made.ring.half)}>
+          <View
+            style={{
+              width: made.ring.half * 2,
+              height: made.ring.half * 2,
+              ...gradientStyle(made.ring.css),
+            }}
+          />
+        </NativeLoop>
       ))}
-    </Canvas>
-  );
-}
-
-// A colour cloud: a soft round drifting on its own ellipse.
-function Blob({
-  t,
-  turns,
-  blob,
-  k,
-  index,
-}: {
-  t: SharedValue<number>;
-  turns: number;
-  blob: (typeof AURA_BACKDROP)[AuraLook]['blobs'][number];
-  k: number;
-  index: number;
-}) {
-  const c = useDerivedValue(() => {
-    const a = t.get() * TAU * turns + index;
-    return vec((blob.x + 40 * Math.cos(a)) * k, (blob.y + 34 * Math.sin(a * 1.3)) * k);
-  });
-  const radius = useDerivedValue(() => blob.r * k * (1 + 0.1 * Math.sin(t.get() * TAU * turns)));
-  return (
-    <Circle c={c} r={radius}>
-      <RadialGradient c={c} r={radius} colors={[blob.color, `${blob.color}00`]} />
-    </Circle>
-  );
-}
-
-// A ring leaving the capsule's ring and fading as it goes out.
-function Ripple({
-  t,
-  at,
-  center,
-  r,
-  color,
-}: {
-  t: SharedValue<number>;
-  at: number;
-  center: SharedValue<{ x: number; y: number }>;
-  r: SharedValue<number>;
-  color: string;
-}) {
-  const p = useDerivedValue(() => (t.get() * TURNS.ripple + at) % 1);
-  const radius = useDerivedValue(() => r.get() * (1 + RIPPLE_OUT * p.get()));
-  const opacity = useDerivedValue(() => 0.95 * (1 - p.get()));
-  return (
-    <Group opacity={opacity}>
-      <Circle c={center} r={radius} style="stroke" strokeWidth={6} color={color}>
-        <Blur blur={6} />
-      </Circle>
-      <Circle c={center} r={radius} style="stroke" strokeWidth={3} color={color} />
-    </Group>
-  );
-}
-
-// A mote of light rising from under the capsule and drifting aside.
-function Mote({
-  t,
-  index,
-  cx,
-  top,
-  k,
-  color,
-  glow,
-}: {
-  t: SharedValue<number>;
-  index: number;
-  cx: number;
-  // Where they rise from on the screen; fixed, so that moving the drawer never moves them.
-  top: number;
-  k: number;
-  color: string;
-  glow: string;
-}) {
-  const turns = 5 + (index % 4) * 2;
-  const x0 = cx + (((index * 73) % 350) - 175) * k;
-  const y0 = (60 + ((index * 37) % 200)) * k;
-  const dx = ((index % 5) - 2) * 14 * k;
-  const size = (2 + (index % 3) * 1.5) / 2;
-  const p = useDerivedValue(() => (t.get() * turns + index / MOTES) % 1);
-  const c = useDerivedValue(() => vec(x0 + dx * p.get(), top + y0 - 260 * k * p.get()));
-  const opacity = useDerivedValue(() => {
-    const v = p.get();
-    return v < 0.15 ? v / 0.15 : v > 0.85 ? (1 - v) / 0.15 : 1;
-  });
-  return (
-    <Group opacity={opacity}>
-      <Circle c={c} r={size * 3} color={glow}>
-        <Blur blur={4} />
-      </Circle>
-      <Circle c={c} r={size} color={color} />
-    </Group>
+    </View>
   );
 }

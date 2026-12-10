@@ -1,14 +1,10 @@
 import { Image } from 'expo-image';
-import { type ReactNode, useEffect, useState } from 'react';
-import {
-  Animated,
-  Easing,
-  type ImageSourcePropType,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type ReactNode, useMemo } from 'react';
+import { type ImageSourcePropType, StyleSheet, View, type ViewStyle } from 'react-native';
 import Reanimated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+
+import { loopMove } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 
 import {
   buddyFrame,
@@ -38,33 +34,9 @@ const STARS: readonly ImageSourcePropType[] = [
   require('../../assets/riso/acilis/yildiz-3.webp'),
 ];
 
-const [c1, c2, c3, c4] = INTRO_LOOPS.curve;
-const LOOP_EASING = Easing.bezier(c1, c2, c3, c4);
-
-// One of the board's endless loops (bob, swing, tw): 0 → 1 → 0 over `ms`, ease-in-out each way,
-// after `delay`, on the native driver (loopGuard.test.ts). Off, it rests at 0 and the caller draws
-// the part at rest.
-function useLoop(on: boolean, ms: number, delay: number): Animated.Value {
-  const [v] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    v.setValue(0);
-    if (!on) return undefined;
-    const half = { duration: ms / 2, easing: LOOP_EASING, useNativeDriver: true };
-    const run = Animated.sequence([
-      Animated.delay(delay),
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(v, { ...half, toValue: 1 }),
-          Animated.timing(v, { ...half, toValue: 0 }),
-        ]),
-      ),
-    ]);
-    run.start();
-    return () => run.stop();
-  }, [on, ms, delay, v]);
-  return v;
-}
-
+// The board's endless loops (bob, swing, tw): there and back over `ms`, ease-in-out each way,
+// `delay` late, on the player's clock (NativeLoop). Held while `loops` is off; with reduce motion
+// the part stands at rest.
 const place = (b: StageBox, k: number): ViewStyle => ({
   position: 'absolute' as const,
   left: b.left * k,
@@ -116,74 +88,75 @@ function Buddy({
   loops: boolean;
 }) {
   const b = INTRO_PLACES.buddies[i]!;
-  const v = useLoop(loops, INTRO_LOOPS.bob.ms, INTRO_LOOPS.bob.delays[i] ?? 0);
-  const bob = {
-    transform: [
-      {
-        translateY: v.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0, -INTRO_LOOPS.bob.px * k],
-        }),
-      },
-      {
-        rotate: v.interpolate({
-          inputRange: [0, 1],
-          outputRange: ['0deg', `${INTRO_LOOPS.bob.deg[i] ?? 0}deg`],
-        }),
-      },
-    ],
-  };
+  const w = b.width * k;
+  const h = b.height * k;
+  const move = useMemo(
+    () =>
+      loopMove({
+        ms: INTRO_LOOPS.bob.ms,
+        ease: INTRO_LOOPS.curve,
+        delay: INTRO_LOOPS.bob.delays[i] ?? 0,
+        origin: [w / 2, h / 2],
+        y: [0, -INTRO_LOOPS.bob.px * k, 0],
+        rotate: [0, INTRO_LOOPS.bob.deg[i] ?? 0, 0],
+      }),
+    [i, k, w, h],
+  );
   const frame = (time: number) => {
     'worklet';
     return buddyFrame(i, time);
   };
   return (
     <Enter t={t} frame={frame} k={k} still={still} style={place(b, k)}>
-      <Animated.View style={[StyleSheet.absoluteFill, loops ? bob : null]}>
+      <NativeLoop move={move} held={!loops} plainRest style={StyleSheet.absoluteFill}>
         <Picture source={BUDDIES[i]!} />
-      </Animated.View>
+      </NativeLoop>
     </Enter>
   );
 }
 
 function Star({ i, k, loops }: { i: number; k: number; loops: boolean }) {
   const { twinkle } = INTRO_LOOPS;
-  const v = useLoop(loops, twinkle.ms, twinkle.delays[i] ?? 0);
-  const tw = {
-    opacity: v.interpolate({ inputRange: [0, 1], outputRange: [...twinkle.opacity] }),
-    transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [...twinkle.scale] }) }],
-  };
+  const b = INTRO_PLACES.stars[i]!;
+  const w = b.width * k;
+  const h = b.height * k;
+  const move = useMemo(
+    () =>
+      loopMove({
+        ms: twinkle.ms,
+        ease: INTRO_LOOPS.curve,
+        delay: twinkle.delays[i] ?? 0,
+        origin: [w / 2, h / 2],
+        scale: [twinkle.scale[0], twinkle.scale[1], twinkle.scale[0]],
+        opacity: [twinkle.opacity[0], twinkle.opacity[1], twinkle.opacity[0]],
+      }),
+    [twinkle, i, w, h],
+  );
   return (
-    <Animated.View style={[place(INTRO_PLACES.stars[i]!, k), loops ? tw : null]}>
+    <NativeLoop move={move} held={!loops} plainRest style={place(b, k)}>
       <Picture source={STARS[i]!} />
-    </Animated.View>
+    </NativeLoop>
   );
 }
 
 function Lamp({ k, loops }: { k: number; loops: boolean }) {
   const { swing } = INTRO_LOOPS;
   const b = INTRO_PLACES.lamp;
-  const v = useLoop(loops, swing.ms, swing.delay);
-  const sway = {
-    transform: [
-      {
-        rotate: v.interpolate({
-          inputRange: [0, 1],
-          outputRange: [`${-swing.deg}deg`, `${swing.deg}deg`],
-        }),
-      },
-    ],
-  };
+  const move = useMemo(
+    () =>
+      loopMove({
+        ms: swing.ms,
+        ease: INTRO_LOOPS.curve,
+        delay: swing.delay,
+        origin: [swing.originX * k, 0],
+        rotate: [-swing.deg, swing.deg, -swing.deg],
+      }),
+    [swing, k],
+  );
   return (
-    <Animated.View
-      style={[
-        place(b, k),
-        { transformOrigin: `${(swing.originX / b.width) * 100}% 0%` },
-        loops ? sway : null,
-      ]}
-    >
+    <NativeLoop move={move} held={!loops} plainRest style={place(b, k)}>
       <Picture source={LAMP} />
-    </Animated.View>
+    </NativeLoop>
   );
 }
 

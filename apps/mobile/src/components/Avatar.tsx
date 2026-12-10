@@ -1,15 +1,6 @@
 import { upperTr } from '@shared/trText.ts';
-import { type ReactNode, useEffect, useState } from 'react';
-import {
-  Animated,
-  Easing,
-  Image,
-  Pressable,
-  Text as RNText,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type ReactNode, useMemo, useState } from 'react';
+import { Image, Pressable, Text as RNText, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { useLabOff } from '@/lib/drawLab';
 import { useReduceMotion } from '@/lib/useReduceMotion';
@@ -23,7 +14,8 @@ import { SPACING, TOUCH } from '@/theme/tokens';
 import { FACE_PATTERN, sheenCss } from '@/theme/waits';
 
 import { TABLE_AVATAR_IMAGES } from './Glyph';
-import { useLoopActive } from './Loader';
+import { loopMove } from './capsulePlayer/loopKit';
+import { NativeLoop } from './capsulePlayer/NativeLoop';
 import { Mark } from './Mark';
 import { shadowParts } from './NativeShadow';
 import { FacePattern } from './FacePattern';
@@ -214,40 +206,26 @@ export function Avatar(props: Props) {
   );
 }
 
-// The light over a face whose photo is coming, again and again on the native driver (loopGuard);
+// The light over a face whose photo is coming, again and again on the player's clock (NativeLoop);
 // none with reduce motion.
 function FaceSheen({ side }: { side: number }) {
   const { scheme } = useTheme();
   const reduce = useReduceMotion();
-  const active = useLoopActive();
-  const [x] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    x.setValue(0);
-    if (reduce || !active) return undefined;
-    const loop = Animated.loop(
-      Animated.timing(x, {
-        toValue: 1,
-        duration: FACE_PATTERN.sheenMs,
-        easing: Easing.inOut(Easing.quad),
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [x, reduce, active]);
+  const move = useMemo(
+    () => loopMove({ ms: FACE_PATTERN.sheenMs, times: [0, 1], ease: 'quad', x: [-side, side] }),
+    [side],
+  );
   if (reduce) return null;
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        StyleSheet.absoluteFill,
-        gradientStyle(sheenCss(FACE_PATTERN.shine[scheme])),
-        {
-          transform: [
-            { translateX: x.interpolate({ inputRange: [0, 1], outputRange: [-side, side] }) },
-          ],
-        },
-      ]}
-    />
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <NativeLoop move={move} style={{ width: side, height: side }}>
+        <View
+          style={[
+            { width: side, height: side },
+            gradientStyle(sheenCss(FACE_PATTERN.shine[scheme])),
+          ]}
+        />
+      </NativeLoop>
+    </View>
   );
 }

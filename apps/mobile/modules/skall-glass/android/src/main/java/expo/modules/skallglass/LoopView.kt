@@ -2,6 +2,7 @@ package expo.modules.skallglass
 
 import android.content.Context
 import android.graphics.Rect
+import android.view.View
 import android.view.ViewTreeObserver
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
@@ -26,12 +27,16 @@ class LoopView(context: Context, appContext: AppContext) : ExpoView(context, app
   }
 
   private val look = ViewTreeObserver.OnPreDrawListener {
-    if (asleep && getGlobalVisibleRect(rect)) {
+    if (asleep && seen()) {
       wake()
       if (playing) SpriteClock.add(this)
     }
     true
   }
+
+  // A fade is put on what it holds as it is drawn, with no picture made of it in between every
+  // frame: what a loop fades is one drawing or parts that do not lie over one another.
+  override fun hasOverlappingRendering(): Boolean = false
 
   // React Native places what it holds (each child's own layout call); the platform's row layout
   // this view comes from must not place them again (it gave the first child the whole box).
@@ -70,10 +75,22 @@ class LoopView(context: Context, appContext: AppContext) : ExpoView(context, app
 
   override fun tick(nowMs: Double, redraw: Boolean): Boolean? {
     val m = move ?: return false
-    if (!getGlobalVisibleRect(rect)) return null
+    if (!seen()) return null
     m.applyTo(this, ((nowMs % m.ms) / m.ms).toFloat())
     // Its properties redraw it by themselves: not the clock's one redrawn view (`one`).
     return false
+  }
+
+  // Whether it may be on the screen: asked of what holds it, never of itself. Its own box is where
+  // its move has put it, and a move may carry it out past its holder's edge (a streak running off
+  // the screen, a mote rising): asked of itself it would leave the clock there and never come back,
+  // since it is the clock that brings it back. A holder with no size (a point things turn about)
+  // is passed over for the one above it.
+  private fun seen(): Boolean {
+    if (!isShown) return false
+    var p = parent as? View ?: return false
+    while (p.width == 0 || p.height == 0) p = p.parent as? View ?: return false
+    return p.getGlobalVisibleRect(rect)
   }
 
   override fun sleep() {

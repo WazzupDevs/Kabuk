@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Animated, Easing, type ViewStyle } from 'react-native';
+import { useMemo } from 'react';
 
 import { CachedSvg } from '@/components/CachedSvg';
-import { useLoopActive } from '@/components/Loader';
-import { useReduceMotion } from '@/lib/useReduceMotion';
+import { loopMove } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 import {
   SIGNUP_FRAMES,
   sceneColours,
@@ -14,19 +13,14 @@ import { SIGNUP_LAYERS } from '@/theme/signupScenes.generated';
 import { useTheme } from '@/theme/ThemeProvider';
 
 // The canvas's keyframes eased as CSS's ease-in-out, a stretch at a time.
-const EASE = Easing.bezier(0.42, 0, 0.58, 1);
-
-type AnimatedTransform = Animated.WithAnimatedObject<ViewStyle>['transform'];
+const EASE = [0.42, 0, 0.58, 1] as const;
 
 // A sign-up scene's moving parts (the canvas's loops: the buddies' bob, the bulbs, the neon, the
 // steam, the lamp, the sparkles, the balloons): each drawn once in its own small picture over the
-// still scene and moved whole on the native driver, only transform and opacity (loopGuard.test.ts).
-// They run only while the screen is on top with the app in front (useLoopActive); with reduce
-// motion they stand still. Nothing here reads the step's state: the scene's layers are fixed.
+// still scene and moved whole by the player's clock (NativeLoop), only transform and opacity. They
+// run only while the screen is on top with the app in front; with reduce motion they stand still. Nothing here reads the step's state: the scene's layers are fixed.
 export function SceneMotion({ scene, scale }: { scene: SignupSceneKey; scale: number }) {
   const { scheme } = useTheme();
-  const reduce = useReduceMotion();
-  const active = useLoopActive();
   const layers = SIGNUP_LAYERS[scene];
   const xmls = useMemo(
     () => layers.map((l) => sceneColours(l.svg, scheme, scene)),
@@ -35,74 +29,40 @@ export function SceneMotion({ scene, scale }: { scene: SignupSceneKey; scale: nu
   return (
     <>
       {layers.map((layer, i) => (
-        <Moving key={i} layer={layer} xml={xmls[i] ?? layer.svg} s={scale} go={active && !reduce} />
+        <Moving key={i} layer={layer} xml={xmls[i] ?? layer.svg} s={scale} />
       ))}
     </>
   );
 }
 
-function Moving({
-  layer,
-  xml,
-  s,
-  go,
-}: {
-  layer: SignupLayer;
-  xml: string;
-  s: number;
-  go: boolean;
-}) {
-  const [v] = useState(() => new Animated.Value(0));
+function Moving({ layer, xml, s }: { layer: SignupLayer; xml: string; s: number }) {
   const frames = SIGNUP_FRAMES[layer.kind];
-  useEffect(() => {
-    if (!go) return undefined;
-    // From keyframe to keyframe, each stretch eased; the loop starts again from the first.
-    const steps = frames.times.slice(1).map((t, i) =>
-      Animated.timing(v, {
-        toValue: i + 1,
-        duration: (t - (frames.times[i] ?? 0)) * layer.ms,
-        easing: EASE,
-        useNativeDriver: true,
-      }),
-    );
-    const run = Animated.sequence([
-      Animated.delay(layer.delay),
-      Animated.loop(Animated.sequence(steps)),
-    ]);
-    run.start();
-    return () => {
-      run.stop();
-      v.setValue(0);
-    };
-  }, [go, v, frames, layer.ms, layer.delay]);
-
-  const input = frames.times.map((_, i) => i);
-  const at = (out: readonly number[]) =>
-    v.interpolate({ inputRange: input, outputRange: [...out] });
-  const transform: Record<string, Animated.AnimatedInterpolation<string | number>>[] = [];
-  if (frames.y) transform.push({ translateY: at(frames.y.map((y) => y * s)) });
-  if (frames.rotate) {
-    transform.push({
-      rotate: v.interpolate({
-        inputRange: input,
-        outputRange: frames.rotate.map((d) => `${d}deg`),
-      }),
-    });
-  }
-  if (frames.scale) transform.push({ scale: at(frames.scale) });
   const [x, y, w, h] = layer.box;
   const origin = layer.origin;
+  const ox = origin ? (origin[0] - x) * s : (w * s) / 2;
+  const oy = origin ? (origin[1] - y) * s : (h * s) / 2;
+  const move = useMemo(
+    () =>
+      loopMove({
+        ms: layer.ms,
+        ease: EASE,
+        times: frames.times,
+        delay: layer.delay,
+        origin: [ox, oy],
+        y: frames.y?.map((v) => v * s),
+        rotate: frames.rotate,
+        scale: frames.scale,
+        opacity: frames.opacity,
+      }),
+    [layer.ms, layer.delay, frames, ox, oy, s],
+  );
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        { position: 'absolute', left: x * s, top: y * s, width: w * s, height: h * s },
-        origin ? { transformOrigin: [(origin[0] - x) * s, (origin[1] - y) * s, 0] } : null,
-        { transform: transform as unknown as AnimatedTransform },
-        frames.opacity ? { opacity: at(frames.opacity) } : null,
-      ]}
+    <NativeLoop
+      move={move}
+      plainRest
+      style={{ position: 'absolute', left: x * s, top: y * s, width: w * s, height: h * s }}
     >
       <CachedSvg xml={xml} width={w * s} height={h * s} />
-    </Animated.View>
+    </NativeLoop>
   );
 }

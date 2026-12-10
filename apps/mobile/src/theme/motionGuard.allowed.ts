@@ -28,7 +28,6 @@ export const MOTION_ALLOWED: readonly string[] = [
   'src/features/gifts/OpenedCard.tsx',
   'src/features/gifts/PackRing.tsx',
   'src/features/gifts/Rip.tsx',
-  'src/features/gifts/StarBurst.tsx',
   'src/features/gifts/loops.ts',
   'src/features/launch/LaunchCurtain.tsx',
   'src/features/onboarding/ConsentBoxes.tsx',
