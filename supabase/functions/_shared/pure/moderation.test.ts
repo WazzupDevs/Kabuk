@@ -17,7 +17,6 @@ describe('moderationEvidence', () => {
     ];
     expect(moderationEvidence(snapshot)).toEqual([
       {
-        id: 'm1',
         body: 'merhaba',
         sender_alias: 'luna-ab12',
         reported: true,
@@ -28,6 +27,26 @@ describe('moderationEvidence', () => {
       moderationEvidence({ reporter_id: 'u', reported_user_id: 'v', user_id: 'w', bio: 'x' }),
     ).toEqual({ bio: 'x' });
     expect(moderationEvidence({ cover_path: 'p/c.jpg', age: 25 })).toEqual({ age: 25 });
+  });
+
+  it("drops camel case ids, the venue and the reporter's own name as well", () => {
+    expect(
+      moderationEvidence({
+        friendRequestId: 'f',
+        userId: 'u',
+        sessionIds: ['s'],
+        publicId: 'p',
+        photoPath: 'x',
+        venueName: 'Kafe',
+        venue_id: 'v',
+        own_alias: 'luna-ab12',
+        ownName: 'Ayşe',
+        other_alias: 'terra-cd34',
+        body: 'metin',
+        identity: 'anon',
+        paid: true,
+      }),
+    ).toEqual({ other_alias: 'terra-cd34', body: 'metin', identity: 'anon', paid: true });
   });
 
   it('keeps plain values and null as they are', () => {

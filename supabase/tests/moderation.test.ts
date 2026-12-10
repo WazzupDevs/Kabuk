@@ -70,12 +70,15 @@ async function queue(client: Client) {
   return (res.body as ModerationQueueResponse).reports;
 }
 
-// A report about an account, written as the report functions write one.
-async function reportAbout(reporter: Client, reported: Client, targetType = 'profile') {
+// A report about an account, written as the report functions write one; with a kept photo copy
+// when photo is set.
+async function reportAbout(reporter: Client, reported: Client, photo = false) {
+  const copy = photo ? '\\xffd8ffd9' : null;
   const [row] = await sql<{ id: string }[]>`
-    insert into public.reports (reporter_id, reported_user_id, reason, target_type, messages_snapshot)
-    values (${await userIdOf(reporter)}, ${await userIdOf(reported)}, 'harassment', ${targetType},
-      '[]'::jsonb)
+    insert into public.reports (reporter_id, reported_user_id, reason, target_type,
+      messages_snapshot, photo_copy)
+    values (${await userIdOf(reporter)}, ${await userIdOf(reported)}, 'harassment', 'profile',
+      '[]'::jsonb, ${copy}::bytea)
     returning id`;
   if (!row) throw new Error('no report');
   return row.id;
@@ -117,7 +120,8 @@ describe('moderation: the queue', () => {
         targetType: 'venue_post',
         reason: 'harassment',
         canHide: true,
-        canActOnAccount: true,
+        canRemovePhoto: false,
+        canBan: true,
       }),
     ]);
     const text = JSON.stringify(reports);
@@ -180,6 +184,19 @@ describe('moderation: hiding', () => {
     expect(await sql`select 1 from public.moderation_actions`).toHaveLength(1);
   });
 
+  it('refuses a report that is not about the hidden row', async () => {
+    const { mod, b, c } = await people();
+    const id = await post(b, 'Selam');
+    const other = await reportAbout(c, b);
+    expect(
+      await moderation(mod, { action: 'hide', target: 'venue_post', id, reportId: other }),
+    ).toEqual({ status: 400, body: errorBody('bad_request') });
+    expect(await page(c)).toContain(id);
+    expect(await sql`select status from public.reports where id = ${other}`).toEqual([
+      { status: 'open' },
+    ]);
+  });
+
   it('hides a post the moderator sees, without a report', async () => {
     const { mod, b, c } = await people();
     const id = await post(b, 'Selam');
@@ -205,10 +222,22 @@ describe('moderation: acting on an account', () => {
     expect(await sql`select 1 from auth.users where id = ${await userIdOf(b)}`).toHaveLength(1);
   });
 
-  it("removes the reported account's photo", async () => {
+  it("removes the reported account's photo, only from a report that kept it", async () => {
     const { mod, b, c } = await people();
-    const report = await reportAbout(c, b);
+    const without = await reportAbout(c, b);
+    expect(await moderation(mod, { action: 'remove-photo', reportId: without })).toEqual({
+      status: 404,
+      body: errorBody('not_found'),
+    });
+    const report = await reportAbout(c, b, true);
+    expect((await queue(mod)).find((r) => r.reportId === report)).toMatchObject({
+      hasPhoto: true,
+      canRemovePhoto: true,
+    });
     expect(await moderation(mod, { action: 'remove-photo', reportId: report })).toEqual(OK);
+    expect(await sql`select status from public.reports where id = ${report}`).toEqual([
+      { status: 'reviewed' },
+    ]);
     expect(
       await sql`select photo_path from public.profiles where id = ${await userIdOf(b)}`,
     ).toEqual([{ photo_path: null }]);

@@ -91,7 +91,8 @@ function toItem(r: ReportRow, hasPhoto: boolean, hasCover: boolean): ModerationQ
     hasPhoto,
     hasCover,
     canHide: hideTargetOf(r) !== null,
-    canActOnAccount: r.reported_user_id !== null,
+    canRemovePhoto: r.reported_user_id !== null && (hasPhoto || hasCover),
+    canBan: r.reported_user_id !== null,
   };
 }
 
@@ -167,8 +168,8 @@ async function hide(
   return OK;
 }
 
-// Logs the action and closes the report first, then returns the reported account (null for a
-// dismissal). A ban's log row must not wait for the account's deletion.
+// Logs the action (a ban also keeps the number, a dismissal closes the report), then returns the
+// reported account (null for a dismissal).
 async function reportTarget(
   userId: string,
   reportId: string,
@@ -183,6 +184,12 @@ async function reportTarget(
   });
   if (error) throw dbError('moderation_report_target', error);
   return data ?? null;
+}
+
+// After a photo removal or a ban worked (moderation_report_target leaves those open).
+async function closeReport(reportId: string): Promise<void> {
+  const { error } = await db.from('reports').update({ status: 'reviewed' }).eq('id', reportId);
+  if (error) throw dbError('reports', error);
 }
 
 Deno.serve(
@@ -212,16 +219,15 @@ Deno.serve(
         case 'remove-photo': {
           const target = await reportTarget(user.id, body.reportId, 'remove_photo', body.note);
           if (target) await removeProfilePhotos(db, target);
+          await closeReport(body.reportId);
           return OK;
         }
         case 'ban': {
+          // The number was kept with the log row: if the deletion fails, it already cannot sign up
+          // again and the report stays open to try again.
           const target = await reportTarget(user.id, body.reportId, 'ban', body.note);
-          if (!target) return OK;
-          // The number is kept first: if the deletion fails, the number already cannot sign up
-          // again, and the ban can be repeated from the terminal (pnpm admin:ban).
-          const kept = await db.rpc('record_banned_phone', { target_user_id: target });
-          if (kept.error) throw dbError('record_banned_phone', kept.error);
-          await deleteAccount(db, target);
+          if (target) await deleteAccount(db, target);
+          await closeReport(body.reportId);
           return OK;
         }
       }

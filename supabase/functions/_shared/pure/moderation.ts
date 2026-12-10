@@ -12,9 +12,13 @@ export const MODERATION_QUEUE_SIZE = 50;
 // A moderator's note on an action (moderation_actions.note).
 export const MODERATION_NOTE_MAX = 500;
 
-// Keys dropped from a report's snapshots before they leave the server: every id that names an
-// account, a profile or a check-in, and storage paths (the photo goes as the report's copy).
-const DROPPED_KEY = /(^|_)(user_id|public_id|session_id|reporter_id|photo_path|cover_path)$/;
+// Keys dropped from a report's snapshots before they leave the server: every id of any kind (snake
+// or camel case; the moderator needs none, and a new one cannot slip through), storage paths (the
+// photo goes as the report's copy), the venue (rule 4: a venue never goes to anyone) and the
+// reporter's own name at the table (own_alias): the moderator judges what was reported, not who
+// reported it.
+const DROPPED_KEY =
+  /(^id$|_id$|[a-z]Id$|_ids$|[a-z]Ids$|_path$|[a-z]Path$|^venue|^own_|^own[A-Z]|reporter)/;
 
 // The snapshot with those keys taken out, at any depth; everything else as stored.
 export function moderationEvidence(value: unknown): unknown {

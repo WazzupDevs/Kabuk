@@ -14,7 +14,8 @@ export type ModerationRequest =
   // and closes the open reports on it. With reportId, from the queue; without, from the post or
   // message the moderator sees. { ok: true } also when it was already hidden or is gone.
   | { action: 'hide'; target: ModerationHideTarget; id: string; reportId?: string; note?: string }
-  // The reported account's profile photo and cover go; the report closes.
+  // The reported account's profile photo and cover go; the report closes. Only for a report that
+  // kept the photo or the cover (canRemovePhoto); otherwise not_found.
   | { action: 'remove-photo'; reportId: string; note?: string }
   // The reported account is banned: its number cannot sign up again and the account is deleted.
   | { action: 'ban'; reportId: string; note?: string }
@@ -37,7 +38,9 @@ export type ModerationQueueItem = {
   hasCover: boolean;
   // What the moderator can do from this report.
   canHide: boolean;
-  canActOnAccount: boolean;
+  // Only a report that kept the photo or the cover: the moderator removes what it saw.
+  canRemovePhoto: boolean;
+  canBan: boolean;
 };
 
 export type ModerationQueueResponse = { reports: ModerationQueueItem[] };

@@ -5,7 +5,7 @@
 -- report (reports go after 30 days) and is kept 2 years.
 --
 -- Lock order (CLAUDE.md rule 10): a hide locks the post or message (the update), then the reports
--- that point at it, then writes its log row; the same order as a report's hide
+-- that point at it (in id order), then writes its log row; the same order as a report's hide
 -- (… → venue_posts → venue_post_reports → reports). `moderators` is only read; it is written by
 -- `pnpm admin:moderator` alone. `moderation_actions` is only appended, and its clean-up job picks
 -- rows without a lock (nothing else updates them).
@@ -86,8 +86,22 @@ set search_path = ''
 as $$
 declare
   place uuid;
+  closed integer;
 begin
   perform private.require_moderator(target_user_id);
+
+  -- A report given with the hide must be about this very row.
+  if target_report_id is not null and not exists (
+    select 1 from public.reports r
+    where r.id = target_report_id
+      and (
+        (target_type = 'venue_post' and r.venue_post_id = target_id)
+        or (target_type = 'venue_chat' and r.venue_chat_message_id = target_id)
+        or (target_type = 'district_chat' and r.district_chat_message_id = target_id)
+      )
+  ) then
+    raise exception using errcode = 'P0001', message = 'bad_request';
+  end if;
 
   if target_type = 'venue_post' then
     update public.venue_posts set hidden_at = now()
@@ -105,16 +119,28 @@ begin
     raise exception using errcode = 'P0001', message = 'bad_request';
   end if;
 
-  update public.reports set status = 'reviewed'
-  where status = 'open'
+  -- The open reports on the row, locked in id order, then closed.
+  perform 1 from public.reports r
+  where r.status = 'open'
     and (
-      (target_type = 'venue_post' and venue_post_id = target_id)
-      or (target_type = 'venue_chat' and venue_chat_message_id = target_id)
-      or (target_type = 'district_chat' and district_chat_message_id = target_id)
-      or id = target_report_id
+      (target_type = 'venue_post' and r.venue_post_id = target_id)
+      or (target_type = 'venue_chat' and r.venue_chat_message_id = target_id)
+      or (target_type = 'district_chat' and r.district_chat_message_id = target_id)
+    )
+  order by r.id
+  for update;
+  update public.reports r set status = 'reviewed'
+  where r.status = 'open'
+    and (
+      (target_type = 'venue_post' and r.venue_post_id = target_id)
+      or (target_type = 'venue_chat' and r.venue_chat_message_id = target_id)
+      or (target_type = 'district_chat' and r.district_chat_message_id = target_id)
     );
+  get diagnostics closed = row_count;
 
-  if place is not null then
+  -- Logged whenever something changed: the row was hidden or a report on it was closed (a row
+  -- already hidden by reports still has its reports closed, on the record).
+  if place is not null or closed > 0 then
     insert into public.moderation_actions (moderator_id, action, target_type, target_id, report_id, note)
     values (target_user_id, 'hide', target_type, target_id, target_report_id, new_note);
   end if;
@@ -126,10 +152,15 @@ revoke all on function public.moderation_hide(uuid, text, uuid, uuid, text) from
 grant execute on function public.moderation_hide(uuid, text, uuid, uuid, text) to service_role;
 
 -- 4. Report actions (service role only) -----------------------------------------------------------
--- The account a report is about, for a ban or a photo removal by the Edge Function, and the log row
--- written first (a ban deletes the account; the row must not wait for it). Closes the report.
--- Raises not_found for an unknown report or one whose account is gone, forbidden for a report
--- about a moderator (a moderator is removed with admin:moderator, not banned from the app).
+-- The account a report is about, for a ban or a photo removal by the Edge Function, with the log
+-- row. A dismissal closes the report here. A ban keeps the number here, in the same transaction
+-- (record_banned_phone), so a deletion that fails afterwards leaves a number that cannot sign up
+-- again; the Edge Function closes the report only after the deletion or the photo removal worked,
+-- so a failure leaves it in the queue to try again. A photo removal needs a report that kept the
+-- photo or the cover: the moderator removes only what it saw.
+-- Raises not_found for an unknown report or one whose account is gone (or, for a photo removal,
+-- one without a kept photo), forbidden for a report about a moderator (a moderator is removed with
+-- admin:moderator, not banned from the app).
 create function public.moderation_report_target(
   target_user_id uuid,
   target_report_id uuid,
@@ -161,8 +192,15 @@ begin
       raise exception using errcode = 'P0001', message = 'forbidden';
     end if;
   end if;
+  if new_action = 'remove_photo' and r.photo_copy is null and r.cover_copy is null then
+    raise exception using errcode = 'P0001', message = 'not_found';
+  end if;
 
-  update public.reports set status = 'reviewed' where id = r.id;
+  if new_action = 'dismiss' then
+    update public.reports set status = 'reviewed' where id = r.id;
+  elsif new_action = 'ban' then
+    perform public.record_banned_phone(r.reported_user_id);
+  end if;
   insert into public.moderation_actions (moderator_id, action, target_type, report_id, note)
   values (target_user_id, new_action, r.target_type, r.id, new_note);
   return case when new_action = 'dismiss' then null else r.reported_user_id end;
