@@ -74,7 +74,7 @@ revoke all on function private.require_moderator(uuid) from public, anon, authen
 -- announce to, or null when there was nothing to hide (unknown, deleted or already hidden).
 create function public.moderation_hide(
   target_user_id uuid,
-  target_type text,
+  target_kind text,
   target_id uuid,
   target_report_id uuid default null,
   new_note text default null
@@ -95,23 +95,23 @@ begin
     select 1 from public.reports r
     where r.id = target_report_id
       and (
-        (target_type = 'venue_post' and r.venue_post_id = target_id)
-        or (target_type = 'venue_chat' and r.venue_chat_message_id = target_id)
-        or (target_type = 'district_chat' and r.district_chat_message_id = target_id)
+        (target_kind = 'venue_post' and r.venue_post_id = target_id)
+        or (target_kind = 'venue_chat' and r.venue_chat_message_id = target_id)
+        or (target_kind = 'district_chat' and r.district_chat_message_id = target_id)
       )
   ) then
     raise exception using errcode = 'P0001', message = 'bad_request';
   end if;
 
-  if target_type = 'venue_post' then
+  if target_kind = 'venue_post' then
     update public.venue_posts set hidden_at = now()
     where id = target_id and hidden_at is null and deleted_at is null
     returning venue_id into place;
-  elsif target_type = 'venue_chat' then
+  elsif target_kind = 'venue_chat' then
     update public.venue_chat_messages set hidden_at = now()
     where id = target_id and hidden_at is null
     returning venue_id into place;
-  elsif target_type = 'district_chat' then
+  elsif target_kind = 'district_chat' then
     update public.district_chat_messages set hidden_at = now()
     where id = target_id and hidden_at is null
     returning room_id into place;
@@ -123,18 +123,18 @@ begin
   perform 1 from public.reports r
   where r.status = 'open'
     and (
-      (target_type = 'venue_post' and r.venue_post_id = target_id)
-      or (target_type = 'venue_chat' and r.venue_chat_message_id = target_id)
-      or (target_type = 'district_chat' and r.district_chat_message_id = target_id)
+      (target_kind = 'venue_post' and r.venue_post_id = target_id)
+      or (target_kind = 'venue_chat' and r.venue_chat_message_id = target_id)
+      or (target_kind = 'district_chat' and r.district_chat_message_id = target_id)
     )
   order by r.id
   for update;
   update public.reports r set status = 'reviewed'
   where r.status = 'open'
     and (
-      (target_type = 'venue_post' and r.venue_post_id = target_id)
-      or (target_type = 'venue_chat' and r.venue_chat_message_id = target_id)
-      or (target_type = 'district_chat' and r.district_chat_message_id = target_id)
+      (target_kind = 'venue_post' and r.venue_post_id = target_id)
+      or (target_kind = 'venue_chat' and r.venue_chat_message_id = target_id)
+      or (target_kind = 'district_chat' and r.district_chat_message_id = target_id)
     );
   get diagnostics closed = row_count;
 
@@ -142,7 +142,7 @@ begin
   -- already hidden by reports still has its reports closed, on the record).
   if place is not null or closed > 0 then
     insert into public.moderation_actions (moderator_id, action, target_type, target_id, report_id, note)
-    values (target_user_id, 'hide', target_type, target_id, target_report_id, new_note);
+    values (target_user_id, 'hide', target_kind, target_id, target_report_id, new_note);
   end if;
   return place;
 end;

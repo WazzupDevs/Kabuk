@@ -3870,8 +3870,8 @@ export type Database = {
         Args: {
           new_note?: string;
           target_id: string;
+          target_kind: string;
           target_report_id?: string;
-          target_type: string;
           target_user_id: string;
         };
         Returns: string;

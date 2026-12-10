@@ -158,7 +158,7 @@ async function hide(
 ): Promise<ModerationOkResponse> {
   const { data, error } = await db.rpc('moderation_hide', {
     target_user_id: userId,
-    target_type: type,
+    target_kind: type,
     target_id: id,
     ...(reportId ? { target_report_id: reportId } : {}),
     ...(why ? { new_note: why } : {}),

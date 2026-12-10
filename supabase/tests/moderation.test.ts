@@ -18,6 +18,8 @@ const OK = { status: 200, body: { ok: true } };
 const FORBIDDEN = { status: 403, body: errorBody('forbidden') };
 
 beforeAll(async () => {
+  // The queue is every open report: start without other files' reports.
+  await sql`truncate public.reports`;
   await deleteFixtureVenues(sql);
   venue = await insertFixtureVenues(sql);
 });
@@ -25,6 +27,7 @@ beforeAll(async () => {
 afterEach(async () => {
   for (const phone of PHONES) await deleteUserByPhone(phone);
   await sql`truncate public.banned_phones`;
+  await sql`truncate public.reports`;
   await sql`delete from public.moderation_actions`;
 });
 
