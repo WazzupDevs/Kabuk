@@ -501,6 +501,10 @@ verify_jwt = false
 [functions.venue-feed]
 verify_jwt = false
 
+# In-app moderation (docs/SPEC_V4.md §4.AF): only accounts in public.moderators.
+[functions.moderation]
+verify_jwt = false
+
 [functions.district]
 verify_jwt = false
 

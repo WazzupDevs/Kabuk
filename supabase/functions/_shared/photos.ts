@@ -84,3 +84,37 @@ export function reachablePhotoUrl(signedUrl: string): string {
     Deno.env.get('LOCAL_DEVICE_URL'),
   );
 }
+
+// A moderator's photo removal after a report (docs/SPEC_V4.md §4.AF), as `pnpm admin:remove-photo`
+// does: the current photo and the cover go and their paths empty. The report's copies stay until
+// its 30 days end. A photo the owner committed meanwhile stays.
+export async function removeProfilePhotos(db: Db, userId: string): Promise<void> {
+  const { data, error } = await db
+    .from('profiles')
+    .select('photo_path, cover_path')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) throw new Error(`profiles read failed (${error.code})`);
+  if (!data) return;
+  const bucket = db.storage.from(PHOTO_BUCKET);
+  if (data.cover_path) {
+    const gone = await bucket.remove([data.cover_path]);
+    if (gone.error) throw new Error(`storage remove failed (${gone.error.message})`);
+    const cleared = await db
+      .from('profiles')
+      .update({ cover_path: null, cover_hidden_at: null })
+      .eq('id', userId)
+      .eq('cover_path', data.cover_path);
+    if (cleared.error) throw new Error(`profiles update failed (${cleared.error.code})`);
+  }
+  if (data.photo_path) {
+    const gone = await bucket.remove([data.photo_path]);
+    if (gone.error) throw new Error(`storage remove failed (${gone.error.message})`);
+    const cleared = await db
+      .from('profiles')
+      .update({ photo_path: null, photo_hidden_at: null })
+      .eq('id', userId)
+      .eq('photo_path', data.photo_path);
+    if (cleared.error) throw new Error(`profiles update failed (${cleared.error.code})`);
+  }
+}

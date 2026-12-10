@@ -69,6 +69,7 @@ export type ErrorCode =
   | 'icon_taken'
   | 'already_in_table'
   | 'table_full'
+  | 'forbidden'
   | 'invite_unavailable'
   | 'wrong_side'
   | 'not_leader'
@@ -213,6 +214,9 @@ const DOMAIN_ERROR_CODES: readonly ErrorCode[] = [
   // The table of people (§4.E): one table at a time; at most MAX_TABLE_PHONES phones together.
   'already_in_table',
   'table_full',
+  // In-app moderation (docs/SPEC_V4.md §4.AF): the caller is not a moderator, or the report is
+  // about one.
+  'forbidden',
   // A table invite that ran out, a closed or full table, an owner who is not the inviter any more:
   // one answer for all (docs/SPEC_V4.md §4.G).
   'invite_unavailable',

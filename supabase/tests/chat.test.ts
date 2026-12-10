@@ -672,6 +672,8 @@ describe('cleanup jobs', () => {
       // A closed table's game rows, old requests and invites (D9; its own test below).
       ['delete-old-game-rows', '23 * * * *'],
       ['delete-old-messages', '0 * * * *'],
+      // The moderation log after 2 years (docs/SPEC_V4.md §4.AF).
+      ['delete-old-moderation-actions', '23 3 * * *'],
       // Phone notifications that ran out (push.test.ts checks what fetch gives).
       ['delete-old-push-outbox', '*/10 * * * *'],
       ['delete-old-reports', '0 * * * *'],

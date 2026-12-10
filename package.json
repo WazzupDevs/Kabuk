@@ -27,6 +27,7 @@
     "admin:delete": "pnpm --filter scripts admin:delete",
     "admin:event": "pnpm --filter scripts admin:event",
     "admin:reports": "pnpm --filter scripts admin:reports",
+    "admin:moderator": "pnpm --filter scripts admin:moderator",
     "admin:remove-photo": "pnpm --filter scripts admin:remove-photo",
     "admin:move-photos": "pnpm --filter scripts admin:move-photos",
     "admin:set-birth-date": "pnpm --filter scripts admin:set-birth-date",
