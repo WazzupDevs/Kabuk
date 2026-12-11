@@ -2824,6 +2824,41 @@ export const tr = {
         noteB:
           'B: mor vurgu, mor degrade düğmeler, lacivert zemin ve mor bulutlar, düz yarı saydam alt panel.',
       },
+      moderationQueue: {
+        title: 'Şikayet kuyruğu (moderatör)',
+        note: 'Moderatörün açık şikayetleri: A her şikayet ayrı kartta, eylemler altında; B kısa liste, seçilen şikayet altında açılır.',
+        noteA:
+          'A: her şikayet bir kart; neden, tür, zaman, kanıt ve küçük eylem düğmeleri aynı kartta.',
+        noteB:
+          'B: kısa satırlar; basılan şikayet altta açılır, eylemler alt alta, Ban en altta ayrı.',
+        screenTitle: 'Şikayetler',
+        count: (n: number) => `${n} açık şikayet, en eskisi üstte`,
+        hide: 'Kaldır',
+        removePhoto: 'Fotoğrafı kaldır',
+        ban: 'Ban',
+        dismiss: 'Kapat',
+        samples: {
+          post: {
+            reason: 'Taciz',
+            kind: 'Akış gönderisi',
+            time: '2 sa önce',
+            evidence:
+              '“Örnek gönderi metni: kanıt burada, yazarın adı ve kimliği olmadan görünür.”',
+          },
+          chat: {
+            reason: 'Spam',
+            kind: 'Mekan sohbeti',
+            time: '5 sa önce',
+            evidence: '“Örnek mesaj: aynı bağlantı üç kez paylaşıldı.”',
+          },
+          profile: {
+            reason: 'Uygunsuz içerik',
+            kind: 'Profil fotoğrafı',
+            time: 'Dün',
+            evidence: 'Şikayet anında saklanan fotoğraf burada görünür.',
+          },
+        },
+      },
       newMessageSheet: {
         title: 'Yeni mesaj sayfası (Mesajlar)',
         note: 'Arkadaş seçme sayfası: A bugünkü hâl, B satırlar doğrudan sayfada, Masana davet et listesi gibi.',

@@ -22,6 +22,7 @@ Atölye'deki her taslak bir satır. Durum Atölye kaydındakiyle aynıdır (`wor
 | ----------------- | ------- | --------- | ----------------------------------------------------------------------------------------------- | ------------------ |
 | `accessoryCard`   | 23 Kas. | Taslak    | Süsle şeridi: yuvarlak yerine nadirlik kartı (A bugün, B yalnız aksesuar, C hediye yüzü)        | —                  |
 | `buttonOrder`     | 11 Kas. | Taslak    | Aracın örneği; ürün önerisi değil, uygulanmaz                                                   | —                  |
+| `moderationQueue` | 11 Ara. | Taslak    | Moderatörün şikayet kuyruğu (yeni ekran; A kartlar, B liste ve ayrıntı); karar bekliyor         | —                  |
 | `newMessageSheet` | 26 Kas. | Onaylandı | Mesajlar → Yeni mesaj: B, kart kalkar, Masana davet et satırları (proje sahibi: "uygundur yap") | Doğrudan uygulandı |
 | `purpleTheme`     | 22 Kas. | Taslak    | Süsle mor gece teması (A bugün, B mor); karar bekliyor                                          | —                  |
 | `susleStage`      | 22 Kas. | Onaylandı | Süsle kapsül zemini: B, gece kartı (proje sahibi: "b yi beğendim yap")                          | Doğrudan uygulandı |
