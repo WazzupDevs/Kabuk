@@ -35,6 +35,7 @@
     "admin:gecit-import": "pnpm --filter scripts admin:gecit-import",
     "admin:kaupholl-import": "pnpm --filter scripts admin:kaupholl-import",
     "admin:kaupholl-stats": "pnpm --filter scripts admin:kaupholl-stats",
+    "admin:usage": "pnpm --filter scripts admin:usage",
     "kaupholl:export-check": "pnpm --filter scripts kaupholl:export-check",
     "kaupholl:compare": "pnpm --filter scripts kaupholl:compare",
     "db:reset": "supabase db reset && pnpm --filter scripts apply-local-secrets",
