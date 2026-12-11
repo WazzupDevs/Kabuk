@@ -85,8 +85,14 @@ describe('Geçit pool (rule 4)', () => {
     const failed = (wrong.body as DistrictAnswerResponse).state;
     expect((wrong.body as DistrictAnswerResponse).correct).toBe(false);
     expect(failed).toMatchObject({ gate: 'failed', question: null });
-    const wait = Date.parse(failed.retryAt as string) - Date.now();
-    expect(wait).toBeGreaterThan(55 * 60_000);
+    // An hour, but never past Istanbul's midnight (UTC+3), where the day's gate starts over: a run
+    // in the hour before midnight gets less.
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60_000;
+    const istanbulMs = 3 * 60 * 60_000;
+    const toMidnight = Math.floor((now + istanbulMs) / dayMs + 1) * dayMs - istanbulMs - now;
+    const wait = Date.parse(failed.retryAt as string) - now;
+    expect(wait).toBeGreaterThan(Math.min(60 * 60_000, toMidnight) - 5 * 60_000);
     expect(wait).toBeLessThanOrEqual(60 * 60_000);
     // The same answer again: its first result. The next question before its time: closed.
     expect(
