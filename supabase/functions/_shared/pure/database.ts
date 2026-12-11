@@ -3017,6 +3017,10 @@ export type Database = {
       };
     };
     Functions: {
+      admin_usage_stats: {
+        Args: { tz?: string; venue_limit?: number; weeks?: number };
+        Returns: Json;
+      };
       assign_capsule_identity: {
         Args: { new_look: string; new_nick: string; target_user_id: string };
         Returns: string;
