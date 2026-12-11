@@ -180,6 +180,7 @@ export function FeedView({
             onReport={actions.onReport}
             onMute={actions.onMute}
             onBlock={actions.onBlock}
+            onModerate={actions.onModerate}
           />
         </View>
       )}

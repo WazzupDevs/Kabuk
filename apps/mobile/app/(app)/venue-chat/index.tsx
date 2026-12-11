@@ -77,6 +77,7 @@ import { ApiError, safetyApi, venueChatApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { requestKey } from '@/lib/requestKey';
 import { sameRowProps } from '@/lib/rowEqual';
+import { useModeratorHide } from '@/features/moderation/useModeratorHide';
 import { useLatestCallback } from '@/lib/useLatestCallback';
 import { useFlash } from '@/lib/useFlash';
 import { nameInk } from '@/theme/nameInk';
@@ -247,6 +248,13 @@ function VenueChatScreenBody() {
       refresh();
     },
   });
+  // A moderator's "Kaldır" (docs/SPEC_V4.md §4.AF); null for anyone else. Kept one function for
+  // the rows (sameRowProps compares functions by identity).
+  const hide = useModeratorHide('venue_chat', () => {
+    flash(tr.moderation.hidden);
+    refresh();
+  });
+  const onModerate = useLatestCallback((id: string) => hide?.(id));
   const remove = useMutation({
     meta: FEEL_ERROR,
     mutationFn: (id: string) => venueChatApi.remove(id),
@@ -352,6 +360,7 @@ function VenueChatScreenBody() {
         onReply={reply.setTarget}
         onDelete={remove.mutate}
         onReport={setReporting}
+        onModerate={hide ? onModerate : undefined}
         onPerson={setPerson}
       />
     ) : (
@@ -591,6 +600,8 @@ type VenueMessageRowProps = {
   onReply?: (target: ReplyTarget) => void;
   onDelete?: (id: string) => void;
   onReport?: (m: VenueChatMessage) => void;
+  // A moderator's "Kaldır" (docs/SPEC_V4.md §4.AF); only on a moderator's phone.
+  onModerate?: (id: string) => void;
   onPerson?: (m: VenueChatMessage) => void;
   onRetry?: (m: OutboxMessage) => void;
   onDiscard?: (m: OutboxMessage) => void;
@@ -612,6 +623,7 @@ const VenueMessageRow = memo(function VenueMessageRow({
   onReply,
   onDelete,
   onReport,
+  onModerate,
   onPerson,
   onRetry,
   onDiscard,
@@ -701,6 +713,17 @@ const VenueMessageRow = memo(function VenueMessageRow({
                       testID: 'venue-chat-report',
                       onPress: () => onReport?.(m),
                     },
+                    ...(onModerate
+                      ? [
+                          {
+                            label: tr.moderation.hide,
+                            icon: 'close' as const,
+                            negative: true,
+                            testID: 'venue-chat-moderate',
+                            onPress: () => onModerate(m.id),
+                          },
+                        ]
+                      : []),
                   ]
             }
             first={first}

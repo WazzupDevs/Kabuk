@@ -1544,6 +1544,15 @@ export const tr = {
         `${name} sohbetinde süren doldu. Devam etmek istiyor musun? 10 dakika içinde cevap vermezsen oturum kapanır.`,
     },
   },
+  // In-app moderation (docs/SPEC_V4.md §4.AF): only a moderator's phone shows these.
+  moderation: {
+    hide: 'Kaldır (moderatör)',
+    hideTitle: 'Herkesten kaldırılsın mı?',
+    hideBody:
+      'Yazarı dışında kimse görmez; ona bir şey gitmez. Bu konudaki açık şikayetler kapanır ve kayda geçer.',
+    hideConfirm: 'Kaldır',
+    hidden: 'Kaldırıldı.',
+  },
   safety: {
     // EngelleOnay (61): "Ece engellensin mi?"; where the name is not at hand the plain
     // blockConfirmTitle stays.

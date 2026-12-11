@@ -98,6 +98,8 @@ import { readSahtekarView, type SahtekarView } from '@shared/sahtekarGame.ts';
 import { readKibritView, type KibritView } from '@shared/kibrit.ts';
 import type { Pick } from '@shared/gameFrame.ts';
 import type { GameFlowReportReason, ReportReason } from '@shared/chat.ts';
+import type { ModerationMeResponse } from '@shared/api/moderation.ts';
+import type { ModerationHideTarget } from '@shared/moderation.ts';
 import type { Concept, Intent } from '@shared/rooms.ts';
 import { callName, RETRY_DELAY_MS, retriesAfter } from '@shared/apiRetry.ts';
 import { type ErrorCode, isApiErrorBody } from '@shared/errors.ts';
@@ -456,6 +458,15 @@ export const friendsApi = {
       publicId,
       ...(report ? { report } : {}),
     }),
+};
+
+// In-app moderation (docs/SPEC_V4.md §4.AF): only accounts in public.moderators; any other gets
+// forbidden. `hide` takes a feed post or reply, a venue or district chat message away from everyone
+// but its author, as enough reports would.
+export const moderationApi = {
+  me: () => invoke<ModerationMeResponse>('moderation', { action: 'me' }),
+  hide: (target: ModerationHideTarget, id: string) =>
+    invoke<{ ok: true }>('moderation', { action: 'hide', target, id }),
 };
 
 export const venueChatApi = {
