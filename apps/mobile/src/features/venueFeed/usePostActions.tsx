@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { View } from 'react-native';
 
 import { ReportModal } from '@/features/chat/ReportModal';
+import { useModeratorHide } from '@/features/moderation/useModeratorHide';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { refreshFriends } from '@/features/friends/queries';
@@ -116,6 +117,15 @@ export function usePostActions(owner: string, venueId?: string) {
     if (!mute.isPending) mute.mutate(post, { onError: (err) => flash(errorMessage(err)) });
   };
 
+  // A moderator's "Kaldır" (docs/SPEC_V4.md §4.AF): gone for everyone but its author. Null for
+  // anyone else, and the menu row is not drawn.
+  const hide = useModeratorHide('venue_post', () => {
+    flash(tr.moderation.hidden);
+    void queryClient.invalidateQueries({ queryKey: venueFeedKeys.all });
+    void queryClient.invalidateQueries({ queryKey: venueFeedKeys.repliesAll });
+  });
+  const onModerate = hide ? (post: VenuePost) => hide(post.id) : undefined;
+
   // The author's profile, through the post (docs/SPEC_V4.md §4.Y).
   const onProfile = (post: VenuePost) =>
     router.push({ pathname: '/venue-feed/profile/[postId]', params: { postId: post.id } });
@@ -131,6 +141,7 @@ export function usePostActions(owner: string, venueId?: string) {
     onDelete,
     onMute,
     onBlock,
+    onModerate,
     onReport: setReporting,
     sheet: (
       <ReportModal
