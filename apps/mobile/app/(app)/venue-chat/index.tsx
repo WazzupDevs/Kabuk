@@ -8,6 +8,7 @@ import {
   retriesQuietly,
 } from '@shared/chatOutbox.ts';
 import { toRuns } from '@shared/chatRuns.ts';
+import { callStands, type TableCall, withCalls } from '@shared/tableCall.ts';
 import { setBalloonOf } from '@shared/gifts.ts';
 import type { ReactionCount } from '@shared/messageExtras.ts';
 import type { Reaction } from '@shared/reactions.ts';
@@ -80,6 +81,8 @@ import { sameRowProps } from '@/lib/rowEqual';
 import { useModeratorHide } from '@/features/moderation/useModeratorHide';
 import { useLatestCallback } from '@/lib/useLatestCallback';
 import { useFlash } from '@/lib/useFlash';
+import { useNow } from '@/lib/useNow';
+import { Tap } from '@/motion';
 import { nameInk } from '@/theme/nameInk';
 import { useTheme } from '@/theme/ThemeProvider';
 import { type ColorScheme, SPACING } from '@/theme/tokens';
@@ -107,6 +110,8 @@ function VenueChatScreenBody() {
   const venueId = table.data?.venue_id;
   const sessionId = table.data?.id;
   const page = useVenueChat(venueId, sessionId);
+  // A call's line goes when its time runs out: the clock runs only while one stands.
+  const now = useNow(CALL_TICK_MS, (page.data?.calls.length ?? 0) > 0);
   // Read while open: Mekan's count starts again from leaving.
   useEffect(() => {
     if (!sessionId) return undefined;
@@ -322,22 +327,41 @@ function VenueChatScreenBody() {
 
   // Newest first: the stream is drawn from the bottom up, as the DM's (Telegram Android's chat; the
   // owner's call, 30 Ekim). Runs and day lines worked out oldest first.
-  const rows = runs
+  const said = runs
     .map(({ item, first, last, day }) => ({
       key: item.key,
       id: item.m?.id ?? item.key,
       m: item.m,
       out: item.out,
+      call: undefined as TableCall | undefined,
       first,
       last,
       day,
     }))
     .reverse();
+  // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): each standing call is an unnamed line at its time,
+  // gone once its time runs out (the next read drops it too).
+  const calls = (page.data?.calls ?? [])
+    .filter((c) => callStands(c, now))
+    .map((c) => ({
+      key: `call:${c.roomId}:${c.calledAt}`,
+      id: `call:${c.roomId}`,
+      m: undefined,
+      out: undefined,
+      call: c,
+      first: true,
+      last: true,
+      day: null,
+      calledAt: c.calledAt,
+    }));
+  const rows = withCalls(said, (r) => r.m?.createdAt ?? r.out?.at ?? '', calls);
   const newest = rows[0];
   const movers = skinMovers(rows, (r) => !!r.m && balloonOf(r.m) !== null);
   const { pending } = reactions;
-  const renderRow = ({ key, m, out, first, last, day }: (typeof rows)[number]) =>
-    out ? (
+  const renderRow = ({ key, m, out, call, first, last, day }: (typeof rows)[number]) =>
+    call ? (
+      <CallLine gameTag={call.gameTag} />
+    ) : out ? (
       <VenueMessageRow
         out={out}
         outQuote={outQuote(out.replyTo)}
@@ -373,12 +397,12 @@ function VenueChatScreenBody() {
       testID="venue-chat-messages"
       startAtEnd
       newestKey={newest?.key}
-      newestMine={newest ? (newest.out ? true : newest.m?.fromMe) : undefined}
+      newestMine={newest ? (newest.out ? true : newest.call ? false : newest.m?.fromMe) : undefined}
       list={{
         items: rows,
         renderItem: renderRow,
         openAt: fresh,
-        timeOf: (row) => Date.parse(row.m?.createdAt ?? row.out?.at ?? ''),
+        timeOf: (row) => Date.parse(row.m?.createdAt ?? row.out?.at ?? row.call?.calledAt ?? ''),
         onReachOld: older.loadOlder,
         older: (
           <OlderFoot
@@ -563,6 +587,40 @@ function VenueChatScreenBody() {
 }
 
 const MUTES_KEY = CHAT_MUTES_KEY;
+const CALL_TICK_MS = 30_000;
+
+// "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): a table's call for players as an unnamed line in the
+// stream, the glass pill of the day line with its words and "Lobiye git"; a press opens Mekan, its
+// lobby. It says only what the lobby shows: the game tag, never the table's name or anyone in it.
+const CallLine = memo(function CallLine({ gameTag }: { gameTag: TableCall['gameTag'] }) {
+  const { colors } = useTheme();
+  const text = tr.venueChat.call(gameTag ? tr.concepts[gameTag] : null);
+  return (
+    <Tap
+      testID="venue-chat-call"
+      accessibilityLabel={`${text}. ${tr.venueChat.callGo}`}
+      onPress={() => router.navigate('/venue')}
+      style={{ alignSelf: 'center', maxWidth: '100%', marginVertical: SPACING[2] }}
+    >
+      <Glass
+        sm
+        radius={KIT.size.chip}
+        style={{
+          alignItems: 'center',
+          paddingHorizontal: SPACING[4],
+          paddingVertical: SPACING[2],
+        }}
+      >
+        <T v="fine" ink center>
+          {text}
+        </T>
+        <T v="fine" strong center color={colors.accent}>
+          {tr.venueChat.callGo}
+        </T>
+      </Glass>
+    </Tap>
+  );
+});
 
 function venueQuote(q: VenueChatMessage['replyTo'], scheme: ColorScheme, accent: string) {
   const base = toChatQuote(q);

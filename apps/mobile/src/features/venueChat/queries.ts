@@ -9,6 +9,7 @@ import {
   withVenueChatExtras,
 } from '@shared/venueChat.ts';
 import type { VenueChatPageResponse } from '@shared/api/venueChat.ts';
+import type { TableCall } from '@shared/tableCall.ts';
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
@@ -30,6 +31,9 @@ export type VenueChatPage = {
   messages: VenueChatMessage[];
   // The check-in's identity (docs/SPEC_V4.md §4.D); null without a table.
   identity: CheckinIdentity | null;
+  // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the standing calls of the venue's lobby, as last
+  // read (every read of the newest messages brings them again).
+  calls: TableCall[];
 };
 
 // venue-chat/page returns newest first, with the photos of profiled messages signed; the screen
@@ -48,7 +52,7 @@ function venueChatPage(venueId: string | undefined, sessionId: string | undefine
     enabled: venueId !== undefined && sessionId !== undefined,
     queryFn: async (): Promise<VenueChatPage> => {
       const page = await venueChatApi.page(venueId ?? '');
-      return { messages: oldestFirst(page), identity: page.identity };
+      return { messages: oldestFirst(page), identity: page.identity, calls: page.calls ?? [] };
     },
   };
 }
@@ -98,8 +102,13 @@ export function readVenueChatNewer(queryClient: QueryClient, venueId: string, se
       if (!old) return old;
       const known = new Set(old.messages.map((m) => m.id));
       const added = fresh.filter((m) => !known.has(m.id));
-      if (added.length === 0) return { ...old, identity: page.identity };
-      return { messages: [...old.messages, ...added].slice(-LIVE_MAX), identity: page.identity };
+      const calls = page.calls ?? [];
+      if (added.length === 0) return { ...old, identity: page.identity, calls };
+      return {
+        messages: [...old.messages, ...added].slice(-LIVE_MAX),
+        identity: page.identity,
+        calls,
+      };
     });
   };
   const run = async () => {

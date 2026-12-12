@@ -1335,6 +1335,11 @@ export const tr = {
     done: 'Tamam',
     mute: 'Sessize al',
     mutedToast: (name: string) => `${name} sessize alındı. Mesajları sana görünmez.`,
+    // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the unnamed line of a table calling for players,
+    // with the lobby's game tag when it has one; it takes the reader to the lobby.
+    call: (game: string | null) =>
+      game ? `Bir masa ${game} için oyuncu arıyor` : 'Bir masa oyuncu arıyor',
+    callGo: 'Lobiye git',
     anonymousPerson: 'Anonim katılıyor',
     profiledPerson: 'Profilli katılıyor',
     anonymousNote: 'Anonim kişinin profili görünmez.',
@@ -2685,6 +2690,12 @@ export const tr = {
     gamesCount: (n: number) => `${n} oyun`,
     menu: 'Masa seçenekleri',
     rename: 'Masanın adını değiştir',
+    // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the owner's ⋮ menu row while the table is in the
+    // lobby.
+    call: 'Oyuncu ara',
+    callNote: 'Mekan sohbetine adsız bir duyuru düşer, 15 dakika durur.',
+    callFull: 'Masa dolu.',
+    callEnd: 'Oyuncu aramayı bitir',
     // Masadakiler's line under its title: the table, its seats, and "Masa dolu" once full.
     peopleSub: (table: string, seats: string, full: boolean) =>
       [table, seats, full ? 'Masa dolu' : null].filter((part) => part).join(' · '),

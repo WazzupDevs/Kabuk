@@ -40,6 +40,7 @@ import type {
   RerollNameResponse,
   RoomsOkResponse,
   SetIconResponse,
+  CallResponse,
   TestBotsResponse,
 } from '@shared/api/rooms.ts';
 import type {
@@ -243,6 +244,9 @@ export const roomsApi = {
     open: boolean,
     tags: { intent?: Intent; gameTag?: Concept } = {},
   ) => invoke<RoomsOkResponse>('rooms', { action: 'set-visibility', roomId, open, ...tags }),
+  // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the owner's call for players, or its end.
+  call: (roomId: string, calling: boolean) =>
+    invoke<CallResponse>('rooms', { action: 'call', roomId, calling }),
   // The owner's icon picker (K-45, K-59).
   setIcon: (roomId: string, icon: string) =>
     invoke<SetIconResponse>('rooms', { action: 'set-icon', roomId, icon }),

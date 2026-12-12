@@ -1,5 +1,6 @@
 // `venue-chat` Edge Function, shared with the mobile app (docs/SPEC_V3.md §7).
 import type { Reaction } from '../reactions.ts';
+import type { TableCall } from '../tableCall.ts';
 import type { CheckinIdentity, VenueChatMessage, VenueChatMode } from '../venueChat.ts';
 
 export type VenueChatRequest =
@@ -35,6 +36,9 @@ export type VenueChatPageResponse = {
   messages: VenueChatMessage[];
   // The caller's check-in identity at this venue (docs/SPEC_V4.md §4.D); null without one.
   identity: CheckinIdentity | null;
+  // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the standing calls of the tables the reader's own
+  // venue lobby shows, newest first; only on the newest page (empty with `before`).
+  calls: TableCall[];
 };
 export type VenueChatMuteResponse = { muteId: string };
 // The label is the nick or the name when muted, the look the anonymous identity's capsule (null

@@ -8,7 +8,8 @@
 // one identity and one change (checkin/set-identity); a message names the identity the app shows
 // (another one is identity_mismatch) and the page tells the caller which one it is; an anonymous message
 // goes with the account's nick and capsule look, the page groups a person's messages by senderKey,
-// a sender deletes their own message, and a reader mutes one identity of another.
+// a sender deletes their own message, and a reader mutes one identity of another. §4.AG: the newest
+// page carries the standing "Oyuncu aranıyor" calls of the reader's own venue lobby.
 import { requireUser, serviceClient } from '../_shared/auth.ts';
 import { inBackground } from '../_shared/background.ts';
 import { dbError } from '../_shared/db.ts';
@@ -29,6 +30,7 @@ import { AppError } from '../_shared/pure/errors.ts';
 import { parseQuote, parseReactionCounts } from '../_shared/pure/messageExtras.ts';
 import { containsProfanity } from '../_shared/pure/profanity.ts';
 import { toReaction } from '../_shared/pure/reactions.ts';
+import { toTableCall } from '../_shared/pure/tableCall.ts';
 import {
   checkinIdentity,
   prepareVenueMessage,
@@ -96,14 +98,23 @@ async function page(
     .gt('expires_at', new Date().toISOString())
     .maybeSingle();
   if (table.error) throw dbError('table_sessions', table.error);
-  const { data, error } = await db.rpc('venue_chat_page_for', {
-    target_user_id: userId,
-    target_venue_id: venueId,
-    ...(before ? { before } : {}),
-    ...(after ? { after } : {}),
-    page_size: VENUE_CHAT.pageSize,
-  });
+  // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the reader's own venue's standing calls, newest page
+  // only, read alongside the page.
+  const [{ data, error }, called] = await Promise.all([
+    db.rpc('venue_chat_page_for', {
+      target_user_id: userId,
+      target_venue_id: venueId,
+      ...(before ? { before } : {}),
+      ...(after ? { after } : {}),
+      page_size: VENUE_CHAT.pageSize,
+    }),
+    before
+      ? Promise.resolve({ data: [], error: null })
+      : db.rpc('venue_chat_calls_for', { target_user_id: userId, target_venue_id: venueId }),
+  ]);
   if (error) throw dbError('venue_chat_page_for', error);
+  if (called.error) throw dbError('venue_chat_calls_for', called.error);
+  const calls = called.data.map(toTableCall);
   const urls = await signPhotos(db, [
     ...new Set(data.map((m) => m.photo_path).filter((p): p is string => !!p)),
   ]);
@@ -123,6 +134,7 @@ async function page(
       senderLook: m.sender_look,
     })),
     identity: table.data ? checkinIdentity(table.data) : null,
+    calls,
   };
 }
 
