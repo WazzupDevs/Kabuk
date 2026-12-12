@@ -68,7 +68,8 @@ grant execute on function public.rooms_call(uuid, uuid, boolean, integer, intege
 -- The calls the reader's venue chat shows: only the tables of the reader's own venue (a
 -- university's chat spans its campuses, its lobby does not), and only those its lobby shows the
 -- reader (venue_tables): in the lobby, its owner checked in, not the reader's own table, not a
--- table that removed the reader; with a free seat and the call standing. Nothing names a person.
+-- table that removed the reader, not a table that declined the reader or let the request run out;
+-- with a free seat and the call standing. Nothing names a person.
 create function public.venue_chat_calls_for(target_user_id uuid, target_venue_id uuid)
 returns table (room_id uuid, game_tag text, called_at timestamptz, ends_at timestamptz)
 language sql
@@ -99,6 +100,15 @@ as $$
       select 1 from public.room_members rm
       join public.table_sessions ts on ts.id = rm.session_id
       where rm.room_id = r.id and rm.removed_at is not null and ts.user_id = target_user_id
+    )
+    -- As the lobby: a request of the reader's that was declined or ran out hides the table (rule 5).
+    and not exists (
+      select 1 from public.join_requests jr
+      where jr.room_id = r.id
+        and jr.requester_session_id = me.session_id
+        and not jr.as_member
+        and jr.status <> 'accepted'
+        and jr.expires_at <= now()
     )
   order by r.call_at desc
   limit 20;

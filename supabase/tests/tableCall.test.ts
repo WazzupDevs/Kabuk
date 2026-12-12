@@ -114,6 +114,21 @@ describe('rooms/call', () => {
     expect(await callsOf(other)).toEqual([]);
   });
 
+  // As the lobby (rule 5): a declined or run-out request hides the table and its call alike.
+  it('shows no call to a requester whose request ended', async () => {
+    const [owner, other] = await people();
+    await checkInAt(owner, venue, V);
+    await checkInAt(other, venue, V);
+    const roomId = await createRoom(owner);
+    expect((await rooms(owner, { action: 'call', roomId, calling: true })).status).toBe(200);
+    expect((await rooms(other, { action: 'request-join', roomId })).status).toBe(200);
+    await sql`
+      update public.join_requests set expires_at = now() - interval '1 second'
+      where room_id = ${roomId}
+    `;
+    expect(await callsOf(other)).toEqual([]);
+  });
+
   it('lets only the owner of a table in the lobby call', async () => {
     const [owner, other] = await people();
     await checkInAt(owner, venue, V);
