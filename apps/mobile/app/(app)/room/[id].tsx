@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { tableGameAvailability } from '@shared/gameFrame.ts';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { tableCalling } from '@shared/tableCall.ts';
 import { MAX_TABLE_PHONES } from '@shared/tables.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -170,6 +171,12 @@ function TableScreenBody() {
   const withdraw = useMutation({
     meta: FEEL_ERROR,
     mutationFn: () => roomsApi.setVisibility(id, false),
+    onSettled: settle,
+  });
+  // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the venue chat's unnamed line, from the ⋮ menu.
+  const call = useMutation({
+    meta: FEEL_ERROR,
+    mutationFn: (calling: boolean) => roomsApi.call(id, calling),
     onSettled: settle,
   });
   // Oyun Seç (docs/SPEC_V4.md §4.F): the owner opens a playable game's page; the others vote, a
@@ -386,7 +393,9 @@ function TableScreenBody() {
   const full = r.phones >= MAX_TABLE_PHONES;
   const seats = tr.table.seats(r.phones, MAX_TABLE_PHONES);
   // In the app's layer, not this screen's state (CLAUDE.md → Çizim bütçesi).
-  const openOptions = () =>
+  const openOptions = () => {
+    // Read as the menu opens: a call ends by its time too.
+    const calling = tableCalling(r, Date.now());
     openMenu(
       moreRef.current,
       <>
@@ -396,6 +405,25 @@ function TableScreenBody() {
           label={tr.table.peopleTitle}
           onPress={() => setSheet('people')}
         />
+        {owner && inLobby ? (
+          calling ? (
+            <MenuItem
+              cap="close"
+              testID="table-menu-call-end"
+              label={tr.table.callEnd}
+              onPress={() => call.mutate(false)}
+            />
+          ) : (
+            <MenuItem
+              cap="sparkles"
+              testID="table-menu-call"
+              label={tr.table.call}
+              note={full ? tr.table.callFull : tr.table.callNote}
+              disabled={full}
+              onPress={() => call.mutate(true)}
+            />
+          )
+        ) : null}
         {owner ? (
           <MenuItem
             cap="edit"
@@ -413,6 +441,7 @@ function TableScreenBody() {
         />
       </>,
     );
+  };
 
   // The bar (yeni arayüz tuvali, Masa `.mtop`): back at the left, the table's pill (its name and
   // "7/12 · Lobide açık"; the owner changes the table's card and name from it, the owner's call, 29
@@ -509,9 +538,9 @@ function TableScreenBody() {
   ) : null;
 
   const failed =
-    (withdraw.error ?? end.error ?? openGame.error ?? vote.error) ? (
+    (withdraw.error ?? call.error ?? end.error ?? openGame.error ?? vote.error) ? (
       <T v="fine" color={KIT.danger}>
-        {errorMessage(withdraw.error ?? end.error ?? openGame.error ?? vote.error)}
+        {errorMessage(withdraw.error ?? call.error ?? end.error ?? openGame.error ?? vote.error)}
       </T>
     ) : null;
 

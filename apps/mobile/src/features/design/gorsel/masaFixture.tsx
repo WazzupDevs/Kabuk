@@ -44,6 +44,8 @@ const ROOM: Database['public']['Tables']['rooms']['Row'] = {
   created_at: iso(-35 * MINUTE),
   waiting_since: iso(-35 * MINUTE),
   last_activity_at: iso(-1 * MINUTE),
+  call_at: null,
+  call_ends_at: null,
   closed_at: null,
 };
 
