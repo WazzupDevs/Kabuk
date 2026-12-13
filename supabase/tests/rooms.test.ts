@@ -272,6 +272,17 @@ describe('push tokens and closed helpers', () => {
       ['rooms_leave', { target_user_id: id, target_room_id: roomId }],
       ['rooms_end_game', { target_user_id: id, target_room_id: roomId }],
       ['rooms_end', { target_user_id: id }],
+      [
+        'rooms_call',
+        {
+          target_user_id: id,
+          target_room_id: roomId,
+          calling: true,
+          ttl_seconds: 60,
+          cooldown_seconds: 60,
+        },
+      ],
+      ['venue_chat_calls_for', { target_user_id: id, target_venue_id: roomId }],
     ] as const) {
       const { error } = await client.rpc(fn, args as never);
       expect(error?.code, fn).toBe('42501');

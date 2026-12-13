@@ -1,7 +1,9 @@
 // Profile photos carry no metadata (docs/arsiv/SPEC_V2.md §5.3, rule 6). The phone re-encodes the photo,
 // strips any segment that is not image data, and checks the result before upload; photo-commit
 // runs the same check on the server. Accepted: a JPEG (FF D8 FF) whose only APPn segment is a JFIF
-// APP0, and no COM segment. EXIF and XMP (APP1), IPTC (APP13) and every other APPn are rejected.
+// APP0, and no COM segment. EXIF and XMP (APP1), IPTC (APP13) and every other APPn are rejected, and
+// so is anything after the EOI marker (a second JPEG with its own EXIF, a motion photo's video,
+// any appended file): a viewer ignores it, but it would be served to everyone who sees the photo.
 
 export type JpegCheck = { ok: true } | { ok: false; reason: 'not_jpeg' | 'metadata' | 'truncated' };
 
@@ -23,8 +25,9 @@ function isJfifApp0(bytes: Uint8Array, seg: Segment): boolean {
   return JFIF.every((b, i) => bytes[seg.start + 4 + i] === b);
 }
 
-// Every marker segment of the file, including those after scan data. null if malformed.
-function segments(bytes: Uint8Array): Segment[] | null {
+// Every marker segment of the file, including those after scan data, and where EOI ends (bytes
+// from there on are not image data). null if malformed.
+function segments(bytes: Uint8Array): { segs: Segment[]; end: number } | null {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== SOI) return null;
   const out: Segment[] = [];
   let i = 2;
@@ -35,7 +38,7 @@ function segments(bytes: Uint8Array): Segment[] | null {
     if (marker === undefined) return null;
     const start = i - 1;
     i++;
-    if (marker === EOI) return out;
+    if (marker === EOI) return { segs: out, end: i };
     if (isStandalone(marker)) continue;
     const hi = bytes[i];
     const lo = bytes[i + 1];
@@ -69,25 +72,29 @@ export function inspectJpeg(bytes: Uint8Array): JpegCheck {
   if (bytes.length < 3 || bytes[0] !== 0xff || bytes[1] !== SOI || bytes[2] !== 0xff) {
     return { ok: false, reason: 'not_jpeg' };
   }
-  const segs = segments(bytes);
-  if (!segs) return { ok: false, reason: 'truncated' };
-  return segs.some((s) => isMetadata(bytes, s)) ? { ok: false, reason: 'metadata' } : { ok: true };
+  const parsed = segments(bytes);
+  if (!parsed) return { ok: false, reason: 'truncated' };
+  const { segs, end } = parsed;
+  return end < bytes.length || segs.some((s) => isMetadata(bytes, s))
+    ? { ok: false, reason: 'metadata' }
+    : { ok: true };
 }
 
-// Drops every metadata segment (the phone's safety net after re-encoding). Returns null if the
-// file is not a well-formed JPEG.
+// Drops every metadata segment and anything after EOI (the phone's safety net after re-encoding).
+// Returns null if the file is not a well-formed JPEG.
 export function stripJpegMetadata(bytes: Uint8Array): Uint8Array | null {
-  const segs = segments(bytes);
-  if (!segs) return null;
-  const drop = segs.filter((s) => isMetadata(bytes, s));
-  if (drop.length === 0) return bytes;
+  const parsed = segments(bytes);
+  if (!parsed) return null;
+  const drop = parsed.segs.filter((s) => isMetadata(bytes, s));
+  if (drop.length === 0 && parsed.end === bytes.length) return bytes;
+  const image = bytes.subarray(0, parsed.end);
   const parts: Uint8Array[] = [];
   let from = 0;
   for (const s of drop) {
-    parts.push(bytes.subarray(from, s.start));
+    parts.push(image.subarray(from, s.start));
     from = s.end;
   }
-  parts.push(bytes.subarray(from));
+  parts.push(image.subarray(from));
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
   for (const p of parts) {

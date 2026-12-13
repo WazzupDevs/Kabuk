@@ -38,6 +38,7 @@ import { isDevProjectUrl, isLocalUrl } from '../../supabase/functions/_shared/pu
 import {
   BROADCAST,
   inboxChannel,
+  lobbyReadDelay,
   messagesChannel,
   ROOM_CHECK_SECONDS,
   sessionChannel,
@@ -258,18 +259,24 @@ async function checkIn(phone: Phone, venue: Venue): Promise<void> {
   });
   phone.sessionId = String(res.sessionId);
   people += 1;
-  // The lobby: every change reads the venue's tables again, as Mekan does.
-  let lobbyBusy = false;
+  // The lobby, paced as Mekan does (lobbyReadDelay): a phone at its table has Mekan off screen
+  // and does not read; one on Mekan reads after the random wait, changes heard meanwhile share it.
+  let lobbyTimer: ReturnType<typeof setTimeout> | null = null;
+  let lobbyReadAt: number | null = null;
   const lobby = phone.client
     .channel(venueChannel(venue.venue_id), { config: { private: true } })
     .on('broadcast', { event: BROADCAST.lobbyChanged }, () => {
-      if (lobbyBusy) return;
-      lobbyBusy = true;
-      void query('rpc/venue_tables', () =>
-        phone.client.rpc('venue_tables', { target_venue_id: venue.venue_id }),
-      )
-        .catch(() => {})
-        .finally(() => (lobbyBusy = false));
+      if (phone.roomId !== null || lobbyTimer) return;
+      lobbyTimer = setTimeout(
+        () => {
+          lobbyTimer = null;
+          lobbyReadAt = Date.now();
+          void query('rpc/venue_tables', () =>
+            phone.client.rpc('venue_tables', { target_venue_id: venue.venue_id }),
+          ).catch(() => {});
+        },
+        lobbyReadDelay(Date.now(), lobbyReadAt, Math.random()),
+      );
     });
   await subscribe(phone, lobby, 'venue');
   await subscribe(

@@ -200,6 +200,28 @@ describe('moderation: hiding', () => {
     ]);
   });
 
+  it('hides from the queue by the report alone; a report about no post is not_found', async () => {
+    const { mod, b, c } = await people();
+    const id = await post(b, 'Kaba bir gönderi');
+    await invoke(c, 'venue-feed', { action: 'report', postId: id, reason: 'harassment' });
+    const reportId = (await queue(mod))[0]?.reportId;
+
+    expect(await moderation(mod, { action: 'hide-report', reportId })).toEqual(OK);
+    expect(await page(c)).not.toContain(id);
+    expect(await page(b)).toContain(id);
+    expect(await queue(mod)).toEqual([]);
+    expect(await sql`select action, target_id, report_id from public.moderation_actions`).toEqual([
+      { action: 'hide', target_id: id, report_id: reportId },
+    ]);
+
+    const other = await reportAbout(c, b);
+    expect(await moderation(mod, { action: 'hide-report', reportId: other })).toEqual({
+      status: 404,
+      body: errorBody('not_found'),
+    });
+    expect(await moderation(b, { action: 'hide-report', reportId: other })).toEqual(FORBIDDEN);
+  });
+
   it('hides a post the moderator sees, without a report', async () => {
     const { mod, b, c } = await people();
     const id = await post(b, 'Selam');

@@ -100,6 +100,23 @@ export const dmTypingChannel = (threadId: string): string => `dm_typing:${thread
 export const messagesChannel = (roomId: string): string => `messages:${roomId}`;
 export const TYPING_EVENT = 'typing' as const;
 
+// The lobby's read pacing (docs/decisions/yuk-testi.md → "Lobi okuması"). Every phone at the venue
+// hears lobby_changed at once; read at once, each change cost one read per person and the venue's
+// load grew with the square of its people. A phone whose Mekan is on screen reads after a random
+// wait (spread), changes heard during the wait share that read (merged), and reads at most once per
+// gap; a phone whose Mekan is not on screen only marks the lobby stale and reads on return.
+export const LOBBY_READ_JITTER_MS = { min: 300, max: 1500 } as const;
+export const LOBBY_READ_GAP_MS = 3000;
+
+// The wait before a lobby read: the random spread, or what is left of the gap since the last read.
+// `random` is in [0, 1).
+export function lobbyReadDelay(now: number, lastReadAt: number | null, random: number): number {
+  const { min, max } = LOBBY_READ_JITTER_MS;
+  const jitter = min + Math.min(Math.max(random, 0), 1) * (max - min);
+  const gapLeft = lastReadAt === null ? 0 : lastReadAt + LOBBY_READ_GAP_MS - now;
+  return Math.round(Math.max(jitter, gapLeft));
+}
+
 export const BROADCAST = {
   lobbyChanged: 'lobby_changed',
   joinRequest: 'join_request',

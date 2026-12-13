@@ -22,6 +22,7 @@
     "admin:gecit-import": "node --experimental-strip-types admin-gecit-import.ts",
     "admin:kaupholl-import": "node --experimental-strip-types admin-kaupholl-import.ts",
     "admin:kaupholl-stats": "node --experimental-strip-types admin-kaupholl-stats.ts",
+    "admin:usage": "node --experimental-strip-types admin-usage.ts",
     "kaupholl:export-check": "node --experimental-strip-types kaupholl-export-check.ts",
     "kaupholl:compare": "node --experimental-strip-types kaupholl-compare.ts",
     "apply-local-secrets": "node --experimental-strip-types apply-local-secrets.ts",

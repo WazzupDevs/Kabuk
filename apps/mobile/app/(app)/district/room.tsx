@@ -77,6 +77,7 @@ import { DM } from '@/theme/dm';
 import { SET_BALLOONS, type SetBalloon } from '@/theme/setBalloons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
+import { useModeratorHide } from '@/features/moderation/useModeratorHide';
 
 // The district room (SemtOda, SemtOdaHal, SemtOdaBos, SemtDevam; docs/SPEC_V4.md §4.V): the venue
 // chat's stream, bubbles and bar (venue-chat/index.tsx) for the person's own open session. No head
@@ -231,6 +232,11 @@ function DistrictRoomBody() {
       refresh();
     },
     onError: (err) => flash(errorMessage(err)),
+  });
+  // A moderator's "Kaldır" (docs/SPEC_V4.md §4.AF); null for anyone else.
+  const hide = useModeratorHide('district_chat', () => {
+    flash(tr.moderation.hidden);
+    refresh();
   });
   // C+ (docs/decisions/engelleme.md): the identity the message was written with; the other one
   // stays. Asks first; a thrown error leaves the dialog open.
@@ -471,6 +477,17 @@ function DistrictRoomBody() {
                         testID: 'district-chat-block',
                         onPress: () => askBlock(m),
                       },
+                      ...(hide
+                        ? [
+                            {
+                              label: tr.moderation.hide,
+                              icon: 'close' as const,
+                              negative: true,
+                              testID: 'district-chat-moderate',
+                              onPress: () => hide(m.id),
+                            },
+                          ]
+                        : []),
                       // Only a profiled message opens a request (the sender's name is known).
                       ...(m.profiled
                         ? [

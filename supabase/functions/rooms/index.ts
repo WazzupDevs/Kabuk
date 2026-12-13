@@ -21,7 +21,11 @@ import { lobbyChanged } from '../_shared/lobby.ts';
 import { dropFromOutbox, notify } from '../_shared/push.ts';
 import { inviteNotice, joinAcceptedNotice, joinRequestNotice } from '../_shared/pushContent.ts';
 import { addTestBots, removeTestBots, testBots } from '../_shared/testBots.ts';
+import { broadcastVenueChat } from '../_shared/venueChatBroadcast.ts';
+import { VENUE_CHAT_BROADCAST } from '../_shared/pure/venueChat.ts';
+import { TABLE_CALL } from '../_shared/pure/tableCall.ts';
 import type {
+  CallResponse,
   CreateRoomResponse,
   RequestJoinResponse,
   RequestProfileResponse,
@@ -78,6 +82,7 @@ const Body: z.ZodType<RoomsRequest> = z.discriminatedUnion('action', [
     intent: z.enum(INTENTS).optional(),
     gameTag: z.enum(CONCEPTS).optional(),
   }),
+  z.object({ action: z.literal('call'), roomId: z.uuid(), calling: z.boolean() }),
   z.object({
     action: z.literal('set-icon'),
     roomId: z.uuid(),
@@ -183,6 +188,7 @@ Deno.serve(
       req,
       raw,
     ): Promise<
+      | CallResponse
       | CreateRoomResponse
       | RequestJoinResponse
       | RequestProfileResponse
@@ -222,6 +228,30 @@ Deno.serve(
           if (error) throw dbError('rooms_set_visibility', error);
           lobbyChanged(data);
           return { ok: true };
+        }
+
+        // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): only the owner. The venue chat reads its page
+        // again on the data-free broadcast; the line names no one (rule 4).
+        case 'call': {
+          const before = await db
+            .from('rooms')
+            .select('call_ends_at')
+            .eq('id', body.roomId)
+            .maybeSingle();
+          if (before.error) throw dbError('rooms', before.error);
+          const { data, error } = await db.rpc('rooms_call', {
+            target_user_id: user.id,
+            target_room_id: body.roomId,
+            calling: body.calling,
+            ttl_seconds: TABLE_CALL.ttlSeconds,
+            cooldown_seconds: TABLE_CALL.cooldownSeconds,
+          });
+          if (error) throw dbError('rooms_call', error);
+          if (before.data?.call_ends_at !== data.call_ends_at) {
+            inBackground(broadcastVenueChat(db, data.venue_id, VENUE_CHAT_BROADCAST));
+          }
+          const stands = !!data.call_ends_at && Date.parse(data.call_ends_at) > Date.now();
+          return { callEndsAt: stands ? data.call_ends_at : null };
         }
 
         // docs/SPEC_V4.md §4.E (K-45, K-59): only the owner; the name stays.

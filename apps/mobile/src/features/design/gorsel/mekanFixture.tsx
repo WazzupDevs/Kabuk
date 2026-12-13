@@ -77,6 +77,7 @@ function message(
 }
 
 const CHAT: VenueChatPage = {
+  calls: [],
   messages: [
     message(1, 12, 'Kütüphanenin önündeki masalar dolmuş, kafeteryadayız', { name: 'Elif' }),
     message(2, 5, 'Vampir için iki kişi lazım, gelen?', {
