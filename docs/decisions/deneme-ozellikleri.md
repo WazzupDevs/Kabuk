@@ -21,9 +21,9 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 
 ## Özellikler
 
-| Anahtar          | Ne                                                        | Sunucu             |
-| ---------------- | --------------------------------------------------------- | ------------------ |
-| `daily_question` | Mekan sohbetinin yazma alanının üstünde günün sorusu       | yok (Sohbet destesi) |
-| `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar           | toplu sayı         |
-| `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri)    | yeni tablo         |
-| `night_card`     | Masadan kalkınca paylaşılabilir gece özeti                 | yok, native build  |
+| Anahtar          | Ne                                                      | Sunucu               |
+| ---------------- | ------------------------------------------------------- | -------------------- |
+| `daily_question` | Mekan sohbetinin yazma alanının üstünde günün sorusu    | yok (Sohbet destesi) |
+| `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar        | toplu sayı           |
+| `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri) | yeni tablo           |
+| `night_card`     | Masadan kalkınca paylaşılabilir gece özeti              | yok, native build    |
