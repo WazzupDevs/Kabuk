@@ -15,6 +15,7 @@ import {
   Note,
   NOTES,
   SettingsPageRow,
+  SwitchRow,
   segBoard,
 } from '@/features/settings/SettingsParts';
 import { useIsModerator } from '@/features/moderation/useModeratorHide';
@@ -25,6 +26,7 @@ import { tr } from '@/i18n/tr';
 import { profileApi } from '@/lib/api';
 import { appBuild } from '@/lib/appBuild';
 import { openDrawLab } from '@/lib/drawLab';
+import { FEATURES, setFeature, useFeaturesOff } from '@/lib/features';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { KIT } from '@/theme/auraKit';
 import { capsuleSkiaOn } from '@/theme/capsuleSkia';
@@ -206,7 +208,34 @@ function TestRows() {
           </Note>
         </View>
       ) : null}
+      <FeatureRows />
       <BuildIdNote />
+    </View>
+  );
+}
+
+// Deneme özellikleri (lib/features.ts, docs/decisions/deneme-ozellikleri.md): each new feature's
+// switch, for this phone only; all on until turned off here.
+function FeatureRows() {
+  const off = useFeaturesOff();
+  return (
+    <View>
+      <Eyebrow label={tr.settings.features.title} />
+      <Group>
+        {FEATURES.map((feature) => (
+          <SwitchRow
+            key={feature}
+            testID={`feature-${feature}`}
+            label={tr.settings.features.items[feature].label}
+            hint={tr.settings.features.items[feature].hint}
+            value={!off.includes(feature)}
+            onChange={(on) => setFeature(feature, on)}
+          />
+        ))}
+      </Group>
+      <View style={NOTES}>
+        <Note>{tr.settings.features.note}</Note>
+      </View>
     </View>
   );
 }

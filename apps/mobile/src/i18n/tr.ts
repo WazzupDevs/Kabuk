@@ -1316,6 +1316,7 @@ export const tr = {
     ],
   },
   venueChat: {
+    daily: { title: 'Günün sorusu', close: 'Bugünlük kapat' },
     open: 'Mekan sohbeti',
     go: 'Sohbete git',
     empty: 'Henüz mesaj yok. İlk mesajı sen yaz.',
@@ -3213,6 +3214,28 @@ export const tr = {
     accountTitle: 'Hesap',
     // The test build's rows at Ayarlar's foot (iskelet.md → 5.9).
     testSection: 'Test sürümü',
+    features: {
+      title: 'Deneme özellikleri',
+      note: 'Yalnızca bu telefonda. Kapattığın özellik bu telefonda görünmez.',
+      items: {
+        daily_question: {
+          label: 'Günün sorusu',
+          hint: 'Mekan sohbetinin üstünde her gün yeni bir soru.',
+        },
+        venue_week: {
+          label: 'Mekanın haftası',
+          hint: 'Mekan sayfasında bu hafta en çok oynanan oyunlar.',
+        },
+        capsule_marks: {
+          label: 'Kanki izleri',
+          hint: 'Masa sonunda birlikte oynadığına olumlu iz bırak.',
+        },
+        night_card: {
+          label: 'Gece kartı',
+          hint: 'Masadan kalkınca paylaşılabilir gece özeti.',
+        },
+      },
+    },
     // The test build's error log (Sentry, the same filter as a crash: errorReporting.ts).
     sendLog: 'Hata kaydını gönder',
     sendLogDone: 'Hata kaydı gönderildi.',
@@ -3392,6 +3415,7 @@ export const tr = {
     photo_invalid: 'Fotoğraf yüklenemedi. Başka bir fotoğraf dene.',
     method_not_allowed: 'İstek geçersiz.',
     update_required: 'Uygulamanın yeni sürümünü yüklemen gerekiyor.',
+    feature_off: 'Bu özellik henüz açık değil.',
     internal: 'Bir şeyler ters gitti. Tekrar dener misin?',
   },
 } as const;

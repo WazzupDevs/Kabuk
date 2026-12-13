@@ -1,0 +1,29 @@
+# Deneme özellikleri (13 Aralık 2026)
+
+Proje sahibinin kararı (13 Aralık 2026, sohbette): yol haritası, rakip analizi ve özellik keşfi
+konuşmalarında çıkan yeni özellikler dev build'de denenmek üzere getirilir; beğenilmeyen kolayca
+kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
+
+## Kural
+
+- Bayrak listesi tek yerde: `supabase/functions/_shared/pure/features.ts` → `FEATURES`.
+- Uygulama: test build'lerinde (preview kanalı, geliştirme, E2E) her bayrak açık, üretim build'inde
+  hepsi kapalı (`src/lib/features.ts` → `FEATURE_BUILD`, `useFeature`). Test build'inde Ayarlar →
+  Test sürümü → Deneme özellikleri her birini yalnız o telefonda kapatır.
+- Sunucu: bayrağın arkasındaki eylem yerel stack'te ve dev projesinde çalışır, pilotta
+  `feature_off` döner (`_shared/features.ts` → `requireFeature`).
+- Özelliği tutmak: bayrağı kaldırmak (kod her yerde çalışır), ürün belgesinde kalıcı bölüm.
+  Özelliği bırakmak: `FEATURES`'tan anahtarı ve onu okuyan kodu silmek; migration'ı olan özellikte
+  tabloyu düşüren yeni migration.
+- Tasarım kapısı: bayrak arkasındaki ekran parçaları var olan parçalarla yapılır ve üretimde
+  görünmez; proje sahibi dev build'de görüp tutarsa kalıcı görünüş Atölye'den geçer.
+- Değişmez kurala dokunan özellik yine sohbetteki "onaylandı"yla birleşir.
+
+## Özellikler
+
+| Anahtar          | Ne                                                        | Sunucu             |
+| ---------------- | --------------------------------------------------------- | ------------------ |
+| `daily_question` | Mekan sohbetinin yazma alanının üstünde günün sorusu       | yok (Sohbet destesi) |
+| `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar           | toplu sayı         |
+| `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri)    | yeni tablo         |
+| `night_card`     | Masadan kalkınca paylaşılabilir gece özeti                 | yok, native build  |
