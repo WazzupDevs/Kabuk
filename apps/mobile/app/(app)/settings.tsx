@@ -17,6 +17,7 @@ import {
   SettingsPageRow,
   segBoard,
 } from '@/features/settings/SettingsParts';
+import { useIsModerator } from '@/features/moderation/useModeratorHide';
 import { useSignOutConfirm } from '@/features/settings/signOutConfirm';
 import { useOwnPhoto } from '@/features/profile/useOwnPhoto';
 import { errorMessage } from '@/i18n/errors';
@@ -81,6 +82,7 @@ function Body() {
   const signOut = useSignOutConfirm();
   const open = (path: Parameters<typeof router.push>[0]) => router.push(path);
   const photoNeeded = value === 'profile' && photo.known && !photo.has;
+  const moderator = useIsModerator();
 
   return (
     <View>
@@ -103,6 +105,15 @@ function Body() {
           label={tr.settings.accountTitle}
           onPress={() => open('/settings-account')}
         />
+        {/* Only a moderator's (docs/SPEC_V4.md §4.AF): the open reports. */}
+        {moderator ? (
+          <SettingsPageRow
+            testID="settings-moderation"
+            icon="shield"
+            label={tr.moderation.queueRow}
+            onPress={() => open('/moderation')}
+          />
+        ) : null}
       </Group>
       <Eyebrow label={tr.settings.participation.title} />
       <Seg<Participation>

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { hideTargetOf, moderationEvidence, photoDataUrl } from './moderation.ts';
+import {
+  evidenceMessages,
+  evidenceProfile,
+  hideTargetOf,
+  moderationEvidence,
+  photoDataUrl,
+} from './moderation.ts';
 
 describe('moderationEvidence', () => {
   it('drops every account, profile and check-in id and storage path, at any depth', () => {
@@ -93,5 +99,48 @@ describe('photoDataUrl', () => {
     expect(photoDataUrl('4d61')).toBeNull();
     expect(photoDataUrl('\\x4d6')).toBeNull();
     expect(photoDataUrl('\\xzz')).toBeNull();
+  });
+});
+
+describe('evidenceMessages', () => {
+  it('reads posts and messages whatever their snapshot calls the name and the text', () => {
+    expect(
+      evidenceMessages([
+        { display_name: 'Ece', body: 'Selam', created_at: 'x', reported: false },
+        { alias: 'luna-ab12', text: 'Kaba söz', reported: true },
+        { nick: 'sol-1', content: 'Üçüncü' },
+        { display_name: null, body: 'Anonim' },
+      ]),
+    ).toEqual([
+      { who: 'Ece', text: 'Selam', reported: false },
+      { who: 'luna-ab12', text: 'Kaba söz', reported: true },
+      { who: 'sol-1', text: 'Üçüncü', reported: false },
+      { who: null, text: 'Anonim', reported: false },
+    ]);
+  });
+
+  it('leaves out what has no text and anything that is not a list', () => {
+    expect(evidenceMessages([{ body: '  ' }, null, 3, { display_name: 'Ece' }])).toEqual([]);
+    expect(evidenceMessages(null)).toEqual([]);
+    expect(evidenceMessages({ body: 'x' })).toEqual([]);
+  });
+});
+
+describe('evidenceProfile', () => {
+  it('reads the name and the bio, nothing else', () => {
+    expect(evidenceProfile({ display_name: 'Ece', bio: 'Merhaba', age: 24 })).toEqual({
+      name: 'Ece',
+      bio: 'Merhaba',
+    });
+    expect(evidenceProfile({ bio: 'Yalnız biyografi' })).toEqual({
+      name: null,
+      bio: 'Yalnız biyografi',
+    });
+  });
+
+  it('is null without a name or a bio', () => {
+    expect(evidenceProfile({ age: 24 })).toBeNull();
+    expect(evidenceProfile(null)).toBeNull();
+    expect(evidenceProfile([])).toBeNull();
   });
 });
