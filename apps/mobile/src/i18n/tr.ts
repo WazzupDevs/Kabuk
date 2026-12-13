@@ -1335,6 +1335,11 @@ export const tr = {
     done: 'Tamam',
     mute: 'Sessize al',
     mutedToast: (name: string) => `${name} sessize alındı. Mesajları sana görünmez.`,
+    // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the unnamed line of a table calling for players,
+    // with the lobby's game tag when it has one; it takes the reader to the lobby.
+    call: (game: string | null) =>
+      game ? `Bir masa ${game} için oyuncu arıyor` : 'Bir masa oyuncu arıyor',
+    callGo: 'Lobiye git',
     anonymousPerson: 'Anonim katılıyor',
     profiledPerson: 'Profilli katılıyor',
     anonymousNote: 'Anonim kişinin profili görünmez.',
@@ -1543,6 +1548,52 @@ export const tr = {
       notice: (name: string) =>
         `${name} sohbetinde süren doldu. Devam etmek istiyor musun? 10 dakika içinde cevap vermezsen oturum kapanır.`,
     },
+  },
+  // In-app moderation (docs/SPEC_V4.md §4.AF): only a moderator's phone shows these.
+  moderation: {
+    hide: 'Kaldır (moderatör)',
+    hideTitle: 'Herkesten kaldırılsın mı?',
+    hideBody:
+      'Yazarı dışında kimse görmez; ona bir şey gitmez. Bu konudaki açık şikayetler kapanır ve kayda geçer.',
+    hideConfirm: 'Kaldır',
+    hidden: 'Kaldırıldı.',
+    // Şikayet kuyruğu (Atölye moderationQueue, B; the owner's choice, 13 Aralık).
+    queueRow: 'Şikayetler',
+    queueTitle: 'Şikayetler',
+    queueNote: 'Açık şikayetler, en eskisi üstte. Şikayet edenin kim olduğu görünmez.',
+    queueEmptyTitle: 'Açık şikayet yok',
+    queueEmptyBody: 'Yeni şikayet gelince burada görünür.',
+    reportTitle: 'Şikayet',
+    reportedMark: 'Şikayet edilen',
+    anonymous: 'Adsız',
+    profile: 'Profil',
+    photo: 'Saklanan fotoğraf',
+    cover: 'Saklanan kapak',
+    noEvidence: 'Bu şikayette saklanan metin yok.',
+    targets: {
+      venue_post: 'Akış gönderisi',
+      venue_chat: 'Mekan sohbeti',
+      district_chat: 'Semt sohbeti',
+      room: 'Masa',
+      room_message: 'Masa sohbeti',
+      dm: 'Mesaj',
+      profile: 'Profil',
+      history: 'Oyun geçmişi',
+      kibrit_paper: 'Kibrit kâğıdı',
+    } as Record<string, string>,
+    targetOther: 'Diğer',
+    hideReport: 'Kaldır',
+    removePhoto: 'Fotoğrafı kaldır',
+    removePhotoTitle: 'Fotoğraf ve kapak kaldırılsın mı?',
+    removePhotoBody: 'Kişinin profil fotoğrafı ve kapağı silinir. Şikayet kapanır ve kayda geçer.',
+    ban: 'Ban',
+    banTitle: 'Hesap kapatılsın mı?',
+    banBody:
+      'Hesap silinir ve bu numarayla yeniden kayıt olunamaz. Geri alınamaz. Şikayet kapanır ve kayda geçer.',
+    dismiss: 'Kapat',
+    dismissTitle: 'Şikayet kapatılsın mı?',
+    dismissBody: 'Hiçbir şey yapılmadan kapanır ve kayda geçer.',
+    done: 'Yapıldı.',
   },
   safety: {
     // EngelleOnay (61): "Ece engellensin mi?"; where the name is not at hand the plain
@@ -2676,6 +2727,12 @@ export const tr = {
     gamesCount: (n: number) => `${n} oyun`,
     menu: 'Masa seçenekleri',
     rename: 'Masanın adını değiştir',
+    // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the owner's ⋮ menu row while the table is in the
+    // lobby.
+    call: 'Oyuncu ara',
+    callNote: 'Mekan sohbetine adsız bir duyuru düşer, 15 dakika durur.',
+    callFull: 'Masa dolu.',
+    callEnd: 'Oyuncu aramayı bitir',
     // Masadakiler's line under its title: the table, its seats, and "Masa dolu" once full.
     peopleSub: (table: string, seats: string, full: boolean) =>
       [table, seats, full ? 'Masa dolu' : null].filter((part) => part).join(' · '),
@@ -2823,6 +2880,42 @@ export const tr = {
         noteA: 'A: bugünkü hâl (yeşil vurgu, pembe seçim halkası).',
         noteB:
           'B: mor vurgu, mor degrade düğmeler, lacivert zemin ve mor bulutlar, düz yarı saydam alt panel.',
+      },
+      moderationQueue: {
+        title: 'Şikayet kuyruğu (moderatör)',
+        approved: 'Onaylandı (13 Aralık): B, liste ve ayrıntı.',
+        note: 'Moderatörün açık şikayetleri: A her şikayet ayrı kartta, eylemler altında; B kısa liste, seçilen şikayet altında açılır.',
+        noteA:
+          'A: her şikayet bir kart; neden, tür, zaman, kanıt ve küçük eylem düğmeleri aynı kartta.',
+        noteB:
+          'B: kısa satırlar; basılan şikayet altta açılır, eylemler alt alta, Ban en altta ayrı.',
+        screenTitle: 'Şikayetler',
+        count: (n: number) => `${n} açık şikayet, en eskisi üstte`,
+        hide: 'Kaldır',
+        removePhoto: 'Fotoğrafı kaldır',
+        ban: 'Ban',
+        dismiss: 'Kapat',
+        samples: {
+          post: {
+            reason: 'Taciz',
+            kind: 'Akış gönderisi',
+            time: '2 sa önce',
+            evidence:
+              '“Örnek gönderi metni: kanıt burada, yazarın adı ve kimliği olmadan görünür.”',
+          },
+          chat: {
+            reason: 'Spam',
+            kind: 'Mekan sohbeti',
+            time: '5 sa önce',
+            evidence: '“Örnek mesaj: aynı bağlantı üç kez paylaşıldı.”',
+          },
+          profile: {
+            reason: 'Uygunsuz içerik',
+            kind: 'Profil fotoğrafı',
+            time: 'Dün',
+            evidence: 'Şikayet anında saklanan fotoğraf burada görünür.',
+          },
+        },
       },
       newMessageSheet: {
         title: 'Yeni mesaj sayfası (Mesajlar)',

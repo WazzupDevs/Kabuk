@@ -67,6 +67,7 @@ export function PostRow({
   onReport,
   onMute,
   onBlock,
+  onModerate,
   likeDisabled,
   thread,
   lineBelow,
@@ -96,6 +97,8 @@ export function PostRow({
   onMute: (post: VenuePost) => void;
   // C+ (docs/decisions/engelleme.md): the author's profiled identity, asked first.
   onBlock?: (post: VenuePost) => void;
+  // A moderator's "Kaldır" (docs/SPEC_V4.md §4.AF); only on a moderator's phone.
+  onModerate?: (post: VenuePost) => void;
   likeDisabled?: boolean;
   // A post's replies' page (ifade tuvali, AkisYanit): `lead`, the post on top (its face 48, the name
   // over the time and `place`, larger words under them); `reply`, one of its replies (its face 32,
@@ -473,6 +476,15 @@ export function PostRow({
               negative
               label={tr.safety.block}
               onPress={() => onBlock(post)}
+            />
+          )}
+          {post.fromMe || !onModerate ? null : (
+            <MenuItem
+              testID="venue-feed-moderate"
+              cap="trash"
+              negative
+              label={tr.moderation.hide}
+              onPress={() => onModerate(post)}
             />
           )}
         </Menu>

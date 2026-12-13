@@ -25,6 +25,7 @@ import { setPartsOff } from '@/lib/drawLab';
 export default function GorselScreen() {
   const navigation = useNavigation();
   useEffect(() => {
+    if (!designPickerEnabled) return;
     const state = navigation.getState();
     const current = state?.routes[state.index];
     if (state && current && state.routes.length > 1) {
@@ -48,14 +49,19 @@ export default function GorselScreen() {
     birles?: string;
     kapat?: string;
   }>();
-  // Measuring: the chat's motion limits off (lib/motionLimits.ts), before the state mounts.
-  setMotionLimitsOff(p.sinir === '0');
-  setRasterOn(p.resim === '1');
-  setGateMotionLive(p.canli === '1');
-  setNativeCapsulesOn(p.yerel === '1' ? true : p.yerel === '0' ? false : null);
-  setSpriteMode(Number(p.fps ?? 0), p.bir === '1', p.birles === '1');
-  // Measuring: parts turned off (lib/drawLab.ts → Çizim ölçümü's parts), e.g. `&kapat=golge,buzlu`.
-  setPartsOff(p.kapat ?? '');
+  // Test builds only, before anything reads the link: in a store build any web page or message can
+  // open masa:///gorsel, and these switches outlive the route (the capsules' frame rate, the
+  // chat's motion limits, parts of the drawing turned off) until the app restarts.
+  if (designPickerEnabled) {
+    // Measuring: the chat's motion limits off (lib/motionLimits.ts), before the state mounts.
+    setMotionLimitsOff(p.sinir === '0');
+    setRasterOn(p.resim === '1');
+    setGateMotionLive(p.canli === '1');
+    setNativeCapsulesOn(p.yerel === '1' ? true : p.yerel === '0' ? false : null);
+    setSpriteMode(Number(p.fps ?? 0), p.bir === '1', p.birles === '1');
+    // Measuring: parts turned off (lib/drawLab.ts → Çizim ölçümü's parts), e.g. `&kapat=golge,buzlu`.
+    setPartsOff(p.kapat ?? '');
+  }
   // A menu the shot before opened (its store outlives the route) is not this shot's.
   useEffect(() => {
     dropMenu();

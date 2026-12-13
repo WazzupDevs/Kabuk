@@ -1539,6 +1539,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 817,
+        "sebep": "Ayarlar: yalnız moderatöre görünen \"Şikayetler\" satırı (docs/SPEC_V4.md §4.AF); başka herkes için ekran değişmedi"
       }
     ]
   },
@@ -1570,6 +1574,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 817,
+        "sebep": "Ayarlar: yalnız moderatöre görünen \"Şikayetler\" satırı (docs/SPEC_V4.md §4.AF); başka herkes için ekran değişmedi"
       }
     ]
   },
@@ -3779,6 +3787,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -3832,6 +3844,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -3874,6 +3890,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -3916,6 +3936,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -3963,6 +3987,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -4010,6 +4038,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5021,6 +5053,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5072,6 +5108,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5132,6 +5172,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5192,6 +5236,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5366,6 +5414,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5412,6 +5464,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5453,6 +5509,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5494,6 +5554,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5728,6 +5792,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -5762,6 +5830,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -5794,6 +5866,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -5826,6 +5902,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -6054,6 +6134,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -6096,6 +6180,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -6369,6 +6457,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 817,
+        "sebep": "api.ts'e yalnız moderasyon çağrıları eklendi; bu ekranın kodu değişmedi"
       }
     ]
   },
@@ -6410,6 +6506,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 817,
+        "sebep": "api.ts'e yalnız moderasyon çağrıları eklendi; bu ekranın kodu değişmedi"
       }
     ]
   },
@@ -10160,6 +10264,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10210,6 +10318,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10344,6 +10456,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10394,6 +10510,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10444,6 +10564,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10494,6 +10618,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10544,6 +10672,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10594,6 +10726,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10644,6 +10780,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10694,6 +10834,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10744,6 +10888,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10794,6 +10942,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10843,6 +10995,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10892,6 +11048,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -12892,6 +13052,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -12954,6 +13118,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -13470,6 +13638,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -13512,6 +13684,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -13923,6 +14099,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -13978,6 +14158,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -14012,6 +14196,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -14046,6 +14234,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -14606,6 +14798,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },
@@ -14640,6 +14836,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
       }
     ]
   },

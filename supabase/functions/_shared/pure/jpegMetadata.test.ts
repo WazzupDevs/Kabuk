@@ -49,6 +49,15 @@ describe('inspectJpeg', () => {
     expect(inspectJpeg(tail)).toEqual({ ok: false, reason: 'metadata' });
   });
 
+  it('rejects anything after EOI (an appended file, a second JPEG with EXIF)', () => {
+    const appended = new Uint8Array([...jpeg(JFIF_APP0, DQT), ...jpeg(EXIF_APP1)]);
+    expect(inspectJpeg(appended)).toEqual({ ok: false, reason: 'metadata' });
+    expect(inspectJpeg(new Uint8Array([...jpeg(DQT), 0x00]))).toEqual({
+      ok: false,
+      reason: 'metadata',
+    });
+  });
+
   it('rejects non-JPEG and truncated files', () => {
     expect(inspectJpeg(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toEqual({
       ok: false,
@@ -66,6 +75,13 @@ describe('stripJpegMetadata', () => {
     expect(clean).not.toBeNull();
     expect(inspectJpeg(clean ?? new Uint8Array())).toEqual({ ok: true });
     expect([...(clean ?? [])]).toEqual([...jpeg(JFIF_APP0, DQT)]);
+  });
+
+  it('drops what follows EOI, and the result passes the check', () => {
+    const clean = jpeg(JFIF_APP0, DQT);
+    const stripped = stripJpegMetadata(new Uint8Array([...clean, ...jpeg(EXIF_APP1)]));
+    expect(stripped).toEqual(clean);
+    expect(inspectJpeg(stripped ?? new Uint8Array())).toEqual({ ok: true });
   });
 
   it('returns a clean file unchanged and refuses malformed ones', () => {
