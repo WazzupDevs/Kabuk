@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>skall · Aynı mekanda, aynı masada.</title>
-<meta name="description" content="Aynı mekanda, aynı masada. Mekana gel, masanı kur ya da bir masaya katıl; herkes kendi telefonundan oynar.">
+<title>skall · Mekan içi sosyal oyun uygulaması</title>
+<meta name="description" content="skall, mekanda aynı masadaki insanlarla herkesin kendi telefonundan oynadığı sosyal oyun uygulaması. Kinshi, Krot, Signum ve daha fazlası. Android ve iOS.">
 <link rel="canonical" href="https://skall.world/">
 <link rel="icon" href="assets/simge-b.webp" type="image/webp">
 <meta name="theme-color" content="#EFF7F1">
@@ -13,13 +13,17 @@
 <meta property="og:site_name" content="skall">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://skall.world/">
-<meta property="og:title" content="skall · Aynı mekanda, aynı masada.">
-<meta property="og:description" content="Mekana gel, masanı kur ya da bir masaya katıl. Aynı masada herkes kendi telefonundan oynar.">
+<meta property="og:title" content="skall · Mekan içi sosyal oyun uygulaması">
+<meta property="og:description" content="Mekana gel, masanı kur ya da bir masaya katıl. Aynı masada herkes kendi telefonundan oynar, sohbet eder; isterseniz masa sonunda arkadaş olursunuz.">
 <meta property="og:image" content="https://skall.world/assets/paylasim.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skall: aynı mekanda, aynı masada.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="skall · Mekan içi sosyal oyun uygulaması">
+<meta name="twitter:description" content="Mekana gel, masanı kur ya da bir masaya katıl. Aynı masada herkes kendi telefonundan oynar, sohbet eder; isterseniz masa sonunda arkadaş olursunuz.">
 <meta name="twitter:image" content="https://skall.world/assets/paylasim.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://skall.world/#org","name":"skall","url":"https://skall.world/","logo":"https://skall.world/assets/simge-b.webp","email":"hello@skall.world"},{"@type":"WebSite","@id":"https://skall.world/#site","url":"https://skall.world/","name":"skall","inLanguage":"tr","publisher":{"@id":"https://skall.world/#org"}},{"@type":"MobileApplication","name":"skall","description":"skall, mekanda aynı masadaki insanlarla herkesin kendi telefonundan oynadığı sosyal oyun uygulaması. Kinshi, Krot, Signum ve daha fazlası. Android ve iOS.","applicationCategory":"GameApplication","operatingSystem":"Android, iOS","inLanguage":"tr","audience":{"@type":"PeopleAudience","suggestedMinAge":18},"publisher":{"@id":"https://skall.world/#org"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"skall nedir?","acceptedAnswer":{"@type":"Answer","text":"skall, mekan içi sosyal oyun uygulamasıdır. Mekana check-in yaparsın, masa kurar ya da bir masaya katılırsın; masadaki herkes kendi telefonundan oynar ve sohbet eder."}},{"@type":"Question","name":"Hangi oyunlar var?","acceptedAnswer":{"@type":"Answer","text":"Kinshi, Krot, Signum, Vampir Köylü, Sprengja, Kaupholl ve Kibrit. Oyunu masa sahibi başlatır, herkes kendi telefonundan oynar."}},{"@type":"Question","name":"Masada kim olduğum görünür mü?","acceptedAnswer":{"@type":"Answer","text":"Masaya anonim ya da profilinle oturursun. Anonimken kapsül kankin ve takma adınla görünürsün. Masa sonunda iki kişi de isterse arkadaş olursunuz."}},{"@type":"Question","name":"Konumum paylaşılıyor mu?","acceptedAnswer":{"@type":"Answer","text":"Konum yalnızca check-in sırasında, uygulama açıkken mekanda olduğunu doğrulamak için alınır. Koordinat saklanmaz."}},{"@type":"Question","name":"Kimler kullanabilir?","acceptedAnswer":{"@type":"Answer","text":"skall 18 yaş ve üzeri içindir."}},{"@type":"Question","name":"Hangi telefonlarda çalışır, nerede başlıyor?","acceptedAnswer":{"@type":"Answer","text":"Android ve iOS için hazırlanıyor. İlk pilot Sakarya Üniversitesi Esentepe Kampüsü ve İstanbul Gelişim Üniversitesi'nde."}},{"@type":"Question","name":"Mekanım için skall'a nasıl katılırım?","acceptedAnswer":{"@type":"Answer","text":"Mekan sahibiysen mekanlar sayfasından pilot mekan olmak için başvurabilirsin."}}]}]}</script>
 <link rel="stylesheet" href="site.css">
 <style>.sosyal-yok{display:none!important}</style>
 </head>
@@ -276,6 +280,22 @@
 <button class="btn btn-ana" type="submit" id="basvur-btn" style="align-self: flex-start">Başvur ve oy ver</button>
 <p class="yardim">E-posta ya da telefon istemiyoruz. Her cihaz yalnızca bir okula oy verebilir; başvurun da oyun sayılır. Başvurulan okul incelendikten sonra listeye eklenir. Ayrıntılar <a href="gizlilik-politikasi.html">Gizlilik Politikası</a>'nda.</p>
 </form>
+</div>
+</section>
+
+<section class="bol" id="sss">
+<div class="kap">
+<span class="etiket">Sık sorulanlar</span>
+<h2 class="d2" style="margin-top: 16px">Merak edilenler.</h2>
+<div class="sss">
+<div class="sss-s"><h3 class="h3">skall nedir?</h3><p class="g2 ikincil">skall, mekan içi sosyal oyun uygulamasıdır. Mekana check-in yaparsın, masa kurar ya da bir masaya katılırsın; masadaki herkes kendi telefonundan oynar ve sohbet eder.</p></div>
+<div class="sss-s"><h3 class="h3">Hangi oyunlar var?</h3><p class="g2 ikincil">Kinshi, Krot, Signum, Vampir Köylü, Sprengja, Kaupholl ve Kibrit. Oyunu masa sahibi başlatır, herkes kendi telefonundan oynar.</p></div>
+<div class="sss-s"><h3 class="h3">Masada kim olduğum görünür mü?</h3><p class="g2 ikincil">Masaya anonim ya da profilinle oturursun. Anonimken kapsül kankin ve takma adınla görünürsün. Masa sonunda iki kişi de isterse arkadaş olursunuz.</p></div>
+<div class="sss-s"><h3 class="h3">Konumum paylaşılıyor mu?</h3><p class="g2 ikincil">Konum yalnızca check-in sırasında, uygulama açıkken mekanda olduğunu doğrulamak için alınır. Koordinat saklanmaz.</p></div>
+<div class="sss-s"><h3 class="h3">Kimler kullanabilir?</h3><p class="g2 ikincil">skall 18 yaş ve üzeri içindir.</p></div>
+<div class="sss-s"><h3 class="h3">Hangi telefonlarda çalışır, nerede başlıyor?</h3><p class="g2 ikincil">Android ve iOS için hazırlanıyor. İlk pilot Sakarya Üniversitesi Esentepe Kampüsü ve İstanbul Gelişim Üniversitesi'nde.</p></div>
+<div class="sss-s"><h3 class="h3">Mekanım için skall'a nasıl katılırım?</h3><p class="g2 ikincil">Mekan sahibiysen mekanlar sayfasından pilot mekan olmak için başvurabilirsin.</p></div>
+</div>
 </div>
 </section>
 
