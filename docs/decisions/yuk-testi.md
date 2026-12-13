@@ -50,7 +50,17 @@ Yalnız yerel stack'te ve barındırılan dev projesinde koşar; başka adresi r
 | ------------- | ----------- | -----: | ------- | ------------------------------------------------ |
 | 8 Aralık 2026 | yerel stack | 12, 60 | yok     | Betik doğrulandı, hata 0. Kapasite ölçümü değil. |
 
-İlk bulgu (8 Aralık, yerel): lobi değişince (masa kuruldu, doldu, kapandı) mekandaki **herkes** `venue_tables`'ı yeniden okur (`features/rooms/queries.ts` → `useBroadcast(…lobbyChanged, refetch)`; betik de aynısını yapar). 60 kişide 1,5 dakikada 3.591 okuma: yük mekandaki kişi sayısının karesiyle büyür. Bir mekanda yüzlerce kişi olacaksa ilk darboğaz adayı budur. Olası çözümler (karar verilmedi): yeniden okumayı rastgele kısa gecikmeyle yaymak ve birleştirmek, yalnız Mekan ekranı açıkken okumak.
+İlk bulgu (8 Aralık, yerel): lobi değişince (masa kuruldu, doldu, kapandı) mekandaki **herkes** `venue_tables`'ı yeniden okur (`features/rooms/queries.ts` → `useBroadcast(…lobbyChanged, refetch)`; betik de aynısını yapar). 60 kişide 1,5 dakikada 3.591 okuma: yük mekandaki kişi sayısının karesiyle büyür. Bir mekanda yüzlerce kişi olacaksa ilk darboğaz adayı budur.
+
+## Lobi okuması (11 Aralık 2026)
+
+İlk bulgunun ikisi birden uygulandı (`_shared/pure/rooms.ts` → `lobbyReadDelay`, testli; uygulamada `features/rooms/queries.ts` → `useVenueTables`; `pnpm load` aynısını yapar):
+
+- **Yalnız Mekan ekrandayken okunur.** Başka sekmede ya da masanın ekranındaki telefon `lobby_changed`'i duyunca yalnız lobiyi eskimiş sayar; Mekan'a dönünce bir kez okur. Mekandakilerin çoğu masadadır, onlar artık okumaz.
+- **Yayılır ve birleşir.** Mekan ekrandaysa okuma 0,3 ile 1,5 sn arası rastgele bekler; beklerken duyulan değişiklikler aynı okumaya girer, aynı mekanın bütün ekranları (lobi, başlık, simge seçimi) tek okuma yapar. İki okuma arasında en az 3 sn vardır.
+- Kişinin kendi eylemi (masa kurma, istek, simge) lobiyi beklemeden okur; uygulama öne gelince okuma (`refetchOnWindowFocus`) değişmedi.
+
+Sonuç: bir telefonun lobi okuması değişiklik sayısından bağımsız olarak en çok 3 sn'de birdir ve yalnız Mekan'a bakan telefonlar okur. Bedel: başkasının masası lobide en geç 1,5 sn (yoğunlukta 3 sn) sonra görünür. Ölçüm bir sonraki dev projesi koşusunda tabloya eklenir.
 
 ## Kapsamda olmayanlar
 
