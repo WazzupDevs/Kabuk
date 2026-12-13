@@ -1,3 +1,4 @@
+import type { CapsuleMark, CapsuleMarkTotal } from '../capsuleMarks.ts';
 import type { ReportReason } from '../chat.ts';
 import type { InviteState } from '../notifications.ts';
 import type { Reaction } from '../reactions.ts';
@@ -24,6 +25,10 @@ export type FriendsRequest =
   // is ignored and the answer says so. The other side sees neither.
   | { action: 'add-from-room'; historyId: string }
   | { action: 'withdraw-add'; historyId: string }
+  // Kanki izleri (deneme özelliği `capsule_marks`): one kind word on one's own history row; the
+  // answer is { ok: true } whatever happens (rule 5). `marks`: the own totals, of before today.
+  | { action: 'mark'; historyId: string; mark: CapsuleMark }
+  | { action: 'marks' }
   | { action: 'remove'; publicId: string; report?: ReportReason }
   // Ortak arkadaşlar, on a friend's profile only (rule 4): the friends the caller and that friend
   // share. For anyone who is not the caller's friend the answer is empty, like a friend with none.
@@ -131,6 +136,8 @@ export type NotificationItem =
   FriendRequestNotification | AcceptedNotification | MatchNotification | InviteNotification;
 export type NotificationsResponse = { notifications: NotificationItem[]; unseen: number };
 export type FriendsOkResponse = { ok: true };
+
+export type FriendsMarksResponse = { marks: CapsuleMarkTotal[] };
 export type FriendsAddResponse = { ok: true; friends: boolean };
 
 export type DmRequest =

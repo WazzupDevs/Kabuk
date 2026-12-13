@@ -100,6 +100,41 @@ export type Database = {
         };
         Relationships: [];
       };
+      capsule_marks: {
+        Row: {
+          created_at: string;
+          giver_user_id: string;
+          history_id: string;
+          id: string;
+          mark: string;
+          receiver_user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          giver_user_id: string;
+          history_id: string;
+          id?: string;
+          mark: string;
+          receiver_user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          giver_user_id?: string;
+          history_id?: string;
+          id?: string;
+          mark?: string;
+          receiver_user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'capsule_marks_history_id_fkey';
+            columns: ['history_id'];
+            isOneToOne: true;
+            referencedRelation: 'play_history';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       cards: {
         Row: {
           deck: string;
@@ -3030,6 +3065,22 @@ export type Database = {
       assign_capsule_identity: {
         Args: { new_look: string; new_nick: string; target_user_id: string };
         Returns: string;
+      };
+      capsule_mark_give: {
+        Args: {
+          daily_max?: number;
+          new_mark: string;
+          target_history_id: string;
+          target_user_id: string;
+        };
+        Returns: undefined;
+      };
+      capsule_marks_of: {
+        Args: { target_user_id: string };
+        Returns: {
+          mark: string;
+          total: number;
+        }[];
       };
       capsule_nicks_taken: { Args: never; Returns: number };
       change_table_spot: {

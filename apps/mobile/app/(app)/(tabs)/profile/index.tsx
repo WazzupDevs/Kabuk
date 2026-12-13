@@ -16,6 +16,7 @@ import { useProfile } from '@/features/account/useProfile';
 import { useFriends } from '@/features/friends/queries';
 import { SetCard } from '@/features/gifts/SetCard';
 import { IdentityTicket } from '@/features/profile/IdentityTicket';
+import { OwnMarks } from '@/features/profile/OwnMarks';
 import { OwnPosts } from '@/features/venueFeed/OwnPosts';
 import { ProfileCoverArt } from '@/features/profile/ProfileCover';
 import { ProfileFace } from '@/features/profile/ProfileFace';
@@ -338,6 +339,7 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
                     />
                   )
                 ) : null}
+                <OwnMarks gap={B.gap} />
                 {data.photoHidden ? (
                   <Glass pad="pad" style={{ marginTop: B.gap }}>
                     <T v="fine" ink>

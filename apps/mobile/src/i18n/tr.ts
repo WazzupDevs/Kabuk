@@ -937,6 +937,11 @@ export const tr = {
     setsNoneTitle: 'Set yok',
   },
   profile: {
+    marks: {
+      title: 'Kanki izlerin',
+      note: 'Masada birlikte oynadıkların bıraktı. Yalnız sen görürsün, kim bıraktığı görünmez.',
+      item: (word: string, total: number) => `${word} · ${total}`,
+    },
     photoOpen: 'Fotoğrafı büyüt',
     // skall tuvali (Profil, ProfilNick*): the photo and the capsule side by side, the nick card.
     ownPhoto: 'Profilin',
@@ -2830,6 +2835,11 @@ export const tr = {
   // phones and each pair's own "Arkadaş ekle".
   // Masa bitti (v46 "masa-bitti"; docs/SPEC_V4.md §4.E, K-56, K-64, K-67, K-68).
   tableEnd: {
+    marks: {
+      ask: 'Bir iz bırak, kim bıraktığını görmez:',
+      given: (word: string) => `İz bıraktın: ${word}`,
+      words: { funny: 'Güldürdü', fair: 'Centilmen', master: 'Usta', bluff: 'Blöfçü' },
+    },
     title: 'Masa bitti',
     leftTitle: 'Masadan ayrıldın',
     // The owner took the person off (K-88); a block still reads as the table ending (rule 5).

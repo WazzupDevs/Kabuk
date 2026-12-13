@@ -8,6 +8,7 @@ import type {
   GiftStateResponse,
   GiftWearResponse,
 } from '@shared/api/gifts.ts';
+import type { CapsuleMark } from '@shared/capsuleMarks.ts';
 import type { GiftPack } from '@shared/gifts.ts';
 import type {
   ChatDeleteResponse,
@@ -61,6 +62,7 @@ import type {
   FriendsMutualResponse,
   FriendsSentResponse,
   FriendsHistoryPhotosResponse,
+  FriendsMarksResponse,
   FriendsOkResponse,
   NotificationsResponse,
 } from '@shared/api/friends.ts';
@@ -460,6 +462,10 @@ export const friendsApi = {
   // "Eklendi" pressed again (K-67): the quiet add is taken back; after a match it stays.
   withdrawAdd: (historyId: string) =>
     invoke<FriendsOkResponse>('friends', { action: 'withdraw-add', historyId }),
+  // Kanki izleri (deneme özelliği `capsule_marks`): one kind word on a seat of the table just ended.
+  mark: (historyId: string, mark: CapsuleMark) =>
+    invoke<FriendsOkResponse>('friends', { action: 'mark', historyId, mark }),
+  marks: () => invoke<FriendsMarksResponse>('friends', { action: 'marks' }),
   remove: (publicId: string, report?: ReportReason) =>
     invoke<FriendsOkResponse>('friends', {
       action: 'remove',
