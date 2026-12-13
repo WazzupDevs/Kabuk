@@ -429,5 +429,6 @@ appId: app.kabuk.mobile
 - tapOn:
     id: tab-explore
 - extendedWaitUntil:
-    visible: Liste
+    visible:
+      id: explore-view-map
     timeout: 10000
