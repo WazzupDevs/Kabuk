@@ -5,6 +5,11 @@
 # small screen it can be under the fold (the steps are a scrolling page, not a timed screen).
 appId: app.kabuk.mobile
 ---
+# On a short screen the step's field lies under the fold of its own scroll (the tall scene).
+- scrollUntilVisible:
+    element:
+      id: signup-name
+    timeout: 10000
 - tapOn:
     id: signup-name
 - eraseText
@@ -35,6 +40,10 @@ appId: app.kabuk.mobile
 - extendedWaitUntil:
     visible:
       id: signup-birth-step
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: birth-day
     timeout: 10000
 - tapOn:
     id: birth-day
@@ -81,6 +90,10 @@ appId: app.kabuk.mobile
 - extendedWaitUntil:
     visible:
       id: signup-gender-step
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: gender-female
     timeout: 10000
 - tapOn:
     id: gender-female
