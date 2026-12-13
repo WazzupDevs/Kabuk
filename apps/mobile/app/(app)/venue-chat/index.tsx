@@ -83,6 +83,7 @@ import { useLatestCallback } from '@/lib/useLatestCallback';
 import { useFlash } from '@/lib/useFlash';
 import { useNow } from '@/lib/useNow';
 import { Tap } from '@/motion';
+import { useDailyQuestion } from '@/features/venueChat/DailyQuestion';
 import { nameInk } from '@/theme/nameInk';
 import { useTheme } from '@/theme/ThemeProvider';
 import { type ColorScheme, SPACING } from '@/theme/tokens';
@@ -126,6 +127,7 @@ function VenueChatScreenBody() {
   const [reporting, setReporting] = useState<VenueChatMessage | null>(null);
   const [blocking, setBlocking] = useState<VenueChatMessage | null>(null);
   const [note, flash] = useFlash();
+  const daily = useDailyQuestion();
   // docs/SPEC_V3.md §21: swipe a message to answer it, hold it for a face.
   const reply = useReplyTarget();
   // Opened light: the newest messages while the screen slides in, the rest after.
@@ -488,7 +490,9 @@ function VenueChatScreenBody() {
           onSend={submit}
           replyTo={reply.target?.quote}
           onCancelReply={reply.clear}
-          above={note ? <Banner tone="info" body={note} testID="venue-chat-note" /> : undefined}
+          above={
+            note ? <Banner tone="info" body={note} testID="venue-chat-note" /> : (daily ?? undefined)
+          }
         />
       }
     >
