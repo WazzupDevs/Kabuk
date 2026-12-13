@@ -229,6 +229,15 @@ async function feedOpen(userId: string, rows: Row[]): Promise<Set<string>> {
   );
 }
 
+// A new report's card goes only to a moderator (docs/SPEC_V4.md §4.AF): one taken off the list
+// (admin:moderator remove) is not shown what waited.
+async function stillModerator(userId: string, rows: Row[]): Promise<boolean> {
+  if (!rows.some((r) => r.content.kind === 'sikayet')) return false;
+  const { data, error } = await db.from('moderators').select('user_id').eq('user_id', userId);
+  if (error) throw dbError('moderators', error);
+  return data.length > 0;
+}
+
 // The photos still to be shown: the same file the notification named, not hidden since.
 async function shownPhotos(rows: Row[]): Promise<Map<string, string>> {
   const people = [
@@ -255,13 +264,14 @@ async function shownPhotos(rows: Row[]): Promise<Map<string, string>> {
 
 // What is still worth drawing: a message not deleted (with its text now), a friend request still
 // waiting, an invite still open, a join request the reader still owns, a match with a friend still
-// unblocked, a feed notification the reader may still see. The rest leaves the outbox (a withdrawn request, a removed friendship, an answered
+// unblocked, a feed notification the reader may still see, a new report to a reader still a
+// moderator. The rest leaves the outbox (a withdrawn request, a removed friendship, an answered
 // invite, a handed-over table).
 async function stillOpen(
   userId: string,
   rows: Row[],
 ): Promise<{ open: Set<string>; texts: Map<string, string> }> {
-  const [texts, requests, invites, joins, friends, feed] = await Promise.all([
+  const [texts, requests, invites, joins, friends, feed, moderator] = await Promise.all([
     liveMessages(rows),
     pendingIds('friend_requests', refsOf(rows, 'arkadas_istegi')),
     pendingIds('table_invites', refsOf(rows, 'masa_daveti')),
@@ -273,6 +283,7 @@ async function stillOpen(
       ),
     ),
     feedOpen(userId, rows),
+    stillModerator(userId, rows),
   ]);
   const keep = (r: Row): boolean => {
     const ref = r.content.ref ?? '';
@@ -291,6 +302,8 @@ async function stillOpen(
       case 'akis_alinti':
       case 'akis_ifade':
         return feed.has(r.id);
+      case 'sikayet':
+        return moderator;
       default:
         return true;
     }

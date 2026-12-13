@@ -19,6 +19,7 @@ export const PUSH_ICONS = [
   'akis_yanit',
   'akis_alinti',
   'akis_ifade',
+  'sikayet',
 ] as const;
 export type PushIcon = (typeof PUSH_ICONS)[number];
 export type PushMessage = { title: string; body: string; kind: PushIcon; target?: PushTarget };
@@ -100,8 +101,10 @@ export function isExpoPushToken(token: string): boolean {
 // message and the names never pass through the push services. An older phone gets the push above.
 export const PUSH_FORMAT = 2;
 
-// The phone's channels (its notification settings): Mesajlar, Arkadaşlık, Masa, Akış, Semt.
-export type PushChannel = 'messages' | 'friends' | 'table' | 'feed' | 'district';
+// The phone's channels (its notification settings): Mesajlar, Arkadaşlık, Masa, Akış, Semt, and
+// Moderasyon on a moderator's phone (a channel is created on every phone, only a moderator is sent
+// anything on it).
+export type PushChannel = 'messages' | 'friends' | 'table' | 'feed' | 'district' | 'moderation';
 
 // The buttons on the shade: "Yanıtla" and "Okundu" on a message, "Katıl" and "Reddet" on an invite,
 // "Kabul et" and "Reddet" on a friend request, only "Masayı aç" on a join request (the owner does not
@@ -109,8 +112,8 @@ export type PushChannel = 'messages' | 'friends' | 'table' | 'feed' | 'district'
 export type PushAction = 'reply' | 'read' | 'join' | 'decline' | 'accept' | 'reject' | 'open_table';
 
 // Where a tap opens: a DM opens its conversation (`ref` is the thread), the join request and its
-// accept the table, a feed notification the replies of `post`.
-export type PushOpen = 'dm' | 'messages' | 'notifications' | 'table' | 'post';
+// accept the table, a feed notification the replies of `post`, a new report the moderators' queue.
+export type PushOpen = 'dm' | 'messages' | 'notifications' | 'table' | 'post' | 'moderation';
 
 // The one shown: as the app shows it at that moment. `anonymous`: an anonymous join requester,
 // drawn with the capsule icon and no photo. `photoPath` stays on the server; push/fetch signs it.
@@ -154,6 +157,7 @@ const LOCK = {
   feedReply: { title: 'Akış', body: 'Gönderine yeni bir yanıt var' },
   feedQuote: { title: 'Akış', body: 'Gönderin alıntılandı' },
   feedReaction: { title: 'Akış', body: 'Gönderine ifade bırakıldı' },
+  report: { title: 'Moderasyon', body: 'Yeni şikayet' },
 } as const;
 
 // How long a notification waits in push_outbox for its phone at most.
@@ -421,6 +425,26 @@ export function feedReactionContent(args: {
     open: 'post',
     lock: LOCK.feedReaction,
     post: args.postId,
+  };
+}
+
+// ── Moderation (docs/SPEC_V4.md §4.AF) ──────────────────────────────────────────────────────────────
+// A new report, to every moderator but its reporter: one card, replaced by the next one, saying only
+// how many reports are open. Rule 4: no person, no reason, no content, no venue; the queue in the app
+// shows the report. A tap opens the queue.
+export function newReportContent(args: { openCount: number }): PushContent {
+  const open = Math.max(1, args.openCount);
+  return {
+    kind: 'sikayet',
+    channel: 'moderation',
+    group: 'moderation',
+    title: 'Yeni şikayet',
+    body: `Kuyrukta ${open} açık şikayet var`,
+    person: null,
+    actions: [],
+    ref: null,
+    open: 'moderation',
+    lock: LOCK.report,
   };
 }
 
