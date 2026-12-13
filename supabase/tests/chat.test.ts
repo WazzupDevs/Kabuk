@@ -663,11 +663,17 @@ describe('cleanup jobs', () => {
     expect(jobs.map((j) => [j.jobname, j.schedule])).toEqual([
       // The PostHog deletion queue (account.test.ts checks what it deletes).
       ['delete-old-analytics-deletions', '41 3 * * *'],
+      // Sign-in records after 2 years (its own test below).
+      ['delete-old-auth-audit', '47 * * * *'],
+      // Ended check-ins and their tables after 90 days (its own test below).
+      ['delete-old-checkins', '*/10 * * * *'],
       // An edited DM's earlier texts (dmManage.test.ts checks what it deletes).
       ['delete-old-dm-versions', '29 * * * *'],
       // A closed table's game rows, old requests and invites (D9; its own test below).
       ['delete-old-game-rows', '23 * * * *'],
       ['delete-old-messages', '0 * * * *'],
+      // The moderation log after 2 years (docs/SPEC_V4.md §4.AF).
+      ['delete-old-moderation-actions', '23 3 * * *'],
       // Phone notifications that ran out (push.test.ts checks what fetch gives).
       ['delete-old-push-outbox', '*/10 * * * *'],
       ['delete-old-reports', '0 * * * *'],
@@ -709,5 +715,93 @@ describe('cleanup jobs', () => {
       expires_at = now() - interval '25 hours' where room_id = ${roomId}`;
     await sql`select private.delete_old_game_rows()`;
     expect(await left()).toEqual({ events: 0, secrets: 0, requests: 0, state: {} });
+  });
+
+  it('deletes sign-in records 2 years on', async () => {
+    const [kept, gone] = [randomUUID(), randomUUID()];
+    await sql`
+      insert into auth.audit_log_entries (id, payload, created_at, ip_address)
+      values (${kept}, '{}'::json, now() - interval '23 months', '127.0.0.1'),
+             (${gone}, '{}'::json, now() - interval '25 months', '127.0.0.1')
+    `;
+    await sql`select private.delete_old_auth_audit()`;
+    expect(
+      await sql`select id from auth.audit_log_entries where id in ${sql([kept, gone])}`,
+    ).toEqual([{ id: kept }]);
+    await sql`delete from auth.audit_log_entries where id = ${kept}`;
+    const [job] = await sql`select command from cron.job where jobname = 'delete-old-auth-audit'`;
+    expect(job?.command).toBe('select private.delete_old_auth_audit()');
+  });
+
+  it('deletes a check-in with its table 90 days after it ended; a report outlives it', async () => {
+    const { owner, guest, third, roomId, ownerSession, guestSession } = await roomWithGuest();
+    await invoke(guest, 'safety', {
+      action: 'report',
+      roomId,
+      reason: 'spam',
+      sessionId: ownerSession,
+    });
+    await invoke(owner, 'rooms', { action: 'end' });
+    const thirdSession = (
+      await sql`select id from public.table_sessions
+                where user_id = ${await userIdOf(third)} and status = 'active'`
+    )[0]?.id as string;
+    const ended = [ownerSession, guestSession];
+    const endedAgo = async (days: number) => {
+      await sql`update public.table_sessions
+                set status = 'ended', ended_at = now() - make_interval(days => ${days})
+                where id in ${sql(ended)}`;
+    };
+    const left = async () =>
+      (
+        await sql`select id from public.table_sessions
+                  where id in ${sql([ownerSession, guestSession, thirdSession])} order by id`
+      ).map((r) => r.id as string);
+
+    await endedAgo(89);
+    await sql`select private.delete_old_checkins()`;
+    expect(await left()).toEqual([...ended, thirdSession].sort());
+
+    await endedAgo(91);
+    expect(await sql`select private.delete_old_checkins() as n`).toEqual([{ n: 2 }]);
+    // The active check-in stays; the ended ones go with their table and its seats.
+    expect(await left()).toEqual([thirdSession]);
+    expect(await sql`select 1 from public.rooms where id = ${roomId}`).toHaveLength(0);
+    expect(await sql`select 1 from public.room_members where room_id = ${roomId}`).toHaveLength(0);
+    // The report keeps its own rule (30 days); its table reads as gone.
+    expect(
+      await sql`select room_id from public.reports where reporter_id = ${await userIdOf(guest)}`,
+    ).toEqual([{ room_id: null }]);
+
+    const [job] = await sql`select schedule, command from cron.job
+                            where jobname = 'delete-old-checkins'`;
+    expect(job).toEqual({
+      schedule: '*/10 * * * *',
+      command: 'select private.delete_old_checkins()',
+    });
+  });
+
+  // Rule 10: the job picks a check-in `for no key update skip locked`; one a user action holds is
+  // skipped at once, not waited for, and goes on the next run.
+  it('skips an old check-in a user action holds and takes it on the next run', async () => {
+    const { owner, ownerSession, guestSession } = await roomWithGuest();
+    await invoke(owner, 'rooms', { action: 'end' });
+    await sql`update public.table_sessions
+              set status = 'ended', ended_at = now() - interval '91 days'
+              where id in ${sql([ownerSession, guestSession])}`;
+    const holding = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    try {
+      await holding.begin(async (tx) => {
+        await tx`select id from public.table_sessions where id = ${ownerSession} for no key update`;
+        // skip locked: this returns at once instead of waiting for the holder.
+        expect(await sql`select private.delete_old_checkins() as n`).toEqual([{ n: 1 }]);
+      });
+    } finally {
+      await holding.end();
+    }
+    expect(await sql`select private.delete_old_checkins() as n`).toEqual([{ n: 1 }]);
+    expect(
+      await sql`select 1 from public.table_sessions where id in ${sql([ownerSession, guestSession])}`,
+    ).toHaveLength(0);
   });
 });

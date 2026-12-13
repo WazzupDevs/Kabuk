@@ -406,7 +406,7 @@ describe('venue chat: photos (venue-chat/page)', () => {
     // The whole answer without a table: nothing else rides on it.
     expect(await invoke(b, 'venue-chat', { action: 'page', venueId: venue[V] })).toEqual({
       status: 200,
-      body: { messages: [], identity: null },
+      body: { messages: [], identity: null, calls: [] },
     });
   });
 });

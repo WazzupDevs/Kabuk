@@ -586,3 +586,7 @@ ol.ogretici{list-style:none}
 }
 .acilis .ust-sira{flex-wrap:wrap}
 .acilis .ust-sira .hap{white-space:nowrap}
+.sss{display:grid;gap:12px;margin-top:32px;grid-template-columns:1fr}
+.sss-s{padding:20px;border-radius:20px;background:var(--yuzey);box-shadow:inset 0 0 0 1.5px var(--cizgi)}
+.sss-s .g2{margin:8px 0 0}
+@media (min-width:760px){.sss{grid-template-columns:1fr 1fr}}

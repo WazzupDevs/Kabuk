@@ -81,6 +81,7 @@ function chat(crowd: Crowd): VenueChatPage {
   return {
     messages: Array.from({ length: MESSAGES }, (_, n) => message(n, crowd)),
     identity: CHECK_IN.identity,
+    calls: [],
   };
 }
 

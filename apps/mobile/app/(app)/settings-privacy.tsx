@@ -21,8 +21,8 @@ function openText(doc: LegalDocKey) {
 }
 
 // Gizlilik (yeni arayüz tuvali, AyarGizlilik): the pages of who the account blocked and muted (no
-// counts, karar 3: the board's "3" beside Engellenenler waits for the owner's call), the capsule
-// characters, what the anonymous name keeps, the usage statistics switch (the owner's call, 12
+// counts, karar 3: the board's "3" beside Engellenenler waits for the owner's call), what the
+// anonymous name keeps (the capsule characters page is gone, the owner's call, 7 Aralık), the usage statistics switch (the owner's call, 12
 // Kasım: on unless turned off), then the texts. The board's "Verilerin" (copy of the data) is its
 // own proposal (ÖNERİ) and comes with its server work.
 export default function PrivacyScreen() {
@@ -51,11 +51,6 @@ export default function PrivacyScreen() {
             icon="mute"
             label={tr.settings.muted}
             onPress={() => router.push('/settings-muted')}
-          />
-          <SettingsPageRow
-            icon="user"
-            label={tr.settings.capsules}
-            onPress={() => router.push('/profile/capsules')}
           />
         </Group>
         <View style={NOTES}>

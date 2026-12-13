@@ -99,8 +99,8 @@ pnpm supabase migration list
 ```
 
 - `--dry-run`: seed satırında `supabase/seeds/content-<id>.sql` görünmeli. `(hash update)` yazıyorsa seed çalışmaz: ya dosya elle değiştirilmiştir (`pnpm seed` ile yeniden üretip PR'la birleştir) ya da kopya CRLF'dir (CLAUDE.md → "Windows'ta satır sonları"; ilk yayından önce bir kez).
-- `functions:deploy`: `config.toml`'daki bütün fonksiyonları yayınlar; sonda yazdığı proje üretim ref'i olmalı, sayı `config.toml`'daki `[functions.*]` blok sayısı (şu an 23).
-- `functions list`: 23 fonksiyon, hepsi `ACTIVE`; listede başka fonksiyon yok. `functions deploy` repodan kalkan fonksiyonu projeden silmez: projede `reveal` (23.4a'dan önce kurulduysa) ya da Y-02'yle kalkan `ibre`, `harf`, `sarki`, `sohbet` duruyorsa bir kez elle sil:
+- `functions:deploy`: `config.toml`'daki bütün fonksiyonları yayınlar; sonda yazdığı proje üretim ref'i olmalı, sayı `config.toml`'daki `[functions.*]` blok sayısı (şu an 24).
+- `functions list`: 24 fonksiyon, hepsi `ACTIVE`; listede başka fonksiyon yok. `functions deploy` repodan kalkan fonksiyonu projeden silmez: projede `reveal` (23.4a'dan önce kurulduysa) ya da Y-02'yle kalkan `ibre`, `harf`, `sarki`, `sohbet` duruyorsa bir kez elle sil:
 
   ```
   pnpm supabase migration list
@@ -112,7 +112,7 @@ pnpm supabase migration list
   pnpm supabase functions list
   ```
 
-  `migration list` bağlı projenin üretim olduğunu gösterir; son komutta 23 fonksiyon; `reveal` ve dört eski oyun yok.
+  `migration list` bağlı projenin üretim olduğunu gösterir; son komutta 24 fonksiyon; `reveal` ve dört eski oyun yok.
 
 - `migration list`: her satırda Local ve Remote aynı.
 

@@ -1,5 +1,9 @@
 # İlerleme
 
+## Devir notu (7 Aralık 2026): üretimin hâli
+
+- Üretim: Google Play'de 0.16.0 etkin, `MIN_APP_BUILD` 33, 0.12 kullanılmıyor (proje sahibi). Kapsül karakterler sayfası kaldırıldı (WazzupDevs/Kabuk#801) ve production kanalına OTA ile gönderildi.
+
 ## Devir notu (6 Aralık 2026, gece): revizeler PR'da, sıradaki build işleri
 
 - Proje sahibi (6 Aralık 03:50): "yaptığımız her şeyi commitle ve pr aç, yeni build için seçtiğim her şeyi uygula, uyandığımda build dahil her şey hazır olsun; onay gerektiren her şeyi şimdiden onaylıyorum". Onay bu gecenin PR'larını kapsar (kural 4'ü değiştiren revize PR'ı dahil); üretim yayını yine proje sahibinin.

@@ -33,6 +33,11 @@ export type SetVisibilityRequest = {
   intent?: Intent;
   gameTag?: Concept;
 };
+// "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): only the owner of a table in the lobby with a free seat
+// (room_not_available, table_full); `calling: false` ends the call. A table calls again only
+// TABLE_CALL.cooldownSeconds after its last call (rate_limited).
+export type CallRequest = { action: 'call'; roomId: string; calling: boolean };
+export type CallResponse = { callEndsAt: string | null };
 // Without `asMember`: "Katıl" to a table in the lobby, from a table's owner (its whole table moves at
 // the accept) or a person on its own; another table's participant is not_owner. With it: "Bu
 // masadayım" to a running table, from a person on its own (already_in_table otherwise). At most 12
@@ -124,6 +129,7 @@ export type RoomsRequest =
   | CreateRoomRequest
   | CreateSoloRoomRequest
   | SetVisibilityRequest
+  | CallRequest
   | RequestJoinRequest
   | RespondRequest
   | ProposeGameRequest

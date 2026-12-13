@@ -738,6 +738,22 @@ describe('venue feed: posts do not expire, deleted ones go for good', () => {
     expect(await sql`select 1 from public.venue_post_likes`).toHaveLength(1);
   });
 
+  it('keeps a post when its check-in is deleted 90 days after it ended', async () => {
+    const { a, b } = await threeAtVenue();
+    const kept = await post(a, 'kalır');
+    await sql`update public.table_sessions
+              set status = 'ended', ended_at = now() - interval '91 days'
+              where user_id = ${await userIdOf(a)}`;
+    await sql`select private.delete_old_checkins()`;
+    expect(
+      await sql`select 1 from public.table_sessions where user_id = ${await userIdOf(a)}`,
+    ).toHaveLength(0);
+    expect(await sql`select session_id from public.venue_posts where id = ${kept}`).toEqual([
+      { session_id: null },
+    ]);
+    expect((await page(b)).map((p) => p.body)).toEqual(['kalır']);
+  });
+
   it('removes a deleted post with its replies and likes a day on; a quote of it reads as gone', async () => {
     const { a, b, c } = await threeAtVenue();
     const gone = await post(a, 'silinecek');
