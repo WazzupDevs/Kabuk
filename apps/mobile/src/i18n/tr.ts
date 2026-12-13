@@ -740,6 +740,8 @@ export const tr = {
     zoomOut: 'Uzaklaştır',
     mapInfo: 'Harita bilgisi',
     weekNote: 'Bu hafta',
+    weekGames: 'Bu hafta en çok oynananlar',
+    weekGame: (game: string, plays: number) => `${game} · ${plays} oyun`,
     eventsTitle: 'Etkinlikler',
     noEvents: 'Plan eklenince burada görünür.',
     // The empty week's title (tuval MekanDetay).

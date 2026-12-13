@@ -6180,6 +6180,13 @@ export type Database = {
           waiting_since: string;
         }[];
       };
+      venue_week_games: {
+        Args: { target_venue_id: string };
+        Returns: {
+          concept: string;
+          plays: number;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;

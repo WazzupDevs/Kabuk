@@ -455,6 +455,7 @@ describe('privacy sweep (G-02)', { timeout: 240_000 }, () => {
       'table_vote_counts',
       'venue_chat_page',
       'venue_tables',
+      'venue_week_games',
     ]);
   });
 });

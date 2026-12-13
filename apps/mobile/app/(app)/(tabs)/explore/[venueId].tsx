@@ -19,6 +19,7 @@ import { useVenueSpots } from '@/features/checkin/spots';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import { Bucket } from '@/features/explore/Bucket';
 import { useExploreVenue, useVenueCity } from '@/features/explore/useExploreVenues';
+import { VenueWeek } from '@/features/explore/VenueWeek';
 import { WeekEmpty } from '@/features/explore/WeekEmpty';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
@@ -338,6 +339,7 @@ function CoverPage({ venue, y }: { venue: Venue; y: ReturnType<typeof useScrollO
               </ScrollView>
             )}
           </View>
+          <VenueWeek venueId={venue.id} />
         </View>
       </ScrollBody>
       {/* The bar (3.1, `kapak`): its band from the screen's top edge, under the status bar too. */}
