@@ -6,8 +6,8 @@ import { create } from 'zustand';
 
 import { DAILY_QUESTION_THEMES, dailyPick, trDayNumber } from '@shared/dailyQuestion.ts';
 
+import { T } from '@/aura/kit';
 import { Banner } from '@/components/Banner';
-import { Text } from '@/components/Text';
 import { tr } from '@/i18n/tr';
 import { useFeature } from '@/lib/features';
 import { supabase } from '@/lib/supabase';
@@ -76,9 +76,9 @@ function QuestionCard({ prompt, onClose }: { prompt: string; onClose: () => void
     <Banner tone="info" title={tr.venueChat.daily.title} body={prompt} testID="venue-chat-daily">
       <View style={{ alignItems: 'flex-start', marginTop: SPACING[1] }}>
         <Tap testID="venue-chat-daily-close" hitSlop={SPACING[2]} onPress={onClose}>
-          <Text variant="fine" color={colors.accent}>
+          <T v="fine" strong color={colors.accent}>
             {tr.venueChat.daily.close}
-          </Text>
+          </T>
         </Tap>
       </View>
     </Banner>
