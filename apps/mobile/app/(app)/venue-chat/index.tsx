@@ -491,7 +491,11 @@ function VenueChatScreenBody() {
           replyTo={reply.target?.quote}
           onCancelReply={reply.clear}
           above={
-            note ? <Banner tone="info" body={note} testID="venue-chat-note" /> : (daily ?? undefined)
+            note ? (
+              <Banner tone="info" body={note} testID="venue-chat-note" />
+            ) : (
+              (daily ?? undefined)
+            )
           }
         />
       }
