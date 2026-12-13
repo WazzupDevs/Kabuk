@@ -50,6 +50,43 @@ export function hideTargetOf(report: {
   return null;
 }
 
+// A report's kept messages or posts as the moderator's screen shows them: who (the name shown then,
+// if any), what they wrote, and whether it is the reported one. Snapshots differ by where the report
+// came from (body or text; display_name, alias or nick); anything else in them is left out.
+export type EvidenceMessage = { who: string | null; text: string; reported: boolean };
+
+function str(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value : null;
+}
+
+export function evidenceMessages(messages: unknown): EvidenceMessage[] {
+  if (!Array.isArray(messages)) return [];
+  const out: EvidenceMessage[] = [];
+  for (const m of messages) {
+    if (m === null || typeof m !== 'object') continue;
+    const r = m as Record<string, unknown>;
+    const text = str(r.body) ?? str(r.text) ?? str(r.content);
+    if (text === null) continue;
+    out.push({
+      who: str(r.display_name) ?? str(r.alias) ?? str(r.nick),
+      text,
+      reported: r.reported === true,
+    });
+  }
+  return out;
+}
+
+// A report's kept profile: the name and the bio, if it kept them.
+export function evidenceProfile(
+  profile: unknown,
+): { name: string | null; bio: string | null } | null {
+  if (profile === null || typeof profile !== 'object' || Array.isArray(profile)) return null;
+  const r = profile as Record<string, unknown>;
+  const name = str(r.display_name) ?? str(r.alias) ?? str(r.nick);
+  const bio = str(r.bio);
+  return name === null && bio === null ? null : { name, bio };
+}
+
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 function base64(bytes: readonly number[]): string {

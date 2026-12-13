@@ -122,8 +122,8 @@ const NEW_MESSAGE_SHEET: WorkshopDraft = {
 const MODERATION_QUEUE: WorkshopDraft = {
   key: 'moderationQueue',
   title: t.moderationQueue.title,
-  status: 'draft',
-  note: t.moderationQueue.note,
+  status: 'approved',
+  note: t.moderationQueue.approved,
   variants: [
     { key: 'a', label: t.variantA, render: (w) => <ModerationQueueDraft look="cards" width={w} /> },
     {

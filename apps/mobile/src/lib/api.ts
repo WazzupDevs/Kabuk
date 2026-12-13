@@ -99,7 +99,11 @@ import { readSahtekarView, type SahtekarView } from '@shared/sahtekarGame.ts';
 import { readKibritView, type KibritView } from '@shared/kibrit.ts';
 import type { Pick } from '@shared/gameFrame.ts';
 import type { GameFlowReportReason, ReportReason } from '@shared/chat.ts';
-import type { ModerationMeResponse } from '@shared/api/moderation.ts';
+import type {
+  ModerationMeResponse,
+  ModerationQueueResponse,
+  ModerationShowResponse,
+} from '@shared/api/moderation.ts';
 import type { ModerationHideTarget } from '@shared/moderation.ts';
 import type { Concept, Intent } from '@shared/rooms.ts';
 import { callName, RETRY_DELAY_MS, retriesAfter } from '@shared/apiRetry.ts';
@@ -471,6 +475,12 @@ export const moderationApi = {
   me: () => invoke<ModerationMeResponse>('moderation', { action: 'me' }),
   hide: (target: ModerationHideTarget, id: string) =>
     invoke<{ ok: true }>('moderation', { action: 'hide', target, id }),
+  queue: () => invoke<ModerationQueueResponse>('moderation', { action: 'queue' }),
+  show: (reportId: string) =>
+    invoke<ModerationShowResponse>('moderation', { action: 'show', reportId }),
+  // What a report allows: hide its post or message, remove the photo and cover, ban, or close it.
+  act: (action: 'hide-report' | 'remove-photo' | 'ban' | 'dismiss', reportId: string) =>
+    invoke<{ ok: true }>('moderation', { action, reportId }),
 };
 
 export const venueChatApi = {

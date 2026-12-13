@@ -50,6 +50,7 @@ const Body: z.ZodType<ModerationRequest> = z.discriminatedUnion('action', [
     reportId: z.uuid().optional(),
     note,
   }),
+  z.strictObject({ action: z.literal('hide-report'), reportId: z.uuid(), note }),
   z.strictObject({ action: z.literal('remove-photo'), reportId: z.uuid(), note }),
   z.strictObject({ action: z.literal('ban'), reportId: z.uuid(), note }),
   z.strictObject({ action: z.literal('dismiss'), reportId: z.uuid(), note }),
@@ -168,6 +169,23 @@ async function hide(
   return OK;
 }
 
+// The row a report is about, hidden as hide does with the report given.
+async function hideReport(
+  userId: string,
+  reportId: string,
+  why?: string,
+): Promise<ModerationOkResponse> {
+  const { data, error } = await db
+    .from('reports')
+    .select('venue_post_id, venue_chat_message_id, district_chat_message_id')
+    .eq('id', reportId)
+    .maybeSingle();
+  if (error) throw dbError('reports', error);
+  const target = data ? hideTargetOf(data) : null;
+  if (!target) throw new AppError('not_found', 'Nothing to hide for this report.');
+  return await hide(userId, target.type, target.id, reportId, why);
+}
+
 // Logs the action (a ban also keeps the number, a dismissal closes the report), then returns the
 // reported account (null for a dismissal).
 async function reportTarget(
@@ -213,6 +231,8 @@ Deno.serve(
           return await show(body.reportId);
         case 'hide':
           return await hide(user.id, body.target, body.id, body.reportId, body.note);
+        case 'hide-report':
+          return await hideReport(user.id, body.reportId, body.note);
         case 'dismiss':
           await reportTarget(user.id, body.reportId, 'dismiss', body.note);
           return OK;

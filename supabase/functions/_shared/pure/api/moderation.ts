@@ -14,6 +14,9 @@ export type ModerationRequest =
   // and closes the open reports on it. With reportId, from the queue; without, from the post or
   // message the moderator sees. { ok: true } also when it was already hidden or is gone.
   | { action: 'hide'; target: ModerationHideTarget; id: string; reportId?: string; note?: string }
+  // From the queue: hides the row the report is about (as hide with its target and id, which the
+  // phone never gets). not_found when the report is about no post or message.
+  | { action: 'hide-report'; reportId: string; note?: string }
   // The reported account's profile photo and cover go; the report closes. Only for a report that
   // kept the photo or the cover (canRemovePhoto); otherwise not_found.
   | { action: 'remove-photo'; reportId: string; note?: string }
