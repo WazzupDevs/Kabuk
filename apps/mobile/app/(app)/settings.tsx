@@ -26,7 +26,7 @@ import { tr } from '@/i18n/tr';
 import { profileApi } from '@/lib/api';
 import { appBuild } from '@/lib/appBuild';
 import { openDrawLab } from '@/lib/drawLab';
-import { FEATURES, setFeature, useFeaturesOff } from '@/lib/features';
+import { FEATURE_BUILD, FEATURES, setFeature, useFeaturesOff } from '@/lib/features';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { KIT } from '@/theme/auraKit';
 import { capsuleSkiaOn } from '@/theme/capsuleSkia';
@@ -208,7 +208,7 @@ function TestRows() {
           </Note>
         </View>
       ) : null}
-      <FeatureRows />
+      {FEATURE_BUILD ? <FeatureRows /> : null}
       <BuildIdNote />
     </View>
   );

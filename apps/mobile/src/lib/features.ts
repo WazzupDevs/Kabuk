@@ -7,11 +7,11 @@ import { type Feature, isFeature } from '@shared/features.ts';
 export { FEATURES, type Feature } from '@shared/features.ts';
 
 // Deneme özellikleri (the owner's call, 13 Aralık 2026, docs/decisions/deneme-ozellikleri.md): each
-// new roadmap feature stands behind one flag. Test builds (preview, development, E2E) have every
-// flag on; the production build has none. On a test build Ayarlar → Deneme özellikleri turns each
-// one off for this phone only, to see the app without it.
-export const FEATURE_BUILD =
-  Updates.channel === 'preview' || __DEV__ || process.env.EXPO_PUBLIC_APP_ENV === 'e2e';
+// new roadmap feature stands behind one flag. Test builds (preview, development) have every flag
+// on; the production build has none, and neither has the E2E APK, so the visual gate's pictures
+// stay the app's without the trials. On a test build Ayarlar → Deneme özellikleri turns each one
+// off for this phone only, to see the app without it.
+export const FEATURE_BUILD = Updates.channel === 'preview' || __DEV__;
 
 // The phone's own "off" list; a new key name, never renamed (CLAUDE.md → Proje).
 const STORAGE_KEY = 'skall.features.off.v1';

@@ -7,8 +7,8 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 ## Kural
 
 - Bayrak listesi tek yerde: `supabase/functions/_shared/pure/features.ts` → `FEATURES`.
-- Uygulama: test build'lerinde (preview kanalı, geliştirme, E2E) her bayrak açık, üretim build'inde
-  hepsi kapalı (`src/lib/features.ts` → `FEATURE_BUILD`, `useFeature`). Test build'inde Ayarlar →
+- Uygulama: test build'lerinde (preview kanalı, geliştirme) her bayrak açık, üretim build'inde ve E2E
+  APK'sında (görsel kapının görüntüleri değişmesin) hepsi kapalı (`src/lib/features.ts` → `FEATURE_BUILD`, `useFeature`). Test build'inde Ayarlar →
   Test sürümü → Deneme özellikleri her birini yalnız o telefonda kapatır.
 - Sunucu: bayrağın arkasındaki eylem yerel stack'te ve dev projesinde çalışır, pilotta
   `feature_off` döner (`_shared/features.ts` → `requireFeature`).
