@@ -1539,6 +1539,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 817,
+        "sebep": "Ayarlar: yalnız moderatöre görünen \"Şikayetler\" satırı (docs/SPEC_V4.md §4.AF); başka herkes için ekran değişmedi"
       }
     ]
   },
@@ -1570,6 +1574,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 817,
+        "sebep": "Ayarlar: yalnız moderatöre görünen \"Şikayetler\" satırı (docs/SPEC_V4.md §4.AF); başka herkes için ekran değişmedi"
       }
     ]
   },
@@ -6453,6 +6461,10 @@
       {
         "pr": 808,
         "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 817,
+        "sebep": "api.ts'e yalnız moderasyon çağrıları eklendi; bu ekranın kodu değişmedi"
       }
     ]
   },
@@ -6498,6 +6510,10 @@
       {
         "pr": 808,
         "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 817,
+        "sebep": "api.ts'e yalnız moderasyon çağrıları eklendi; bu ekranın kodu değişmedi"
       }
     ]
   },
