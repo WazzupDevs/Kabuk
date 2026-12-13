@@ -6,6 +6,7 @@ import { tr } from '@/i18n/tr';
 
 import { AccessoryCardDraft } from './accessoryCard';
 import type { DraftStatus } from './drafts';
+import { ModerationQueueDraft } from './moderationQueue';
 import { NewMessageSheetDraft } from './newMessageSheet';
 import { PurpleThemeDraft } from './purpleTheme';
 import { SusleStageDraft } from './susleStage';
@@ -117,7 +118,24 @@ const NEW_MESSAGE_SHEET: WorkshopDraft = {
   ],
 };
 
+// The moderator's report queue (the owner's call, 10 Aralık; docs/SPEC_V4.md §4.AF).
+const MODERATION_QUEUE: WorkshopDraft = {
+  key: 'moderationQueue',
+  title: t.moderationQueue.title,
+  status: 'draft',
+  note: t.moderationQueue.note,
+  variants: [
+    { key: 'a', label: t.variantA, render: (w) => <ModerationQueueDraft look="cards" width={w} /> },
+    {
+      key: 'b',
+      label: t.variantB,
+      render: (w) => <ModerationQueueDraft look="detail" width={w} />,
+    },
+  ],
+};
+
 export const WORKSHOP_DRAFTS: WorkshopDraft[] = [
+  MODERATION_QUEUE,
   NEW_MESSAGE_SHEET,
   ACCESSORY_CARD,
   SUSLE_STAGE,
