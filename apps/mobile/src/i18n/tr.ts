@@ -2614,6 +2614,29 @@ export const tr = {
     toAnonymous: 'Anonime geç',
     toAnonymousNote: 'Şu an profilinle görünüyorsun. Bir kez değiştirebilirsin.',
   },
+  // Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AH): after leaving a venue, the
+  // night on a story-sized card. Only the person's own night; nobody else's name or face.
+  nightCard: {
+    title: 'Gece kartın',
+    note: 'Bu geceden bir kart. Yalnız senin gecen; kimsenin adı ya da yüzü yok.',
+    eyebrow: 'Bu gece',
+    gamesTitle: 'Oynadıkların',
+    game: (concept: string, played: number) =>
+      played > 1
+        ? `${HISTORY_CONCEPTS[historyConcept(concept)]} ×${played}`
+        : HISTORY_CONCEPTS[historyConcept(concept)],
+    won: (n: number) => (n > 1 ? `${n} kez kazandın` : 'Kazandın'),
+    wins: (n: number) => (n === 0 ? 'Bu gece kazanmak yoktu' : `${n} galibiyet`),
+    newKanki: (n: number) => `${n} yeni kanki`,
+    site: 'skall.world',
+    venueToggle: 'Mekanın adı kartta görünsün',
+    venueHint: 'Kapalıyken kart nerede olduğunu söylemez.',
+    share: 'Paylaş',
+    close: 'Kapat',
+    shareFailed: 'Kart paylaşılamadı. Bir daha dene.',
+    noShare: 'Paylaşmak için uygulamanın yeni sürümü gerekiyor.',
+    cardLabel: 'Gece kartı',
+  },
   venue: {
     here: 'Mekandasın',
     // The round button at the top right of Mekan (docs/design/aura → Mekan) and its sheet.

@@ -13,6 +13,7 @@ import { Screen } from '@/components/Screen';
 import { EmptyState } from '@/components/EmptyState';
 import { Toast, type ToastMessage } from '@/components/Toast';
 import { useVenueSpots } from '@/features/checkin/spots';
+import { offerNightCard } from '@/features/nightCard/store';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import { useOwnPhoto } from '@/features/profile/useOwnPhoto';
 import { CreateTableSheet } from '@/features/rooms/CreateTableSheet';
@@ -29,6 +30,7 @@ import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { trackOnce } from '@/lib/analytics';
 import { callLeave } from '@/lib/api';
+import { useFeature } from '@/lib/features';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { confirm } from '@/lib/overlayStore';
 import { useNow } from '@/lib/useNow';
@@ -104,11 +106,20 @@ export default function VenueScreen() {
   const [chatH, setChatH] = useState(0);
   const reduceMotion = useReduceMotion();
 
+  const nightCard = useFeature('night_card');
   const leave = useMutation({
     meta: FEEL_ERROR,
     mutationFn: callLeave,
     onSuccess: () => {
-      if (checkIn.data) endSession(checkIn.data.id, checkIn.data.created_at);
+      if (checkIn.data) {
+        endSession(checkIn.data.id, checkIn.data.created_at);
+        // Gece Kartı (deneme özelliği): the night just ended, offered under the tabs.
+        if (nightCard)
+          offerNightCard({
+            startedAt: checkIn.data.created_at,
+            venueName: checkIn.data.venue?.name ?? null,
+          });
+      }
       return queryClient.invalidateQueries();
     },
   });
