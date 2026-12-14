@@ -146,6 +146,16 @@ appId: app.kabuk.mobile
       id: explore-venue-E2E Kafe
     centerElement: true
     timeout: 30000
+# The list's foot is short: centring cannot lift the row off the floating tab bar (run of 14 Aralık:
+# the row lay at 530–606, the bar from 573, and the tap opened nothing). A swipe lifts it.
+- swipe:
+    start: 50%, 75%
+    end: 50%, 45%
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: explore-venue-E2E Kafe
+    timeout: 10000
 # By the row's own id: the text also matched something at the tab bar's Mesajlar tab (the run of
 # 12 Kasım, 788e260: the screen after the tap was Mesajlar, centred or not).
 - tapOn:
@@ -173,6 +183,14 @@ appId: app.kabuk.mobile
 - assertVisible:
     id: explore-view-map
 - takeScreenshot: 06b-explore-single
+- swipe:
+    start: 50%, 75%
+    end: 50%, 45%
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: explore-venue-E2E Kafe
+    timeout: 10000
 - tapOn:
     id: explore-venue-E2E Kafe
 - extendedWaitUntil:
