@@ -27,3 +27,15 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 | `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar        | toplu sayı           |
 | `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri) | yeni tablo           |
 | `night_card`     | Masadan kalkınca paylaşılabilir gece özeti              | yok, native build    |
+| `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)       | iki tablo, `remote`  |
+
+## Uzak Masa (`remote_table`, 14 Aralık)
+
+Proje sahibinin onayladığı tasarım: her masa bir takım, masa içi yüz yüze, masalar arasında yalnız
+oyun hamleleri. En küçük sunucu yolu seçildi: oyun ev sahibi masada (`remote_matches.room_b`, büyük
+`id`) yaşar, misafir masanın kişileri o oyunun `game_players`'ında Pembe takımdır; Signum'un motoru
+değişmedi, yalnız koltuk okuması (`signum_seat_read`), yazma kilidi (`private.signum_phone`) ve takım
+kanalı (`signum_team_member`) misafiri kabul eder. Misafir ev sahibi masanın satırını okuyamaz:
+açık oyun durumu `remote_match_for` ile, değişiklik haberi `match:{id}` konusundaki veri içermeyen
+yayınla gelir. Kabul edilen artık: açık durumdaki koltuklarda öbür masanın oturum kimlikleri durur
+(profil kimliği, hesap ve ad değil). Hazır tepkiler Faz 1'e girmedi.
