@@ -299,7 +299,7 @@ begin
     'host', m.room_b = target_room_id,
     'hostRoomId', case when m.room_a = target_room_id then m.room_b end,
     'gameNo', m.game_no,
-    'playing', host.concept = 'signum' and private.current_game_no(host.game_state) = m.game_no,
+    'playing', coalesce(host.concept = 'signum' and private.current_game_no(host.game_state) = m.game_no, false),
     'game', game,
     'opponent', jsonb_build_object('name', o.name, 'icon', o.icon, 'phones', o.phones)
   );
