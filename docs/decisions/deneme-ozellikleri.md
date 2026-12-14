@@ -53,3 +53,18 @@ kanalı (`signum_team_member`) misafiri kabul eder. Misafir ev sahibi masanın s
 açık oyun durumu `remote_match_for` ile, değişiklik haberi `match:{id}` konusundaki veri içermeyen
 yayınla gelir. Kabul edilen artık: açık durumdaki koltuklarda öbür masanın oturum kimlikleri durur
 (profil kimliği, hesap ve ad değil). Hazır tepkiler Faz 1'e girmedi.
+
+Güvenlik denetiminden sonra (14 Aralık):
+
+- Kilit (kural 10): kapanan masa eşleşmeyi kilitsiz okur; kapanan misafir önce ev sahibi masayı,
+  sonra `remote_matches`'i, kapanan ev sahibi yalnız `remote_matches`'i kilitler (iki masa aynı anda
+  kapanınca kilitlenme yok). Misafirin masadan kalkması `room_members`'tan sonra ev sahibi masayı
+  kilitler; bu kural 10'da yazılı istisnadır ve yalnız ev sahibi eşleşmenin oyununu oynarken olur.
+- Tek oyun (kural 3): ev sahibi eşleşmenin oyununu oynarken misafir masaya oyun ya da oyun öncesi
+  sayfası yazan her yol (`rooms` tetikleyicisi) ve misafir masanın girdiği ya da aldığı masa
+  birleşmesi (`join_requests` tetikleyicisi) `game_in_progress` alır.
+- Engel (kural 5): arama eşleşmeden önce, başlatma da iki masayı kilitledikten sonra iki masanın
+  kişileri arasındaki engele yeniden bakar; başlatmada engel `room_not_available`'dır.
+- Okuma (kural 4): misafirin Signum okuması yalnız eşleşmenin oyunu sürerken ya da yeni bitmişken
+  (oyun öncesi sayfası açılmadan) geçer; ev sahibinin oyun öncesi sayfası misafire açılmaz.
+- Yayın: `match:{id}` yalnız eşleşmenin oyunu başlayınca, değişince ve bitince yayınlanır.

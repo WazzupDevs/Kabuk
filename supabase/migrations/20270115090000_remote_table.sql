@@ -20,8 +20,14 @@
 -- Locks (rule 10): check-in → the two tables by id (room_a, then room_b: the guest, then the host)
 -- → remote_searches → remote_matches → room_members → game_players → game_secrets. A guest's game
 -- action takes its check-in, then both tables by id. A guest leaving its table (any road) holds the
--- guest table and takes the host table after it (ascending ids) before stamping its game_players
--- row; nothing that holds the host table ever waits for the guest's.
+-- guest table and its room_members row and takes the host table after it (ascending ids; the one
+-- exception to rooms → room_members) before stamping its game_players row. A table closing (any
+-- road) holds itself; a closing guest takes the host table, then remote_matches; a closing host
+-- takes remote_matches. Nothing that holds the host table ever waits for the guest's.
+--
+-- Rule 3 (one game a table): while the host plays the match's game, the guest table starts no
+-- game or pre-game page of its own and moves into no table, nor takes one in (game_in_progress).
+-- Rule 5: a block between the two tables' people is checked again under both tables' locks.
 
 -- 1. Tables ---------------------------------------------------------------------------------------
 create table public.remote_searches (
@@ -180,7 +186,9 @@ begin
     if o.status <> 'closed' and o.concept is null and not (o.game_state ? 'pregame')
        and o.phones >= 2 and o.venue_id <> r.venue_id
        and (private.remote_match_of(o.id)).id is null
-       and exists (select 1 from public.remote_searches where room_id = o.id) then
+       and exists (select 1 from public.remote_searches where room_id = o.id)
+       -- Rule 5, again under both tables' locks: a block found now leaves this table waiting.
+       and not private.remote_blocked(r.id, o.id) then
       delete from public.remote_searches where room_id in (r.id, o.id);
       insert into public.remote_matches (room_a, room_b)
       values (least(r.id, o.id), greatest(r.id, o.id));
@@ -385,7 +393,10 @@ begin
   if s.id <> r.owner_session_id then
     raise exception using errcode = 'P0001', message = 'not_owner';
   end if;
-  if host.status = 'closed' or guest.status = 'closed' then
+  -- Rule 5: a block between the two tables' people now (someone sat down since the match) looks as
+  -- a match that is gone.
+  if host.status = 'closed' or guest.status = 'closed' or private.remote_blocked(guest.id, host.id)
+  then
     raise exception using errcode = 'P0001', message = 'room_not_available';
   end if;
   if host.concept is not null or guest.concept is not null
@@ -478,12 +489,14 @@ begin
   select host.id, no, (x ->> 'sid')::uuid, x ->> 'team', x ->> 'role',
          (row_number() over (order by random()))::smallint
   from jsonb_array_elements(new_state -> 'seats') x;
+  -- The match's game number before the host's state (its row already locked): the broadcast of the
+  -- state's change (remote_on_game_state) knows the game as the match's.
+  update public.remote_matches set game_no = no where id = m.id;
   update public.rooms
   set concept = 'signum', game_state = new_state, last_activity_at = now()
   where id = host.id;
   insert into public.game_secrets (room_id, game_no, concept, secret)
   values (host.id, no, 'signum', (new_secret - 'rev') || '{"rev": 0}'::jsonb);
-  update public.remote_matches set game_no = no where id = m.id;
   update public.rooms set last_activity_at = now() where id = guest.id;
   return jsonb_build_object('ok', true);
 end;
@@ -504,7 +517,9 @@ as $$
 $$;
 
 -- As before (20261128090000_signum.sql), and a guest of the host's remote game too: seated at the
--- guest table with an active check-in.
+-- guest table with an active check-in, only while the host's state is the match's game, running
+-- (signum_read) or just over with no pre-game page since (signum_read_ended). Never the host's
+-- pre-game page (signum_pregame_read: its members' session ids) or anything after it (rule 4).
 create or replace function private.signum_seat_read(target_user_id uuid, target_room_id uuid)
 returns table (room public.rooms, session_id uuid, is_owner boolean, team text, role text)
 language plpgsql
@@ -524,7 +539,12 @@ begin
     raise exception using errcode = 'P0001', message = 'no_active_table';
   end if;
   select * into r from public.rooms where id = target_room_id;
-  if r.id is not null then
+  if r.id is not null and (
+    r.concept = 'signum'
+    or (r.concept is null and not coalesce(r.game_state ? 'pregame', false)
+        and r.game_state -> 'lastGame' -> 'signum' ->> 'gameNo'
+            = private.current_game_no(r.game_state)::text)
+  ) then
     guest := private.remote_guest_room(r.id, private.current_game_no(r.game_state));
   end if;
   if r.id is null or r.status = 'closed' or not exists (
@@ -692,9 +712,79 @@ as $$
 $$;
 
 -- 5. Leaving and closing -------------------------------------------------------------------------
+-- Whether a table is the guest of an active match whose game the host plays now (read without a
+-- lock: the paths that ask hold the guest table, and remote_start holds it too).
+create function private.remote_guest_playing(target_room_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.remote_matches m
+    join public.rooms h on h.id = m.room_b
+    where m.status = 'active' and m.room_a = target_room_id and m.game_no is not null
+      and h.concept = 'signum' and private.current_game_no(h.game_state) = m.game_no
+  );
+$$;
+
+-- Rule 3 (one game a table): while its people play the host's game, the guest table starts no game
+-- and opens no pre-game page of its own, by any road (each start path holds the table when it
+-- writes this).
+create function private.remote_guest_no_game()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if private.remote_guest_playing(new.id) then
+    raise exception using errcode = 'P0001', message = 'game_in_progress';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger rooms_remote_guest_no_game
+  before update of concept, game_state on public.rooms
+  for each row
+  when (
+    (old.concept is null and new.concept is not null)
+    or (not coalesce(old.game_state ? 'pregame', false)
+        and coalesce(new.game_state ? 'pregame', false))
+  )
+  execute function private.remote_guest_no_game();
+
+-- Nor does a table "Katıl" move the guest table into another, or another table into it, while its
+-- people play (rooms_respond holds both tables when it accepts).
+create function private.remote_guest_no_merge()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.requester_room_id is not null and (
+    private.remote_guest_playing(new.room_id) or private.remote_guest_playing(new.requester_room_id)
+  ) then
+    raise exception using errcode = 'P0001', message = 'game_in_progress';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger join_requests_remote_guest_no_merge
+  before update of status on public.join_requests
+  for each row
+  when (old.status = 'pending' and new.status = 'accepted')
+  execute function private.remote_guest_no_merge();
+
 -- A guest leaving its table (any road) leaves the host's remote game too, as a person leaving the
 -- host table does (game_players_signum_left then renews the team's channel and ends the game when
--- a captain or the last guesser went). The guest table is held; the host table is taken after it.
+-- a captain or the last guesser went). The guest table and the seat are held; the host table is
+-- taken after them (rule 10's exception for Uzak Masa: ascending ids, the host's last), and only
+-- while the host plays the match's game.
 create function private.remote_on_seat_left()
 returns trigger
 language plpgsql
@@ -706,7 +796,7 @@ declare
 begin
   select * into m from public.remote_matches
   where status = 'active' and room_a = new.room_id and game_no is not null;
-  if m.id is null then
+  if m.id is null or not private.remote_guest_playing(new.room_id) then
     return new;
   end if;
   perform 1 from public.rooms where id = m.room_b for update;
@@ -728,7 +818,10 @@ create trigger room_members_left_remote_game
 
 -- A table closing (any road) stops its search and ends its match. A closing guest takes its
 -- people out of the host's game first (team_empty ends it); a closing host's game has already been
--- abandoned (rooms_closing_game) and the guest people's rows are stamped here.
+-- abandoned (rooms_closing_game) and the guest people's rows are stamped here. Rule 10: the match is
+-- read without a lock; a closing guest (holding its own table) takes the host table, then the
+-- match; a closing host (holding its own) takes the match. Two tables closing at once: the guest
+-- waits for the host table, the host never for the guest's.
 create function private.remote_on_room_closed()
 returns trigger
 language plpgsql
@@ -738,15 +831,20 @@ as $$
 declare
   m public.remote_matches;
 begin
-  delete from public.remote_searches where room_id = new.id;
   select * into m from public.remote_matches
-  where status = 'active' and (room_a = new.id or room_b = new.id)
-  for update;
+  where status = 'active' and (room_a = new.id or room_b = new.id);
+  if m.id is not null and m.room_a = new.id then
+    perform 1 from public.rooms where id = m.room_b for update;
+  end if;
+  delete from public.remote_searches where room_id = new.id;
+  if m.id is null then
+    return new;
+  end if;
+  select * into m from public.remote_matches where id = m.id and status = 'active' for update;
   if m.id is null then
     return new;
   end if;
   if m.room_a = new.id and m.game_no is not null then
-    perform 1 from public.rooms where id = m.room_b for update;
     update public.game_players gp
     set left_at = now()
     from public.rooms h
@@ -770,6 +868,8 @@ create trigger rooms_closed_remote
 
 -- 6. Realtime (rule 9) ---------------------------------------------------------------------------
 -- The host's game moved: the match's topic hears it, data-free (the guest's phones read again).
+-- Only the match's game: its start, its moves and its end (the host's state before or after it is
+-- the match's running game); never the host's own pre-game page or games after it.
 create function private.remote_on_game_state()
 returns trigger
 language plpgsql
@@ -777,12 +877,15 @@ security definer
 set search_path = ''
 as $$
 declare
-  match_id uuid;
+  m public.remote_matches;
 begin
-  select id into match_id from public.remote_matches
-  where status = 'active' and room_b = new.id;
-  if match_id is not null then
-    perform realtime.send('{}'::jsonb, 'state', 'match:' || match_id::text, true);
+  select * into m from public.remote_matches
+  where status = 'active' and room_b = new.id and game_no is not null;
+  if m.id is not null and (
+    (new.concept = 'signum' and private.current_game_no(new.game_state) = m.game_no)
+    or (old.concept = 'signum' and private.current_game_no(old.game_state) = m.game_no)
+  ) then
+    perform realtime.send('{}'::jsonb, 'state', 'match:' || m.id::text, true);
   end if;
   return null;
 end;
@@ -898,6 +1001,9 @@ begin
     'private.remote_blocked(uuid, uuid)',
     'private.remote_guest_room(uuid, integer)',
     'private.signum_phone(uuid, uuid)',
+    'private.remote_guest_playing(uuid)',
+    'private.remote_guest_no_game()',
+    'private.remote_guest_no_merge()',
     'private.remote_on_seat_left()',
     'private.remote_on_room_closed()',
     'private.remote_on_game_state()',

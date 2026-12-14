@@ -232,6 +232,78 @@ describe('remote: the match’s Signum', { timeout: SLOW }, () => {
   });
 });
 
+describe('remote: one game a table, blocks, the guest’s reads', { timeout: SLOW }, () => {
+  it('the guest table starts no game of its own while its people play the host’s', async () => {
+    const t = await matched();
+    await remote(t.host.people[0] as Person, { action: 'start', roomId: t.host.roomId });
+    // Any start road writes a concept or a pre-game page under the guest table's lock: refused.
+    await expect(
+      sql`update public.rooms set concept = 'kibrit' where id = ${t.guest.roomId}`,
+    ).rejects.toThrow(/game_in_progress/);
+    await expect(
+      sql`update public.rooms
+          set game_state = game_state || '{"pregame": {"concept": "signum", "picks": {}}}'::jsonb
+          where id = ${t.guest.roomId}`,
+    ).rejects.toThrow(/game_in_progress/);
+    // Once the host's game is over the guest table may open its own.
+    await sql`select (public.rooms_end_game(${(t.host.people[0] as Person).userId}::uuid,
+                                            ${t.host.roomId}::uuid)).id`;
+    await sql`update public.rooms
+              set game_state = game_state || '{"pregame": {"concept": "signum", "picks": {}}}'::jsonb
+              where id = ${t.guest.roomId}`;
+    expect((await roomRow(t.guest.roomId)).game_state).toHaveProperty('pregame');
+  });
+
+  it('never reads the host’s pre-game page from the guest table (rule 4)', async () => {
+    const t = await matched();
+    await remote(t.host.people[0] as Person, { action: 'start', roomId: t.host.roomId });
+    await sql`select (public.rooms_end_game(${(t.host.people[0] as Person).userId}::uuid,
+                                            ${t.host.roomId}::uuid)).id`;
+    await sql`update public.rooms
+              set game_state = game_state || '{"pregame": {"concept": "signum", "picks": {}}}'::jsonb
+              where id = ${t.host.roomId}`;
+    const guest = t.guest.people[1] as Person;
+    await expect(
+      sql`select public.signum_pregame_read(${guest.userId}::uuid, ${t.host.roomId}::uuid)`,
+    ).rejects.toThrow(/not_in_room/);
+    const host = t.host.people[1] as Person;
+    await expect(
+      sql`select public.signum_pregame_read(${host.userId}::uuid, ${t.host.roomId}::uuid)`,
+    ).resolves.toHaveLength(1);
+  });
+
+  it('a block between the two tables’ people: no match, no start (rule 5)', async () => {
+    const a = await Promise.all([0, 1].map((n) => person(venue, n)));
+    const b = await Promise.all([2, 3].map((n) => person(venue, n, { key: 'far' })));
+    const roomA = await tableWith(a[0] as Person, [a[1] as Person]);
+    const roomB = await tableWith(b[0] as Person, [b[1] as Person]);
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${(a[1] as Person).userId}, ${(b[1] as Person).userId}, 'Test Alias')
+    `;
+    expect((await remote(a[0] as Person, { action: 'search', roomId: roomA })).body).toEqual({
+      state: 'searching',
+    });
+    expect((await remote(b[0] as Person, { action: 'search', roomId: roomB })).body).toEqual({
+      state: 'searching',
+    });
+    // A block written after the match: the start answers as a match that is gone.
+    await sql`delete from public.blocks where blocker_id = ${(a[1] as Person).userId}`;
+    await remote(a[0] as Person, { action: 'cancel', roomId: roomA });
+    expect((await remote(a[0] as Person, { action: 'search', roomId: roomA })).body).toEqual({
+      state: 'matched',
+    });
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${(b[1] as Person).userId}, ${(a[1] as Person).userId}, 'Test Alias')
+    `;
+    const res = await remote(a[0] as Person, { action: 'start', roomId: roomA });
+    expect(res.status).toBe(409);
+    expect(JSON.stringify(res.body)).toContain('room_not_available');
+    expect((await roomRow(roomA > roomB ? roomA : roomB)).concept).toBeNull();
+  });
+});
+
 // Rule 10: check-in → both tables by id (the guest's first) → remote_searches → remote_matches.
 // A cancel holding both tables and a guest leaving its table wait for each other; none deadlocks.
 describe('remote: locks (rule 10)', { timeout: SLOW }, () => {
@@ -262,6 +334,113 @@ describe('remote: locks (rule 10)', { timeout: SLOW }, () => {
         await Promise.all([first.end(), second.end()]);
       }
       expect((await roomRow(t.host.roomId)).concept).toBeNull();
+      const [active] = await sql`
+        select count(*)::int as n from public.remote_matches
+        where status = 'active' and ${t.host.roomId}::uuid in (room_a, room_b)
+      `;
+      expect(active?.n).toBe(0);
+      for (const phone of TABLE_PHONES) await deleteUserByPhone(phone);
+    }
+  });
+
+  // Each pair: the first holds its locks in a transaction, the second waits on a table; when the
+  // first commits the second ends with an answer or a refusal, never a deadlock.
+  async function race(
+    first: (q: postgres.TransactionSql) => Promise<unknown>,
+    second: (q: postgres.Sql) => postgres.PendingQuery<postgres.Row[]>,
+    waits: string,
+  ): Promise<unknown> {
+    const one = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const two = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    try {
+      let later: Promise<unknown> = Promise.resolve();
+      await one.begin(async (tx) => {
+        await first(tx);
+        later = second(two)
+          .execute()
+          .catch((err: unknown) => err);
+        await waitUntilBlocked(waits);
+      });
+      return await later;
+    } finally {
+      await Promise.all([one.end(), two.end()]);
+    }
+  }
+  const notDeadlock = (result: unknown) =>
+    expect(String(result instanceof Error ? result.message : '')).not.toMatch(/deadlock/);
+
+  // A Signum write that takes the locks and changes nothing (its read state is not the table's).
+  const commit = (q: postgres.Sql | postgres.TransactionSql, p: Person, hostRoomId: string) =>
+    q`select public.signum_commit(
+        ${p.userId}::uuid, ${hostRoomId}::uuid, '{}'::jsonb, 0, '', '', true,
+        '{}'::jsonb, '{}'::jsonb, ''
+      ) as r`;
+  const closing = (q: postgres.Sql | postgres.TransactionSql, owner: Person) =>
+    q`select (public.rooms_end(${owner.userId}::uuid)).id`;
+
+  it('a guest’s Signum write and the host table closing wait for each other', async () => {
+    for (const writeFirst of [true, false]) {
+      const t = await matched();
+      await remote(t.host.people[0] as Person, { action: 'start', roomId: t.host.roomId });
+      const writer = t.guest.people[1] as Person;
+      const owner = t.host.people[0] as Person;
+      const result = writeFirst
+        ? await race(
+            (tx) => commit(tx, writer, t.host.roomId),
+            (q) => closing(q, owner),
+            'rooms_end',
+          )
+        : await race(
+            (tx) => closing(tx, owner),
+            (q) => commit(q, writer, t.host.roomId),
+            'signum_commit',
+          );
+      notDeadlock(result);
+      expect((await roomRow(t.host.roomId)).status).toBe('closed');
+      for (const phone of TABLE_PHONES) await deleteUserByPhone(phone);
+    }
+  });
+
+  it('the guest table closing and a host’s Signum write wait for each other', async () => {
+    for (const writeFirst of [true, false]) {
+      const t = await matched();
+      await remote(t.host.people[0] as Person, { action: 'start', roomId: t.host.roomId });
+      const writer = t.host.people[1] as Person;
+      const owner = t.guest.people[0] as Person;
+      const result = writeFirst
+        ? await race(
+            (tx) => commit(tx, writer, t.host.roomId),
+            (q) => closing(q, owner),
+            'rooms_end',
+          )
+        : await race(
+            (tx) => closing(tx, owner),
+            (q) => commit(q, writer, t.host.roomId),
+            'signum_commit',
+          );
+      notDeadlock(result);
+      expect((await roomRow(t.guest.roomId)).status).toBe('closed');
+      expect((await roomRow(t.host.roomId)).concept).toBeNull();
+      for (const phone of TABLE_PHONES) await deleteUserByPhone(phone);
+    }
+  });
+
+  it('both tables closing at once: one waits for the other; the match ends', async () => {
+    for (const hostFirst of [true, false]) {
+      const t = await matched();
+      await remote(t.host.people[0] as Person, { action: 'start', roomId: t.host.roomId });
+      const [one, two] = hostFirst
+        ? [t.host.people[0] as Person, t.guest.people[0] as Person]
+        : [t.guest.people[0] as Person, t.host.people[0] as Person];
+      const result = await race(
+        (tx) => closing(tx, one),
+        (q) => closing(q, two),
+        'rooms_end',
+      );
+      notDeadlock(result);
+      expect(result).not.toBeInstanceOf(Error);
+      expect((await roomRow(t.host.roomId)).status).toBe('closed');
+      expect((await roomRow(t.guest.roomId)).status).toBe('closed');
       const [active] = await sql`
         select count(*)::int as n from public.remote_matches
         where status = 'active' and ${t.host.roomId}::uuid in (room_a, room_b)
