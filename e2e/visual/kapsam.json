@@ -1114,6 +1114,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisi olmayan profil bugünkü gibi (Yön D yalnız şarkı seçiliyken); yeni hâl ekran/profil/ben-sevdikler, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1158,6 +1162,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisi olmayan profil bugünkü gibi (Yön D yalnız şarkı seçiliyken); yeni hâl ekran/profil/ben-sevdikler, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1191,6 +1199,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profilin kaydırılmış hâli değişmedi; Yön D'nin uçuşu test APK'da proje sahibine"
       }
     ]
   },
@@ -1224,6 +1236,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profilin kaydırılmış hâli değişmedi; Yön D'nin uçuşu test APK'da proje sahibine"
       }
     ]
   },
@@ -1253,6 +1269,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu (tuval Profil: film ve şarkı, Duzenle panosu); görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1282,6 +1302,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu (tuval Profil: film ve şarkı, Duzenle panosu); görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1312,6 +1336,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu; görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1342,6 +1370,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu; görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1543,6 +1575,10 @@
       {
         "pr": 817,
         "sebep": "Ayarlar: yalnız moderatöre görünen \"Şikayetler\" satırı (docs/SPEC_V4.md §4.AF); başka herkes için ekran değişmedi"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
       }
     ]
   },
@@ -1578,6 +1614,10 @@
       {
         "pr": 817,
         "sebep": "Ayarlar: yalnız moderatöre görünen \"Şikayetler\" satırı (docs/SPEC_V4.md §4.AF); başka herkes için ekran değişmedi"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
       }
     ]
   },
@@ -6465,6 +6505,10 @@
       {
         "pr": 817,
         "sebep": "api.ts'e yalnız moderasyon çağrıları eklendi; bu ekranın kodu değişmedi"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: yalnız api.ts'e profil favori çağrıları eklendi; bu ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -6514,6 +6558,10 @@
       {
         "pr": 817,
         "sebep": "api.ts'e yalnız moderasyon çağrıları eklendi; bu ekranın kodu değişmedi"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: yalnız api.ts'e profil favori çağrıları eklendi; bu ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -10114,6 +10162,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profil değişmedi; Yön D'nin büyük yazı hâli test APK'da bakılacak"
       }
     ]
   },
@@ -10154,6 +10206,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profil değişmedi; Yön D'nin büyük yazı hâli test APK'da bakılacak"
       }
     ]
   },
