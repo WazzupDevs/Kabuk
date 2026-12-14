@@ -1976,6 +1976,25 @@ export const tr = {
   },
   // Signum (Aura v87, "Signum (kelime ızgarası ve kaptan)"; docs/SPEC_V4.md §4.F "Adım 4.6.7").
   // The canvas's words are the report's proposals (4 Kasım).
+  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AH): a table plays Signum against a
+  // table of another venue; of it only its name, icon and phone count are shown.
+  remote: {
+    search: 'Uzak rakip ara',
+    searchNote: 'Başka bir mekandaki masayla Signum',
+    stop: 'Aramayı bırak',
+    end: 'Uzak maçı bitir',
+    searching: 'Uzak rakip aranıyor',
+    searchingBody: 'Masan lobide açık kalır. Başka bir mekandan bir masa ararsa eşleşirsiniz.',
+    matched: 'Uzak rakibin hazır',
+    elsewhere: 'Başka bir mekandan',
+    phones: (n: number) => `${n} telefon`,
+    unnamed: 'Uzak masa',
+    teams: 'Her masa bir takım. Masalar arasında yalnızca oyun hamleleri gider.',
+    start: "Signum'u başlat",
+    waitOwner: 'Masa sahibi oyunu başlatabilir.',
+    playing: 'Uzak Signum sürüyor',
+    rejoin: 'Oyuna dön',
+  },
   signum: {
     name: 'Signum',
     rules: [

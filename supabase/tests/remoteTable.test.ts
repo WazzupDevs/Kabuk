@@ -11,7 +11,7 @@ import type { SignumState, SignumView } from '../functions/_shared/pure/signum.t
 import { deleteFixtureVenues, insertFixtureVenues } from './fixtures/venues.ts';
 import { waitUntilBlocked } from './helpers.ts';
 import { dbUrl, deleteUserByPhone, invoke, sql } from './local.ts';
-import { leave, type Person, person, roomRow, rooms, TABLE_PHONES, tableWith } from './people.ts';
+import { leave, type Person, person, roomRow, TABLE_PHONES, tableWith } from './people.ts';
 
 let venue: Record<string, string> = {};
 let seededOff: string[] = [];
