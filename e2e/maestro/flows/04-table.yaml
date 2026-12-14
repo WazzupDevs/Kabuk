@@ -60,7 +60,7 @@ appId: app.kabuk.mobile
     id: table-lobby
 # The games are under the table's card: on a short phone below the fold. A game card reads as
 # one label (its name, line, people and tag), so the tag is matched inside it; found by its testID
-# (Signum has no step yet: "Yakında").
+# (Signum is playable now: its card reads its people, no "Yakında").
 # The swipe starts low: the head (the scene with the people) lies over the list's top half on the
 # 640 dp emulator, and a swipe from the middle lands on it and scrolls nothing.
 - repeat:
@@ -75,7 +75,7 @@ appId: app.kabuk.mobile
           duration: 600
 - assertVisible:
     id: poster-signum
-    text: '.*Yakında.*'
+    text: '.*4\+ kişi.*'
 - takeScreenshot: 13-table
 # Masadakiler from the bar (its round is called "Masadakiler" too, so the sheet is found by its
 # list): this phone and the owner's tag (the table is called by its icon, K-76: no other name to
