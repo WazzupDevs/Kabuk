@@ -71,7 +71,7 @@ import { Av, Btn, Glass, T } from '@/aura/kit';
 import { tr } from '@/i18n/tr';
 import { KIT } from '@/theme/auraKit';
 import { CHAT_LOOK } from '@/theme/chatLook';
-import { SCENE_IN_CARD } from '@/theme/emptyScenes';
+import { SCENE_IN_CARD } from '@/theme/pastelArt';
 import { track } from '@/lib/analytics';
 import { ApiError, safetyApi, venueChatApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
@@ -297,7 +297,7 @@ function VenueChatScreenBody() {
   if (!table.isPending && !venueId) {
     return (
       <Screen top={<PageTop title={tr.venueChat.open} onBack={() => router.back()} />}>
-        <EmptyState kind="empty" riso="venueChat" body={tr.venueChat.noTable} />
+        <EmptyState kind="empty" riso="venueChatLocked" body={tr.venueChat.noTable} />
       </Screen>
     );
   }

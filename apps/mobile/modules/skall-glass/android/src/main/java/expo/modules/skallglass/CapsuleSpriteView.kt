@@ -81,6 +81,8 @@ object SpriteBitmaps {
     merged.clear()
   }
 
+  private const val EDGE = 2
+
   fun trimmed(bitmap: Bitmap): Sprite {
     val w = bitmap.width
     val h = bitmap.height
@@ -102,6 +104,12 @@ object SpriteBitmaps {
       }
     }
     if (r < 0) return Sprite(null, 0, 0, w, h)
+    // A clear rim of EDGE pixels stays round what is drawn: a bitmap's own border is not smoothed
+    // when a node turns or scales it, so a drawing cut to its last pixel shows stairs on its edge.
+    l = maxOf(0, l - EDGE)
+    t = maxOf(0, t - EDGE)
+    r = minOf(w - 1, r + EDGE)
+    b = minOf(h - 1, b + EDGE)
     val cut = if (l == 0 && t == 0 && r == w - 1 && b == h - 1) bitmap
       else Bitmap.createBitmap(bitmap, l, t, r - l + 1, b - t + 1)
     cut.prepareToDraw()
@@ -371,7 +379,23 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
     node.endRecording()
     if (!ok) return false
     root = node
+    // The first frame in its place too: a layer left as recorded drew its part unmoved (a capsule
+    // at its picture's size, before its scale) until the clock's next tick. The clock's time is
+    // the display's (Choreographer: System.nanoTime).
+    pose(if (playing) System.nanoTime() / 1e6 else 0.0)
     return true
+  }
+
+  private fun pose(nowMs: Double) {
+    for (m in moves) {
+      val t = ((nowMs % m.move.ms) / m.move.ms).toFloat()
+      m.move.apply(t, m.outer, m.inner)
+      m.outer.setAlpha(m.move.alpha(t))
+    }
+    for (win in windows) {
+      val t = ((nowMs % win.ms) / win.ms).toFloat()
+      win.node.setAlpha(if (t >= win.from && t < win.to) 1f else 0f)
+    }
   }
 
   private fun drawSprite(c: Canvas, sprite: SpriteBitmaps.Sprite, dst: RectF) {
@@ -434,8 +458,12 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
         }
       } else {
         if (!flush()) return false
+        // Neither node clips: a move split into turn · scale · turn (Move.apply) may turn the inner
+        // node a quarter round, past the outer node's box, for the outer one to turn it back; a clip
+        // there wiped the part out for as long as the split stayed so (a stretched or mirrored part).
         val inner = RenderNode("move-in")
         inner.setPosition(0, 0, w, h)
+        inner.setClipToBounds(false)
         inner.setPivotX(0f)
         inner.setPivotY(0f)
         val cc = inner.beginRecording()
@@ -444,6 +472,7 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
         if (!ok) return false
         val outer = RenderNode("move")
         outer.setPosition(0, 0, w, h)
+        outer.setClipToBounds(false)
         outer.setPivotX(0f)
         outer.setPivotY(0f)
         outer.beginRecording().drawRenderNode(inner)
@@ -466,15 +495,7 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
       invalidate()
       return false
     }
-    for (m in moves) {
-      val t = ((nowMs % m.move.ms) / m.move.ms).toFloat()
-      m.move.apply(t, m.outer, m.inner)
-      m.outer.setAlpha(m.move.alpha(t))
-    }
-    for (win in windows) {
-      val t = ((nowMs % win.ms) / win.ms).toFloat()
-      win.node.setAlpha(if (t >= win.from && t < win.to) 1f else 0f)
-    }
+    pose(nowMs)
     if (redraw) invalidate()
     return true
   }

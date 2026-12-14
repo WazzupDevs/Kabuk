@@ -83,6 +83,13 @@ const EMPTY_RISO = {
   ownPosts: 'notebook',
   hidden: 'hidden',
   venueGone: 'sign',
+  // The states that had no scene (14 Aralık): no friend to write to, a friend's history empty,
+  // the venue chat closed (no table), a post gone, a post without replies.
+  newMessage: 'pen',
+  history: 'games',
+  venueChatLocked: 'locked',
+  postGone: 'postGone',
+  replies: 'replies',
 } as const satisfies Record<string, EmptySceneId>;
 export type EmptyRiso = keyof typeof EMPTY_RISO;
 // The scene's box: the riso pictures' boxes kept, so no state moves (the scene keeps its own shape

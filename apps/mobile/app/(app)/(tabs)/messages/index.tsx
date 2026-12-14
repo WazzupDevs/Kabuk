@@ -259,7 +259,7 @@ function FriendPicker({ visible, onClose }: { visible: boolean; onClose: () => v
       ) : !friends.data || holding ? (
         <EmptyState kind="loading" body={tr.common.loading} />
       ) : list.length === 0 ? (
-        <EmptyState kind="empty" compact body={tr.messages.emptyHint} />
+        <EmptyState kind="empty" riso="newMessage" compact body={tr.messages.emptyHint} />
       ) : (
         <View>
           <StagedRows rows={list}>

@@ -5,7 +5,6 @@ import { type ScrollView, View } from 'react-native';
 import { Btn, T, useKit } from '@/aura/kit';
 import { Banner } from '@/components/Banner';
 import { EmptyState } from '@/components/EmptyState';
-import { FeedLine } from '@/components/FeedArt';
 import { useLoaderHold } from '@/components/Loader';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import { clearPushGroup, setVisibleGroup } from '@/features/push/skallPush';
@@ -22,7 +21,7 @@ import { useNow } from '@/lib/useNow';
 import { KIT } from '@/theme/auraKit';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
-import { VENUE_FEED_COLORS, VENUE_FEED_LOOK } from '@/theme/venueFeed';
+import { VENUE_FEED_LOOK } from '@/theme/venueFeed';
 
 // A post and its replies (docs/SPEC_V4.md §4.Y; ifade tuvali, AkisYanit, 2 Aralık). The bar names
 // whose post it is ("Fırat'ın gönderisi"). The post on top, larger, with its time in words and the
@@ -44,7 +43,7 @@ export default function VenueFeedRepliesScreen() {
   const now = useNow(30_000);
   const actions = usePostActions('replies', venueId);
   const table = useActiveTable();
-  const { c, scheme, tags } = useKit();
+  const { c } = useKit();
   const { shape } = useTheme();
   const L = VENUE_FEED_LOOK;
   const R = L.thread;
@@ -100,7 +99,7 @@ export default function VenueFeedRepliesScreen() {
       {loading ? (
         <EmptyState kind="loading" body={tr.common.loading} />
       ) : gone ? (
-        <EmptyState inPage body={tr.venueFeed.repliesGone} />
+        <EmptyState kind="empty" riso="postGone" inPage body={tr.venueFeed.repliesGone} />
       ) : !parent ? (
         <EmptyState
           kind="error"
@@ -143,35 +142,14 @@ export default function VenueFeedRepliesScreen() {
               action={{ label: tr.common.retry, onPress: () => void replies.query.refetch() }}
             />
           ) : thread.length === 0 ? (
-            <View
-              testID="venue-feed-replies-empty"
-              style={{
-                marginTop: R.empty.top,
-                paddingVertical: R.empty.padY,
-                paddingHorizontal: R.empty.padX,
-                borderRadius: R.empty.radius,
-                backgroundColor: VENUE_FEED_COLORS[scheme].emptyBg,
-                alignItems: 'center',
-              }}
-            >
-              <View
-                style={{
-                  width: R.empty.round,
-                  height: R.empty.round,
-                  borderRadius: R.empty.round / 2,
-                  backgroundColor: tags.green.bg,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <FeedLine name="reply" color={tags.green.fg} size={R.empty.icon} />
-              </View>
-              <T v="emptyTitle" ink center style={{ marginTop: R.empty.titleTop }}>
-                {tr.venueFeed.repliesEmpty}
-              </T>
-              <T v="emptyNote" center style={{ marginTop: R.empty.noteTop }}>
-                {tr.venueFeed.repliesEmptyNote}
-              </T>
+            <View testID="venue-feed-replies-empty" style={{ marginTop: R.empty.top }}>
+              <EmptyState
+                kind="empty"
+                riso="replies"
+                compact
+                title={tr.venueFeed.repliesEmpty}
+                body={tr.venueFeed.repliesEmptyNote}
+              />
             </View>
           ) : (
             <>
