@@ -14,6 +14,7 @@ import { PageTop } from '@/components/PageTop';
 import { Screen } from '@/components/Screen';
 import { useHideTabBar } from '@/components/TabBar';
 import { useProfile } from '@/features/account/useProfile';
+import { FavoritesEditor } from '@/features/profile/FavoritesEditor';
 import { PhotoSheet, photoErrorMessage } from '@/features/profile/PhotoSheet';
 import { chooseCover, PhotoError } from '@/features/profile/photo';
 import { ProfileCover } from '@/features/profile/ProfileCover';
@@ -427,6 +428,8 @@ function EditForm({
           tall
         />
       </View>
+      {/* §4.AH: "Sevdiklerin", the favourite film and song; saved as picked, not with Kaydet. */}
+      <FavoritesEditor publicId={publicId} />
       {/* `.fi.ro`: the birth date locked, on no fill, the lock at its right (rule 11: it cannot
           change in the app); under it the note and the contact link. */}
       <View style={{ marginTop: E.fieldTop, gap: SPACING[2] }}>

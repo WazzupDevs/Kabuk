@@ -1,5 +1,14 @@
 import type { BadgeId } from '../badges.ts';
+import type { FavoriteKind, MediaHit } from '../favorites.ts';
 import type { Gender } from '../gender.ts';
+
+// The favourite film and song (docs/SPEC_V4.md §4.AH): part of the profile, seen where the bio is.
+// The pictures are signed like the photo; the song opens on Apple Music (Apple's rule for its
+// artwork).
+export type Favorites = {
+  film: { title: string; year: number | null; posterUrl: string | null } | null;
+  song: { title: string; artist: string | null; artUrl: string | null; url: string } | null;
+};
 
 // `profile` Edge Function (docs/arsiv/SPEC_V2.md §5), shared with the mobile app.
 export type ProfileView = {
@@ -12,6 +21,8 @@ export type ProfileView = {
   // while the photo is hidden after reports.
   coverUrl: string | null;
   badges: BadgeId[];
+  // Absent from a function older than §4.AH.
+  favorites?: Favorites;
   // Completed years (Istanbul day); the birth date itself goes to nobody else (rule 11).
   age: number | null;
   // Only on the caller's own profile; the gender goes to nobody else (rule 12).
@@ -83,12 +94,20 @@ export type ProfileRequest =
   | { action: 'set-look'; look: string }
   // §4.U: Kaydet in one write: the look's parts and the whole worn set (owned, no two in one slot;
   // not_owned, slot_conflict). On an error nothing changes, the look included.
-  | { action: 'save-look'; look: string; accessoryIds: string[] };
+  | { action: 'save-look'; look: string; accessoryIds: string[] }
+  // §4.AH: a catalogue search through the server (the phone never reaches TMDB or Apple); at most
+  // ten hits, rate_limited past the window's limit.
+  | { action: 'media-search'; kind: FavoriteKind; q: string }
+  // §4.AH: the record is fetched again from the catalogue by its id; not_found when it has none
+  // (an adult or explicit title too).
+  | { action: 'set-favorite'; kind: FavoriteKind; id: number }
+  | { action: 'set-favorite'; kind: FavoriteKind; clear: true };
 
 export type ProfileUploadUrl = { path: string; token: string };
 export type RefreshNickResponse = { capsuleNick: string; nickRefreshAt: string | null };
 export type SetLookResponse = { capsuleLook: string };
 export type SaveLookResponse = { capsuleLook: string; worn: string[] };
+export type MediaSearchResponse = { hits: MediaHit[] };
 export type ProfileResponse =
   | ProfileView
   | ChatProfileView
@@ -96,4 +115,5 @@ export type ProfileResponse =
   | RefreshNickResponse
   | SetLookResponse
   | SaveLookResponse
+  | MediaSearchResponse
   | { ok: true };

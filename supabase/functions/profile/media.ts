@@ -1,0 +1,272 @@
+// The favourite film and song's catalogues (docs/SPEC_V4.md §4.AH): TMDB and Apple, reached only
+// from here. The search's small pictures go to the phone as data URLs and the kept picture is
+// copied into the photo bucket by catalogue id, so no phone ever loads from either catalogue.
+import type { Db as SupabaseClient } from '../_shared/auth.ts';
+import type { Favorites } from '../_shared/pure/api/profile.ts';
+import type { Database } from '../_shared/pure/database.ts';
+import { AppError } from '../_shared/pure/errors.ts';
+import {
+  appleArt,
+  type FavoriteKind,
+  type FilmRecord,
+  isJpeg,
+  ITUNES_API,
+  MEDIA_ART_MAX_BYTES,
+  mediaArtPath,
+  type MediaHit,
+  parseAppleSearch,
+  parseAppleSong,
+  parseTmdbFilm,
+  parseTmdbSearch,
+  type SongRecord,
+  TMDB_API,
+  tmdbAuth,
+  tmdbImage,
+} from '../_shared/pure/favorites.ts';
+import { PHOTO_BUCKET, PHOTO_URL_SECONDS } from '../_shared/pure/profile.ts';
+import { reachablePhotoUrl } from '../_shared/photos.ts';
+
+type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
+
+const TIMEOUT_MS = 5000;
+
+function dataUrl(bytes: Uint8Array): string {
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return `data:image/jpeg;base64,${btoa(bin)}`;
+}
+// Local tests point these at a stand-in (supabase/tests); hosted projects use the real ones.
+const tmdbBase = () => Deno.env.get('TMDB_BASE_URL') ?? TMDB_API;
+const itunesBase = () => Deno.env.get('ITUNES_BASE_URL') ?? ITUNES_API;
+
+function unavailable(): AppError {
+  return new AppError('media_unavailable', 'The catalogue cannot be reached now.');
+}
+
+async function getJson(url: URL, headers: Record<string, string> = {}): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(url, { headers, redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch {
+    throw unavailable();
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw unavailable();
+  }
+  try {
+    return await res.json();
+  } catch {
+    throw unavailable();
+  }
+}
+
+async function getImage(url: string): Promise<Uint8Array | null> {
+  try {
+    const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const declared = Number(res.headers.get('content-length') ?? '0');
+    if (!res.ok || !res.body || declared > MEDIA_ART_MAX_BYTES) {
+      await res.body?.cancel();
+      return null;
+    }
+    // Read only up to the limit: a body past it is dropped mid-way.
+    const parts: Uint8Array[] = [];
+    let size = 0;
+    for await (const part of res.body) {
+      size += part.length;
+      if (size > MEDIA_ART_MAX_BYTES) return null;
+      parts.push(part);
+    }
+    const bytes = new Uint8Array(size);
+    let at = 0;
+    for (const part of parts) {
+      bytes.set(part, at);
+      at += part.length;
+    }
+    return isJpeg(bytes) ? bytes : null;
+  } catch {
+    return null;
+  }
+}
+
+function tmdb(path: string, params: Record<string, string>): Promise<unknown> {
+  const key = Deno.env.get('TMDB_API_KEY');
+  if (!key) throw unavailable();
+  const url = new URL(`${tmdbBase()}${path}`);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const auth = tmdbAuth(key);
+  if (auth.param) url.searchParams.set('api_key', auth.param);
+  return getJson(url, auth.header ? { Authorization: auth.header } : {});
+}
+
+function itunes(path: string, params: Record<string, string>): Promise<unknown> {
+  const url = new URL(`${itunesBase()}${path}`);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  return getJson(url);
+}
+
+async function searchFilms(q: string): Promise<FilmRecord[]> {
+  return parseTmdbSearch(
+    await tmdb('/search/movie', { query: q, language: 'tr-TR', include_adult: 'false' }),
+  );
+}
+
+async function searchSongs(q: string): Promise<SongRecord[]> {
+  return parseAppleSearch(
+    await itunes('/search', {
+      term: q,
+      media: 'music',
+      entity: 'song',
+      country: 'TR',
+      explicit: 'No',
+      limit: '25',
+    }),
+  );
+}
+
+// The same search again within a few minutes is answered from here (the catalogues limit how
+// often our servers may ask; Apple's is shared by every account).
+const CACHE_MS = 5 * 60 * 1000;
+const CACHE_MAX = 200;
+const cache = new Map<string, { at: number; hits: MediaHit[] }>();
+
+export async function searchMedia(kind: FavoriteKind, q: string): Promise<MediaHit[]> {
+  const key = `${kind}:${q.toLocaleLowerCase('tr')}`;
+  const kept = cache.get(key);
+  if (kept && Date.now() - kept.at < CACHE_MS) return kept.hits;
+  const hits = await fetchHits(kind, q);
+  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
+  cache.set(key, { at: Date.now(), hits });
+  return hits;
+}
+
+async function fetchHits(kind: FavoriteKind, q: string): Promise<MediaHit[]> {
+  if (kind === 'film') {
+    const films = await searchFilms(q);
+    return await Promise.all(
+      films.map(async (f) => {
+        const bytes = f.posterPath ? await getImage(tmdbImage(f.posterPath, 'w92')) : null;
+        return {
+          id: f.id,
+          title: f.title,
+          sub: f.year ? String(f.year) : null,
+          thumb: bytes ? dataUrl(bytes) : null,
+        };
+      }),
+    );
+  }
+  const songs = await searchSongs(q);
+  return await Promise.all(
+    songs.map(async (s) => {
+      const art = appleArt(s.artUrl, 120);
+      const bytes = art ? await getImage(art) : null;
+      return { id: s.id, title: s.title, sub: s.artist, thumb: bytes ? dataUrl(bytes) : null };
+    }),
+  );
+}
+
+// Copies the picture into the bucket once (the same film on many profiles is one file); null when
+// the catalogue has none or it cannot be fetched now.
+async function keepArt(
+  db: SupabaseClient,
+  kind: FavoriteKind,
+  id: number,
+  source: string | null,
+): Promise<string | null> {
+  if (!source) return null;
+  const path = mediaArtPath(kind, id);
+  const bucket = db.storage.from(PHOTO_BUCKET);
+  const existing = await bucket.list('m', { search: path.slice(2), limit: 1 });
+  if (!existing.error && existing.data.some((o) => o.name === path.slice(2))) return path;
+  const bytes = await getImage(source);
+  if (!bytes) return null;
+  const up = await bucket.upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
+  if (up.error) throw new Error(`storage upload failed (${up.error.message})`);
+  return path;
+}
+
+// The columns for the favourite, from the catalogue's own record.
+export async function favoriteColumns(
+  db: SupabaseClient,
+  kind: FavoriteKind,
+  id: number,
+): Promise<ProfileUpdate> {
+  if (kind === 'film') {
+    const film = parseTmdbFilm(await tmdb(`/movie/${id}`, { language: 'tr-TR' }));
+    if (!film || film.id !== id) throw new AppError('not_found', 'No such film.');
+    const poster = await keepArt(
+      db,
+      'film',
+      id,
+      film.posterPath ? tmdbImage(film.posterPath, 'w342') : null,
+    );
+    return {
+      fav_film_id: film.id,
+      fav_film_title: film.title,
+      fav_film_year: film.year,
+      fav_film_poster_path: poster,
+    };
+  }
+  const answer = (await itunes('/lookup', { id: String(id), country: 'TR', entity: 'song' })) as {
+    results?: unknown[];
+  } | null;
+  const song = (answer?.results ?? []).map(parseAppleSong).find((s) => s?.id === id) ?? null;
+  if (!song) throw new AppError('not_found', 'No such song.');
+  const art = await keepArt(db, 'song', id, appleArt(song.artUrl, 600));
+  return {
+    fav_song_id: song.id,
+    fav_song_title: song.title,
+    fav_song_artist: song.artist,
+    fav_song_art_path: art,
+    fav_song_url: song.url,
+  };
+}
+
+export function clearedColumns(kind: FavoriteKind): ProfileUpdate {
+  return kind === 'film'
+    ? { fav_film_id: null, fav_film_title: null, fav_film_year: null, fav_film_poster_path: null }
+    : {
+        fav_song_id: null,
+        fav_song_title: null,
+        fav_song_artist: null,
+        fav_song_art_path: null,
+        fav_song_url: null,
+      };
+}
+
+export const FAVORITE_COLUMNS =
+  'fav_film_title, fav_film_year, fav_film_poster_path, fav_song_title, fav_song_artist, fav_song_art_path, fav_song_url';
+
+type FavoriteRow = {
+  fav_film_title: string | null;
+  fav_film_year: number | null;
+  fav_film_poster_path: string | null;
+  fav_song_title: string | null;
+  fav_song_artist: string | null;
+  fav_song_art_path: string | null;
+  fav_song_url: string | null;
+};
+
+async function signed(db: SupabaseClient, path: string | null): Promise<string | null> {
+  if (!path) return null;
+  const s = await db.storage.from(PHOTO_BUCKET).createSignedUrl(path, PHOTO_URL_SECONDS);
+  if (s.error) return null;
+  return reachablePhotoUrl(s.data.signedUrl);
+}
+
+export async function favoritesOf(db: SupabaseClient, row: FavoriteRow): Promise<Favorites> {
+  const [posterUrl, artUrl] = await Promise.all([
+    signed(db, row.fav_film_poster_path),
+    signed(db, row.fav_song_art_path),
+  ]);
+  return {
+    film: row.fav_film_title
+      ? { title: row.fav_film_title, year: row.fav_film_year, posterUrl }
+      : null,
+    song:
+      row.fav_song_title && row.fav_song_url
+        ? { title: row.fav_song_title, artist: row.fav_song_artist, artUrl, url: row.fav_song_url }
+        : null,
+  };
+}

@@ -8,6 +8,7 @@ import type {
   GiftStateResponse,
   GiftWearResponse,
 } from '@shared/api/gifts.ts';
+import type { FavoriteKind } from '@shared/favorites.ts';
 import type { GiftPack } from '@shared/gifts.ts';
 import type {
   ChatDeleteResponse,
@@ -66,6 +67,7 @@ import type {
 } from '@shared/api/friends.ts';
 import type {
   ChatProfileView,
+  MediaSearchResponse,
   ProfileRequest,
   ProfileUploadUrl,
   ProfileView,
@@ -429,6 +431,14 @@ export const profileApi = {
       look,
       accessoryIds: [...accessoryIds],
     }),
+  // §4.AH: the favourite film and song. The search goes through the server (the phone never
+  // reaches the catalogues); the pick is fetched again there by its id.
+  mediaSearch: (kind: FavoriteKind, q: string) =>
+    invoke<MediaSearchResponse>('profile', { action: 'media-search', kind, q }),
+  setFavorite: (kind: FavoriteKind, id: number) =>
+    invoke<{ ok: true }>('profile', { action: 'set-favorite', kind, id }),
+  clearFavorite: (kind: FavoriteKind) =>
+    invoke<{ ok: true }>('profile', { action: 'set-favorite', kind, clear: true }),
 };
 
 export const friendsApi = {
