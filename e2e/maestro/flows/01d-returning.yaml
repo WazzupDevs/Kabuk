@@ -37,6 +37,10 @@ appId: app.kabuk.mobile
     env:
       ACTION: outdate-consents
       BODY: '{"phone":"+905550000001"}'
+# The own profile is kept on the phone (lib/queryPersist.ts) and stays fresh for 20 s
+# (QUERY_STALE_MS): a launch sooner opens on the kept copy and reads nothing new. Past that, the
+# launch reads the profile again and finds the old consents.
+- evalScript: ${const end = Date.now() + 21000; while (Date.now() < end) {} }
 - launchApp
 - extendedWaitUntil:
     visible: Metinler güncellendi. Lütfen tekrar onayla.
