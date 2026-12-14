@@ -3246,6 +3246,10 @@ export const tr = {
           label: 'Gece kartı',
           hint: 'Masadan kalkınca paylaşılabilir gece özeti.',
         },
+        remote_table: {
+          label: 'Uzak Masa',
+          hint: 'Masan başka bir mekandaki masayla Signum oynar.',
+        },
       },
     },
     // The test build's error log (Sentry, the same filter as a crash: errorReporting.ts).

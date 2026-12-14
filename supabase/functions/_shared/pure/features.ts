@@ -6,7 +6,13 @@ import { isDevProjectUrl, isLocalUrl } from './devProject.ts';
 // functions run on the local stack or the dev project; it is off in the production build and on
 // the pilot. Keeping a feature is removing its flag (the code then runs everywhere); dropping it is
 // removing its entry here and the code that reads it.
-export const FEATURES = ['daily_question', 'venue_week', 'capsule_marks', 'night_card'] as const;
+export const FEATURES = [
+  'daily_question',
+  'venue_week',
+  'capsule_marks',
+  'night_card',
+  'remote_table',
+] as const;
 
 export type Feature = (typeof FEATURES)[number];
 
