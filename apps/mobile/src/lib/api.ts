@@ -2,6 +2,11 @@ import { FunctionRegion, FunctionsHttpError, isAuthApiError } from '@supabase/su
 
 import type { AccountRequest, AccountResponse } from '@shared/api/account.ts';
 import type {
+  RemoteCancelAnswer,
+  RemoteSearchAnswer,
+  RemoteStartAnswer,
+} from '@shared/api/remote.ts';
+import type {
   GiftEquipResponse,
   GiftLoginResponse,
   GiftOpenResponse,
@@ -687,6 +692,13 @@ export const tabuApi = {
 
 // Signum (docs/SPEC_V4.md §4.F "Adım 4.6.7"). A game answer's `applied: false` is not an error:
 // the phone reads the table again, without the failure haptic.
+// Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AH).
+export const remoteApi = {
+  search: (roomId: string) => invoke<RemoteSearchAnswer>('remote', { action: 'search', roomId }),
+  cancel: (roomId: string) => invoke<RemoteCancelAnswer>('remote', { action: 'cancel', roomId }),
+  start: (roomId: string) => invoke<RemoteStartAnswer>('remote', { action: 'start', roomId }),
+};
+
 export const signumApi = {
   volunteer: (roomId: string, on: boolean) =>
     invoke<SignumPageAnswer>('signum', { action: 'volunteer', roomId, on }),

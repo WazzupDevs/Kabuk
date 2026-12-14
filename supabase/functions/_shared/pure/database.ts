@@ -1867,6 +1867,84 @@ export type Database = {
         };
         Relationships: [];
       };
+      remote_matches: {
+        Row: {
+          created_at: string;
+          ended_at: string | null;
+          game_no: number | null;
+          id: string;
+          room_a: string;
+          room_b: string;
+          status: string;
+        };
+        Insert: {
+          created_at?: string;
+          ended_at?: string | null;
+          game_no?: number | null;
+          id?: string;
+          room_a: string;
+          room_b: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          ended_at?: string | null;
+          game_no?: number | null;
+          id?: string;
+          room_a?: string;
+          room_b?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'remote_matches_room_a_fkey';
+            columns: ['room_a'];
+            isOneToOne: false;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'remote_matches_room_b_fkey';
+            columns: ['room_b'];
+            isOneToOne: false;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      remote_searches: {
+        Row: {
+          created_at: string;
+          room_id: string;
+          venue_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          room_id: string;
+          venue_id: string;
+        };
+        Update: {
+          created_at?: string;
+          room_id?: string;
+          venue_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'remote_searches_room_id_fkey';
+            columns: ['room_id'];
+            isOneToOne: true;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'remote_searches_venue_id_fkey';
+            columns: ['venue_id'];
+            isOneToOne: false;
+            referencedRelation: 'venues';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reports: {
         Row: {
           context: Json | null;
@@ -4163,6 +4241,29 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      remote_cancel: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: string;
+      };
+      remote_match_for: { Args: { target_room_id: string }; Returns: Json };
+      remote_search: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: string;
+      };
+      remote_start: {
+        Args: {
+          new_secret: Json;
+          new_state: Json;
+          read_teams: Json;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: Json;
+      };
+      remote_start_read: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: Json;
       };
       room_chat_extras: {
         Args: { target_room_id: string };

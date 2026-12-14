@@ -5900,6 +5900,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -5938,6 +5942,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -5974,6 +5982,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -6010,6 +6022,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -6242,6 +6258,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -6288,6 +6308,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -13211,7 +13235,7 @@
       },
       {
         "pr": 820,
-        "sebep": "Gece Kartı bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
+        "sebep": "Gece Kartı ve Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -13281,7 +13305,7 @@
       },
       {
         "pr": 820,
-        "sebep": "Gece Kartı bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
+        "sebep": "Gece Kartı ve Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14287,6 +14311,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14346,6 +14374,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14384,6 +14416,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14422,6 +14458,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14538,6 +14578,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14560,6 +14604,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14580,6 +14628,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14600,6 +14652,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14888,6 +14944,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Kaupholl görünümü, Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14908,6 +14968,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Kaupholl görünümü, Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14986,6 +15050,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -15024,6 +15092,10 @@
       {
         "pr": 816,
         "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
