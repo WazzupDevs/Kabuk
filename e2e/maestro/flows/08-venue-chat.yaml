@@ -92,11 +92,9 @@ appId: app.kabuk.mobile
     file: ../scripts/bot.js
     env:
       ACTION: accept-friend
-- scrollUntilVisible:
-    element:
-      text: Geri dön
-    timeout: 10000
-- tapOn: Geri dön
+# The profile is a page with its own top bar (CoverProfile, 27 Kasım): no "Geri dön" at its foot.
+- tapOn:
+    id: profile-back
 - scrollUntilVisible:
     element:
       text: Geri
