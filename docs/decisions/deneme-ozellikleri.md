@@ -27,3 +27,17 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 | `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar        | toplu sayı           |
 | `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri) | yeni tablo           |
 | `night_card`     | Masadan kalkınca paylaşılabilir gece özeti              | yok, native build    |
+
+## Gece Kartı (`night_card`)
+
+- "Mekandan ayrıl"dan sonra, check-in'in başından beri en az bir oyun bitmişse, sekmelerin üstünde
+  alt sayfada 9:16 hikâye kartı açılır; oyun yoksa hiçbir şey çıkmaz.
+- Kartta yalnız kişinin kendisi: kendi kapsülü, gecenin oyunları (kaç kez), kazandıkları, yeni kanki
+  sayısı (o geceki kayıtlarda karşılıklı arkadaş olunanlar; sıfırsa yazılmaz) ve skall.world. Başka
+  hiç kimsenin adı, yüzü ya da takma adı karta girmez.
+- Mekanın adı yalnız kişi alt sayfadaki anahtarı açarsa kartta görünür; varsayılan kapalı.
+- Veri telefonda, kişinin kendi satırlarından okunur (`game_results`, `my_history_friends` ve kendi
+  `play_history`'si; `_shared/pure/nightCard.ts`); sunucu değişikliği yok.
+- Paylaşma resmi Skia ile görünümden alır, önbelleğe yazar ve sistemin paylaşma sayfasını açar
+  (`expo-sharing`, `expo-file-system`): yeni native build ister. Eski build'de paylaşma modülü
+  yoktur; kart açılır ama "Paylaş" yerine yeni sürüm notu görünür.
