@@ -43,7 +43,7 @@ appId: app.kabuk.mobile
 - evalScript: ${const end = Date.now() + 21000; while (Date.now() < end) {} }
 - launchApp
 - extendedWaitUntil:
-    visible: Metinler güncellendi. Lütfen tekrar onayla.
+    visible: Metinler güncellendi\. Devam etmek için yeniden oku\.
     timeout: 60000
 - scrollUntilVisible:
     element:
