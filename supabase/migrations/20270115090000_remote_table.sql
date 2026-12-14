@@ -31,6 +31,7 @@ create table public.remote_searches (
 );
 
 create index remote_searches_created_idx on public.remote_searches (created_at);
+create index remote_searches_venue_idx on public.remote_searches (venue_id);
 
 alter table public.remote_searches enable row level security;
 revoke all on table public.remote_searches from anon, authenticated;
@@ -46,6 +47,8 @@ create table public.remote_matches (
   check (room_a < room_b)
 );
 
+create index remote_matches_room_a_idx on public.remote_matches (room_a);
+create index remote_matches_room_b_idx on public.remote_matches (room_b);
 create unique index remote_matches_active_a on public.remote_matches (room_a)
   where status = 'active';
 create unique index remote_matches_active_b on public.remote_matches (room_b)
