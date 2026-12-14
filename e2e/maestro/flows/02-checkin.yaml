@@ -61,8 +61,10 @@ appId: app.kabuk.mobile
 - takeScreenshot: 05f-explore-place-sheet
 - tapOn:
     id: place-show
+# A campus row reads its university's name; the campus is in the row's id and label.
 - extendedWaitUntil:
-    visible: Sakarya Üniversitesi Esentepe Kampüsü
+    visible:
+      id: explore-venue-Sakarya Üniversitesi Esentepe Kampüsü
     timeout: 10000
 - assertVisible: 'Sakarya · Tüm semtler'
 - assertNotVisible: E2E Kafe
