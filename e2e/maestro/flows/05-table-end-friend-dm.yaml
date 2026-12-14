@@ -42,7 +42,7 @@ appId: app.kabuk.mobile
     visible:
       id: table-end-message-.*
     timeout: 20000
-- assertVisible: Arkadaş oldunuz
+- assertVisible: Arkadaşsınız
 - takeScreenshot: 23-table-end-friends
 - runFlow:
     file: table-end-close.yaml
