@@ -199,7 +199,7 @@ appId: app.kabuk.mobile
 # The warning comes under the spots; on a short phone or at the largest text it is below the sheet's
 # fold, so the flow brings it into view.
 - scrollUntilVisible:
-    element: Kampüsün içinde görünmüyorsun. Kampüse girince tekrar dene.
+    element: Kampüsün içinde görünmüyorsun
     direction: DOWN
     timeout: 30000
 - takeScreenshot: 08-too-far
