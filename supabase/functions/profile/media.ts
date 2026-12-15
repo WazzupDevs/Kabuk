@@ -186,6 +186,47 @@ async function keepArt(
   return path;
 }
 
+// The kept picture of a favourite nobody has any more is removed (by catalogue id, shared by every
+// account that picks the same film or song). A pick that lands meanwhile is caught on either side:
+// the remover counts again after removing and keeps the picture again from the catalogue, and the
+// picker checks its picture after its own update (ensureArt).
+export async function dropUnusedArt(db: SupabaseClient, path: string | null): Promise<void> {
+  if (!path) return;
+  const users = () =>
+    db
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq(path.startsWith('m/f') ? 'fav_film_poster_path' : 'fav_song_art_path', path);
+  const before = await users();
+  if (before.error || before.count !== 0) return;
+  await db.storage.from(PHOTO_BUCKET).remove([path]);
+  const after = await users();
+  if (!after.error && after.count !== 0) await keepAgain(db, path);
+}
+
+// The picture at its path exists, or is kept again from the catalogue.
+export async function ensureArt(db: SupabaseClient, path: string | null): Promise<void> {
+  if (!path || (await artExists(db, path))) return;
+  await keepAgain(db, path);
+}
+
+async function artExists(db: SupabaseClient, path: string): Promise<boolean> {
+  const name = path.slice(2);
+  const { data, error } = await db.storage.from(PHOTO_BUCKET).list('m', { search: name, limit: 1 });
+  return !error && data.some((o) => o.name === name);
+}
+
+// The path names the catalogue record (m/f<id>.jpg, m/s<id>.jpg): fetched again, its picture kept.
+async function keepAgain(db: SupabaseClient, path: string): Promise<void> {
+  const m = /^m\/([fs])(\d+)\.jpg$/.exec(path);
+  if (!m) return;
+  try {
+    await favoriteColumns(db, m[1] === 'f' ? 'film' : 'song', Number(m[2]));
+  } catch {
+    // The catalogue is out of reach: the picture comes back at the next pick.
+  }
+}
+
 // The columns for the favourite, from the catalogue's own record.
 export async function favoriteColumns(
   db: SupabaseClient,

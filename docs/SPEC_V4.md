@@ -1888,7 +1888,7 @@ Pano `Bildirimler.dc.html` bölüm 2 ve 3. Bu bölüm P1'in ve P2'nin (akış) s
 - Profilin parçasıdır (kural 4): biyografinin gittiği yerlere gider, sınırlı görünümde (Odadakiler'de engel) gitmez. Anonim kimlikte hiç görünmez.
 - Profilde "Yön D": fotoğraf solda, yanında iki küçük afiş (film, şarkı); ad ve biyografi altta. Şarkı afişine basınca şarkı Apple Music'te açılır (Apple'ın kapak kuralı); film afişine basınca bir şey olmaz.
 - Telefon TMDB'ye ve Apple'a hiç gitmez: arama, küçük resimler ve kaydedilen afiş `profile` fonksiyonundan geçer (`media-search`, `set-favorite`); afiş ve kapak katalog kimliğiyle fotoğraf kovasına kopyalanır (`m/f{id}.jpg`, `m/s{id}.jpg`; hesaba bağlı değildir) ve bir saat imzalı URL'le okunur. Kaydedilen kayıt telefonun gönderdiğinden değil, kataloğun kimlikle yeniden okunan kaydından yazılır. Arama ve seçim birlikte kişi başına dakikada 15'le sınırlıdır, aynı arama birkaç dakika önbellekten yanıtlanır; arama metni hiçbir günlüğe ve analitiğe yazılmaz.
-- İlk sürümde yalnız şarkı açıktır: film (TMDB) proje sahibinin kararıyla ertelendi (14 Aralık); kodu yerindedir, uygulamada tek sabitle kapalıdır. Açıldığında TMDB atfı Ayarlar'da durur. TMDB'nin ücretsiz anahtarı uygulama gelir getirene kadar kullanılır; gelir başlayınca ticari anlaşmaya geçilir (proje sahibinin kararı).
+- Film ve şarkı açıktır (film 14 Aralık'ta ertelendi, 15 Aralık'ta proje sahibinin kararıyla açıldı); TMDB atfı Ayarlar'da durur. Film araması `TMDB_API_KEY` sırrı olmayan projede `media_unavailable` döner. TMDB'nin ücretsiz anahtarı uygulama gelir getirene kadar kullanılır; gelir başlayınca ticari anlaşmaya geçilir (proje sahibinin kararı).
 
 ## 4.AI Deneme özellikleri (proje sahibinin kararı, 13 Aralık; `docs/decisions/deneme-ozellikleri.md`)
 
