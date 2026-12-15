@@ -1,13 +1,26 @@
 import type { BadgeId } from '../badges.ts';
 import type { FavoriteKind, MediaHit } from '../favorites.ts';
 import type { Gender } from '../gender.ts';
+import type { FilmKind, SongKind } from '../kimya.ts';
 
 // The favourite film and song (docs/SPEC_V4.md §4.AH): part of the profile, seen where the bio is.
 // The pictures are signed like the photo; the song opens on Apple Music (Apple's rule for its
-// artwork).
+// artwork). The kinds make the mood (§4.AI); null for a favourite picked before it, and absent
+// from a function older than it.
 export type Favorites = {
-  film: { title: string; year: number | null; posterUrl: string | null } | null;
-  song: { title: string; artist: string | null; artUrl: string | null; url: string } | null;
+  film: {
+    title: string;
+    year: number | null;
+    posterUrl: string | null;
+    kind?: FilmKind | null;
+  } | null;
+  song: {
+    title: string;
+    artist: string | null;
+    artUrl: string | null;
+    url: string;
+    kind?: SongKind | null;
+  } | null;
 };
 
 // `profile` Edge Function (docs/arsiv/SPEC_V2.md §5), shared with the mobile app.

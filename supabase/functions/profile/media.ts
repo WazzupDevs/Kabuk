@@ -23,6 +23,7 @@ import {
   tmdbAuth,
   tmdbImage,
 } from '../_shared/pure/favorites.ts';
+import { filmKindOf, isFilmKind, isSongKind, songKindOf } from '../_shared/pure/kimya.ts';
 import { PHOTO_BUCKET, PHOTO_URL_SECONDS } from '../_shared/pure/profile.ts';
 import { reachablePhotoUrl } from '../_shared/photos.ts';
 
@@ -247,6 +248,7 @@ export async function favoriteColumns(
       fav_film_title: film.title,
       fav_film_year: film.year,
       fav_film_poster_path: poster,
+      fav_film_kind: filmKindOf(film.genreIds),
     };
   }
   const answer = (await itunes('/lookup', { id: String(id), country: 'TR', entity: 'song' })) as {
@@ -261,32 +263,42 @@ export async function favoriteColumns(
     fav_song_artist: song.artist,
     fav_song_art_path: art,
     fav_song_url: song.url,
+    fav_song_kind: songKindOf(song.genre),
   };
 }
 
 export function clearedColumns(kind: FavoriteKind): ProfileUpdate {
   return kind === 'film'
-    ? { fav_film_id: null, fav_film_title: null, fav_film_year: null, fav_film_poster_path: null }
+    ? {
+        fav_film_id: null,
+        fav_film_title: null,
+        fav_film_year: null,
+        fav_film_poster_path: null,
+        fav_film_kind: null,
+      }
     : {
         fav_song_id: null,
         fav_song_title: null,
         fav_song_artist: null,
         fav_song_art_path: null,
         fav_song_url: null,
+        fav_song_kind: null,
       };
 }
 
 export const FAVORITE_COLUMNS =
-  'fav_film_title, fav_film_year, fav_film_poster_path, fav_song_title, fav_song_artist, fav_song_art_path, fav_song_url';
+  'fav_film_title, fav_film_year, fav_film_poster_path, fav_film_kind, fav_song_title, fav_song_artist, fav_song_art_path, fav_song_url, fav_song_kind';
 
 type FavoriteRow = {
   fav_film_title: string | null;
   fav_film_year: number | null;
   fav_film_poster_path: string | null;
+  fav_film_kind: string | null;
   fav_song_title: string | null;
   fav_song_artist: string | null;
   fav_song_art_path: string | null;
   fav_song_url: string | null;
+  fav_song_kind: string | null;
 };
 
 async function signed(db: SupabaseClient, path: string | null): Promise<string | null> {
@@ -303,11 +315,22 @@ export async function favoritesOf(db: SupabaseClient, row: FavoriteRow): Promise
   ]);
   return {
     film: row.fav_film_title
-      ? { title: row.fav_film_title, year: row.fav_film_year, posterUrl }
+      ? {
+          title: row.fav_film_title,
+          year: row.fav_film_year,
+          posterUrl,
+          kind: isFilmKind(row.fav_film_kind) ? row.fav_film_kind : null,
+        }
       : null,
     song:
       row.fav_song_title && row.fav_song_url
-        ? { title: row.fav_song_title, artist: row.fav_song_artist, artUrl, url: row.fav_song_url }
+        ? {
+            title: row.fav_song_title,
+            artist: row.fav_song_artist,
+            artUrl,
+            url: row.fav_song_url,
+            kind: isSongKind(row.fav_song_kind) ? row.fav_song_kind : null,
+          }
         : null,
   };
 }
