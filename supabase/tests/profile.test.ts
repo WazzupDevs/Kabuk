@@ -1015,3 +1015,99 @@ describe('random photo paths', () => {
     expect(await moveLegacyPhotos(admin)).toEqual({ moved: 0, removed: 0 });
   });
 });
+
+// docs/SPEC_V4.md §4.AH: the favourite film and song. The catalogues are not reached here (no TMDB
+// key in the local stack); what the function decides without them is checked.
+describe('favourites (§4.AH)', () => {
+  it('keeps the favourite columns and the search limit away from the client', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    expect((await a.from('profiles').select('fav_song_id')).error?.code).toBe('42501');
+    expect((await a.from('profiles').select('fav_film_title')).error?.code).toBe('42501');
+    expect((await a.from('media_search_rate').select('*')).error?.code).toBe('42501');
+    const hit = await a.rpc('media_search_rate_hit', {
+      target_user_id: await userIdOf(a),
+      window_seconds: 60,
+      window_max: 1000,
+    });
+    expect(hit.error).not.toBeNull();
+  });
+
+  it('says the catalogue cannot be reached, and refuses a too short search', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    expect(await profile(a, { action: 'media-search', kind: 'film', q: 'Matrix' })).toEqual({
+      status: 424,
+      body: errorBody('media_unavailable'),
+    });
+    expect(await profile(a, { action: 'media-search', kind: 'song', q: 'a' })).toEqual({
+      status: 400,
+      body: errorBody('bad_request'),
+    });
+  });
+
+  it('clears a pick, and limits searches and picks together per account', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    for (let i = 0; i < 15; i++) {
+      expect(await profile(a, { action: 'set-favorite', kind: 'song', clear: true })).toEqual({
+        status: 200,
+        body: { ok: true },
+      });
+    }
+    expect(await profile(a, { action: 'media-search', kind: 'film', q: 'Matrix' })).toEqual({
+      status: 429,
+      body: errorBody('rate_limited'),
+    });
+    // Another account has its own limit.
+    const b = await named(PHONES[1], 'Burak');
+    expect((await profile(b, { action: 'set-favorite', kind: 'film', clear: true })).status).toBe(
+      200,
+    );
+    const own = await get(a, await publicIdOf(a));
+    expect(own.body).toMatchObject({ favorites: { film: null, song: null } });
+  });
+
+  it('shows the picks where the profile goes, and to nobody it does not', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const b = await named(PHONES[1], 'Burak');
+    const c = await named(PHONES[2], 'Cem');
+    const ida = await userIdOf(a);
+    await sql`
+      update public.profiles set
+        fav_song_id = 1, fav_song_title = 'Şarkı', fav_song_artist = 'Sanatçı',
+        fav_song_url = 'https://music.apple.com/tr/song/1',
+        fav_film_id = 2, fav_film_title = 'Film', fav_film_year = 1999
+      where id = ${ida}
+    `;
+    const idb = await userIdOf(b);
+    const [x, y] = ida < idb ? [ida, idb] : [idb, ida];
+    await sql`insert into public.friendships (user_a, user_b, source) values (${x}, ${y}, 'request')`;
+    const ref = await publicIdOf(a);
+    const friend = await get(b, ref);
+    expect(friend.status).toBe(200);
+    expect(friend.body).toMatchObject({
+      favorites: {
+        film: { title: 'Film', year: 1999, posterUrl: null },
+        song: {
+          title: 'Şarkı',
+          artist: 'Sanatçı',
+          artUrl: null,
+          url: 'https://music.apple.com/tr/song/1',
+        },
+      },
+    });
+    const stranger = await get(c, ref);
+    expect(JSON.stringify(stranger.body)).not.toContain('Şarkı');
+  });
+
+  it('accepts only Apple Music links and the catalogue picture paths', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const id = await userIdOf(a);
+    await expect(sql`
+      update public.profiles set fav_song_id = 1, fav_song_title = 'x',
+        fav_song_url = 'https://example.com/x' where id = ${id}
+    `).rejects.toThrow(/profiles_fav_song_url/);
+    await expect(sql`
+      update public.profiles set fav_film_id = 1, fav_film_title = 'x',
+        fav_film_poster_path = ${'abc/m/f1.jpg'} where id = ${id}
+    `).rejects.toThrow(/profiles_fav_film_poster_path/);
+  });
+});
