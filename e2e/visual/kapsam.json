@@ -1118,6 +1118,10 @@
       {
         "pr": 821,
         "sebep": "#821: favorisi olmayan profil bugünkü gibi (Yön D yalnız şarkı seçiliyken); yeni hâl ekran/profil/ben-sevdikler, proje sahibi test APK'da görecek"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1166,6 +1170,10 @@
       {
         "pr": 821,
         "sebep": "#821: favorisi olmayan profil bugünkü gibi (Yön D yalnız şarkı seçiliyken); yeni hâl ekran/profil/ben-sevdikler, proje sahibi test APK'da görecek"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1203,6 +1211,10 @@
       {
         "pr": 821,
         "sebep": "#821: favorisiz profilin kaydırılmış hâli değişmedi; Yön D'nin uçuşu test APK'da proje sahibine"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1240,6 +1252,10 @@
       {
         "pr": 821,
         "sebep": "#821: favorisiz profilin kaydırılmış hâli değişmedi; Yön D'nin uçuşu test APK'da proje sahibine"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10166,6 +10182,10 @@
       {
         "pr": 821,
         "sebep": "#821: favorisiz profil değişmedi; Yön D'nin büyük yazı hâli test APK'da bakılacak"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10210,6 +10230,10 @@
       {
         "pr": 821,
         "sebep": "#821: favorisiz profil değişmedi; Yön D'nin büyük yazı hâli test APK'da bakılacak"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },

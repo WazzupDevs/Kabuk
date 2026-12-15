@@ -1050,6 +1050,10 @@ export const tr = {
       sourceSong: 'Şarkı bilgileri ve kapaklar Apple Music’ten',
       chosen: 'Seçili',
       sub: (first: string, second: string) => `${first} · ${second}`,
+      // The mood (§4.AI): its English one-word name, capitalised as a name.
+      moodName: (mood: string) => mood.charAt(0).toLocaleUpperCase('en') + mood.slice(1),
+      moodLabel: (mood: string, film: string, song: string) =>
+        `Ruh hâli ${mood}: ${film} ve ${song}`,
     },
     // Profili düzenle's birth date field and Kaydet once saved.
     birthDate: 'Doğum tarihi',

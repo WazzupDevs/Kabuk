@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { Linking, View } from 'react-native';
 
 import { T } from '@/aura/kit';
+import { bridgeWidth, KimyaBridge, moodPair } from '@/features/profile/KimyaBridge';
 import { shadowParts } from '@/components/NativeShadow';
 import { tr } from '@/i18n/tr';
 import { useLabOff } from '@/lib/drawLab';
@@ -22,12 +23,24 @@ export function hasFavorites(favorites: Favorites | undefined): favorites is Fav
   return !!favorites && ((FAVORITE_FILM_ON && favorites.film !== null) || favorites.song !== null);
 }
 
+// The mood bridge's width when the profile shows it (its name stands on the person's name's
+// line, which keeps clear of it), else null.
+export function moodBridgeWidth(
+  favorites: Favorites | undefined,
+  screenWidth: number,
+): number | null {
+  return favorites && FAVORITE_FILM_ON && moodPair(favorites) ? bridgeWidth(screenWidth) : null;
+}
+
 // tuval profilfilm, YonKose: the film at the left, the song at the right, each a small round-cornered
 // poster with its kind in capitals and its name on a strip darkening down. Only one of them: only it.
 // The song opens on Apple Music (Apple's rule for its artwork); the film opens nothing.
+// With both and their kinds the two meet in the mood's bridge (§4.AI), in the posters' place.
 export function FavoritePosters({ favorites }: { favorites: Favorites }) {
   const film = FAVORITE_FILM_ON ? favorites.film : null;
   const song = favorites.song;
+  const pair = film ? moodPair(favorites) : null;
+  if (pair) return <KimyaBridge pair={pair} />;
   return (
     <View style={{ flexDirection: 'row', gap: F.poster.gap }}>
       {film ? (
