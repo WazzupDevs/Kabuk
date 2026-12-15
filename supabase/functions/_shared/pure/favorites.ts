@@ -34,6 +34,8 @@ export type FilmRecord = {
   title: string;
   year: number | null;
   posterPath: string | null;
+  // TMDB's genre ids (the mood's film kind, docs/SPEC_V4.md §4.AI).
+  genreIds: number[];
 };
 export type SongRecord = {
   id: number;
@@ -41,6 +43,8 @@ export type SongRecord = {
   artist: string | null;
   url: string;
   artUrl: string | null;
+  // Apple's primary genre name (the mood's song kind).
+  genre: string | null;
 };
 
 const str = (v: unknown): string | null =>
@@ -59,6 +63,18 @@ export function tmdbYear(date: unknown): number | null {
   return m ? Number(m[1]) : null;
 }
 
+// A search answer names the genres by id (genre_ids), the details answer as objects (genres).
+function genreIds(r: Record<string, unknown>): number[] {
+  const raw = Array.isArray(r.genre_ids)
+    ? r.genre_ids
+    : Array.isArray(r.genres)
+      ? r.genres.map((g) =>
+          typeof g === 'object' && g !== null ? (g as { id?: unknown }).id : null,
+        )
+      : [];
+  return raw.map(int).filter((id): id is number => id !== null);
+}
+
 // One film of a TMDB search or details answer; adult titles never.
 export function parseTmdbFilm(raw: unknown): FilmRecord | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -72,6 +88,7 @@ export function parseTmdbFilm(raw: unknown): FilmRecord | null {
     title,
     year: tmdbYear(r.release_date),
     posterPath: poster && /^\/[A-Za-z0-9_-]+\.jpg$/.test(poster) ? poster : null,
+    genreIds: genreIds(r),
   };
 }
 
@@ -118,7 +135,14 @@ export function parseAppleSong(raw: unknown): SongRecord | null {
   const title = str(r.trackName);
   const url = appleMusicUrl(r.trackViewUrl);
   if (!id || !title || !url) return null;
-  return { id, title, artist: str(r.artistName), url, artUrl: str(r.artworkUrl100) };
+  return {
+    id,
+    title,
+    artist: str(r.artistName),
+    url,
+    artUrl: str(r.artworkUrl100),
+    genre: str(r.primaryGenreName),
+  };
 }
 
 export function parseAppleSearch(raw: unknown): SongRecord[] {
