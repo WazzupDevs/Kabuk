@@ -9,3 +9,4 @@
 - Film ilk sürümde kapalı (`FAVORITE_FILM_ON`, 14 Aralık): TMDB anahtarı gelince açılır.
 - Kapak temizliği: bir seçim değişince ya da kaldırılınca eski kapağı başka hiçbir profil kullanmıyorsa silinir. Hesap silinince kalan kapak silinmez (katalog kimliğiyle, kimseye bağlı değil; aynı seçimde yeniden kullanılır).
 - Apple için bütün hesapları kapsayan ayrı bir sınır konmadı: kişi başına dakikada 15 ve beş dakikalık önbellek var; Apple kendi sınırına takılırsa arama "şu an aranamıyor" der, başka bir şey bozulmaz. Ortak bir sayaç yalnız aynı hatayı erkenden verirdi.
+- Aynı anda biri kapağı bırakırken öbürü aynı şeyi seçerse kapak silinmiş kalmaz: silen silmeden sonra yeniden sayar, seçen güncellemeden sonra kapağına bakar; eksikse kapak katalogdan yeniden alınır. Kabul edilen artık: aynı hesabın aynı anda iki seçimi (X→Y ve X→Z) Y'nin kapağını kovada bırakabilir; gizlilik etkisi yok, aynı seçimde yeniden kullanılır.

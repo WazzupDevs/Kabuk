@@ -13,6 +13,7 @@ import { reachablePhotoUrl } from '../_shared/photos.ts';
 import {
   clearedColumns,
   dropUnusedArt,
+  ensureArt,
   FAVORITE_COLUMNS,
   favoriteColumns,
   favoritesOf,
@@ -482,7 +483,9 @@ Deno.serve(
         const { error } = await db.from('profiles').update(columns).eq('id', user.id);
         if (error) throw dbError('profiles', error);
         const oldPath = (old.data as Record<string, string | null>)[artColumn] ?? null;
-        if (oldPath !== (columns[artColumn] ?? null)) await dropUnusedArt(db, oldPath);
+        const newPath = columns[artColumn] ?? null;
+        if (oldPath !== newPath) await dropUnusedArt(db, oldPath);
+        await ensureArt(db, newPath);
         return { ok: true };
       }
 
