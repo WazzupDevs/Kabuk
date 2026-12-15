@@ -15,6 +15,7 @@ import { TabPane, useBuiltTabs } from '@/components/TabPane';
 import { useProfile } from '@/features/account/useProfile';
 import { useFriends } from '@/features/friends/queries';
 import { SetCard } from '@/features/gifts/SetCard';
+import { FavoritePosters, hasFavorites } from '@/features/profile/Favorites';
 import { IdentityTicket } from '@/features/profile/IdentityTicket';
 import { OwnPosts } from '@/features/venueFeed/OwnPosts';
 import { ProfileCoverArt } from '@/features/profile/ProfileCover';
@@ -40,6 +41,7 @@ import {
 import { TOP_BAR_ROW } from '@/motion/TopBar';
 import { AURA } from '@/theme/aura';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
+import { FAVORITES as FAV } from '@/theme/favorites';
 import { gradientStyle } from '@/theme/gradient';
 import { OWN_PROFILE } from '@/theme/ownProfile';
 import { PROFILE_PAGE, TICKET } from '@/theme/profileCover';
@@ -101,6 +103,10 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
       : data.displayName
     : tr.profile.noName;
   const photoUrl = data && !data.photoHidden ? data.photoUrl : null;
+  // Yön D (§4.AH): with a favourite film or song the photo, the name and the bio move to the left
+  // and the posters stand at the right; without, the page stays centred.
+  const favorites = data?.favorites;
+  const aside = hasFavorites(favorites);
 
   // The canvas (390 wide, PROFILE_PAGE) on this phone: heights moved by its status bar, widths from
   // the centre by its width; the bar's row where the kit puts it.
@@ -113,7 +119,7 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
   const faceFlight: Flight = {
     arrive: OWN.arrive,
     speed: OWN.rise,
-    from: { x: atX(OWN.photoAt.x), y: OWN.photoAt.y + dy },
+    from: { x: aside ? FAV.side + OWN.photo / 2 : atX(OWN.photoAt.x), y: OWN.photoAt.y + dy },
     to: { x: atX(OWN.faceTo.x), y: barMid },
   };
   const nameFlight: Flight = {
@@ -125,7 +131,8 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
   // In the bar the name keeps clear of the small photo and of the settings button.
   const nameLeft = faceFlight.to.x + OWN.face / 2 + SPACING[2];
   const nameRight = width - B.panelSide - KIT.size.topBtn - SPACING[2];
-  const nameMax = Math.min(width - 2 * B.panelSide, (nameRight - nameLeft) / OWN.nameScale);
+  const wordsSide = aside ? FAV.side : B.panelSide;
+  const nameMax = Math.min(width - 2 * wordsSide, (nameRight - nameLeft) / OWN.nameScale);
   // The name's line as T draws it (at most 1.3 of the system's text size); the bio 6 under the
   // board's line (31 at 1.1), which sits inside T's taller one.
   const line = KIT_TYPE.profileName.lineHeight ?? 0;
@@ -182,6 +189,17 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
                   <View style={{ width: OWN.photo, height: OWN.photo }} />
                 </Tap>
               </View>
+              {aside ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: faceFlight.from.y - OWN.photo / 2 + FAV.poster.top,
+                    right: FAV.side,
+                  }}
+                >
+                  <FavoritePosters favorites={favorites} />
+                </View>
+              ) : null}
               <View
                 onLayout={(e) =>
                   setWordsFoot(Math.ceil(e.nativeEvent.layout.y + e.nativeEvent.layout.height))
@@ -189,14 +207,14 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
                 style={{
                   position: 'absolute',
                   top: wordsTop,
-                  left: B.panelSide,
-                  right: B.panelSide,
-                  alignItems: 'center',
+                  left: wordsSide,
+                  right: wordsSide,
+                  alignItems: aside ? 'flex-start' : 'center',
                   gap: B.buttonsTop,
                 }}
               >
                 {data.bio ? (
-                  <T v="body" center>
+                  <T v="body" center={!aside}>
                     {data.bio}
                   </T>
                 ) : null}
@@ -373,6 +391,7 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
             right={nameRight}
             maxWidth={nameMax}
             face={{ flight: faceFlight, side: OWN.photo, sideTo: OWN.face }}
+            startLeft={aside ? FAV.side : undefined}
           >
             <T v="profileName" lines={1} fit accessibilityRole="header">
               {name}

@@ -42,7 +42,19 @@ const MUTUAL = {
   ],
 };
 
-export function PersonFixture() {
+// Yön D (§4.AH): the same person with a favourite film and song, the posters on their grounds
+// (no picture off the network).
+const FAVORITES: ProfileView['favorites'] = {
+  film: { title: 'Babam ve Oğlum', year: 2005, posterUrl: null },
+  song: {
+    title: 'Gülpembe',
+    artist: 'Barış Manço',
+    artUrl: null,
+    url: 'https://music.apple.com/tr/song/1',
+  },
+};
+
+export function PersonFixture({ favorites }: { favorites?: boolean }) {
   const [client] = useState(() => {
     goOffline();
     const c = new QueryClient({
@@ -53,7 +65,10 @@ export function PersonFixture() {
   });
   return (
     <QueryClientProvider client={client}>
-      <PersonPage profile={PROFILE} friend={FRIEND} />
+      <PersonPage
+        profile={favorites ? { ...PROFILE, favorites: FAVORITES } : PROFILE}
+        friend={FRIEND}
+      />
     </QueryClientProvider>
   );
 }

@@ -13,6 +13,7 @@ import { openMenu } from '@/components/Menu';
 import { PhotoPreview } from '@/components/PhotoPreview';
 import { ScreenStatusBar } from '@/components/StatusScrim';
 import { openDm } from '@/features/friends/openDm';
+import { FavoritePosters, hasFavorites } from '@/features/profile/Favorites';
 import { ProfileCoverArt } from '@/features/profile/ProfileCover';
 import { ProfileFace } from '@/features/profile/ProfileFace';
 import { tr } from '@/i18n/tr';
@@ -31,6 +32,7 @@ import {
 import { TOP_BAR_ROW } from '@/motion/TopBar';
 import { AURA } from '@/theme/aura';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
+import { FAVORITES as FAV } from '@/theme/favorites';
 import { OWN_PROFILE } from '@/theme/ownProfile';
 import { BADGE_LOOK, OTHER_PROFILE as O2, PERSON } from '@/theme/person';
 import { PROFILE_PAGE } from '@/theme/profileCover';
@@ -45,7 +47,7 @@ const B = PERSON;
 // through a message or a post (SenderProfileScreen) alike (the owner's call, 27 Kasım: one page).
 export type CoverProfileData = Pick<
   ProfileView,
-  'displayName' | 'age' | 'bio' | 'photoUrl' | 'coverUrl' | 'badges'
+  'displayName' | 'age' | 'bio' | 'photoUrl' | 'coverUrl' | 'badges' | 'favorites'
 >;
 
 // The `kapak` page (docs/design/iskelet.md → 3.1, 5.6), the own profile's layout: the cover (riso
@@ -80,6 +82,11 @@ export function CoverProfile({
   // The bio's and the buttons' foot, once laid out (not on a frame).
   const [wordsFoot, setWordsFoot] = useState(0);
   const moreRef = useRef<View>(null);
+  // Yön D (§4.AH): with a favourite film or song the photo, the name and the bio move to the left
+  // and the posters stand at the right; without, the page stays centred.
+  const favorites = profile.favorites;
+  const aside = hasFavorites(favorites);
+  const wordsSide = aside ? FAV.side : O2.side;
 
   // The own profile's cover, photo and name, and how they move (the owner's call, 24 Kasım): the
   // canvas (390 wide, PROFILE_PAGE) on this phone, heights moved by its status bar, widths from the
@@ -94,7 +101,7 @@ export function CoverProfile({
   const faceFlight: Flight = {
     arrive: OWN.arrive,
     speed: OWN.rise,
-    from: { x: atX(OWN.photoAt.x), y: OWN.photoAt.y + dy },
+    from: { x: aside ? FAV.side + OWN.photo / 2 : atX(OWN.photoAt.x), y: OWN.photoAt.y + dy },
     to: { x: atX(OWN.faceTo.x), y: barMid },
   };
   const nameFlight: Flight = {
@@ -106,7 +113,7 @@ export function CoverProfile({
   // In the bar the name keeps clear of the small photo and of the menu.
   const nameLeft = faceFlight.to.x + OWN.face / 2 + SPACING[2];
   const nameRight = width - B.bar.side - KIT.size.topBtn - SPACING[2];
-  const nameMax = Math.min(width - 2 * O2.side, (nameRight - nameLeft) / OWN.nameScale);
+  const nameMax = Math.min(width - 2 * wordsSide, (nameRight - nameLeft) / OWN.nameScale);
   const line = KIT_TYPE.profileName.lineHeight ?? 0;
   const nameHeight = line * Math.min(fontScale, MAX_TEXT_SCALE);
   const wordsTop = OWN.nameAt.y + dy + (nameHeight - (line - OWN_PROFILE.nameLine)) / 2;
@@ -164,6 +171,17 @@ export function CoverProfile({
               <View style={{ width: OWN.photo, height: OWN.photo }} />
             </Tap>
           </View>
+          {aside ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: faceFlight.from.y - OWN.photo / 2 + FAV.poster.top,
+                right: FAV.side,
+              }}
+            >
+              <FavoritePosters favorites={favorites} />
+            </View>
+          ) : null}
           {/* tuval ProfilBaskasi `.bio`, `.acts`: the quiet bio 4 under the name; the buttons 20
               under it. */}
           <View
@@ -173,14 +191,14 @@ export function CoverProfile({
             style={{
               position: 'absolute',
               top: wordsTop,
-              left: O2.side,
-              right: O2.side,
-              alignItems: 'center',
+              left: wordsSide,
+              right: wordsSide,
+              alignItems: aside ? 'flex-start' : 'center',
             }}
           >
             {profile.bio ? (
               <View style={{ alignSelf: 'stretch', marginTop: O2.bioTop }}>
-                <T v="body" color={look.bio} center>
+                <T v="body" color={look.bio} center={!aside}>
                   {profile.bio}
                 </T>
               </View>
@@ -272,6 +290,7 @@ export function CoverProfile({
         right={nameRight}
         maxWidth={nameMax}
         face={{ flight: faceFlight, side: OWN.photo, sideTo: OWN.face }}
+        startLeft={aside ? FAV.side : undefined}
       >
         <T v="profileName" lines={1} fit accessibilityRole="header">
           {fullName}
