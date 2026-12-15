@@ -1,4 +1,4 @@
-// Kanki izleri (deneme özelliği `capsule_marks`, 20270114090000_capsule_marks.sql): one kind word
+// Kanki izleri (deneme özelliği `capsule_marks`, 20270115110000_capsule_marks.sql): one kind word
 // on one's own history row, silent whatever happens; the receiver sees only totals of the days
 // before today, never who left one.
 import { randomUUID } from 'node:crypto';
