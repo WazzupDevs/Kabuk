@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-// Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AI): the night just ended, offered
+// Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AJ): the night just ended, offered
 // once after the person leaves the venue. Kept out of the screens' state (CLAUDE.md → Çizim
 // bütçesi): only the card's host reads it.
 export type NightOffer = {

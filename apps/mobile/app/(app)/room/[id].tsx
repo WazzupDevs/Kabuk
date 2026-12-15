@@ -124,7 +124,7 @@ function TableScreenBody() {
   const inGame = !!now && !!gameModeOf(now) && hiddenGame !== gameKeyOf(now);
   const votes = useTableVotes(id, open && !inGame);
   const hideGame = useVampirHidden((s) => s.hide);
-  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AI).
+  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ).
   const remoteOn = useFeature('remote_table');
   const match = useRemoteMatch(id, remoteOn && open, room.data?.last_activity_at);
   const remoteActions = useRemoteActions(id);

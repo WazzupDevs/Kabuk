@@ -2003,7 +2003,7 @@ export const tr = {
   },
   // Signum (Aura v87, "Signum (kelime ızgarası ve kaptan)"; docs/SPEC_V4.md §4.F "Adım 4.6.7").
   // The canvas's words are the report's proposals (4 Kasım).
-  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AI): a table plays Signum against a
+  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ): a table plays Signum against a
   // table of another venue; of it only its name, icon and phone count are shown.
   remote: {
     search: 'Uzak rakip ara',
@@ -2660,7 +2660,7 @@ export const tr = {
     toAnonymous: 'Anonime geç',
     toAnonymousNote: 'Şu an profilinle görünüyorsun. Bir kez değiştirebilirsin.',
   },
-  // Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AI): after leaving a venue, the
+  // Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AJ): after leaving a venue, the
   // night on a story-sized card. Only the person's own night; nobody else's name or face.
   nightCard: {
     title: 'Gece kartın',

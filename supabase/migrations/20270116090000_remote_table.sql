@@ -1,4 +1,4 @@
--- Uzak Masa (deneme özelliği remote_table; docs/SPEC_V4.md §4.AI, docs/decisions/deneme-ozellikleri.md):
+-- Uzak Masa (deneme özelliği remote_table; docs/SPEC_V4.md §4.AJ, docs/decisions/deneme-ozellikleri.md):
 -- a table's owner looks for a table in another venue to play Signum against. Each table is one
 -- team; inside a table everything stays face to face, between the two only game actions travel.
 --

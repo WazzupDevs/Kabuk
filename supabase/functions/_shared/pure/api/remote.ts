@@ -1,4 +1,4 @@
-// remote (Uzak Masa, deneme özelliği `remote_table`; docs/SPEC_V4.md §4.AI).
+// remote (Uzak Masa, deneme özelliği `remote_table`; docs/SPEC_V4.md §4.AJ).
 export type RemoteRequest =
   | { action: 'search'; roomId: string }
   | { action: 'cancel'; roomId: string }

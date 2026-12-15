@@ -1,4 +1,4 @@
-// Uzak Masa (deneme özelliği remote_table; docs/SPEC_V4.md §4.AI): two tables of different venues
+// Uzak Masa (deneme özelliği remote_table; docs/SPEC_V4.md §4.AJ): two tables of different venues
 // matched by their owners play one Signum, each table a team. What the other table sees is the
 // lobby's (name, icon, phone count); the guest plays through signum with the host table's id; no
 // pair history between the tables; the locks of rule 10 (both tables by id, the guest's first).

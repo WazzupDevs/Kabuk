@@ -1,4 +1,4 @@
-// Uzak Masa (deneme özelliği remote_table; docs/SPEC_V4.md §4.AI): the owner of a table looks for a
+// Uzak Masa (deneme özelliği remote_table; docs/SPEC_V4.md §4.AJ): the owner of a table looks for a
 // table in another venue (search), stops looking or ends the match (cancel), and starts the
 // match's Signum (start): each table one team, one captain a team drawn here. The decisions on the
 // board are signum's own (supabase/functions/signum); the guest's phones play there with the host

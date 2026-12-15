@@ -702,7 +702,7 @@ export const tabuApi = {
 
 // Signum (docs/SPEC_V4.md §4.F "Adım 4.6.7"). A game answer's `applied: false` is not an error:
 // the phone reads the table again, without the failure haptic.
-// Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AI).
+// Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ).
 export const remoteApi = {
   search: (roomId: string) => invoke<RemoteSearchAnswer>('remote', { action: 'search', roomId }),
   cancel: (roomId: string) => invoke<RemoteCancelAnswer>('remote', { action: 'cancel', roomId }),

@@ -1074,7 +1074,8 @@ describe('favourites (§4.AH)', () => {
       update public.profiles set
         fav_song_id = 1, fav_song_title = 'Şarkı', fav_song_artist = 'Sanatçı',
         fav_song_url = 'https://music.apple.com/tr/song/1',
-        fav_film_id = 2, fav_film_title = 'Film', fav_film_year = 1999
+        fav_song_kind = 'tu',
+        fav_film_id = 2, fav_film_title = 'Film', fav_film_year = 1999, fav_film_kind = 'sc'
       where id = ${ida}
     `;
     const idb = await userIdOf(b);
@@ -1085,12 +1086,13 @@ describe('favourites (§4.AH)', () => {
     expect(friend.status).toBe(200);
     expect(friend.body).toMatchObject({
       favorites: {
-        film: { title: 'Film', year: 1999, posterUrl: null },
+        film: { title: 'Film', year: 1999, posterUrl: null, kind: 'sc' },
         song: {
           title: 'Şarkı',
           artist: 'Sanatçı',
           artUrl: null,
           url: 'https://music.apple.com/tr/song/1',
+          kind: 'tu',
         },
       },
     });
@@ -1139,5 +1141,34 @@ describe('favourites (§4.AH)', () => {
       update public.profiles set fav_film_id = 1, fav_film_title = 'x',
         fav_film_poster_path = ${'abc/m/f1.jpg'} where id = ${id}
     `).rejects.toThrow(/profiles_fav_film_poster_path/);
+  });
+
+  // §4.AI: the mood's kinds are only the table's, and only with their favourite.
+  it('accepts only the mood kinds, and only with a pick', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const id = await userIdOf(a);
+    expect((await a.from('profiles').select('fav_film_kind')).error?.code).toBe('42501');
+    // A profile with no favourite (every new one) and a cleared pick keep no kind.
+    expect((await profile(a, { action: 'set-favorite', kind: 'film', clear: true })).status).toBe(
+      200,
+    );
+    await sql`
+      update public.profiles set fav_film_id = 1, fav_film_title = 'x', fav_film_kind = 'sc'
+      where id = ${id}
+    `;
+    expect((await profile(a, { action: 'set-favorite', kind: 'film', clear: true })).status).toBe(
+      200,
+    );
+    const [row] = await sql`select fav_film_kind from public.profiles where id = ${id}`;
+    expect(row?.fav_film_kind).toBeNull();
+    await expect(sql`
+      update public.profiles set fav_film_id = 1, fav_film_title = 'x', fav_film_kind = 'po'
+      where id = ${id}
+    `).rejects.toThrow(/profiles_fav_film_kind/);
+    await expect(sql`
+      update public.profiles set fav_song_id = null, fav_song_title = null, fav_song_url = null,
+        fav_song_kind = 'po'
+      where id = ${id}
+    `).rejects.toThrow(/profiles_fav_song_kind/);
   });
 });

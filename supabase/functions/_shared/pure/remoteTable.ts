@@ -1,4 +1,4 @@
-// Uzak Masa (deneme özelliği `remote_table`, docs/SPEC_V4.md §4.AI): two tables of different
+// Uzak Masa (deneme özelliği `remote_table`, docs/SPEC_V4.md §4.AJ): two tables of different
 // venues play Signum, each table one team (the host's Mor, the guest's Pembe). What leaves the
 // server of the other table is what the lobby shows: its name, icon and phone count.
 import type { SignumSeat, SignumTeam } from './signum.ts';

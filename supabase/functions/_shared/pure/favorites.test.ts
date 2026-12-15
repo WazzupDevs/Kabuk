@@ -24,6 +24,7 @@ const song = {
   trackExplicitness: 'notExplicit',
   trackViewUrl: 'https://music.apple.com/tr/album/x/1440857000?i=1440857781&uo=4',
   artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ab/cd/source/100x100bb.jpg',
+  primaryGenreName: 'Halk',
 };
 
 describe('favourite film (TMDB)', () => {
@@ -34,8 +35,18 @@ describe('favourite film (TMDB)', () => {
         title: 'Matrix',
         release_date: '1999-03-30',
         poster_path: '/a1B_c.jpg',
+        genres: [{ id: 28 }, { id: 878 }],
       }),
-    ).toEqual({ id: 603, title: 'Matrix', year: 1999, posterPath: '/a1B_c.jpg' });
+    ).toEqual({
+      id: 603,
+      title: 'Matrix',
+      year: 1999,
+      posterPath: '/a1B_c.jpg',
+      genreIds: [28, 878],
+    });
+    expect(parseTmdbFilm({ id: 3, title: 'Z', genre_ids: [18, 80, 'x'] })?.genreIds).toEqual([
+      18, 80,
+    ]);
     expect(parseTmdbFilm({ id: 1, title: 'X', adult: true })).toBeNull();
     expect(parseTmdbFilm({ id: 1, title: '  ' })).toBeNull();
     expect(parseTmdbFilm({ id: -1, title: 'X' })).toBeNull();
@@ -65,6 +76,7 @@ describe('favourite song (Apple)', () => {
       artist: 'Sanatçı',
       url: 'https://music.apple.com/tr/album/x/1440857000?i=1440857781',
       artUrl: song.artworkUrl100,
+      genre: 'Halk',
     });
     expect(parseAppleSong({ ...song, trackExplicitness: 'explicit' })).toBeNull();
     expect(parseAppleSong({ ...song, kind: 'music-video' })).toBeNull();

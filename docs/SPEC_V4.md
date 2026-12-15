@@ -1890,7 +1890,14 @@ Pano `Bildirimler.dc.html` bölüm 2 ve 3. Bu bölüm P1'in ve P2'nin (akış) s
 - Telefon TMDB'ye ve Apple'a hiç gitmez: arama, küçük resimler ve kaydedilen afiş `profile` fonksiyonundan geçer (`media-search`, `set-favorite`); afiş ve kapak katalog kimliğiyle fotoğraf kovasına kopyalanır (`m/f{id}.jpg`, `m/s{id}.jpg`; hesaba bağlı değildir) ve bir saat imzalı URL'le okunur. Kaydedilen kayıt telefonun gönderdiğinden değil, kataloğun kimlikle yeniden okunan kaydından yazılır. Arama ve seçim birlikte kişi başına dakikada 15'le sınırlıdır, aynı arama birkaç dakika önbellekten yanıtlanır; arama metni hiçbir günlüğe ve analitiğe yazılmaz.
 - Film ve şarkı açıktır (film 14 Aralık'ta ertelendi, 15 Aralık'ta proje sahibinin kararıyla açıldı); TMDB atfı Ayarlar'da durur. Film araması `TMDB_API_KEY` sırrı olmayan projede `media_unavailable` döner. TMDB'nin ücretsiz anahtarı uygulama gelir getirene kadar kullanılır; gelir başlayınca ticari anlaşmaya geçilir (proje sahibinin kararı).
 
-## 4.AI Deneme özellikleri (proje sahibinin kararı, 13 Aralık; `docs/decisions/deneme-ozellikleri.md`)
+## 4.AI Ruh hâli: kimya (proje sahibinin kararı, 15 Aralık; `docs/decisions/kimya.md`)
+
+- Profilde hem en sevdiği film hem en sevdiği şarkı varsa ikisi bir ruh hâli doğurur. Filmin türü (10) ile şarkının türü (10) 100 ruh hâlinden birini verir; her birinin İngilizce, tek kelimelik, tekrar etmeyen adı ve kendi simgesi vardır (tablo `_shared/pure/kimya.ts` → `MOODS`; Suç + Türkü = Outlaw).
+- Film türleri: Dram, Suç, Gerilim, Komedi, Romantik, Aksiyon, Korku, Bilimkurgu, Animasyon, Belgesel. Şarkı türleri: Pop, Rock, Arabesk, Türkü, Rap, Elektronik, Soul, Caz, Klasik, Alternatif. Tür, favori seçilirken kataloğun kaydından çıkar (TMDB'nin film türleri, en belirleyici olan; Apple'ın şarkının ana türü) ve profile yazılır (`fav_film_kind`, `fav_song_kind`); ruh hâli saklanmaz, iki türden hesaplanır. Eşlemede tutmayan film Dram, şarkı Pop sayılır. Bu bölümden önce seçilmiş favori, yeniden seçilene kadar türsüzdür.
+- Görünüş "Kimya köprüsü": afişlerin yerinde, aynı yükseklikte; film solda, şarkı sağda tek parça, ortada boyun gibi incelen bir şekil. İki görsel ortada kademeli bulanıklıkla birbirine karışır; karıştıkları yerde iki görselin baskın renkleri boya gibi karışıp yeni bir renk olur (seçilmez, telefonda görsellerden hesaplanır). Ruh hâlinin simgesi ("ışıyan siluet": beyaz siluet, ayrıntıları içinden oyulmuş, karışım renginde parlar) boyunda durur, adı hemen altında küçük cam etikette; film ve şarkının adı altta. Şarkı yarısına basınca şarkı Apple Music'te açılır.
+- Yalnız biri varsa ya da türü yoksa §4.AH'nin afişleri kalır. Ruh hâli profilin parçasıdır: favorilerin gittiği yere gider, başka hiçbir yerde görünmez (kural 4).
+
+## 4.AJ Deneme özellikleri (proje sahibinin kararı, 13 Aralık; `docs/decisions/deneme-ozellikleri.md`)
 
 Yol haritasının yeni özellikleri, proje sahibi dev build'de deneyip tutmak ya da bırakmak için bayrak arkasında gelir. Test build'inde açık, üretimde kapalıdır; tutulan özellik bayraktan çıkar ve bu bölümden kendi bölümüne taşınır.
 

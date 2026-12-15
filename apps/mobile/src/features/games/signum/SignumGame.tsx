@@ -79,7 +79,7 @@ import {
 
 export { signumMode };
 
-// Uzak Masa (docs/SPEC_V4.md §4.AI): this table is one team (the host's Mor, the guest's Pembe);
+// Uzak Masa (docs/SPEC_V4.md §4.AJ): this table is one team (the host's Mor, the guest's Pembe);
 // the other team is the other table, shown by its name only. The guest plays in the host table's
 // game (`room.id` is the host's), talks in its own table's chat and goes back to its table instead
 // of leaving the game; there is no "Yeniden oyna" (the owner starts again from the table).
