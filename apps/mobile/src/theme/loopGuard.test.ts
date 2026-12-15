@@ -30,6 +30,10 @@ const FRAME_LOOPS: Record<string, string> = {
   // and its clock moves the canvas's own drawing, no view's props. Behind CAPSULE_SKIA (Süsle) and
   // the lab's switch; held only while the drawing moves (FxSvg → useLoopActive, reduce motion).
   'src/components/FxSkia.tsx': 'Skia drawing, behind its switch',
+  // The pull to refresh's mark (PULL_MARK): its line runs round the capsules, an SVG stroke the
+  // native driver cannot move. Only while a list refreshes, held by useLoopActive, none with reduce
+  // motion (owner's pick, 14 Aralık).
+  'src/components/PullScroll.tsx': 'refreshing only, SVG stroke',
 };
 
 function files(dir: string): string[] {
