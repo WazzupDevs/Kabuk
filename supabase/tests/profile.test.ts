@@ -1098,6 +1098,36 @@ describe('favourites (§4.AH)', () => {
     expect(JSON.stringify(stranger.body)).not.toContain('Şarkı');
   });
 
+  it('removes a kept picture once no profile has the pick', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const b = await named(PHONES[1], 'Burak');
+    const path = 'm/s9.jpg';
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    const up = await admin.storage
+      .from(PHOTO_BUCKET)
+      .upload(path, jpeg, { contentType: 'image/jpeg', upsert: true });
+    expect(up.error).toBeNull();
+    for (const id of [await userIdOf(a), await userIdOf(b)]) {
+      await sql`
+        update public.profiles set fav_song_id = 9, fav_song_title = 'x',
+          fav_song_url = 'https://music.apple.com/tr/song/9', fav_song_art_path = ${path}
+        where id = ${id}
+      `;
+    }
+    const kept = async () =>
+      ((await admin.storage.from(PHOTO_BUCKET).list('m', { search: 's9.jpg' })).data ?? []).some(
+        (o) => o.name === 's9.jpg',
+      );
+    expect((await profile(a, { action: 'set-favorite', kind: 'song', clear: true })).status).toBe(
+      200,
+    );
+    expect(await kept()).toBe(true);
+    expect((await profile(b, { action: 'set-favorite', kind: 'song', clear: true })).status).toBe(
+      200,
+    );
+    expect(await kept()).toBe(false);
+  });
+
   it('accepts only Apple Music links and the catalogue picture paths', async () => {
     const a = await named(PHONES[0], 'Ayşe');
     const id = await userIdOf(a);

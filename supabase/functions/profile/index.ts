@@ -12,6 +12,7 @@ import { handle } from '../_shared/http.ts';
 import { reachablePhotoUrl } from '../_shared/photos.ts';
 import {
   clearedColumns,
+  dropUnusedArt,
   FAVORITE_COLUMNS,
   favoriteColumns,
   favoritesOf,
@@ -475,8 +476,13 @@ Deno.serve(
           'clear' in body
             ? clearedColumns(body.kind)
             : await favoriteColumns(db, body.kind, body.id);
+        const artColumn = body.kind === 'film' ? 'fav_film_poster_path' : 'fav_song_art_path';
+        const old = await db.from('profiles').select(artColumn).eq('id', user.id).single();
+        if (old.error) throw dbError('profiles', old.error);
         const { error } = await db.from('profiles').update(columns).eq('id', user.id);
         if (error) throw dbError('profiles', error);
+        const oldPath = (old.data as Record<string, string | null>)[artColumn] ?? null;
+        if (oldPath !== (columns[artColumn] ?? null)) await dropUnusedArt(db, oldPath);
         return { ok: true };
       }
 

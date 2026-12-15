@@ -186,6 +186,20 @@ async function keepArt(
   return path;
 }
 
+// The kept picture of a favourite nobody has any more is removed (by catalogue id, shared by every
+// account that picks the same film or song). Best effort: a pick in between finds no file, keeps it
+// again at its next pick, and shows no picture until then.
+export async function dropUnusedArt(db: SupabaseClient, path: string | null): Promise<void> {
+  if (!path) return;
+  const column = path.startsWith('m/f') ? 'fav_film_poster_path' : 'fav_song_art_path';
+  const { count, error } = await db
+    .from('profiles')
+    .select('id', { count: 'exact', head: true })
+    .eq(column, path);
+  if (error || count !== 0) return;
+  await db.storage.from(PHOTO_BUCKET).remove([path]);
+}
+
 // The columns for the favourite, from the catalogue's own record.
 export async function favoriteColumns(
   db: SupabaseClient,
