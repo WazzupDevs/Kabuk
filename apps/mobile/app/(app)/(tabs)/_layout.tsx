@@ -7,7 +7,6 @@ import { View } from 'react-native';
 
 import { TabBar, TabBarSpace, TabScene } from '@/components/TabBar';
 import { DmSurface } from '@/features/friends/DmSurface';
-import { NightCardHost } from '@/features/nightCard/NightCardHost';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import {
   useInbox,
@@ -94,7 +93,6 @@ export default function TabsLayout() {
         </Tabs>
         {/* A conversation from Mesajlar opens over the tabs at once, built ahead (DmSurface). */}
         <DmSurface />
-        <NightCardHost />
       </View>
     </TabBarSpace>
   );
