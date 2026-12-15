@@ -161,7 +161,7 @@ export function EditProfileFixture({ empty }: { empty?: boolean }) {
     <GateClient
       seed={(c) => {
         if (!empty) {
-          // Sevdiklerin (§4.AH): the song chosen (the film's row is off, FAVORITE_FILM_ON).
+          // Sevdiklerin (§4.AH): the film and the song chosen.
           seedOwn(c);
           c.setQueryData(profileViewKeys.view(OWN_ID), {
             ...OWN_VIEW,

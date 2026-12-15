@@ -2,10 +2,10 @@
 // FilmSec; 390 × 844). Heights, corners and type are the shared base's (docs/decisions/temel.md):
 // the board's 9 px kicker is the scale's 10, its 11/13 name the 11 line.
 
-// The favourite film is off for now (the owner's call, 14 Aralık): TMDB anahtarı gelince açılır,
-// docs/SPEC_V4.md §4.AH. Off: no film row in Profili düzenle, no film poster on a profile (the song
-// alone, Yön D still), no TMDB line in Ayarlar.
-export const FAVORITE_FILM_ON = false;
+// The favourite film is on (the owner's call, 15 Aralık; off from 14 Aralık, docs/SPEC_V4.md
+// §4.AH). Off would mean no film row in Profili düzenle, no film poster on a profile (the song
+// alone, Yön D still) and no TMDB line in Ayarlar.
+export const FAVORITE_FILM_ON = true;
 
 export const FAVORITES = {
   // Yön D: with a favourite the photo moves to the left, 20 from the edge, the name and the bio
