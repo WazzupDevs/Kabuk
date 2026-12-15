@@ -49,6 +49,8 @@ export type ErrorCode =
   | 'not_holder'
   | 'not_starter'
   | 'not_found'
+  // The favourite film and song's catalogue (TMDB, Apple) cannot be reached now (§4.AH).
+  | 'media_unavailable'
   | 'reply_unavailable'
   | 'quote_unavailable'
   | 'pin_limit'
@@ -185,6 +187,7 @@ const DOMAIN_ERROR_CODES: readonly ErrorCode[] = [
   // Mekan akışı (§4.Y): a quoted post out of reach.
   'quote_unavailable',
   'not_found',
+  'media_unavailable',
   // DM yönetimi (docs/SPEC_V4.md §4.X): a sixth pin, a pin in the archive, an edit too late, a
   // sixth real edit of one message.
   'pin_limit',

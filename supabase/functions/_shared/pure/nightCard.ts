@@ -1,4 +1,4 @@
-// Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AH): the story-sized card the
+// Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AI): the story-sized card the
 // person may share after leaving a venue. It is built on the phone from the person's own rows only:
 // their game results (RLS: own rows) and the records of tonight whose pair became friends at that
 // encounter (my_history_friends, joined with their own play history). Nothing about anyone else

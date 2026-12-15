@@ -31,6 +31,7 @@ import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { KIT } from '@/theme/auraKit';
 import { capsuleSkiaOn } from '@/theme/capsuleSkia';
 import { errorReportingOn, sendErrorLog } from '@/lib/errorReporting';
+import { FAVORITE_FILM_ON } from '@/theme/favorites';
 import { SETTINGS } from '@/theme/settings';
 import { designPickerEnabled } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
@@ -159,6 +160,13 @@ function Body() {
           danger
         />
       </View>
+      {/* Hakkında: the attribution TMDB's terms ask for (the favourite film, §4.AH). */}
+      {FAVORITE_FILM_ON ? (
+        <>
+          <Eyebrow label={tr.settings.about} />
+          <Note>{tr.settings.tmdbNotice}</Note>
+        </>
+      ) : null}
       {designPickerEnabled ? <TestRows /> : null}
     </View>
   );

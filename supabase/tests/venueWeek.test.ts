@@ -1,4 +1,4 @@
-// Mekanın haftası (deneme özelliği `venue_week`, 20270113090000_venue_week.sql): a venue's most
+// Mekanın haftası (deneme özelliği `venue_week`, 20270113100000_venue_week.sql): a venue's most
 // played games of the last 7 days as counts; a game played fewer than twice there is left out.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 

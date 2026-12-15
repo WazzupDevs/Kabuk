@@ -1411,6 +1411,24 @@ export type Database = {
           },
         ];
       };
+      media_search_rate: {
+        Row: {
+          count: number;
+          user_id: string;
+          window_started_at: string;
+        };
+        Insert: {
+          count: number;
+          user_id: string;
+          window_started_at: string;
+        };
+        Update: {
+          count?: number;
+          user_id?: string;
+          window_started_at?: string;
+        };
+        Relationships: [];
+      };
       message_reactions: {
         Row: {
           created_at: string;
@@ -1677,6 +1695,15 @@ export type Database = {
           created_at: string;
           default_participation: string;
           display_name: string | null;
+          fav_film_id: number | null;
+          fav_film_poster_path: string | null;
+          fav_film_title: string | null;
+          fav_film_year: number | null;
+          fav_song_art_path: string | null;
+          fav_song_artist: string | null;
+          fav_song_id: number | null;
+          fav_song_title: string | null;
+          fav_song_url: string | null;
           gender: string | null;
           has_birth_date: boolean | null;
           has_gender: boolean | null;
@@ -1712,6 +1739,15 @@ export type Database = {
           created_at?: string;
           default_participation?: string;
           display_name?: string | null;
+          fav_film_id?: number | null;
+          fav_film_poster_path?: string | null;
+          fav_film_title?: string | null;
+          fav_film_year?: number | null;
+          fav_song_art_path?: string | null;
+          fav_song_artist?: string | null;
+          fav_song_id?: number | null;
+          fav_song_title?: string | null;
+          fav_song_url?: string | null;
           gender?: string | null;
           has_birth_date?: boolean | null;
           has_gender?: boolean | null;
@@ -1747,6 +1783,15 @@ export type Database = {
           created_at?: string;
           default_participation?: string;
           display_name?: string | null;
+          fav_film_id?: number | null;
+          fav_film_poster_path?: string | null;
+          fav_film_title?: string | null;
+          fav_film_year?: number | null;
+          fav_song_art_path?: string | null;
+          fav_song_artist?: string | null;
+          fav_song_id?: number | null;
+          fav_song_title?: string | null;
+          fav_song_url?: string | null;
           gender?: string | null;
           has_birth_date?: boolean | null;
           has_gender?: boolean | null;
@@ -4019,6 +4064,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      media_search_rate_hit: {
+        Args: {
+          target_user_id: string;
+          window_max: number;
+          window_seconds: number;
+        };
+        Returns: undefined;
+      };
       moderation_hide: {
         Args: {
           new_note?: string;
@@ -4213,6 +4266,15 @@ export type Database = {
           created_at: string;
           default_participation: string;
           display_name: string | null;
+          fav_film_id: number | null;
+          fav_film_poster_path: string | null;
+          fav_film_title: string | null;
+          fav_film_year: number | null;
+          fav_song_art_path: string | null;
+          fav_song_artist: string | null;
+          fav_song_id: number | null;
+          fav_song_title: string | null;
+          fav_song_url: string | null;
           gender: string | null;
           has_birth_date: boolean | null;
           has_gender: boolean | null;

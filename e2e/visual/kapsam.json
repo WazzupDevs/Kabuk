@@ -1118,6 +1118,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisi olmayan profil bugünkü gibi (Yön D yalnız şarkı seçiliyken); yeni hâl ekran/profil/ben-sevdikler, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1166,6 +1170,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisi olmayan profil bugünkü gibi (Yön D yalnız şarkı seçiliyken); yeni hâl ekran/profil/ben-sevdikler, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1203,6 +1211,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profilin kaydırılmış hâli değişmedi; Yön D'nin uçuşu test APK'da proje sahibine"
       }
     ]
   },
@@ -1240,6 +1252,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profilin kaydırılmış hâli değişmedi; Yön D'nin uçuşu test APK'da proje sahibine"
       }
     ]
   },
@@ -1269,6 +1285,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu (tuval Profil: film ve şarkı, Duzenle panosu); görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1298,6 +1318,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu (tuval Profil: film ve şarkı, Duzenle panosu); görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1328,6 +1352,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu; görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1358,6 +1386,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu; görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1563,6 +1595,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
       }
     ]
   },
@@ -1602,6 +1638,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
       }
     ]
   },
@@ -6597,6 +6637,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: yalnız api.ts'e profil favori çağrıları eklendi; bu ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -6650,6 +6694,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: yalnız api.ts'e profil favori çağrıları eklendi; bu ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -10270,6 +10318,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profil değişmedi; Yön D'nin büyük yazı hâli test APK'da bakılacak"
       }
     ]
   },
@@ -10314,6 +10366,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profil değişmedi; Yön D'nin büyük yazı hâli test APK'da bakılacak"
       }
     ]
   },

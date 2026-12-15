@@ -190,6 +190,7 @@ export function FlyingName({
   right,
   maxWidth,
   face,
+  startLeft,
   children,
 }: {
   flight: Flight;
@@ -201,6 +202,9 @@ export function FlyingName({
   // crosses it (owner, 21 Nov): under it over the first half, moving aside; beside it, rising,
   // over the second.
   face?: { flight: Flight; side: number; sideTo: number };
+  // At rest the name's left edge here rather than its centre at `flight.from.x` (Yön D, §4.AH: the
+  // photo at the left, the name under it, left-aligned); it leaves it on the same flight.
+  startLeft?: number;
   children: ReactNode;
 }) {
   const scroll = useScreenScroll();
@@ -213,7 +217,8 @@ export function FlyingName({
     const width = w.get();
     const height = h.get();
     const s = 1 + (scaleTo - 1) * t;
-    let x = flyX(t, from.x, barNameX(to.x, (width * scaleTo) / 2, left, right));
+    const restX = startLeft === undefined ? from.x : startLeft + width / 2;
+    let x = flyX(t, restX, barNameX(to.x, (width * scaleTo) / 2, left, right));
     let cy = flyY(y, t, from.y, to.y, speed);
     if (face) {
       const f = face.flight;
@@ -224,7 +229,12 @@ export function FlyingName({
       const gapY = from.y - f.from.y - face.side / 2 - height / 2;
       const gapX = left - f.to.x - face.sideTo / 2;
       const half = (width * s) / 2;
-      x = Math.min(right - half, px + ramp(t, 0, 0.5) * (r + gapX + half));
+      const beside = Math.min(right - half, px + r + gapX + half);
+      // Left-aligned it moves from its own place to beside the photo over the first half.
+      x =
+        startLeft === undefined
+          ? Math.min(right - half, px + ramp(t, 0, 0.5) * (r + gapX + half))
+          : restX + (beside - restX) * ramp(t, 0, 0.5);
       cy = py + (1 - ramp(t, 0.5, 1)) * (r + gapY + (height * s) / 2);
     }
     return {

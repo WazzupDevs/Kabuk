@@ -1031,6 +1031,33 @@ export const tr = {
     },
     // docs/design/iskelet.md → 5.6: the badges in their grouped card.
     badgesTitle: 'Rozetler',
+    // docs/SPEC_V4.md §4.AH: the favourite film and song. On the profile two small posters, each
+    // with its kind over its name; Profili düzenle's "Sevdiklerin" group; the picking sheet.
+    favorites: {
+      filmKicker: 'Film',
+      songKicker: 'Şarkı',
+      filmLabel: (title: string) => `En sevdiği film: ${title}`,
+      songLabel: (title: string, artist: string | null) =>
+        artist ? `En sevdiği şarkı: ${title}, ${artist}` : `En sevdiği şarkı: ${title}`,
+      songOpen: 'Apple Music’te açar',
+      group: 'Sevdiklerin',
+      filmRow: 'En sevdiğin film',
+      songRow: 'En sevdiğin şarkı',
+      pickFilm: 'Film seç',
+      pickSong: 'Şarkı seç',
+      change: 'Değiştir',
+      removeFilm: 'Filmi kaldır',
+      removeSong: 'Şarkıyı kaldır',
+      note: 'Profilinle olduğun yerde görünür; anonimken görünmez.',
+      searchFilm: 'Film ara',
+      searchSong: 'Şarkı ya da sanatçı ara',
+      typeMore: 'Aramak için en az 2 harf yaz.',
+      none: 'Sonuç yok. Başka bir ad dene.',
+      sourceFilm: 'Film bilgileri ve afişler TMDB’den',
+      sourceSong: 'Şarkı bilgileri ve kapaklar Apple Music’ten',
+      chosen: 'Seçili',
+      sub: (first: string, second: string) => `${first} · ${second}`,
+    },
     // Profili düzenle's birth date field and Kaydet once saved.
     birthDate: 'Doğum tarihi',
     savedShort: 'Kaydedildi',
@@ -1976,7 +2003,7 @@ export const tr = {
   },
   // Signum (Aura v87, "Signum (kelime ızgarası ve kaptan)"; docs/SPEC_V4.md §4.F "Adım 4.6.7").
   // The canvas's words are the report's proposals (4 Kasım).
-  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AH): a table plays Signum against a
+  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AI): a table plays Signum against a
   // table of another venue; of it only its name, icon and phone count are shown.
   remote: {
     search: 'Uzak rakip ara',
@@ -2633,7 +2660,7 @@ export const tr = {
     toAnonymous: 'Anonime geç',
     toAnonymousNote: 'Şu an profilinle görünüyorsun. Bir kez değiştirebilirsin.',
   },
-  // Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AH): after leaving a venue, the
+  // Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AI): after leaving a venue, the
   // night on a story-sized card. Only the person's own night; nobody else's name or face.
   nightCard: {
     title: 'Gece kartın',
@@ -3298,6 +3325,10 @@ export const tr = {
     sendLog: 'Hata kaydını gönder',
     sendLogDone: 'Hata kaydı gönderildi.',
     sendLogFailed: 'Hata kaydı gönderilemedi. Bağlanınca tekrar dene.',
+    // Ayarlar → Hakkında: the attribution TMDB's terms ask for (docs/SPEC_V4.md §4.AH).
+    about: 'Hakkında',
+    tmdbNotice:
+      'Bu uygulama TMDB API’sini kullanır ancak TMDB tarafından onaylanmamıştır veya sertifikalandırılmamıştır.',
     // The test section's read-only line: the update's id (its first 8 characters, "yerleşik" for
     // the binary's own bundle) and the native build number, for the release report.
     buildId: (id: string, build: string | null) =>
@@ -3416,6 +3447,7 @@ export const tr = {
     not_holder: 'Bomba sende değil.',
     not_starter: 'Bu turu başka biri başlatıyor.',
     not_found: 'Bulunamadı.',
+    media_unavailable: 'Şu an aranamıyor. Biraz sonra tekrar dene.',
     reply_unavailable: 'Yanıtladığın mesaj artık yok.',
     quote_unavailable: 'Alıntıladığın gönderi artık yok.',
     pin_limit: 'En çok 5 sohbet sabitleyebilirsin.',

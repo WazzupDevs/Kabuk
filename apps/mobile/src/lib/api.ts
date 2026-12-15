@@ -14,6 +14,7 @@ import type {
   GiftWearResponse,
 } from '@shared/api/gifts.ts';
 import type { CapsuleMark } from '@shared/capsuleMarks.ts';
+import type { FavoriteKind } from '@shared/favorites.ts';
 import type { GiftPack } from '@shared/gifts.ts';
 import type {
   ChatDeleteResponse,
@@ -73,6 +74,7 @@ import type {
 } from '@shared/api/friends.ts';
 import type {
   ChatProfileView,
+  MediaSearchResponse,
   ProfileRequest,
   ProfileUploadUrl,
   ProfileView,
@@ -436,6 +438,14 @@ export const profileApi = {
       look,
       accessoryIds: [...accessoryIds],
     }),
+  // §4.AH: the favourite film and song. The search goes through the server (the phone never
+  // reaches the catalogues); the pick is fetched again there by its id.
+  mediaSearch: (kind: FavoriteKind, q: string) =>
+    invoke<MediaSearchResponse>('profile', { action: 'media-search', kind, q }),
+  setFavorite: (kind: FavoriteKind, id: number) =>
+    invoke<{ ok: true }>('profile', { action: 'set-favorite', kind, id }),
+  clearFavorite: (kind: FavoriteKind) =>
+    invoke<{ ok: true }>('profile', { action: 'set-favorite', kind, clear: true }),
 };
 
 export const friendsApi = {
@@ -692,7 +702,7 @@ export const tabuApi = {
 
 // Signum (docs/SPEC_V4.md §4.F "Adım 4.6.7"). A game answer's `applied: false` is not an error:
 // the phone reads the table again, without the failure haptic.
-// Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AH).
+// Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AI).
 export const remoteApi = {
   search: (roomId: string) => invoke<RemoteSearchAnswer>('remote', { action: 'search', roomId }),
   cancel: (roomId: string) => invoke<RemoteCancelAnswer>('remote', { action: 'cancel', roomId }),

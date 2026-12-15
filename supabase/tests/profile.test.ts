@@ -484,6 +484,8 @@ describe('profile/get', () => {
         capsuleNick: expect.stringMatching(/^(terra|luna|sol)-[a-z]{2}\d{2,3}$/),
         capsuleLook: expect.stringMatching(/^c:\S+ e:\S+/),
         nickRefreshAt: null,
+        // docs/SPEC_V4.md §4.AH: nothing chosen yet.
+        favorites: { film: null, song: null },
       },
     });
   });

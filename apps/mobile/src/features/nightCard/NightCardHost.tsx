@@ -21,7 +21,7 @@ import { closeNightCard, type NightOffer, useNightStore } from './store';
 
 type Shown = { offer: NightOffer; night: NightSummary };
 
-// Gece Kartı's sheet (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AH), under the tabs: after
+// Gece Kartı's sheet (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AI), under the tabs: after
 // "Mekandan ayrıl" the night is read from the person's own rows; a night with no finished game
 // offers nothing. The venue's name is off until the person turns it on. "Paylaş" only where the
 // build has the share module (share.ts).

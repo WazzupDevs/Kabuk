@@ -10,6 +10,13 @@ import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
 import { reachablePhotoUrl } from '../_shared/photos.ts';
+import {
+  clearedColumns,
+  FAVORITE_COLUMNS,
+  favoriteColumns,
+  favoritesOf,
+  searchMedia,
+} from './media.ts';
 import { loadProfanity } from '../_shared/profanity.ts';
 import type {
   ChatProfileView,
@@ -23,6 +30,12 @@ import { LOOK_MAX_LENGTH, nickRefreshAt, normalizeLook } from '../_shared/pure/c
 import type { Gender } from '../_shared/pure/gender.ts';
 import { accessoriesOf, slotConflict, withoutNewRetiredParts } from '../_shared/pure/gifts.ts';
 import { AppError } from '../_shared/pure/errors.ts';
+import {
+  MEDIA_QUERY_MAX,
+  MEDIA_QUERY_MIN,
+  MEDIA_SEARCH_WINDOW_MAX,
+  MEDIA_SEARCH_WINDOW_SECONDS,
+} from '../_shared/pure/favorites.ts';
 import { inspectJpeg } from '../_shared/pure/jpegMetadata.ts';
 import {
   checkBio,
@@ -76,6 +89,22 @@ const Body: z.ZodType<ProfileRequest> = z.union([
           .max(64),
       )
       .max(6),
+  }),
+  // §4.AH: the favourite film and song.
+  z.strictObject({
+    action: z.literal('media-search'),
+    kind: z.enum(['film', 'song']),
+    q: z.string().trim().min(MEDIA_QUERY_MIN).max(MEDIA_QUERY_MAX),
+  }),
+  z.strictObject({
+    action: z.literal('set-favorite'),
+    kind: z.enum(['film', 'song']),
+    id: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  }),
+  z.strictObject({
+    action: z.literal('set-favorite'),
+    kind: z.enum(['film', 'song']),
+    clear: z.literal(true),
   }),
 ]);
 
@@ -227,7 +256,7 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     db
       .from('profiles')
       .select(
-        'public_id, display_name, bio, photo_path, photo_hidden_at, cover_path, cover_hidden_at',
+        `public_id, display_name, bio, photo_path, photo_hidden_at, cover_path, cover_hidden_at, ${FAVORITE_COLUMNS}`,
       )
       .eq('id', owner.data)
       .single(),
@@ -250,6 +279,8 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
       coverUrl: null,
       age: more.age,
       badges: [],
+      // The same keys as the full view: a missing key would tell of the block.
+      favorites: { film: null, song: null },
     };
   }
   return {
@@ -258,10 +289,24 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     photoUrl,
     coverUrl: await coverUrlOf(data.cover_path, !!data.cover_hidden_at),
     ...more,
+    favorites: await favoritesOf(db, data),
     // A friend's profile kimliği goes to the friend (rule 4): the screen offers the DM, not a
     // request (the owner's report, 29 Ekim).
     ...(friendship.data ? { friendPublicId: data.public_id } : {}),
   };
+}
+
+// §4.AH: searches and picks together, per account.
+async function mediaRateHit(userId: string): Promise<void> {
+  const hit = await db.rpc('media_search_rate_hit', {
+    target_user_id: userId,
+    window_seconds: MEDIA_SEARCH_WINDOW_SECONDS,
+    window_max: MEDIA_SEARCH_WINDOW_MAX,
+  });
+  if (hit.error?.code === 'P0001' && hit.error.message === 'rate_limited') {
+    throw new AppError('rate_limited', 'Too many searches.');
+  }
+  if (hit.error) throw dbError('media_search_rate_hit', hit.error);
 }
 
 async function getProfile(viewer: string, publicId: string): Promise<ProfileView> {
@@ -281,7 +326,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
     db
       .from('profiles')
       .select(
-        'birth_date, gender, capsule_nick, capsule_look, capsule_nick_changed_at, cover_path, cover_hidden_at',
+        `birth_date, gender, capsule_nick, capsule_look, capsule_nick_changed_at, cover_path, cover_hidden_at, ${FAVORITE_COLUMNS}`,
       )
       .eq('id', row.user_id)
       .single(),
@@ -304,6 +349,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
     bio: row.bio,
     photoUrl,
     coverUrl: await coverUrlOf(birth.data.cover_path, !!birth.data.cover_hidden_at),
+    favorites: await favoritesOf(db, birth.data),
     badges: earnedBadges({
       games: counts?.games ?? 0,
       voiceTabuWins: counts?.voice_tabu_wins ?? 0,
@@ -412,6 +458,26 @@ Deno.serve(
           if (data !== null) return { capsuleLook: data, worn: accessoriesOf(data) };
         }
         throw new Error('profile_save_look: the look kept changing');
+      }
+
+      // §4.AH: TMDB and Apple are reached from here only; the search text goes to no log or event.
+      case 'media-search': {
+        await mediaRateHit(user.id);
+        return { hits: await searchMedia(body.kind, body.q) };
+      }
+
+      case 'set-favorite': {
+        // Each pick fetches from a catalogue and may keep a picture: on the search's limit.
+        await mediaRateHit(user.id);
+        const me = await ownProfile(user.id);
+        requireName(me.display_name);
+        const columns =
+          'clear' in body
+            ? clearedColumns(body.kind)
+            : await favoriteColumns(db, body.kind, body.id);
+        const { error } = await db.from('profiles').update(columns).eq('id', user.id);
+        if (error) throw dbError('profiles', error);
+        return { ok: true };
       }
 
       case 'update': {

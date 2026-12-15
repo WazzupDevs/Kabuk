@@ -13,7 +13,7 @@ import { supabase } from '@/lib/supabase';
 import { KIT } from '@/theme/auraKit';
 import { SPACING } from '@/theme/tokens';
 
-// Uzak Masa (deneme özelliği remote_table; docs/SPEC_V4.md §4.AH): the table's remote state, its
+// Uzak Masa (deneme özelliği remote_table; docs/SPEC_V4.md §4.AI): the table's remote state, its
 // card on the table screen and the owner's three presses. The other table is only its name, icon
 // and phone count, "Başka bir mekandan".
 

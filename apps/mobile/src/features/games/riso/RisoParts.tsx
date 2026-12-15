@@ -39,7 +39,7 @@ export type Faces = {
   me: string;
   people: ReadonlyMap<string, TablePerson>;
   profiles: ReadonlyMap<string, string> | undefined;
-  // Uzak Masa (docs/SPEC_V4.md §4.AH): the other table's seats, named only as that table.
+  // Uzak Masa (docs/SPEC_V4.md §4.AI): the other table's seats, named only as that table.
   other?: { sids: ReadonlySet<string>; name: string };
 };
 

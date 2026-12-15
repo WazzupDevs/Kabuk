@@ -421,6 +421,16 @@
       ]
     },
     {
+      "id": "ekran-profil-ben-sevdikler",
+      "app": "ekran/profil/ben-sevdikler",
+      "baz": false
+    },
+    {
+      "id": "ekran-profil-baskasi-sevdikler",
+      "app": "ekran/profil/baskasi-sevdikler",
+      "baz": false
+    },
+    {
       "id": "ekran-profil-duzenle",
       "app": "ekran/profil/duzenle-bos",
       "baz": false,

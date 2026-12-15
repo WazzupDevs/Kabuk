@@ -1,4 +1,4 @@
-// Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AH): the story-sized card (9:16)
+// Gece Kartı (deneme özelliği `night_card`, docs/SPEC_V4.md §4.AI): the story-sized card (9:16)
 // drawn on the phone. The splash's ink with the launch curtain's glow, the logo's two colours for
 // the accents and white letters: the same in both schemes, as a shared picture should be.
 import { BRAND, LAUNCH_LIGHT } from './brand';
