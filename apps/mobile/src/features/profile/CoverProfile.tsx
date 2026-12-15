@@ -13,7 +13,7 @@ import { openMenu } from '@/components/Menu';
 import { PhotoPreview } from '@/components/PhotoPreview';
 import { ScreenStatusBar } from '@/components/StatusScrim';
 import { openDm } from '@/features/friends/openDm';
-import { FavoritePosters, hasFavorites } from '@/features/profile/Favorites';
+import { FavoritePosters, hasFavorites, moodBridgeWidth } from '@/features/profile/Favorites';
 import { ProfileCoverArt } from '@/features/profile/ProfileCover';
 import { ProfileFace } from '@/features/profile/ProfileFace';
 import { tr } from '@/i18n/tr';
@@ -113,7 +113,13 @@ export function CoverProfile({
   // In the bar the name keeps clear of the small photo and of the menu.
   const nameLeft = faceFlight.to.x + OWN.face / 2 + SPACING[2];
   const nameRight = width - B.bar.side - KIT.size.topBtn - SPACING[2];
-  const nameMax = Math.min(width - 2 * wordsSide, (nameRight - nameLeft) / OWN.nameScale);
+  // Beside the mood bridge the name keeps clear of the mood's name on its line.
+  const bridgeW = moodBridgeWidth(favorites, width);
+  const nameMax = Math.min(
+    width - 2 * wordsSide,
+    (nameRight - nameLeft) / OWN.nameScale,
+    bridgeW === null ? Infinity : width - wordsSide - FAV.side - bridgeW - FAV.bridge.besidePhoto,
+  );
   const line = KIT_TYPE.profileName.lineHeight ?? 0;
   const nameHeight = line * Math.min(fontScale, MAX_TEXT_SCALE);
   const wordsTop = OWN.nameAt.y + dy + (nameHeight - (line - OWN_PROFILE.nameLine)) / 2;

@@ -15,7 +15,7 @@ import { TabPane, useBuiltTabs } from '@/components/TabPane';
 import { useProfile } from '@/features/account/useProfile';
 import { useFriends } from '@/features/friends/queries';
 import { SetCard } from '@/features/gifts/SetCard';
-import { FavoritePosters, hasFavorites } from '@/features/profile/Favorites';
+import { FavoritePosters, hasFavorites, moodBridgeWidth } from '@/features/profile/Favorites';
 import { IdentityTicket } from '@/features/profile/IdentityTicket';
 import { OwnPosts } from '@/features/venueFeed/OwnPosts';
 import { ProfileCoverArt } from '@/features/profile/ProfileCover';
@@ -132,7 +132,13 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
   const nameLeft = faceFlight.to.x + OWN.face / 2 + SPACING[2];
   const nameRight = width - B.panelSide - KIT.size.topBtn - SPACING[2];
   const wordsSide = aside ? FAV.side : B.panelSide;
-  const nameMax = Math.min(width - 2 * wordsSide, (nameRight - nameLeft) / OWN.nameScale);
+  // Beside the mood bridge the name keeps clear of the mood's name on its line.
+  const bridgeW = moodBridgeWidth(favorites, width);
+  const nameMax = Math.min(
+    width - 2 * wordsSide,
+    (nameRight - nameLeft) / OWN.nameScale,
+    bridgeW === null ? Infinity : width - wordsSide - FAV.side - bridgeW - FAV.bridge.besidePhoto,
+  );
   // The name's line as T draws it (at most 1.3 of the system's text size); the bio 6 under the
   // board's line (31 at 1.1), which sits inside T's taller one.
   const line = KIT_TYPE.profileName.lineHeight ?? 0;

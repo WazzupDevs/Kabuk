@@ -27,6 +27,46 @@ export const FAVORITES = {
     nameTop: 1,
     nameLines: 3,
   },
+  // The mood's bridge (§4.AI; tuval KimyaKopru, KimyaIsik; the owner's pick, 15 Aralık: in the
+  // posters' place). Drawn on the board's 312 × 200 and shrunk to the photo's height; the icon
+  // and the type keep their own sizes. Each picture is laid three times, ever sharper and
+  // narrower, so the two melt into each other at the neck.
+  bridge: {
+    boardW: 312,
+    boardH: 200,
+    // Room kept between the photo and the bridge when the screen is narrow.
+    besidePhoto: 16,
+    // The pinched shape on the board.
+    shape:
+      'M24 0 H112 C138 0 144 26 156 26 C168 26 174 0 200 0 H288 Q312 0 312 24 V176 Q312 200 288 200 H200 C174 200 168 174 156 174 C144 174 138 200 112 200 H24 Q0 200 0 176 V24 Q0 0 24 0 Z',
+    // Each picture's band (board units): the film from the left edge, the song to the right one.
+    picW: 206,
+    songX: 106,
+    // How strongly the neck takes the mixed colour's hue, glows in it, and how dark the feet get
+    // (kimyaShader; the blur's levels are there too).
+    mix: { tint: 0.85, glow: 0.75, shade: 0.6 },
+    // The pictures stay as they are on their own sides; at the neck they bend with the shape's
+    // edges (the owner's call): the dip's half width and depth on the board, deepened by bend.
+    neck: { w: 44, d: 26, bend: 1.8 },
+    halo: { x: 96, y: 30, w: 120, h: 140, blur: 34, opacity: 0.45 },
+    shadow: { dy: 14, blur: 22 },
+    strip: 84,
+    // App sizes: the icon in the middle of the neck, the titles at the feet (the name on the
+    // person's name's line: KimyaBridge).
+    icon: 32,
+    glowNear: 0.5,
+    glowFar: 2,
+    titleIn: 7,
+    titleW: 64,
+    titleLines: 3,
+    // Room round the canvas for the shadow and the halo.
+    pad: 44,
+  },
+  // The shape laid under the picture and the icon's cut (any opaque colour), the icon's white.
+  ink: {
+    solid: '#000000',
+    glyph: '#FFFFFF',
+  },
   // Profili düzenle's "Sevdiklerin": the rows 60 high, the picture 30 × 45 (a song's 30 square),
   // 6 round, 12 before the words; the empty one in a dashed 1.5 line, its plus 14.
   row: { minHeight: 60, padY: 8, padLeft: 10, padRight: 6, gap: 12, thumbW: 30, thumbH: 45 },
@@ -43,6 +83,13 @@ export const FAVORITES = {
   // The search waits this long after the last letter (FilmSec: 300 ms).
   searchDelayMs: 300,
   light: {
+    // The bridge: its dark ground, the picture's stand-in colour until it comes, the feet's strip,
+    // the shadow.
+    bridgeGround: '#141414',
+    bridgeFilm: '#56688C',
+    bridgeSong: '#E08A56',
+    bridgeStrip: 'rgba(0, 0, 0, 0.6)',
+    bridgeShadow: 'rgba(3, 27, 11, 0.22)',
     edge: 'rgba(255, 255, 255, 0.7)',
     // The poster's ground until (or without) its picture.
     fill: 'linear-gradient(160deg, #56688C 0%, #2A3448 100%)',
@@ -58,6 +105,13 @@ export const FAVORITES = {
     pick: '#0B783D',
   },
   dark: {
+    // The bridge: its dark ground, the picture's stand-in colour until it comes, the feet's strip,
+    // the shadow.
+    bridgeGround: '#141414',
+    bridgeFilm: '#56688C',
+    bridgeSong: '#E08A56',
+    bridgeStrip: 'rgba(0, 0, 0, 0.6)',
+    bridgeShadow: 'rgba(0, 0, 0, 0.45)',
     edge: 'rgba(255, 255, 255, 0.35)',
     fill: 'linear-gradient(160deg, #3A4866 0%, #1C2433 100%)',
     songFill: 'linear-gradient(160deg, #A8603A 0%, #5E2914 100%)',
