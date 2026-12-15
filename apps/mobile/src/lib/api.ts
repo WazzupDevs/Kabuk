@@ -2,12 +2,18 @@ import { FunctionRegion, FunctionsHttpError, isAuthApiError } from '@supabase/su
 
 import type { AccountRequest, AccountResponse } from '@shared/api/account.ts';
 import type {
+  RemoteCancelAnswer,
+  RemoteSearchAnswer,
+  RemoteStartAnswer,
+} from '@shared/api/remote.ts';
+import type {
   GiftEquipResponse,
   GiftLoginResponse,
   GiftOpenResponse,
   GiftStateResponse,
   GiftWearResponse,
 } from '@shared/api/gifts.ts';
+import type { CapsuleMark } from '@shared/capsuleMarks.ts';
 import type { FavoriteKind } from '@shared/favorites.ts';
 import type { GiftPack } from '@shared/gifts.ts';
 import type {
@@ -62,6 +68,7 @@ import type {
   FriendsMutualResponse,
   FriendsSentResponse,
   FriendsHistoryPhotosResponse,
+  FriendsMarksResponse,
   FriendsOkResponse,
   NotificationsResponse,
 } from '@shared/api/friends.ts';
@@ -470,6 +477,10 @@ export const friendsApi = {
   // "Eklendi" pressed again (K-67): the quiet add is taken back; after a match it stays.
   withdrawAdd: (historyId: string) =>
     invoke<FriendsOkResponse>('friends', { action: 'withdraw-add', historyId }),
+  // Kanki izleri (deneme özelliği `capsule_marks`): one kind word on a seat of the table just ended.
+  mark: (historyId: string, mark: CapsuleMark) =>
+    invoke<FriendsOkResponse>('friends', { action: 'mark', historyId, mark }),
+  marks: () => invoke<FriendsMarksResponse>('friends', { action: 'marks' }),
   remove: (publicId: string, report?: ReportReason) =>
     invoke<FriendsOkResponse>('friends', {
       action: 'remove',
@@ -691,6 +702,13 @@ export const tabuApi = {
 
 // Signum (docs/SPEC_V4.md §4.F "Adım 4.6.7"). A game answer's `applied: false` is not an error:
 // the phone reads the table again, without the failure haptic.
+// Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ).
+export const remoteApi = {
+  search: (roomId: string) => invoke<RemoteSearchAnswer>('remote', { action: 'search', roomId }),
+  cancel: (roomId: string) => invoke<RemoteCancelAnswer>('remote', { action: 'cancel', roomId }),
+  start: (roomId: string) => invoke<RemoteStartAnswer>('remote', { action: 'start', roomId }),
+};
+
 export const signumApi = {
   volunteer: (roomId: string, on: boolean) =>
     invoke<SignumPageAnswer>('signum', { action: 'volunteer', roomId, on }),

@@ -5,6 +5,7 @@
 // sends nothing anywhere. Removal is silent for the other side.
 import { requireUser, serviceClient } from '../_shared/auth.ts';
 import { dbError } from '../_shared/db.ts';
+import { requireFeature } from '../_shared/features.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
 import { announce as announceTo, answerFriendRequest } from '../_shared/friendsAnswer.ts';
@@ -20,12 +21,18 @@ import type {
   FriendsSentResponse,
   FriendsAddResponse,
   FriendsHistoryPhotosResponse,
+  FriendsMarksResponse,
   FriendsOkResponse,
   FriendsRequest,
   NotificationItem,
   NotificationsResponse,
 } from '../_shared/pure/api/friends.ts';
 import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import {
+  CAPSULE_MARKS,
+  CAPSULE_MARKS_DAILY_MAX,
+  toMarkTotals,
+} from '../_shared/pure/capsuleMarks.ts';
 import { REPORT_REASONS } from '../_shared/pure/chat.ts';
 import { AppError } from '../_shared/pure/errors.ts';
 import { matchPushRecipient, MUTUAL_FRIENDS_SHOWN } from '../_shared/pure/friends.ts';
@@ -45,6 +52,12 @@ const Body: z.ZodType<FriendsRequest> = z.union([
   z.object({ action: z.literal('respond'), requestId: z.uuid(), accept: z.boolean() }),
   z.object({ action: z.literal('add-from-room'), historyId: z.uuid() }),
   z.object({ action: z.literal('withdraw-add'), historyId: z.uuid() }),
+  z.strictObject({
+    action: z.literal('mark'),
+    historyId: z.uuid(),
+    mark: z.enum(CAPSULE_MARKS),
+  }),
+  z.strictObject({ action: z.literal('marks') }),
   z.object({
     action: z.literal('remove'),
     publicId: z.uuid(),
@@ -237,6 +250,7 @@ Deno.serve(
       | FriendsHistoryPhotosResponse
       | FriendsIncomingResponse
       | FriendsOkResponse
+      | FriendsMarksResponse
       | FriendsAddResponse
       | NotificationsResponse
     > => {
@@ -346,6 +360,26 @@ Deno.serve(
           });
           if (error) throw dbError('friends_withdraw_add', error);
           return { ok: true, friends: data === 'already_matched' };
+        }
+
+        // Kanki izleri (deneme özelliği `capsule_marks`): silent, the same answer whatever happens.
+        case 'mark': {
+          requireFeature('capsule_marks');
+          const { error } = await db.rpc('capsule_mark_give', {
+            target_user_id: user.id,
+            target_history_id: body.historyId,
+            new_mark: body.mark,
+            daily_max: CAPSULE_MARKS_DAILY_MAX,
+          });
+          if (error) throw dbError('capsule_mark_give', error);
+          return { ok: true };
+        }
+
+        case 'marks': {
+          requireFeature('capsule_marks');
+          const { data, error } = await db.rpc('capsule_marks_of', { target_user_id: user.id });
+          if (error) throw dbError('capsule_marks_of', error);
+          return { marks: toMarkTotals(data) };
         }
 
         case 'remove': {

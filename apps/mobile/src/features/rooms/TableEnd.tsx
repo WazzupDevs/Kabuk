@@ -25,6 +25,7 @@ import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { KIT } from '@/theme/auraKit';
 import { TABLE_SETUP } from '@/theme/tableSetup';
 
+import { MarkChips } from './MarkChips';
 import { TABLE_CARD_WIDE, TABLE_ICON_IMAGES } from './tableIconImages';
 
 type Props = {
@@ -259,6 +260,7 @@ function EndRow({
         </View>
         {action}
       </View>
+      <MarkChips historyId={record.id} alias={record.other_alias} />
       {error ? (
         <View style={{ paddingBottom: KIT.size.liPadY }}>
           <T v="fine" color={KIT.danger}>

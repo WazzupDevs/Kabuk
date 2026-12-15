@@ -448,6 +448,7 @@ describe('privacy sweep (G-02)', { timeout: 240_000 }, () => {
       'my_incoming_requests',
       'my_sent_requests',
       'my_sent_venue_chat_requests',
+      'remote_match_for',
       'room_chat_extras',
       'room_exit_removed',
       'room_member_profiles',
@@ -455,6 +456,7 @@ describe('privacy sweep (G-02)', { timeout: 240_000 }, () => {
       'table_vote_counts',
       'venue_chat_page',
       'venue_tables',
+      'venue_week_games',
     ]);
   });
 });

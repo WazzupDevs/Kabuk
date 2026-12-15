@@ -39,10 +39,13 @@ export type Faces = {
   me: string;
   people: ReadonlyMap<string, TablePerson>;
   profiles: ReadonlyMap<string, string> | undefined;
+  // Uzak Masa (docs/SPEC_V4.md §4.AJ): the other table's seats, named only as that table.
+  other?: { sids: ReadonlySet<string>; name: string };
 };
 
 export function nameOf(faces: Faces, sid: string): string {
   if (sid === faces.me) return tr.games.you;
+  if (faces.other?.sids.has(sid)) return faces.other.name;
   return faces.people.get(sid)?.alias ?? tr.games.left;
 }
 

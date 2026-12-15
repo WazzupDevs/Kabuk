@@ -740,6 +740,8 @@ export const tr = {
     zoomOut: 'Uzaklaştır',
     mapInfo: 'Harita bilgisi',
     weekNote: 'Bu hafta',
+    weekGames: 'Bu hafta en çok oynananlar',
+    weekGame: (game: string, plays: number) => `${game} · ${plays} oyun`,
     eventsTitle: 'Etkinlikler',
     noEvents: 'Plan eklenince burada görünür.',
     // The empty week's title (tuval MekanDetay).
@@ -935,6 +937,11 @@ export const tr = {
     setsNoneTitle: 'Set yok',
   },
   profile: {
+    marks: {
+      title: 'Kanki izlerin',
+      note: 'Masada birlikte oynadıkların bıraktı. Yalnız sen görürsün, kim bıraktığı görünmez.',
+      item: (word: string, total: number) => `${word} · ${total}`,
+    },
     photoOpen: 'Fotoğrafı büyüt',
     // skall tuvali (Profil, ProfilNick*): the photo and the capsule side by side, the nick card.
     ownPhoto: 'Profilin',
@@ -1347,6 +1354,7 @@ export const tr = {
     ],
   },
   venueChat: {
+    daily: { title: 'Günün sorusu', close: 'Bugünlük kapat' },
     open: 'Mekan sohbeti',
     go: 'Sohbete git',
     empty: 'Henüz mesaj yok. İlk mesajı sen yaz.',
@@ -1999,6 +2007,25 @@ export const tr = {
   },
   // Signum (Aura v87, "Signum (kelime ızgarası ve kaptan)"; docs/SPEC_V4.md §4.F "Adım 4.6.7").
   // The canvas's words are the report's proposals (4 Kasım).
+  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ): a table plays Signum against a
+  // table of another venue; of it only its name, icon and phone count are shown.
+  remote: {
+    search: 'Uzak rakip ara',
+    searchNote: 'Başka bir mekandaki masayla Signum',
+    stop: 'Aramayı bırak',
+    end: 'Uzak maçı bitir',
+    searching: 'Uzak rakip aranıyor',
+    searchingBody: 'Masan lobide açık kalır. Başka bir mekandan bir masa ararsa eşleşirsiniz.',
+    matched: 'Uzak rakibin hazır',
+    elsewhere: 'Başka bir mekandan',
+    phones: (n: number) => `${n} telefon`,
+    unnamed: 'Uzak masa',
+    teams: 'Her masa bir takım. Masalar arasında yalnızca oyun hamleleri gider.',
+    start: "Signum'u başlat",
+    waitOwner: 'Masa sahibi oyunu başlatabilir.',
+    playing: 'Uzak Signum sürüyor',
+    rejoin: 'Oyuna dön',
+  },
   signum: {
     name: 'Signum',
     rules: [
@@ -2858,6 +2885,11 @@ export const tr = {
   // phones and each pair's own "Arkadaş ekle".
   // Masa bitti (v46 "masa-bitti"; docs/SPEC_V4.md §4.E, K-56, K-64, K-67, K-68).
   tableEnd: {
+    marks: {
+      ask: 'Bir iz bırak, kim bıraktığını görmez:',
+      given: (word: string) => `İz bıraktın: ${word}`,
+      words: { funny: 'Güldürdü', fair: 'Centilmen', master: 'Usta', bluff: 'Blöfçü' },
+    },
     title: 'Masa bitti',
     leftTitle: 'Masadan ayrıldın',
     // The owner took the person off (K-88); a block still reads as the table ending (rule 5).
@@ -3244,6 +3276,28 @@ export const tr = {
     accountTitle: 'Hesap',
     // The test build's rows at Ayarlar's foot (iskelet.md → 5.9).
     testSection: 'Test sürümü',
+    features: {
+      title: 'Deneme özellikleri',
+      note: 'Yalnızca bu telefonda. Kapattığın özellik bu telefonda görünmez.',
+      items: {
+        daily_question: {
+          label: 'Günün sorusu',
+          hint: 'Mekan sohbetinin üstünde her gün yeni bir soru.',
+        },
+        venue_week: {
+          label: 'Mekanın haftası',
+          hint: 'Mekan sayfasında bu hafta en çok oynanan oyunlar.',
+        },
+        capsule_marks: {
+          label: 'Kanki izleri',
+          hint: 'Masa sonunda birlikte oynadığına olumlu iz bırak.',
+        },
+        remote_table: {
+          label: 'Uzak Masa',
+          hint: 'Masan başka bir mekandaki masayla Signum oynar.',
+        },
+      },
+    },
     // The test build's error log (Sentry, the same filter as a crash: errorReporting.ts).
     sendLog: 'Hata kaydını gönder',
     sendLogDone: 'Hata kaydı gönderildi.',
@@ -3428,6 +3482,7 @@ export const tr = {
     photo_invalid: 'Fotoğraf yüklenemedi. Başka bir fotoğraf dene.',
     method_not_allowed: 'İstek geçersiz.',
     update_required: 'Uygulamanın yeni sürümünü yüklemen gerekiyor.',
+    feature_off: 'Bu özellik henüz açık değil.',
     internal: 'Bir şeyler ters gitti. Tekrar dener misin?',
   },
 } as const;

@@ -105,6 +105,7 @@ export type ErrorCode =
   | 'no_candidate'
   | 'method_not_allowed'
   | 'update_required'
+  | 'feature_off'
   | 'internal';
 
 export type ApiErrorBody = { error: { code: ErrorCode; message: string } };

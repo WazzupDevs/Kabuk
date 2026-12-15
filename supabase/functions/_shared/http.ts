@@ -115,6 +115,7 @@ const STATUS: Record<ErrorCode, number> = {
   unauthorized: 401,
   method_not_allowed: 405,
   update_required: 426,
+  feature_off: 404,
   internal: 500,
 };
 

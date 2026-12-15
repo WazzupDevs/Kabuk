@@ -100,6 +100,41 @@ export type Database = {
         };
         Relationships: [];
       };
+      capsule_marks: {
+        Row: {
+          created_at: string;
+          giver_user_id: string;
+          history_id: string;
+          id: string;
+          mark: string;
+          receiver_user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          giver_user_id: string;
+          history_id: string;
+          id?: string;
+          mark: string;
+          receiver_user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          giver_user_id?: string;
+          history_id?: string;
+          id?: string;
+          mark?: string;
+          receiver_user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'capsule_marks_history_id_fkey';
+            columns: ['history_id'];
+            isOneToOne: true;
+            referencedRelation: 'play_history';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       cards: {
         Row: {
           deck: string;
@@ -1883,6 +1918,84 @@ export type Database = {
         };
         Relationships: [];
       };
+      remote_matches: {
+        Row: {
+          created_at: string;
+          ended_at: string | null;
+          game_no: number | null;
+          id: string;
+          room_a: string;
+          room_b: string;
+          status: string;
+        };
+        Insert: {
+          created_at?: string;
+          ended_at?: string | null;
+          game_no?: number | null;
+          id?: string;
+          room_a: string;
+          room_b: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          ended_at?: string | null;
+          game_no?: number | null;
+          id?: string;
+          room_a?: string;
+          room_b?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'remote_matches_room_a_fkey';
+            columns: ['room_a'];
+            isOneToOne: false;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'remote_matches_room_b_fkey';
+            columns: ['room_b'];
+            isOneToOne: false;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      remote_searches: {
+        Row: {
+          created_at: string;
+          room_id: string;
+          venue_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          room_id: string;
+          venue_id: string;
+        };
+        Update: {
+          created_at?: string;
+          room_id?: string;
+          venue_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'remote_searches_room_id_fkey';
+            columns: ['room_id'];
+            isOneToOne: true;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'remote_searches_venue_id_fkey';
+            columns: ['venue_id'];
+            isOneToOne: false;
+            referencedRelation: 'venues';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reports: {
         Row: {
           context: Json | null;
@@ -3082,6 +3195,22 @@ export type Database = {
         Args: { new_look: string; new_nick: string; target_user_id: string };
         Returns: string;
       };
+      capsule_mark_give: {
+        Args: {
+          daily_max?: number;
+          new_mark: string;
+          target_history_id: string;
+          target_user_id: string;
+        };
+        Returns: undefined;
+      };
+      capsule_marks_of: {
+        Args: { target_user_id: string };
+        Returns: {
+          mark: string;
+          total: number;
+        }[];
+      };
       capsule_nicks_taken: { Args: never; Returns: number };
       change_table_spot: {
         Args: { target_spot_id: string; target_user_id: string };
@@ -4182,6 +4311,29 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      remote_cancel: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: string;
+      };
+      remote_match_for: { Args: { target_room_id: string }; Returns: Json };
+      remote_search: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: string;
+      };
+      remote_start: {
+        Args: {
+          new_secret: Json;
+          new_state: Json;
+          read_teams: Json;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: Json;
+      };
+      remote_start_read: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: Json;
       };
       room_chat_extras: {
         Args: { target_room_id: string };
@@ -6248,6 +6400,13 @@ export type Database = {
           spot_id: string;
           spot_name: string;
           waiting_since: string;
+        }[];
+      };
+      venue_week_games: {
+        Args: { target_venue_id: string };
+        Returns: {
+          concept: string;
+          plays: number;
         }[];
       };
     };
