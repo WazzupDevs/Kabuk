@@ -145,8 +145,7 @@ function backdrop(i, col) {
 // the height, on the same keys (`lift`), so the two never drift apart.
 const lift = (y, ground, k) =>
   y.map((v, i) => (i % 2 ? r3(Math.max(0.3, 1 - Math.max(0, ground - v) * k)) : v));
-const shadow = (x, w = 49, sx) =>
-  at(x, 240, [oval(0, 0, w, 6, N, 0.115)], sx ? { sx } : {});
+const shadow = (x, w = 49, sx) => at(x, 240, [oval(0, 0, w, 6, N, 0.115)], sx ? { sx } : {});
 // A steady turn round the loop: read in a straight line, it ends a whole number of turns on.
 const spin = (to) => ({ l: [0, 0, 120, to] });
 const flower = (x, y, c, s = 1) =>
