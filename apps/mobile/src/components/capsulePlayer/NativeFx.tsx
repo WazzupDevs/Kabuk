@@ -25,7 +25,7 @@ type NativeProps = {
   scene: string;
   round: boolean;
   playing: boolean;
-  style: { width: number; height: number };
+  style: { width: number; height: number; position?: 'absolute'; left?: number; top?: number };
 };
 type SpriteModule = {
   putSpritePixels?: (key: string, width: number, height: number, pixels: Uint8Array) => void;
@@ -67,6 +67,11 @@ export function setSpriteMode(fps: number, one: boolean, merge: boolean): void {
 export function useNativeFx(xml: string): boolean {
   const moving = useFxMoving(xml);
   return !!NativeView && moving && nativeCapsulesOn() !== false;
+}
+
+// Whether the player is here and on (Süsle's stage keeps its canvas under the player's view then).
+export function playerOn(): boolean {
+  return !!NativeView && nativeCapsulesOn() !== false;
 }
 
 // A picture at the screen's pixels, made by Skia off the screen.
@@ -342,19 +347,24 @@ function sceneText(scene: SpriteScene): string {
 // circle (a capsule's face). `waiting`: what stands in its place until then, its still picture's
 // views when not given (FxSvg gives the whole canvas's still drawing where it has one: the
 // picture's views were the profile ticket's first frames, some 100 ms, 5 Aralık). It moves while
-// its screen is on top with the app in front.
+// its screen is on top with the app in front. `under`: see NativeScene. `on` false: no scene is cut and no
+// picture made, only what is under stays (a still drawing in a place a moving one may take).
 export function NativeFx({
   xml,
   width,
   height,
   round = false,
   waiting,
+  under,
+  on = true,
 }: {
   xml: string;
   width: number;
   height: number;
   round?: boolean;
   waiting?: ReactNode;
+  under?: (shown: boolean) => ReactNode;
+  on?: boolean;
 }) {
   // The scene is cut after the first frames (a capsule's took the JavaScript thread some 60 ms
   // in the frames the profile opened with, 5 Aralık), its still picture standing in meanwhile;
@@ -362,19 +372,23 @@ export function NativeFx({
   const ratio = PixelRatio.get();
   const key = sceneKey(xml, width, height, ratio);
   const [made, setMade] = useState<{ key: string; scene: SpriteScene } | null>(null);
-  const scene = made?.key === key ? made.scene : (scenes.get(key) ?? null);
+  const cut = made?.key === key ? made.scene : (scenes.get(key) ?? null);
+  const scene = on ? cut : null;
   useEffect(() => {
-    if (scene) return undefined;
+    if (cut || !on) return undefined;
     const id = setTimeout(() => setMade({ key, scene: sceneOf(xml, width, height, ratio) }), 0);
     return () => clearTimeout(id);
-  }, [scene, key, xml, width, height, ratio]);
+  }, [cut, on, key, xml, width, height, ratio]);
   return (
     <NativeScene
       scene={scene}
       width={width}
       height={height}
       round={round}
-      waiting={waiting ?? <FxPicture xml={stillOf(xml)} width={width} height={height} />}
+      {...(under ? { under } : null)}
+      waiting={
+        under ? null : (waiting ?? <FxPicture xml={stillOf(xml)} width={width} height={height} />)
+      }
     />
   );
 }
@@ -384,7 +398,10 @@ export const hasPlayer = !!NativeView;
 
 // A scene of pictures and moves drawn by the player, one view: `waiting` stands in its place until
 // the player holds its pictures (once for each picture, whatever shows it); `scene` null: not cut
-// yet. It moves while its screen is on top with the app in front, unless `held`.
+// yet. It moves while its screen is on top with the app in front, unless `held`. `under`:
+// drawn under the player's view and kept there whatever the scene, told whether the player's view
+// is over it (Süsle's stage: its one canvas stays in the tree, the player's view comes and goes
+// over it, so no change of look shows an empty frame; `waiting` is not used with it).
 export function NativeScene({
   scene,
   width,
@@ -392,6 +409,7 @@ export function NativeScene({
   round = false,
   held = false,
   waiting,
+  under,
 }: {
   scene: SpriteScene | null;
   width: number;
@@ -399,6 +417,7 @@ export function NativeScene({
   round?: boolean;
   held?: boolean;
   waiting: ReactNode;
+  under?: (shown: boolean) => ReactNode;
 }) {
   const [ready, setReady] = useState<SpriteScene | null>(() =>
     scene && given(scene) ? scene : null,
@@ -422,6 +441,22 @@ export function NativeScene({
       letGoSoon();
     };
   }, [scene]);
+  if (under) {
+    const shown = !!NativeView && !!scene && (ready === scene || given(scene));
+    return (
+      <View style={{ width, height }}>
+        {under(shown)}
+        {NativeView && scene && shown ? (
+          <NativeView
+            scene={sceneText(scene)}
+            round={round}
+            playing={playing}
+            style={{ position: 'absolute', left: 0, top: 0, width, height }}
+          />
+        ) : null}
+      </View>
+    );
+  }
   if (!NativeView) return <View style={{ width, height }} />;
   if (!scene || (ready !== scene && !given(scene))) return waiting;
   return (

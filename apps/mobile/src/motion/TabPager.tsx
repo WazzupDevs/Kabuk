@@ -1,5 +1,5 @@
 import { Children, createContext, type ReactNode, useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -201,6 +201,42 @@ export function TabWord({
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
+// A switch's word with what stands beside it (its dot, its count), the shown one `grow` times its
+// size from its left, with the finger (sekme başlığı E, the owner's pick, 12 Aralık).
+export function TabGrow({
+  position,
+  index,
+  grow,
+  widths,
+  style,
+  children,
+}: {
+  position: SharedValue<number>;
+  index: number;
+  grow: number;
+  // Every word's width at rest, in the row's order: a word steps aside by what the words before
+  // it have grown, so the gap between two words stays the same.
+  widths: number[];
+  style: ViewStyle;
+  children: ReactNode;
+}) {
+  const scale = useAnimatedStyle(() => {
+    const at = position.get();
+    const away = Math.min(1, Math.abs(at - index));
+    let aside = 0;
+    for (let j = 0; j < index; j++) {
+      const near = Math.max(0, 1 - Math.abs(at - j));
+      aside += (widths[j] ?? 0) * (grow - 1) * near;
+    }
+    return { transform: [{ translateX: aside }, { scale: grow - (grow - 1) * away }] };
+  });
+  return (
+    <Animated.View style={[style, { transformOrigin: 'left center' }, scale]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 // A switch's line under the shown word, running between the words with the finger (Mekan · Masalar
 // / Akış anahtarı, A): `xs` and `ws` are the words' places on their row.
 export function TabLine({
@@ -212,6 +248,7 @@ export function TabLine({
   height,
   color,
   bottom,
+  lead,
 }: {
   position?: SharedValue<number>;
   index: number;
@@ -221,11 +258,32 @@ export function TabLine({
   height: number;
   color: string;
   bottom: number;
+  // The stretching line (sekme başlığı E, 12 Aralık): between two words the front edge runs over
+  // this first share of the way and the back edge over the last, eased; the same with the finger.
+  lead?: number;
 }) {
   const steps = xs.map((_x, i) => i);
   const bar = useAnimatedStyle(() => {
     const at = position ? position.get() : index;
     if (!ready || steps.length < 2) return { left: xs[index] ?? 0, width: ws[index] ?? 0 };
+    if (lead) {
+      const last = steps.length - 1;
+      const clamped = Math.min(last, Math.max(0, at));
+      const from = Math.min(last - 1, Math.floor(clamped));
+      const t = clamped - from;
+      // Eased in place: a helper declared here is lifted out of the worklet by the compiler and
+      // the UI thread cannot call it.
+      const f = Math.min(1, Math.max(0, t / lead));
+      const k = Math.min(1, Math.max(0, (t - (1 - lead)) / lead));
+      const front = f * f * (3 - 2 * f);
+      const back = k * k * (3 - 2 * k);
+      const x0 = xs[from] ?? 0;
+      const x1 = xs[from + 1] ?? 0;
+      const r0 = x0 + (ws[from] ?? 0);
+      const r1 = x1 + (ws[from + 1] ?? 0);
+      const left = x0 + (x1 - x0) * back;
+      return { left, width: r0 + (r1 - r0) * front - left };
+    }
     return {
       left: interpolate(at, steps, xs, Extrapolation.CLAMP),
       width: interpolate(at, steps, ws, Extrapolation.CLAMP),

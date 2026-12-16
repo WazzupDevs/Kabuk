@@ -25,6 +25,7 @@ export function FloatStage({
   dropPx,
   shadow,
   lift,
+  breathe,
   children,
 }: {
   // Each new value drops it (0: none yet).
@@ -36,6 +37,9 @@ export function FloatStage({
   // ground finds the capsule by it). The float is not in it: what follows the float is drawn
   // inside the stage.
   lift?: SharedValue<number>;
+  // Standing on a floor, not floating (Süsle's wardrobe): it breathes about its feet instead, a
+  // little taller and back. Its feet in its own points (from its top left).
+  breathe?: readonly [number, number];
   children: ReactNode;
 }) {
   const reduce = useReduceMotion();
@@ -68,10 +72,26 @@ export function FloatStage({
     [shadowWidth, shadowHeight],
   );
 
+  const feetX = breathe?.[0];
+  const feetY = breathe?.[1];
+  const stand = useMemo(
+    () =>
+      feetX === undefined || feetY === undefined
+        ? null
+        : loopMove({
+            ms: FLOAT_MS,
+            origin: [feetX, feetY],
+            ease: 'sine',
+            scaleX: [1, BREATHE_IN, 1],
+            scaleY: [1, BREATHE_UP, 1],
+          }),
+    [feetX, feetY],
+  );
+
   return (
     <View style={{ alignItems: 'center' }}>
       <Reanimated.View style={dropStyle}>
-        <NativeLoop move={FLOAT}>{children}</NativeLoop>
+        <NativeLoop move={stand ?? FLOAT}>{children}</NativeLoop>
       </Reanimated.View>
       {shadow ? (
         <NativeLoop
@@ -96,6 +116,9 @@ export function FloatStage({
 // A buddy's shadow as it rises (aura/Buddy.tsx): 0.86 of its width, 0.7 of its strength.
 const BREATH_NARROW = 0.86;
 const BREATH_FADE = 0.7;
+// Standing: a breath in makes it a little taller and narrower.
+const BREATHE_UP = 1.012;
+const BREATHE_IN = 0.994;
 // Up over `floatMs` and down over as long, on a sine.
 const FLOAT_MS = MOTION.idle.floatMs * 2;
 const FLOAT = loopMove({ ms: FLOAT_MS, ease: 'sine', y: [0, -MOTION.idle.floatPx, 0] });

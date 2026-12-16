@@ -11,11 +11,12 @@ import Reanimated, {
 
 import { T } from '@/aura/kit';
 import { useReduceMotion } from '@/lib/useReduceMotion';
-import { CARD_TOP, lookGround, lookStage } from '@/theme/capsuleLook';
+import { CARD_TOP, lookGround, lookStage, lookStand, STAND } from '@/theme/capsuleLook';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
 
 import { BEAT, type Channel, type Move, sample } from './motion';
+import { playerOn } from '@/components/capsulePlayer/NativeFx';
 import { FxSvg, readFxAhead } from '@/components/FxSvg';
 import { type SkiaKit, useSkiaKit, useWholeKit } from '@/components/skiaInside';
 import {
@@ -44,6 +45,14 @@ const STAGE = { width: 60, height: 49 + CARD_TOP, circle: 48, left: 6, top: CARD
 // The feet the capsule moves about (`.cp-b`: transform-origin 24px 48px), as a share of the stage's
 // height (the stage's middle across).
 const FEET_Y = (48 + STAGE.top) / STAGE.height;
+// Standing out of its circle (`stand`: lookStand): the whole body, drawn STAND_SCALE of the
+// circle's unit so that it is as tall as the circle with its head's room was, its feet on the
+// circle's foot.
+const STAND_SCALE = 0.84;
+const STAND_FEET_Y = (STAND.feet + STAND.top) / STAND.height;
+function standUnit(size: number): number {
+  return (size / STAGE.circle) * STAND_SCALE;
+}
 const BUBBLE_MS = 340;
 
 export type Play = { move: Move; key: number };
@@ -51,11 +60,11 @@ export type Play = { move: Move; key: number };
 // lookStage's drawing for a look and a feeling, made once: the look shown and the ones read ahead are
 // the same texts.
 const pops = createLru<string>(32);
-function popOf(look: string, feeling: string): string {
-  const key = `${feeling}|${look}`;
+function popOf(look: string, feeling: string, stand = false): string {
+  const key = `${stand ? 's' : 'c'}|${feeling}|${look}`;
   const hit = pops.get(key);
   if (hit !== undefined) return hit;
-  const made = lookStage(look, feeling);
+  const made = stand ? lookStand(look, feeling) : lookStage(look, feeling);
   pops.set(key, made);
   return made;
 }
@@ -66,7 +75,11 @@ export function stageHeadroom(size: number): number {
 }
 
 // The figure's box for the circle's diameter `size`.
-function figureOf(size: number): { width: number; height: number } {
+function figureOf(size: number, stand = false): { width: number; height: number } {
+  if (stand) {
+    const unit = standUnit(size);
+    return { width: STAND.width * unit, height: STAND.height * unit };
+  }
   const unit = size / STAGE.circle;
   return { width: STAGE.width * unit, height: STAGE.height * unit };
 }
@@ -80,9 +93,10 @@ export function readStageAhead(
   moving: boolean,
   prepare?: (layer: FxInside, place: FxPlace) => void,
   still?: (xml: string, width: number, height: number) => void,
+  stand = false,
 ): void {
-  const { width, height } = figureOf(size);
-  readFxAhead(popOf(look, ''), width, height, moving, prepare, still);
+  const { width, height } = figureOf(size, stand);
+  readFxAhead(popOf(look, '', stand), width, height, moving, prepare, still);
 }
 
 // What the whole canvas needs to draw a look (with `feeling`'s face, '' for none) as the stage
@@ -94,9 +108,10 @@ export function stageNeed(
   moving: boolean,
   needOf: SkiaKit['lookNeed'],
   feeling = '',
+  stand = false,
 ): ArtNeed {
-  const { width, height } = figureOf(size);
-  return needOf(popOf(look, feeling), width, height, moving);
+  const { width, height } = figureOf(size, stand);
+  return needOf(popOf(look, feeling, stand), width, height, moving);
 }
 
 // The plans and pictures a look's need lists, once it is made.
@@ -125,6 +140,7 @@ export function CapsuleStage({
   behind,
   warm = false,
   tiles = null,
+  stand = false,
 }: {
   look: string;
   // The feeling's id ('' for none) and its name in the bubble.
@@ -150,6 +166,9 @@ export function CapsuleStage({
   // The strip's tiles on the screen for `look` (Kapsülünü süsle): a new look waits for them too, up
   // to TILE_WAIT_MS (capsule/stageGate.ts).
   tiles?: readonly ArtNeed[] | null;
+  // Standing on its feet with no circle, ring or shadow round it (Süsle's wardrobe): its feet at
+  // the foot of the box the circle had.
+  stand?: boolean;
 }) {
   const { colors, shape } = useTheme();
   const shadowOff = useLabOff('golge');
@@ -176,8 +195,11 @@ export function CapsuleStage({
   const comingFeeling = feeling?.id ?? '';
   // What the look needs (read in the queue, never here), then its plans and pictures.
   const comingNeed = useMemo(
-    () => (coming && needOf ? stageNeed(look, size, !reduce, needOf, comingFeeling) : null),
-    [coming, needOf, look, size, reduce, comingFeeling],
+    () =>
+      coming && needOf
+        ? stageNeed(look, size, !reduce && !playerOn(), needOf, comingFeeling, stand)
+        : null,
+    [coming, needOf, look, size, reduce, comingFeeling, stand],
   );
   const comingList = useArt(comingNeed);
   const comingNeeds = neededBy(comingList);
@@ -224,15 +246,17 @@ export function CapsuleStage({
   const t = useSharedValue(1);
   const curves = useMemo(() => {
     if (!shownPlay) return null;
-    const of = (c: Channel) => sample(shownPlay.move, c, unit);
+    const of = (c: Channel) => sample(shownPlay.move, c, stand ? standUnit(size) : unit);
     return { tx: of('tx'), ty: of('ty'), rot: of('rot'), sx: of('sx'), sy: of('sy') };
-  }, [shownPlay, unit]);
+  }, [shownPlay, unit, stand, size]);
   useEffect(() => {
     if (!shownPlay || reduce) return;
     t.set(0);
     t.set(withTiming(1, { duration: shownPlay.move.ms, easing: ReEasing.linear }));
   }, [shownPlay, reduce, t]);
-  const pivot = (FEET_Y - 0.5) * STAGE.height * unit;
+  const pivot = stand
+    ? (STAND_FEET_Y - 0.5) * STAND.height * standUnit(size)
+    : (FEET_Y - 0.5) * STAGE.height * unit;
   const moveStyle = useAnimatedStyle(() => {
     if (!curves) return {};
     const v = (c: { inputRange: number[]; outputRange: number[] }) =>
@@ -271,13 +295,25 @@ export function CapsuleStage({
     ],
   }));
 
-  const xml = useMemo(() => popOf(shownLook, feeling?.id ?? ''), [shownLook, feeling?.id]);
-  const figure = {
-    position: 'absolute' as const,
-    left: -STAGE.left * unit,
-    top: -STAGE.top * unit,
-    ...figureOf(size),
-  };
+  const xml = useMemo(
+    () => popOf(shownLook, feeling?.id ?? '', stand),
+    [shownLook, feeling?.id, stand],
+  );
+  const box = size + ring * 2;
+  const stood = figureOf(size, true);
+  const figure = stand
+    ? {
+        position: 'absolute' as const,
+        left: (box - stood.width) / 2,
+        top: box - STAND_FEET_Y * stood.height,
+        ...stood,
+      }
+    : {
+        position: 'absolute' as const,
+        left: -STAGE.left * unit,
+        top: -STAGE.top * unit,
+        ...figureOf(size),
+      };
 
   const draw = (text: string) => (
     <FxSvg
@@ -286,6 +322,7 @@ export function CapsuleStage({
       height={figure.height}
       {...(inside ? { inside } : null)}
       {...(whole ? { whole } : null)}
+      steady
     />
   );
 
@@ -317,19 +354,21 @@ export function CapsuleStage({
         >
           <Reanimated.View
             style={[
-              {
-                width: size + ring * 2,
-                height: size + ring * 2,
-                borderRadius: shape.radius.pill,
-                borderWidth: ring,
-                borderColor: ringColor ?? colors.surface,
-                backgroundColor: lookGround(shownLook),
-                boxShadow: discShadow.boxShadow,
-              },
+              stand
+                ? { width: box, height: box }
+                : {
+                    width: box,
+                    height: box,
+                    borderRadius: shape.radius.pill,
+                    borderWidth: ring,
+                    borderColor: ringColor ?? colors.surface,
+                    backgroundColor: lookGround(shownLook),
+                    boxShadow: discShadow.boxShadow,
+                  },
               beatStyle,
             ]}
           >
-            {discShadow.node}
+            {stand ? null : discShadow.node}
             <Reanimated.View style={[figure, moveStyle]}>{draw(xml)}</Reanimated.View>
           </Reanimated.View>
         </Pressable>
