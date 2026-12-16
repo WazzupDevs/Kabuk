@@ -79,7 +79,11 @@ async function keptForLogin(e164: string, otp: string): Promise<boolean> {
     .is('otp', null)
     .gte('created_at', since)
     .select('phone_key');
-  if (kept.error) throw new Error(`login_bridge_codes failed (${kept.error.code})`);
+  if (kept.error) {
+    // The code sign-in must not fall with the bridge: the provider sends as before.
+    console.error(`sms: login_bridge_codes failed (${kept.error.code})`);
+    return false;
+  }
   return kept.data.length > 0;
 }
 
@@ -122,6 +126,11 @@ Deno.serve(async (req) => {
 
   if (await keptForLogin(recipient, otp)) {
     return new Response('{}', { headers: { 'content-type': 'application/json' } });
+  }
+  // While the app signs in through Firebase, a code asked for straight from Auth (anyone with the
+  // public key can ask) goes nowhere: no SMS cost, and no resend limit put on someone's number.
+  if (Deno.env.get('LOGIN_MODE') === 'firebase') {
+    return hookError(400, 'Codes go through the login function.');
   }
 
   // The local stack defaults to `local`; a hosted project must name its provider.

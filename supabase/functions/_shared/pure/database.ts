@@ -1429,6 +1429,21 @@ export type Database = {
         };
         Relationships: [];
       };
+      login_used_signins: {
+        Row: {
+          created_at: string;
+          signin_key: string;
+        };
+        Insert: {
+          created_at?: string;
+          signin_key: string;
+        };
+        Update: {
+          created_at?: string;
+          signin_key?: string;
+        };
+        Relationships: [];
+      };
       media_search_rate: {
         Row: {
           count: number;

@@ -23,11 +23,14 @@ const CLOCK_SKEW_SECONDS = 60;
 export const LOCAL_FIREBASE_PROJECT_ID = 'skall-local';
 export const LOCAL_FIREBASE_SECRET =
   'local-only-skall-firebase-test-secret-not-for-hosted-projects';
+// The bridge rows' HMAC key there (_shared/loginBridge.ts); a hosted project sets LOGIN_BRIDGE_KEY.
+export const LOCAL_LOGIN_BRIDGE_KEY = 'local-only-skall-login-bridge-key';
 
 export type FirebaseRefusal = 'claims' | 'stale' | 'not_phone' | 'phone_not_allowed';
 
 export type CheckedFirebaseToken =
-  { ok: true; uid: string; phone: string } | { ok: false; reason: FirebaseRefusal };
+  | { ok: true; uid: string; phone: string; authTime: number }
+  | { ok: false; reason: FirebaseRefusal };
 
 function seconds(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -73,7 +76,7 @@ export function checkFirebaseClaims(
   // Firebase gives E.164; only +90 5xx passes (not 0090…, not a national form).
   const phone = claims.phone_number.startsWith('+90') ? toTrMobileE164(claims.phone_number) : null;
   if (phone === null) return { ok: false, reason: 'phone_not_allowed' };
-  return { ok: true, uid: sub, phone };
+  return { ok: true, uid: sub, phone, authTime };
 }
 
 // Which sign-in the app shows (login/mode). Firebase only when the project names it and has a

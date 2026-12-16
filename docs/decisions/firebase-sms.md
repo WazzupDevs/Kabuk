@@ -14,6 +14,8 @@
 
 **Hangi giriş görünür:** `login { action: 'mode' }`; `LOGIN_MODE=firebase` ve `FIREBASE_PROJECT_ID` varsa `firebase`, yoksa `otp`. Varsayılan `otp`: bu değişiklik birleşince hiçbir şey değişmez.
 
+**Güvenlik (denetim, 17 Aralık):** bir Firebase girişi (uid ve `auth_time`) tek oturum açar (`login_used_signins`); köprü satırları numarayı `LOGIN_BRIDGE_KEY` sırrıyla HMAC'li anahtarla adlandırır; `LOGIN_MODE=firebase` iken kanca köprü dışındaki kod isteğine SMS göndermez; yerel test anahtarı ve kodu yalnız `FIREBASE_PROJECT_ID` tanımsız yerel yığında geçer.
+
 **Kabul edilen sınırlar:**
 
 - Aynı numaraya 60 sn içinde ikinci giriş `rate_limited` alır (Supabase'in tekrar gönderim aralığı).

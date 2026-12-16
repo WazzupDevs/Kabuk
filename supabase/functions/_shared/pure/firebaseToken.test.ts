@@ -30,6 +30,7 @@ describe('checkFirebaseClaims', () => {
       ok: true,
       uid: 'firebase-uid-1',
       phone: '+905551112233',
+      authTime: NOW - 5,
     });
   });
 

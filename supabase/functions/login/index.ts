@@ -16,18 +16,18 @@ import { createClient, z } from '../_shared/deps.ts';
 import {
   deleteFirebaseUser,
   firebaseProjectId,
+  localStack,
   verifyFirebaseIdToken,
 } from '../_shared/firebase.ts';
 import { handle } from '../_shared/http.ts';
-import { BRIDGE_ROW_SECONDS, phoneKey } from '../_shared/loginBridge.ts';
+import { BRIDGE_ROW_SECONDS, phoneKey, signInKey } from '../_shared/loginBridge.ts';
 import type {
   LoginFirebaseResponse,
   LoginModeResponse,
   LoginRequest,
 } from '../_shared/pure/api/login.ts';
 import { AppError } from '../_shared/pure/errors.ts';
-import { parseLoginMode } from '../_shared/pure/firebaseToken.ts';
-import { isLocalSupabaseUrl } from '../_shared/pure/sms.ts';
+import { parseLoginMode, SIGN_IN_MAX_AGE_SECONDS } from '../_shared/pure/firebaseToken.ts';
 
 const Body: z.ZodType<LoginRequest> = z.discriminatedUnion('action', [
   z.object({ action: z.literal('mode') }),
@@ -35,7 +35,7 @@ const Body: z.ZodType<LoginRequest> = z.discriminatedUnion('action', [
 ]);
 
 const db = serviceClient();
-const local = isLocalSupabaseUrl(Deno.env.get('SUPABASE_URL'));
+const local = localStack;
 
 // config.toml's [auth.sms.test_otp] code: the local stack's test numbers never reach the hook, so
 // there the bridge uses it. A hosted project never does.
@@ -122,7 +122,25 @@ Deno.serve(
           }
           throw new AppError('unauthorized', 'Invalid Firebase token.');
         }
-        const session = await openSession(checked.phone);
+        // One Firebase sign-in opens one session: a token copied or kept after it is refused,
+        // although Firebase would still accept it until it expires. A failed attempt gives the
+        // sign-in back, so the person can try again without a new SMS.
+        const used = await signInKey(checked.uid, checked.authTime);
+        const forget = new Date(Date.now() - 2 * SIGN_IN_MAX_AGE_SECONDS * 1000).toISOString();
+        const old = await db.from('login_used_signins').delete().lt('created_at', forget);
+        if (old.error) throw dbError('login_used_signins', old.error);
+        const marked = await db.from('login_used_signins').insert({ signin_key: used });
+        if (marked.error?.code === '23505') {
+          throw new AppError('unauthorized', 'This sign-in was already used.');
+        }
+        if (marked.error) throw dbError('login_used_signins', marked.error);
+        let session: LoginFirebaseResponse['session'];
+        try {
+          session = await openSession(checked.phone);
+        } catch (e) {
+          await db.from('login_used_signins').delete().eq('signin_key', used);
+          throw e;
+        }
         await deleteFirebaseUser(checked.uid);
         return { session };
       }

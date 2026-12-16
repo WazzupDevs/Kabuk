@@ -2,7 +2,7 @@
 // takes tokens signed with the public local key (pure/firebaseToken.ts) and, as the test numbers
 // never reach the Send SMS Hook here, their fixed code; the hook's half (keeping the code for a
 // waiting login) is called directly, as smsHook.test.ts does.
-import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 
 import { createClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
@@ -12,6 +12,7 @@ import {
   FIREBASE_ISSUER_PREFIX,
   LOCAL_FIREBASE_PROJECT_ID,
   LOCAL_FIREBASE_SECRET,
+  LOCAL_LOGIN_BRIDGE_KEY,
 } from '../functions/_shared/pure/firebaseToken.ts';
 import { LOCAL_HOOK_SECRET } from '../functions/_shared/pure/sms.ts';
 import { errorBody } from './helpers.ts';
@@ -27,6 +28,7 @@ const anon = createClient(apiUrl, anonKey, {
 afterEach(async () => {
   await deleteUserByPhone(PHONE);
   await sql`delete from public.login_bridge_codes`;
+  await sql`delete from public.login_used_signins`;
 });
 
 afterAll(async () => {
@@ -100,9 +102,19 @@ describe('login', () => {
     expect(rows).toEqual({ n: 0 });
   });
 
-  it('answers rate_limited for a second code within the resend limit', async () => {
+  it('answers rate_limited within the resend limit and gives the sign-in back', async () => {
     expect((await login(token())).status).toBe(200);
-    expect(await login(token())).toEqual({ status: 429, body: errorBody('rate_limited') });
+    const next = token();
+    expect(await login(next)).toEqual({ status: 429, body: errorBody('rate_limited') });
+    await allowNextCode(PHONE);
+    expect((await login(next)).status).toBe(200);
+  });
+
+  it('opens one session per Firebase sign-in', async () => {
+    const once = token();
+    expect((await login(once)).status).toBe(200);
+    await allowNextCode(PHONE);
+    expect(await login(once)).toEqual({ status: 401, body: errorBody('unauthorized') });
   });
 
   it('refuses tokens that are not a fresh phone sign-in of the project', async () => {
@@ -134,7 +146,9 @@ describe('login', () => {
 
 describe('sms hook and a waiting login', () => {
   const key = Buffer.from(LOCAL_HOOK_SECRET.replace('v1,whsec_', ''), 'base64');
-  const phoneKey = createHash('sha256').update(`login:${BRIDGED}`).digest('hex');
+  const phoneKey = createHmac('sha256', LOCAL_LOGIN_BRIDGE_KEY)
+    .update(`login:${BRIDGED}`)
+    .digest('hex');
 
   async function hook(phone: string, otp: string) {
     const body = JSON.stringify({ user: { id: randomUUID(), phone }, sms: { otp } });
@@ -180,10 +194,12 @@ describe('sms hook and a waiting login', () => {
     expect(stale).toEqual({ otp: null });
   });
 
-  it('keeps the table closed to the app', async () => {
+  it('keeps the tables closed to the app', async () => {
     const read = await anon.from('login_bridge_codes').select('*');
     expect(read.data ?? []).toEqual([]);
     const write = await anon.from('login_bridge_codes').insert({ phone_key: phoneKey });
     expect(write.error).not.toBeNull();
+    const used = await anon.from('login_used_signins').insert({ signin_key: phoneKey });
+    expect(used.error).not.toBeNull();
   });
 });

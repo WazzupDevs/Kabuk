@@ -12,7 +12,11 @@ import {
 } from './pure/firebaseToken.ts';
 import { isLocalSupabaseUrl } from './pure/sms.ts';
 
-const local = isLocalSupabaseUrl(Deno.env.get('SUPABASE_URL'));
+// The local stack's test key and code only where no Firebase project is named: a project that
+// names one (every hosted one that signs in through Firebase) never takes them.
+export const localStack =
+  isLocalSupabaseUrl(Deno.env.get('SUPABASE_URL')) && !Deno.env.get('FIREBASE_PROJECT_ID');
+const local = localStack;
 
 // The hosted project's Firebase project id; on the local stack the test one.
 export function firebaseProjectId(): string | null {
