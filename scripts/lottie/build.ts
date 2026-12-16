@@ -48,6 +48,7 @@ const html = `<!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kanki-${name} (Lottie deneme)</title>
+<meta name="claude:search" content="Bir kapsül kankinin Lottie bekleme animasyonunun tarayıcı önizlemesi. Solda lottie-web ile oynayan animasyon, sağda aynı görünümün hareketsiz SVG çizimi; düğmeyle on iki kanki birden oynatılır.">
 <style>
 body{margin:0;font:14px/1.4 system-ui,sans-serif;background:#F4F1FF;color:#14112B}
 main{max-width:720px;margin:0 auto;padding:16px}
