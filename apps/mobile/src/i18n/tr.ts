@@ -2996,6 +2996,16 @@ export const tr = {
         neutral: 'Vazgeç',
       },
     },
+    // Lottie deneme (features/design/lottieLab.tsx; docs/decisions/lottie-deneme.md): the Tavşan
+    // buddy's Lottie file played by Skia's Skottie, one or a full table at once, with the frame meter.
+    lottieLab: {
+      title: 'Lottie deneme',
+      open: 'Lottie denemesini aç',
+      one: '1 kanki',
+      twelve: '12 kanki',
+      loading: 'Skia yükleniyor',
+      failed: 'Skottie yüklenemedi',
+    },
     // Çizim ölçümü (lib/drawLab.ts): parts of the screen off one by one, each a few seconds, while
     // the phone's frame bars are recorded.
     drawLab: {

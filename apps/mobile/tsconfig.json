@@ -7,6 +7,7 @@
     "noFallthroughCasesInSwitch": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "resolveJsonModule": true,
     "paths": {
       "@/*": ["./src/*"],
       "@shared/*": ["../../supabase/functions/_shared/pure/*"]

@@ -298,7 +298,7 @@ class SkiaBoundary extends Component<
 // how many frames came and the longest gap between two. Written once a second.
 const METER_MS = 1000;
 
-function FrameMeter() {
+export function FrameMeter() {
   const [js, setJs] = useState({ fps: 0, worst: 0 });
   const [ui, setUi] = useState({ fps: 0, worst: 0 });
   const uiFrames = useSharedValue(0);

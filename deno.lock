@@ -151,6 +151,7 @@
             "npm:@supabase/supabase-js@^2.117.1",
             "npm:@types/node@^22.18.0",
             "npm:@types/pngjs@^6.0.5",
+            "npm:lottie-web@5.12.2",
             "npm:marked@^18.0.14",
             "npm:pixelmatch@^7.2.0",
             "npm:playwright@1.63.0",
