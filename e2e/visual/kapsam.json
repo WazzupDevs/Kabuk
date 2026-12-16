@@ -1615,6 +1615,10 @@
       {
         "pr": 821,
         "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
+      },
+      {
+        "pr": 827,
+        "sebep": "#827: Test sürümü bölümüne \"Lottie denemesini aç\" satırı; yalnız test sürümünde görünür, üretim ve görsel kapı görüntüsü değişmez"
       }
     ]
   },
@@ -1658,6 +1662,10 @@
       {
         "pr": 821,
         "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
+      },
+      {
+        "pr": 827,
+        "sebep": "#827: Test sürümü bölümüne \"Lottie denemesini aç\" satırı; yalnız test sürümünde görünür, üretim ve görsel kapı görüntüsü değişmez"
       }
     ]
   },
