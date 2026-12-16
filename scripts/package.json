@@ -9,6 +9,7 @@
     "build-lottie": "node --experimental-strip-types lottie/build.ts",
     "lottie-video": "node --experimental-strip-types lottie/video.ts",
     "lottie-gosteri": "node --experimental-strip-types lottie/gosteriBuild.ts",
+    "lottie-gosteri-video": "node --experimental-strip-types lottie/gosteriVideo.ts",
     "build-launch-textures": "node --experimental-strip-types build-launch-textures.ts",
     "build-site": "node --experimental-strip-types build-site.ts",
     "store-screenshots": "node --experimental-strip-types store-screenshots.ts",

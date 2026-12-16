@@ -19,6 +19,7 @@
     "lottie": "pnpm --filter scripts build-lottie",
     "lottie:video": "pnpm --filter scripts lottie-video",
     "lottie:gosteri": "pnpm --filter scripts lottie-gosteri",
+    "lottie:gosteri-video": "pnpm --filter scripts lottie-gosteri-video",
     "launch:textures": "pnpm --filter scripts build-launch-textures",
     "site:build": "pnpm --filter scripts build-site",
     "store:screenshots": "pnpm --filter scripts store-screenshots",

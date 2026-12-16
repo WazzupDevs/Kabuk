@@ -31,3 +31,7 @@ Proje sahibinin isteği: Lottie ile animasyonun sınırlarını zorlamak. `pnpm 
   - **Yalnız web'de:** zig zag, ifadeler (expression). Uygulamada ifade motoru yok; anahtar kareye çevrilmeli.
   - **Farklı:** 3B katman (Skottie perspektifle, lottie-web düz çizer). Yazı iki oynatıcıda da çalışır: uygulamada yazı tipi adıyla verilir (`fName`), lottie-web harf aralığını farklı yapar.
   - **Pahalı:** parlaklık maskesi, ters maske, gölge ve bulanıklık işlemcide en yavaşlar (kare başına 2–8 ms, wasm). Telefonda GPU çizer, ölçüm cihazda yapılır.
+
+## Gösteri videosu (16 Aralık)
+
+`pnpm lottie:gosteri-video` (`scripts/lottie/gosteriVideo.ts`) gösteri dosyalarından ikinci dikey tanıtım videosunu yapar: 1080×1920, 30 fps, 22,4 sn, sessiz; `scripts/lottie/out/skall-gosteri.mp4` (repoya girmez). Sahneler: Tavşan, dört kankide sekiz duygu (her duygu adıyla), zıplama, kalp, parıltı, 28 hazır görünüş konfetiyle, logo kartı. Her parça kendi Lottie karelerini gerçek zamanda oynatır. İki video ortak sahne, yazı ve kayıt kodunu `scripts/lottie/videoKit.ts`'ten alır.

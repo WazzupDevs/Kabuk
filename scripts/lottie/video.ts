@@ -5,83 +5,27 @@
 // is drawn by Chromium from the time alone (lottie-web, goToAndStop), so the video is the same
 // each run; ffmpeg writes scripts/lottie/out/skall-tanitim.mp4 (H.264). The Lottie trial,
 // docs/decisions/lottie-deneme.md.
-import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { splashSvg } from '../icon/mark.ts';
-
 import { kankiLottie } from './kanki.ts';
+import { baseCss, baseJs, catalog, H, player, record, TAVSAN, W } from './videoKit.ts';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '..', '..');
-const require = createRequire(import.meta.url);
-
-const W = 1080;
-const H = 1920;
-const FPS = 30;
 const SECONDS = 16;
-
-const catalog = JSON.parse(readFileSync(join(root, 'content', 'capsule-catalog.json'), 'utf8')) as {
-  readyLooks: { name: string; code: string }[];
-};
-const TAVSAN = 'c:krem e:koyu h:tavsan';
 const looks = catalog.readyLooks.map((l) => l.code);
 const data = Object.fromEntries(looks.map((code) => [code, kankiLottie(code, code)]));
 
-const font = (file: string) =>
-  readFileSync(join(root, 'apps', 'mobile', 'assets', 'fonts', file)).toString('base64');
-const player = readFileSync(require.resolve('lottie-web/build/player/lottie_svg.min.js'), 'utf8');
-
-// theme/aura.ts → AURA.scene.light and MOTION.springs.pop, BRAND.ink (brand.ts).
-const SCENE = {
-  top: '#E7F5EA',
-  bottom: '#FCF1F7',
-  glows: [
-    'radial-gradient(90% 80% at 15% 0%, rgba(30,216,115,.40), transparent 70%)',
-    'radial-gradient(80% 80% at 95% 10%, rgba(255,159,192,.45), transparent 70%)',
-    'radial-gradient(70% 60% at 50% 110%, rgba(255,208,138,.45), transparent 70%)',
-  ],
-  shadow: 'rgba(4,73,35,.24)',
-};
-const POP = { stiffness: 260, damping: 17, mass: 1 };
-const INK = '#14112B';
-
 const page = `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Inter;font-weight:600;src:url(data:font/ttf;base64,${font('Inter_600SemiBold.ttf')})}
-@font-face{font-family:Inter;font-weight:800;src:url(data:font/ttf;base64,${font('Inter_800ExtraBold.ttf')})}
-html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden}
-body{font-family:Inter;color:${INK};background:${SCENE.glows.join(',')},linear-gradient(${SCENE.top},${SCENE.bottom})}
-.abs{position:absolute;left:0;top:0}
-.k{position:absolute;transform-origin:50% 100%}
-.sh{position:absolute;border-radius:50%;background:${SCENE.shadow}}
-.t{position:absolute;left:0;right:0;text-align:center;letter-spacing:-.02em}
-.h1{font-weight:800;font-size:150px;line-height:1}
-.h2{font-weight:800;font-size:76px;line-height:1.08}
-.p{font-weight:600;font-size:54px;line-height:1.2;opacity:.8}
-#floor{position:absolute;left:-10%;right:-10%;top:1500px;height:600px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))}
-.card{position:absolute;overflow:hidden;border-radius:40px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
-.table{position:absolute;border-radius:48px;background:#FFFFFF;box-shadow:0 30px 60px rgba(20,17,43,.12),inset 0 0 0 3px rgba(255,255,255,.9)}
-#night{position:absolute;inset:0;background:${INK}}
+${baseCss()}
 </style></head><body>
 <div id="floor"></div>
 <div id="stage" class="abs" style="width:${W}px;height:${H}px"></div>
 <div id="night"></div>
 <div id="end" class="abs" style="width:${W}px;height:${H}px"></div>
-<script>${player}</script>
+<script>${player()}</script>
 <script>
 const DATA=${JSON.stringify(data)};
-const LOGO=${JSON.stringify(splashSvg(600))};
-const W=${W},H=${H},TAVSAN=${JSON.stringify(TAVSAN)},LOOKS=${JSON.stringify(looks)};
-const P=${JSON.stringify(POP)};
-// The pop spring from 0 to 1 (Reanimated's model: mass, stiffness, damping), closed form.
-function pop(t){if(t<=0)return 0;const w=Math.sqrt(P.stiffness/P.mass),z=P.damping/(2*Math.sqrt(P.stiffness*P.mass)),wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t));}
-const clamp=(v)=>Math.max(0,Math.min(1,v));
-const out=(u)=>1-Math.pow(1-clamp(u),3);
-const inout=(u)=>{u=clamp(u);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;};
+${baseJs()}
+const TAVSAN=${JSON.stringify(TAVSAN)},LOOKS=${JSON.stringify(looks)};
 const stage=document.getElementById('stage'),end=document.getElementById('end');
 // A buddy: its Lottie, its shadow; drawn \`h\` tall with its feet at (x, y).
 function buddy(code,x,y,h,offset,parent){
@@ -105,8 +49,6 @@ function place(b,t,born,gone){
 function tableAt(x,y,w,h){const d=document.createElement('div');d.className='table';d.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';stage.append(d);return d;}
 // A card for the grid: the buddy stands in it, cut at the card's foot.
 function card(x,y,w,h){const d=document.createElement('div');d.className='card';d.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';stage.append(d);return d;}
-function text(cls,str,y){const d=document.createElement('div');d.className='t '+cls;d.textContent=str;d.style.top=y+'px';stage.append(d);return d;}
-function show(d,t,born,gone){const u=out((t-born)/.5),v=gone===undefined?1:1-inout((t-gone)/.35);d.style.opacity=u*v*(d.classList.contains('p')?.8:1);d.style.transform='translateY('+((1-u)*40)+'px)';}
 
 // Scene 1, 0–4 s: the Tavşan buddy alone, the name.
 const s1={k:buddy(TAVSAN,540,1640,940,0),t:tableAt(150,1400,780,320),a:text('h1','skall',300),b:text('p','Mekana gel, masaya otur.',490)};
@@ -143,60 +85,5 @@ window.render=function(t){
 window.render(0);
 </script></body></html>`;
 
-const { chromium } = await import('playwright');
-const browser = await chromium.launch();
-const tab = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-await tab.setContent(page);
-await tab.evaluate(() => document.fonts.ready);
-// `--stills 2,6.5`: only those moments, as PNGs beside the video (for a quick look).
 const { values } = parseArgs({ options: { stills: { type: 'string' } } });
-if (values.stills) {
-  for (const t of values.stills.split(',').map(Number)) {
-    await tab.evaluate((s) => (window as unknown as { render(t: number): void }).render(s), t);
-    await tab.screenshot({ path: join(here, 'out', `kare-${t}.png`) });
-  }
-  await browser.close();
-  process.exit(0);
-}
-const outPath = join(here, 'out', 'skall-tanitim.mp4');
-const ffmpeg = spawn(
-  'ffmpeg',
-  [
-    '-y',
-    '-loglevel',
-    'error',
-    '-f',
-    'image2pipe',
-    '-framerate',
-    String(FPS),
-    '-c:v',
-    'png',
-    '-i',
-    '-',
-    '-c:v',
-    'libx264',
-    '-pix_fmt',
-    'yuv420p',
-    '-crf',
-    '18',
-    '-preset',
-    'slow',
-    '-movflags',
-    '+faststart',
-    outPath,
-  ],
-  { stdio: ['pipe', 'inherit', 'inherit'] },
-);
-const frames = SECONDS * FPS;
-for (let i = 0; i < frames; i++) {
-  await tab.evaluate((t) => (window as unknown as { render(t: number): void }).render(t), i / FPS);
-  const png = await tab.screenshot({ type: 'png' });
-  if (!ffmpeg.stdin.write(png)) await new Promise((r) => ffmpeg.stdin.once('drain', r));
-  if (i % 60 === 0) console.log(`${i}/${frames}`);
-}
-ffmpeg.stdin.end();
-await new Promise<void>((ok, fail) =>
-  ffmpeg.on('close', (code) => (code === 0 ? ok() : fail(new Error(`ffmpeg ${code}`)))),
-);
-await browser.close();
-console.log(`${outPath.slice(root.length + 1)}`);
+console.log(await record(page, { seconds: SECONDS, name: 'skall-tanitim', stills: values.stills }));
