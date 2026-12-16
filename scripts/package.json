@@ -7,6 +7,7 @@
     "build-seed": "node --experimental-strip-types build-seed.ts",
     "build-icons": "node --experimental-strip-types build-icons.ts",
     "build-lottie": "node --experimental-strip-types lottie/build.ts",
+    "lottie-video": "node --experimental-strip-types lottie/video.ts",
     "build-launch-textures": "node --experimental-strip-types build-launch-textures.ts",
     "build-site": "node --experimental-strip-types build-site.ts",
     "store-screenshots": "node --experimental-strip-types store-screenshots.ts",

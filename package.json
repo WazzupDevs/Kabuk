@@ -17,6 +17,7 @@
     "seed": "pnpm --filter scripts build-seed",
     "icons": "pnpm --filter scripts build-icons",
     "lottie": "pnpm --filter scripts build-lottie",
+    "lottie:video": "pnpm --filter scripts lottie-video",
     "launch:textures": "pnpm --filter scripts build-launch-textures",
     "site:build": "pnpm --filter scripts build-site",
     "store:screenshots": "pnpm --filter scripts store-screenshots",

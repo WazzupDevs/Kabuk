@@ -8,3 +8,7 @@ Proje sahibinin isteği: kapsül kankiler Lottie olarak oynatılabilir mi, ölç
 - **Deneme ekranı:** Ayarlar → Test sürümü → Lottie deneme (`app/(app)/lottie-lab.tsx`, `src/features/design/lottieLab.tsx`; yalnız test sürümünde): 1 ya da 12 kanki (masa kapasitesi) tek Canvas'ta, her biri kendi animasyonu ve evresiyle, üstte JS ve ekran kare/sn sayacı (`FrameMeter`).
 - **Kapsam dışı:** hediye aksesuarları (`x:`) ve deriler henüz çevrilmez (`parseLook` reddeder).
 - Karar Belgesi'ne kayıt ("Lottie yalnız Skia/Skottie ile oynatılır; kanki Lottie dosyaları kanki tanımlarından script ile üretilir") proje sahibinin onayından sonra eklenir.
+
+## Tanıtım videosu (16 Aralık)
+
+`pnpm lottie:video` aynı üreteçten (`kankiLottie`) dikey tanıtım videosu yapar: 1080×1920, 30 fps, 16 sn, sessiz; `scripts/lottie/out/skall-tanitim.mp4` (repoya girmez). Kareler Chromium'da lottie-web ile tek tek çizilir, ffmpeg H.264'e çevirir. `--stills 2.5,11` yalnız o saniyelerin karesini yazar. Sahneler: Tavşan masada, 12 kanki aynı masada, 28 hazır görünüş, logo kartı. Müzik lisans yüzünden eklenmedi.
