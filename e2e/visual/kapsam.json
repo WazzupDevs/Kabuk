@@ -51,6 +51,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -106,6 +110,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -152,6 +160,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -198,6 +210,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -233,6 +249,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -268,6 +288,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -303,6 +327,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -338,6 +366,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -373,6 +405,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -408,6 +444,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -439,6 +479,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -470,6 +514,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -499,6 +547,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -528,6 +580,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -614,6 +670,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -658,6 +718,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -697,6 +761,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -736,6 +804,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -782,6 +854,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -828,6 +904,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -955,6 +1035,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1000,6 +1084,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1437,6 +1525,10 @@
       {
         "pr": 787,
         "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1468,6 +1560,10 @@
       {
         "pr": 787,
         "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1494,6 +1590,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): accessories.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1520,6 +1620,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): accessories.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1546,6 +1650,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): accessories.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1572,6 +1680,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): accessories.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1615,6 +1727,10 @@
       {
         "pr": 821,
         "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1658,6 +1774,10 @@
       {
         "pr": 821,
         "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1754,6 +1874,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1800,6 +1924,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1958,6 +2086,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2018,6 +2150,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2144,6 +2280,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2176,6 +2316,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2192,7 +2336,13 @@
     "tema": "acik",
     "durum": "ekran-ayarlar-sessize-bos",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 734
+    "kanit": 734,
+    "muaf": [
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "03s",
@@ -2207,7 +2357,13 @@
     "tema": "koyu",
     "durum": "ekran-ayarlar-sessize-bos",
     "hal": "goruntuyle-dogrulandi",
-    "kanit": 734
+    "kanit": 734,
+    "muaf": [
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "03t",
@@ -2284,6 +2440,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2324,6 +2484,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2379,6 +2543,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2434,6 +2602,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2489,6 +2661,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2544,6 +2720,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2739,6 +2919,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2786,6 +2970,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2836,6 +3024,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2886,6 +3078,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2941,6 +3137,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -2996,6 +3196,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3053,6 +3257,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3110,6 +3318,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3159,6 +3371,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3208,6 +3424,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3264,6 +3484,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3320,6 +3544,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3435,6 +3663,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3480,6 +3712,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3607,6 +3843,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3654,6 +3894,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3739,6 +3983,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -3776,6 +4024,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4258,6 +4510,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4284,6 +4540,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): index.tsx; ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4357,6 +4617,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4430,6 +4694,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4574,6 +4842,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4620,6 +4892,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4660,6 +4936,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4700,6 +4980,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4757,6 +5041,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4814,6 +5102,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4859,6 +5151,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -4904,6 +5200,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5272,6 +5572,10 @@
       {
         "pr": 808,
         "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5336,6 +5640,10 @@
       {
         "pr": 808,
         "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5518,6 +5826,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5572,6 +5884,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5621,6 +5937,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5670,6 +5990,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5707,6 +6031,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5744,6 +6072,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5776,6 +6108,10 @@
       {
         "pr": 790,
         "sebep": "Akıcılık düzeltmesi (5 Aralık): alt sayfanın açılış zamanı ve Masa kur resimlerinin çözülme boyu; görünüş değişmedi"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5808,6 +6144,10 @@
       {
         "pr": 790,
         "sebep": "Akıcılık düzeltmesi (5 Aralık): alt sayfanın açılış zamanı ve Masa kur resimlerinin çözülme boyu; görünüş değişmedi"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5839,6 +6179,10 @@
       {
         "pr": 790,
         "sebep": "Akıcılık düzeltmesi (5 Aralık): alt sayfanın açılış zamanı ve Masa kur resimlerinin çözülme boyu; görünüş değişmedi"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -5870,6 +6214,10 @@
       {
         "pr": 790,
         "sebep": "Akıcılık düzeltmesi (5 Aralık): alt sayfanın açılış zamanı ve Masa kur resimlerinin çözülme boyu; görünüş değişmedi"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6270,6 +6618,10 @@
       {
         "pr": 820,
         "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6320,6 +6672,10 @@
       {
         "pr": 820,
         "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6851,6 +7207,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -6898,6 +7258,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7691,6 +8055,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7732,6 +8100,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7782,6 +8154,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7832,6 +8208,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -7963,6 +8343,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8002,6 +8386,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8041,6 +8429,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8080,6 +8472,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8117,6 +8513,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8154,6 +8554,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8196,6 +8600,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8238,6 +8646,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8813,6 +9225,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8870,6 +9286,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8927,6 +9347,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -8984,6 +9408,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9102,6 +9530,10 @@
       {
         "pr": 787,
         "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9134,6 +9566,10 @@
       {
         "pr": 787,
         "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9389,6 +9825,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9436,6 +9876,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9483,6 +9927,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9530,6 +9978,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9653,6 +10105,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9682,6 +10138,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9786,6 +10246,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9834,6 +10298,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9949,6 +10417,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -9996,6 +10468,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10193,6 +10669,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10242,6 +10722,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10376,6 +10860,10 @@
       {
         "pr": 787,
         "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10406,6 +10894,10 @@
       {
         "pr": 787,
         "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11084,6 +11576,10 @@
       {
         "pr": 808,
         "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11138,6 +11634,10 @@
       {
         "pr": 808,
         "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11191,6 +11691,10 @@
       {
         "pr": 808,
         "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11244,6 +11748,10 @@
       {
         "pr": 808,
         "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11277,6 +11785,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11310,6 +11822,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11502,6 +12018,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11546,6 +12066,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11588,6 +12112,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11630,6 +12158,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11683,6 +12215,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11736,6 +12272,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11777,6 +12317,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11818,6 +12362,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11929,6 +12477,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11958,6 +12510,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -11999,6 +12555,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12040,6 +12600,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12149,6 +12713,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12204,6 +12772,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12348,6 +12920,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12398,6 +12974,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12434,6 +13014,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12470,6 +13054,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12515,6 +13103,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12560,6 +13152,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12607,6 +13203,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12654,6 +13254,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12702,6 +13306,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12750,6 +13358,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12798,6 +13410,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12846,6 +13462,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12912,6 +13532,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -12956,6 +13580,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13005,6 +13633,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13054,6 +13686,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13103,6 +13739,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13152,6 +13792,10 @@
       {
         "pr": 820,
         "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13268,6 +13912,10 @@
       {
         "pr": 820,
         "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13338,6 +13986,10 @@
       {
         "pr": 820,
         "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13387,6 +14039,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13436,6 +14092,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13472,6 +14132,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13508,6 +14172,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13557,6 +14225,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13606,6 +14278,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13620,7 +14296,13 @@
     "acilis": "Mekan → kendi masan, biri \"Bu masadayım\" deyince",
     "tema": "acik",
     "durum": null,
-    "hal": "yazildi"
+    "hal": "yazildi",
+    "muaf": [
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "129",
@@ -13633,7 +14315,13 @@
     "acilis": "Mekan → kendi masan, biri \"Bu masadayım\" deyince",
     "tema": "koyu",
     "durum": null,
-    "hal": "yazildi"
+    "hal": "yazildi",
+    "muaf": [
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      }
+    ]
   },
   {
     "pano": "130",
@@ -13677,6 +14365,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13722,6 +14414,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13767,6 +14463,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -13812,6 +14512,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -14331,6 +15035,10 @@
       {
         "pr": 820,
         "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -14394,6 +15102,10 @@
       {
         "pr": 820,
         "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
+      },
+      {
+        "pr": 829,
+        "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
