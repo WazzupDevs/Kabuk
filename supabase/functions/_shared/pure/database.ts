@@ -100,6 +100,41 @@ export type Database = {
         };
         Relationships: [];
       };
+      capsule_marks: {
+        Row: {
+          created_at: string;
+          giver_user_id: string;
+          history_id: string;
+          id: string;
+          mark: string;
+          receiver_user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          giver_user_id: string;
+          history_id: string;
+          id?: string;
+          mark: string;
+          receiver_user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          giver_user_id?: string;
+          history_id?: string;
+          id?: string;
+          mark?: string;
+          receiver_user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'capsule_marks_history_id_fkey';
+            columns: ['history_id'];
+            isOneToOne: true;
+            referencedRelation: 'play_history';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       cards: {
         Row: {
           deck: string;
@@ -1376,6 +1411,24 @@ export type Database = {
           },
         ];
       };
+      media_search_rate: {
+        Row: {
+          count: number;
+          user_id: string;
+          window_started_at: string;
+        };
+        Insert: {
+          count: number;
+          user_id: string;
+          window_started_at: string;
+        };
+        Update: {
+          count?: number;
+          user_id?: string;
+          window_started_at?: string;
+        };
+        Relationships: [];
+      };
       message_reactions: {
         Row: {
           created_at: string;
@@ -1472,6 +1525,54 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      moderation_actions: {
+        Row: {
+          action: string;
+          created_at: string;
+          id: string;
+          moderator_id: string | null;
+          note: string | null;
+          report_id: string | null;
+          target_id: string | null;
+          target_type: string;
+        };
+        Insert: {
+          action: string;
+          created_at?: string;
+          id?: string;
+          moderator_id?: string | null;
+          note?: string | null;
+          report_id?: string | null;
+          target_id?: string | null;
+          target_type: string;
+        };
+        Update: {
+          action?: string;
+          created_at?: string;
+          id?: string;
+          moderator_id?: string | null;
+          note?: string | null;
+          report_id?: string | null;
+          target_id?: string | null;
+          target_type?: string;
+        };
+        Relationships: [];
+      };
+      moderators: {
+        Row: {
+          created_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
       };
       mutual_friend_intents: {
         Row: {
@@ -1594,6 +1695,17 @@ export type Database = {
           created_at: string;
           default_participation: string;
           display_name: string | null;
+          fav_film_id: number | null;
+          fav_film_kind: string | null;
+          fav_film_poster_path: string | null;
+          fav_film_title: string | null;
+          fav_film_year: number | null;
+          fav_song_art_path: string | null;
+          fav_song_artist: string | null;
+          fav_song_id: number | null;
+          fav_song_kind: string | null;
+          fav_song_title: string | null;
+          fav_song_url: string | null;
           gender: string | null;
           has_birth_date: boolean | null;
           has_gender: boolean | null;
@@ -1629,6 +1741,17 @@ export type Database = {
           created_at?: string;
           default_participation?: string;
           display_name?: string | null;
+          fav_film_id?: number | null;
+          fav_film_kind?: string | null;
+          fav_film_poster_path?: string | null;
+          fav_film_title?: string | null;
+          fav_film_year?: number | null;
+          fav_song_art_path?: string | null;
+          fav_song_artist?: string | null;
+          fav_song_id?: number | null;
+          fav_song_kind?: string | null;
+          fav_song_title?: string | null;
+          fav_song_url?: string | null;
           gender?: string | null;
           has_birth_date?: boolean | null;
           has_gender?: boolean | null;
@@ -1664,6 +1787,17 @@ export type Database = {
           created_at?: string;
           default_participation?: string;
           display_name?: string | null;
+          fav_film_id?: number | null;
+          fav_film_kind?: string | null;
+          fav_film_poster_path?: string | null;
+          fav_film_title?: string | null;
+          fav_film_year?: number | null;
+          fav_song_art_path?: string | null;
+          fav_song_artist?: string | null;
+          fav_song_id?: number | null;
+          fav_song_kind?: string | null;
+          fav_song_title?: string | null;
+          fav_song_url?: string | null;
           gender?: string | null;
           has_birth_date?: boolean | null;
           has_gender?: boolean | null;
@@ -1783,6 +1917,84 @@ export type Database = {
           window_started_at?: string;
         };
         Relationships: [];
+      };
+      remote_matches: {
+        Row: {
+          created_at: string;
+          ended_at: string | null;
+          game_no: number | null;
+          id: string;
+          room_a: string;
+          room_b: string;
+          status: string;
+        };
+        Insert: {
+          created_at?: string;
+          ended_at?: string | null;
+          game_no?: number | null;
+          id?: string;
+          room_a: string;
+          room_b: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          ended_at?: string | null;
+          game_no?: number | null;
+          id?: string;
+          room_a?: string;
+          room_b?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'remote_matches_room_a_fkey';
+            columns: ['room_a'];
+            isOneToOne: false;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'remote_matches_room_b_fkey';
+            columns: ['room_b'];
+            isOneToOne: false;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      remote_searches: {
+        Row: {
+          created_at: string;
+          room_id: string;
+          venue_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          room_id: string;
+          venue_id: string;
+        };
+        Update: {
+          created_at?: string;
+          room_id?: string;
+          venue_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'remote_searches_room_id_fkey';
+            columns: ['room_id'];
+            isOneToOne: true;
+            referencedRelation: 'rooms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'remote_searches_venue_id_fkey';
+            columns: ['venue_id'];
+            isOneToOne: false;
+            referencedRelation: 'venues';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       reports: {
         Row: {
@@ -1981,6 +2193,8 @@ export type Database = {
       };
       rooms: {
         Row: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -2002,6 +2216,8 @@ export type Database = {
           waiting_since: string;
         };
         Insert: {
+          call_at?: string | null;
+          call_ends_at?: string | null;
           closed_at?: string | null;
           concept?: string | null;
           created_at?: string;
@@ -2023,6 +2239,8 @@ export type Database = {
           waiting_since?: string;
         };
         Update: {
+          call_at?: string | null;
+          call_ends_at?: string | null;
           closed_at?: string | null;
           concept?: string | null;
           created_at?: string;
@@ -2969,9 +3187,29 @@ export type Database = {
       };
     };
     Functions: {
+      admin_usage_stats: {
+        Args: { tz?: string; venue_limit?: number; weeks?: number };
+        Returns: Json;
+      };
       assign_capsule_identity: {
         Args: { new_look: string; new_nick: string; target_user_id: string };
         Returns: string;
+      };
+      capsule_mark_give: {
+        Args: {
+          daily_max?: number;
+          new_mark: string;
+          target_history_id: string;
+          target_user_id: string;
+        };
+        Returns: undefined;
+      };
+      capsule_marks_of: {
+        Args: { target_user_id: string };
+        Returns: {
+          mark: string;
+          total: number;
+        }[];
       };
       capsule_nicks_taken: { Args: never; Returns: number };
       change_table_spot: {
@@ -3563,6 +3801,8 @@ export type Database = {
       kibrit_advance: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -3597,6 +3837,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -3631,6 +3873,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -3665,6 +3909,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -3699,6 +3945,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -3733,6 +3981,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -3767,6 +4017,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -3817,6 +4069,33 @@ export type Database = {
           target_user_id: string;
         };
         Returns: Json;
+      };
+      media_search_rate_hit: {
+        Args: {
+          target_user_id: string;
+          window_max: number;
+          window_seconds: number;
+        };
+        Returns: undefined;
+      };
+      moderation_hide: {
+        Args: {
+          new_note?: string;
+          target_id: string;
+          target_kind: string;
+          target_report_id?: string;
+          target_user_id: string;
+        };
+        Returns: string;
+      };
+      moderation_report_target: {
+        Args: {
+          new_action: string;
+          new_note?: string;
+          target_report_id: string;
+          target_user_id: string;
+        };
+        Returns: string;
       };
       move_profile_photo: {
         Args: { new_path: string; old_path: string };
@@ -3993,6 +4272,17 @@ export type Database = {
           created_at: string;
           default_participation: string;
           display_name: string | null;
+          fav_film_id: number | null;
+          fav_film_kind: string | null;
+          fav_film_poster_path: string | null;
+          fav_film_title: string | null;
+          fav_film_year: number | null;
+          fav_song_art_path: string | null;
+          fav_song_artist: string | null;
+          fav_song_id: number | null;
+          fav_song_kind: string | null;
+          fav_song_title: string | null;
+          fav_song_url: string | null;
           gender: string | null;
           has_birth_date: boolean | null;
           has_gender: boolean | null;
@@ -4022,6 +4312,29 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      remote_cancel: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: string;
+      };
+      remote_match_for: { Args: { target_room_id: string }; Returns: Json };
+      remote_search: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: string;
+      };
+      remote_start: {
+        Args: {
+          new_secret: Json;
+          new_state: Json;
+          read_teams: Json;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: Json;
+      };
+      remote_start_read: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: Json;
+      };
       room_chat_extras: {
         Args: { target_room_id: string };
         Returns: {
@@ -4049,6 +4362,44 @@ export type Database = {
           left_room_id: string;
         }[];
       };
+      rooms_call: {
+        Args: {
+          calling: boolean;
+          cooldown_seconds: number;
+          target_room_id: string;
+          target_user_id: string;
+          ttl_seconds: number;
+        };
+        Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
+          closed_at: string | null;
+          concept: string | null;
+          created_at: string;
+          game_started_at: string | null;
+          game_state: Json;
+          game_tag: string | null;
+          icon: string | null;
+          id: string;
+          intent: string | null;
+          last_activity_at: string;
+          name: string | null;
+          name_rerolls: number;
+          owner_session_id: string;
+          phones: number;
+          spot_id: string | null;
+          status: string;
+          venue_id: string;
+          visibility: string;
+          waiting_since: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'rooms';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       rooms_create: {
         Args: {
           in_lobby?: boolean;
@@ -4058,6 +4409,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4088,6 +4441,8 @@ export type Database = {
       rooms_end: {
         Args: { target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4118,6 +4473,8 @@ export type Database = {
       rooms_end_game: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4175,6 +4532,8 @@ export type Database = {
       rooms_leave: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4205,6 +4564,8 @@ export type Database = {
       rooms_leave_game: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4240,6 +4601,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4274,6 +4637,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4308,6 +4673,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4376,6 +4743,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4438,6 +4807,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4474,6 +4845,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4504,6 +4877,8 @@ export type Database = {
       rooms_shuffle: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4538,6 +4913,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4581,6 +4958,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4740,6 +5119,8 @@ export type Database = {
       sahtekar_advance: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4775,6 +5156,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4817,6 +5200,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4851,6 +5236,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4881,6 +5268,8 @@ export type Database = {
       sahtekar_start: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -4920,6 +5309,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5021,6 +5412,8 @@ export type Database = {
       sprengja_advance: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5055,6 +5448,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5106,6 +5501,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5140,6 +5537,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5170,6 +5569,8 @@ export type Database = {
       sprengja_shuffle: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5200,6 +5601,8 @@ export type Database = {
       sprengja_start: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5235,6 +5638,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5315,6 +5720,8 @@ export type Database = {
       tabu_advance: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5349,6 +5756,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5385,6 +5794,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5419,6 +5830,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5449,6 +5862,8 @@ export type Database = {
       tabu_start: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5509,6 +5924,8 @@ export type Database = {
       vampir_advance: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5543,6 +5960,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5586,6 +6005,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5616,6 +6037,8 @@ export type Database = {
       vampir_start: {
         Args: { target_room_id: string; target_user_id: string };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5650,6 +6073,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5689,6 +6114,8 @@ export type Database = {
           target_user_id: string;
         };
         Returns: {
+          call_at: string | null;
+          call_ends_at: string | null;
           closed_at: string | null;
           concept: string | null;
           created_at: string;
@@ -5715,6 +6142,15 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      venue_chat_calls_for: {
+        Args: { target_user_id: string; target_venue_id: string };
+        Returns: {
+          called_at: string;
+          ends_at: string;
+          game_tag: string;
+          room_id: string;
+        }[];
       };
       venue_chat_delete: {
         Args: { target_message_id: string; target_user_id: string };
@@ -5964,6 +6400,13 @@ export type Database = {
           spot_id: string;
           spot_name: string;
           waiting_since: string;
+        }[];
+      };
+      venue_week_games: {
+        Args: { target_venue_id: string };
+        Returns: {
+          concept: string;
+          plays: number;
         }[];
       };
     };

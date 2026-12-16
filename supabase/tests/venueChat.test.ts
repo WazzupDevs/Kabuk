@@ -406,7 +406,7 @@ describe('venue chat: photos (venue-chat/page)', () => {
     // The whole answer without a table: nothing else rides on it.
     expect(await invoke(b, 'venue-chat', { action: 'page', venueId: venue[V] })).toEqual({
       status: 200,
-      body: { messages: [], identity: null },
+      body: { messages: [], identity: null, calls: [] },
     });
   });
 });
@@ -426,6 +426,8 @@ describe('venue chat: profile through the message', () => {
         coverUrl: null,
         badges: [],
         age: TEST_AGE,
+        // docs/SPEC_V4.md §4.AH: nothing chosen yet.
+        favorites: { film: null, song: null },
       },
     });
   });

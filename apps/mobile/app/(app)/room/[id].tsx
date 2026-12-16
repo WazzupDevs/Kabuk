@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { tableGameAvailability } from '@shared/gameFrame.ts';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { tableCalling } from '@shared/tableCall.ts';
 import { MAX_TABLE_PHONES } from '@shared/tables.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -19,6 +20,7 @@ import { kauphollAbandoned } from '@/features/games/kaupholl/kauphollView';
 import { KibritGame, kibritMode } from '@/features/games/kibrit/KibritGame';
 import { KrotGame, krotMode } from '@/features/games/sahtekar/KrotGame';
 import { SignumGame, signumMode } from '@/features/games/signum/SignumGame';
+import { RemoteCard, useRemoteActions, useRemoteMatch } from '@/features/remote/RemoteTable';
 import { SprengjaGame, sprengjaMode } from '@/features/games/sprengja/SprengjaGame';
 import { gameNoOf, VampirGame, vampirMode } from '@/features/games/vampir/VampirGame';
 import { useVampirHidden } from '@/features/games/vampir/vampirHidden';
@@ -44,6 +46,7 @@ import { tableScreenView } from '@/features/rooms/tableScreen';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { roomsApi } from '@/lib/api';
+import { useFeature } from '@/lib/features';
 import { supabase } from '@/lib/supabase';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { confirm } from '@/lib/overlayStore';
@@ -121,6 +124,10 @@ function TableScreenBody() {
   const inGame = !!now && !!gameModeOf(now) && hiddenGame !== gameKeyOf(now);
   const votes = useTableVotes(id, open && !inGame);
   const hideGame = useVampirHidden((s) => s.hide);
+  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ).
+  const remoteOn = useFeature('remote_table');
+  const match = useRemoteMatch(id, remoteOn && open, room.data?.last_activity_at);
+  const remoteActions = useRemoteActions(id);
   const showGame = useVampirHidden((s) => s.show);
 
   const remember = useTableEndStore((s) => s.remember);
@@ -170,6 +177,12 @@ function TableScreenBody() {
   const withdraw = useMutation({
     meta: FEEL_ERROR,
     mutationFn: () => roomsApi.setVisibility(id, false),
+    onSettled: settle,
+  });
+  // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the venue chat's unnamed line, from the ⋮ menu.
+  const call = useMutation({
+    meta: FEEL_ERROR,
+    mutationFn: (calling: boolean) => roomsApi.call(id, calling),
     onSettled: settle,
   });
   // Oyun Seç (docs/SPEC_V4.md §4.F): the owner opens a playable game's page; the others vote, a
@@ -301,6 +314,46 @@ function TableScreenBody() {
   const sprengja = sprengjaMode(r);
   const gameMode = gameModeOf(r);
   const gameKey = gameKeyOf(r);
+  // Uzak Masa: the guest plays in the host table's game (its open state from remote_match_for);
+  // the host's own game is the match's when its number is the match's.
+  const guestRoom =
+    match.state === 'matched' && !match.host && match.hostRoomId && match.game
+      ? {
+          id: match.hostRoomId,
+          concept: match.playing ? 'signum' : null,
+          game_state: match.game,
+          owner_session_id: '',
+        }
+      : null;
+  const guestKey = guestRoom ? `remote:${gameNoOf(guestRoom.game_state)}` : '';
+  const remoteName =
+    match.state === 'matched' ? (match.opponent.name ?? tr.remote.unnamed) : tr.remote.unnamed;
+  if (guestRoom && signumMode(guestRoom) && hiddenGame !== guestKey) {
+    return (
+      <SignumGame
+        room={guestRoom}
+        me={sessionId}
+        people={people.data ?? []}
+        profiles={profiles}
+        onHide={() => hideGame(id, guestKey)}
+        remote={{ guest: true, opponent: remoteName, tableId: id }}
+      />
+    );
+  }
+  const hostRemote =
+    match.state === 'matched' && match.host && match.gameNo === gameNoOf(r.game_state);
+  if (signum && hostRemote && hiddenGame !== gameKey) {
+    return (
+      <SignumGame
+        room={r}
+        me={sessionId}
+        people={people.data ?? []}
+        profiles={profiles}
+        onHide={() => hideGame(id, gameKey)}
+        remote={{ guest: false, opponent: remoteName, tableId: id }}
+      />
+    );
+  }
   if (gameMode && hiddenGame !== gameKey) {
     const Game = vampir
       ? VampirGame
@@ -386,7 +439,9 @@ function TableScreenBody() {
   const full = r.phones >= MAX_TABLE_PHONES;
   const seats = tr.table.seats(r.phones, MAX_TABLE_PHONES);
   // In the app's layer, not this screen's state (CLAUDE.md → Çizim bütçesi).
-  const openOptions = () =>
+  const openOptions = () => {
+    // Read as the menu opens: a call ends by its time too.
+    const calling = tableCalling(r, Date.now());
     openMenu(
       moreRef.current,
       <>
@@ -396,6 +451,44 @@ function TableScreenBody() {
           label={tr.table.peopleTitle}
           onPress={() => setSheet('people')}
         />
+        {owner && inLobby ? (
+          calling ? (
+            <MenuItem
+              cap="close"
+              testID="table-menu-call-end"
+              label={tr.table.callEnd}
+              onPress={() => call.mutate(false)}
+            />
+          ) : (
+            <MenuItem
+              cap="sparkles"
+              testID="table-menu-call"
+              label={tr.table.call}
+              note={full ? tr.table.callFull : tr.table.callNote}
+              disabled={full}
+              onPress={() => call.mutate(true)}
+            />
+          )
+        ) : null}
+        {owner && remoteOn ? (
+          match.state === 'none' ? (
+            <MenuItem
+              cap="compass"
+              testID="table-menu-remote"
+              label={tr.remote.search}
+              note={tr.remote.searchNote}
+              disabled={gameMode === 'play' || gameMode === 'pregame'}
+              onPress={() => remoteActions.search.mutate()}
+            />
+          ) : (
+            <MenuItem
+              cap="close"
+              testID="table-menu-remote-end"
+              label={match.state === 'searching' ? tr.remote.stop : tr.remote.end}
+              onPress={() => remoteActions.cancel.mutate()}
+            />
+          )
+        ) : null}
         {owner ? (
           <MenuItem
             cap="edit"
@@ -413,6 +506,7 @@ function TableScreenBody() {
         />
       </>,
     );
+  };
 
   // The bar (yeni arayüz tuvali, Masa `.mtop`): back at the left, the table's pill (its name and
   // "7/12 · Lobide açık"; the owner changes the table's card and name from it, the owner's call, 29
@@ -509,9 +603,9 @@ function TableScreenBody() {
   ) : null;
 
   const failed =
-    (withdraw.error ?? end.error ?? openGame.error ?? vote.error) ? (
+    (withdraw.error ?? call.error ?? end.error ?? openGame.error ?? vote.error) ? (
       <T v="fine" color={KIT.danger}>
-        {errorMessage(withdraw.error ?? end.error ?? openGame.error ?? vote.error)}
+        {errorMessage(withdraw.error ?? call.error ?? end.error ?? openGame.error ?? vote.error)}
       </T>
     ) : null;
 
@@ -626,6 +720,14 @@ function TableScreenBody() {
         ) : null}
         {owner ? <TestBots roomId={id} phones={r.phones} /> : null}
         {rejoin}
+        {remoteOn ? (
+          <RemoteCard
+            match={match}
+            owner={owner}
+            actions={remoteActions}
+            onRejoin={guestRoom ? () => showGame(id) : null}
+          />
+        ) : null}
         {failed}
         <View>
           {/* "Oyunlar" and how many (`.gh`). */}

@@ -740,6 +740,8 @@ export const tr = {
     zoomOut: 'Uzaklaştır',
     mapInfo: 'Harita bilgisi',
     weekNote: 'Bu hafta',
+    weekGames: 'Bu hafta en çok oynananlar',
+    weekGame: (game: string, plays: number) => `${game} · ${plays} oyun`,
     eventsTitle: 'Etkinlikler',
     noEvents: 'Plan eklenince burada görünür.',
     // The empty week's title (tuval MekanDetay).
@@ -935,6 +937,11 @@ export const tr = {
     setsNoneTitle: 'Set yok',
   },
   profile: {
+    marks: {
+      title: 'Kanki izlerin',
+      note: 'Masada birlikte oynadıkların bıraktı. Yalnız sen görürsün, kim bıraktığı görünmez.',
+      item: (word: string, total: number) => `${word} · ${total}`,
+    },
     photoOpen: 'Fotoğrafı büyüt',
     // skall tuvali (Profil, ProfilNick*): the photo and the capsule side by side, the nick card.
     ownPhoto: 'Profilin',
@@ -1024,6 +1031,37 @@ export const tr = {
     },
     // docs/design/iskelet.md → 5.6: the badges in their grouped card.
     badgesTitle: 'Rozetler',
+    // docs/SPEC_V4.md §4.AH: the favourite film and song. On the profile two small posters, each
+    // with its kind over its name; Profili düzenle's "Sevdiklerin" group; the picking sheet.
+    favorites: {
+      filmKicker: 'Film',
+      songKicker: 'Şarkı',
+      filmLabel: (title: string) => `En sevdiği film: ${title}`,
+      songLabel: (title: string, artist: string | null) =>
+        artist ? `En sevdiği şarkı: ${title}, ${artist}` : `En sevdiği şarkı: ${title}`,
+      songOpen: 'Apple Music’te açar',
+      group: 'Sevdiklerin',
+      filmRow: 'En sevdiğin film',
+      songRow: 'En sevdiğin şarkı',
+      pickFilm: 'Film seç',
+      pickSong: 'Şarkı seç',
+      change: 'Değiştir',
+      removeFilm: 'Filmi kaldır',
+      removeSong: 'Şarkıyı kaldır',
+      note: 'Profilinle olduğun yerde görünür; anonimken görünmez.',
+      searchFilm: 'Film ara',
+      searchSong: 'Şarkı ya da sanatçı ara',
+      typeMore: 'Aramak için en az 2 harf yaz.',
+      none: 'Sonuç yok. Başka bir ad dene.',
+      sourceFilm: 'Film bilgileri ve afişler TMDB’den',
+      sourceSong: 'Şarkı bilgileri ve kapaklar Apple Music’ten',
+      chosen: 'Seçili',
+      sub: (first: string, second: string) => `${first} · ${second}`,
+      // The mood (§4.AI): its English one-word name, capitalised as a name.
+      moodName: (mood: string) => mood.charAt(0).toLocaleUpperCase('en') + mood.slice(1),
+      moodLabel: (mood: string, film: string, song: string) =>
+        `Ruh hâli ${mood}: ${film} ve ${song}`,
+    },
     // Profili düzenle's birth date field and Kaydet once saved.
     birthDate: 'Doğum tarihi',
     savedShort: 'Kaydedildi',
@@ -1316,6 +1354,7 @@ export const tr = {
     ],
   },
   venueChat: {
+    daily: { title: 'Günün sorusu', close: 'Bugünlük kapat' },
     open: 'Mekan sohbeti',
     go: 'Sohbete git',
     empty: 'Henüz mesaj yok. İlk mesajı sen yaz.',
@@ -1335,6 +1374,11 @@ export const tr = {
     done: 'Tamam',
     mute: 'Sessize al',
     mutedToast: (name: string) => `${name} sessize alındı. Mesajları sana görünmez.`,
+    // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the unnamed line of a table calling for players,
+    // with the lobby's game tag when it has one; it takes the reader to the lobby.
+    call: (game: string | null) =>
+      game ? `Bir masa ${game} için oyuncu arıyor` : 'Bir masa oyuncu arıyor',
+    callGo: 'Lobiye git',
     anonymousPerson: 'Anonim katılıyor',
     profiledPerson: 'Profilli katılıyor',
     anonymousNote: 'Anonim kişinin profili görünmez.',
@@ -1543,6 +1587,52 @@ export const tr = {
       notice: (name: string) =>
         `${name} sohbetinde süren doldu. Devam etmek istiyor musun? 10 dakika içinde cevap vermezsen oturum kapanır.`,
     },
+  },
+  // In-app moderation (docs/SPEC_V4.md §4.AF): only a moderator's phone shows these.
+  moderation: {
+    hide: 'Kaldır (moderatör)',
+    hideTitle: 'Herkesten kaldırılsın mı?',
+    hideBody:
+      'Yazarı dışında kimse görmez; ona bir şey gitmez. Bu konudaki açık şikayetler kapanır ve kayda geçer.',
+    hideConfirm: 'Kaldır',
+    hidden: 'Kaldırıldı.',
+    // Şikayet kuyruğu (Atölye moderationQueue, B; the owner's choice, 13 Aralık).
+    queueRow: 'Şikayetler',
+    queueTitle: 'Şikayetler',
+    queueNote: 'Açık şikayetler, en eskisi üstte. Şikayet edenin kim olduğu görünmez.',
+    queueEmptyTitle: 'Açık şikayet yok',
+    queueEmptyBody: 'Yeni şikayet gelince burada görünür.',
+    reportTitle: 'Şikayet',
+    reportedMark: 'Şikayet edilen',
+    anonymous: 'Adsız',
+    profile: 'Profil',
+    photo: 'Saklanan fotoğraf',
+    cover: 'Saklanan kapak',
+    noEvidence: 'Bu şikayette saklanan metin yok.',
+    targets: {
+      venue_post: 'Akış gönderisi',
+      venue_chat: 'Mekan sohbeti',
+      district_chat: 'Semt sohbeti',
+      room: 'Masa',
+      room_message: 'Masa sohbeti',
+      dm: 'Mesaj',
+      profile: 'Profil',
+      history: 'Oyun geçmişi',
+      kibrit_paper: 'Kibrit kâğıdı',
+    } as Record<string, string>,
+    targetOther: 'Diğer',
+    hideReport: 'Kaldır',
+    removePhoto: 'Fotoğrafı kaldır',
+    removePhotoTitle: 'Fotoğraf ve kapak kaldırılsın mı?',
+    removePhotoBody: 'Kişinin profil fotoğrafı ve kapağı silinir. Şikayet kapanır ve kayda geçer.',
+    ban: 'Ban',
+    banTitle: 'Hesap kapatılsın mı?',
+    banBody:
+      'Hesap silinir ve bu numarayla yeniden kayıt olunamaz. Geri alınamaz. Şikayet kapanır ve kayda geçer.',
+    dismiss: 'Kapat',
+    dismissTitle: 'Şikayet kapatılsın mı?',
+    dismissBody: 'Hiçbir şey yapılmadan kapanır ve kayda geçer.',
+    done: 'Yapıldı.',
   },
   safety: {
     // EngelleOnay (61): "Ece engellensin mi?"; where the name is not at hand the plain
@@ -1917,6 +2007,25 @@ export const tr = {
   },
   // Signum (Aura v87, "Signum (kelime ızgarası ve kaptan)"; docs/SPEC_V4.md §4.F "Adım 4.6.7").
   // The canvas's words are the report's proposals (4 Kasım).
+  // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ): a table plays Signum against a
+  // table of another venue; of it only its name, icon and phone count are shown.
+  remote: {
+    search: 'Uzak rakip ara',
+    searchNote: 'Başka bir mekandaki masayla Signum',
+    stop: 'Aramayı bırak',
+    end: 'Uzak maçı bitir',
+    searching: 'Uzak rakip aranıyor',
+    searchingBody: 'Masan lobide açık kalır. Başka bir mekandan bir masa ararsa eşleşirsiniz.',
+    matched: 'Uzak rakibin hazır',
+    elsewhere: 'Başka bir mekandan',
+    phones: (n: number) => `${n} telefon`,
+    unnamed: 'Uzak masa',
+    teams: 'Her masa bir takım. Masalar arasında yalnızca oyun hamleleri gider.',
+    start: "Signum'u başlat",
+    waitOwner: 'Masa sahibi oyunu başlatabilir.',
+    playing: 'Uzak Signum sürüyor',
+    rejoin: 'Oyuna dön',
+  },
   signum: {
     name: 'Signum',
     rules: [
@@ -2676,6 +2785,12 @@ export const tr = {
     gamesCount: (n: number) => `${n} oyun`,
     menu: 'Masa seçenekleri',
     rename: 'Masanın adını değiştir',
+    // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the owner's ⋮ menu row while the table is in the
+    // lobby.
+    call: 'Oyuncu ara',
+    callNote: 'Mekan sohbetine adsız bir duyuru düşer, 15 dakika durur.',
+    callFull: 'Masa dolu.',
+    callEnd: 'Oyuncu aramayı bitir',
     // Masadakiler's line under its title: the table, its seats, and "Masa dolu" once full.
     peopleSub: (table: string, seats: string, full: boolean) =>
       [table, seats, full ? 'Masa dolu' : null].filter((part) => part).join(' · '),
@@ -2770,6 +2885,11 @@ export const tr = {
   // phones and each pair's own "Arkadaş ekle".
   // Masa bitti (v46 "masa-bitti"; docs/SPEC_V4.md §4.E, K-56, K-64, K-67, K-68).
   tableEnd: {
+    marks: {
+      ask: 'Bir iz bırak, kim bıraktığını görmez:',
+      given: (word: string) => `İz bıraktın: ${word}`,
+      words: { funny: 'Güldürdü', fair: 'Centilmen', master: 'Usta', bluff: 'Blöfçü' },
+    },
     title: 'Masa bitti',
     leftTitle: 'Masadan ayrıldın',
     // The owner took the person off (K-88); a block still reads as the table ending (rule 5).
@@ -2823,6 +2943,42 @@ export const tr = {
         noteA: 'A: bugünkü hâl (yeşil vurgu, pembe seçim halkası).',
         noteB:
           'B: mor vurgu, mor degrade düğmeler, lacivert zemin ve mor bulutlar, düz yarı saydam alt panel.',
+      },
+      moderationQueue: {
+        title: 'Şikayet kuyruğu (moderatör)',
+        approved: 'Onaylandı (13 Aralık): B, liste ve ayrıntı.',
+        note: 'Moderatörün açık şikayetleri: A her şikayet ayrı kartta, eylemler altında; B kısa liste, seçilen şikayet altında açılır.',
+        noteA:
+          'A: her şikayet bir kart; neden, tür, zaman, kanıt ve küçük eylem düğmeleri aynı kartta.',
+        noteB:
+          'B: kısa satırlar; basılan şikayet altta açılır, eylemler alt alta, Ban en altta ayrı.',
+        screenTitle: 'Şikayetler',
+        count: (n: number) => `${n} açık şikayet, en eskisi üstte`,
+        hide: 'Kaldır',
+        removePhoto: 'Fotoğrafı kaldır',
+        ban: 'Ban',
+        dismiss: 'Kapat',
+        samples: {
+          post: {
+            reason: 'Taciz',
+            kind: 'Akış gönderisi',
+            time: '2 sa önce',
+            evidence:
+              '“Örnek gönderi metni: kanıt burada, yazarın adı ve kimliği olmadan görünür.”',
+          },
+          chat: {
+            reason: 'Spam',
+            kind: 'Mekan sohbeti',
+            time: '5 sa önce',
+            evidence: '“Örnek mesaj: aynı bağlantı üç kez paylaşıldı.”',
+          },
+          profile: {
+            reason: 'Uygunsuz içerik',
+            kind: 'Profil fotoğrafı',
+            time: 'Dün',
+            evidence: 'Şikayet anında saklanan fotoğraf burada görünür.',
+          },
+        },
       },
       newMessageSheet: {
         title: 'Yeni mesaj sayfası (Mesajlar)',
@@ -3137,10 +3293,36 @@ export const tr = {
     accountTitle: 'Hesap',
     // The test build's rows at Ayarlar's foot (iskelet.md → 5.9).
     testSection: 'Test sürümü',
+    features: {
+      title: 'Deneme özellikleri',
+      note: 'Yalnızca bu telefonda. Kapattığın özellik bu telefonda görünmez.',
+      items: {
+        daily_question: {
+          label: 'Günün sorusu',
+          hint: 'Mekan sohbetinin üstünde her gün yeni bir soru.',
+        },
+        venue_week: {
+          label: 'Mekanın haftası',
+          hint: 'Mekan sayfasında bu hafta en çok oynanan oyunlar.',
+        },
+        capsule_marks: {
+          label: 'Kanki izleri',
+          hint: 'Masa sonunda birlikte oynadığına olumlu iz bırak.',
+        },
+        remote_table: {
+          label: 'Uzak Masa',
+          hint: 'Masan başka bir mekandaki masayla Signum oynar.',
+        },
+      },
+    },
     // The test build's error log (Sentry, the same filter as a crash: errorReporting.ts).
     sendLog: 'Hata kaydını gönder',
     sendLogDone: 'Hata kaydı gönderildi.',
     sendLogFailed: 'Hata kaydı gönderilemedi. Bağlanınca tekrar dene.',
+    // Ayarlar → Hakkında: the attribution TMDB's terms ask for (docs/SPEC_V4.md §4.AH).
+    about: 'Hakkında',
+    tmdbNotice:
+      'Bu uygulama TMDB API’sini kullanır ancak TMDB tarafından onaylanmamıştır veya sertifikalandırılmamıştır.',
     // The test section's read-only line: the update's id (its first 8 characters, "yerleşik" for
     // the binary's own bundle) and the native build number, for the release report.
     buildId: (id: string, build: string | null) =>
@@ -3259,6 +3441,7 @@ export const tr = {
     not_holder: 'Bomba sende değil.',
     not_starter: 'Bu turu başka biri başlatıyor.',
     not_found: 'Bulunamadı.',
+    media_unavailable: 'Şu an aranamıyor. Biraz sonra tekrar dene.',
     reply_unavailable: 'Yanıtladığın mesaj artık yok.',
     quote_unavailable: 'Alıntıladığın gönderi artık yok.',
     pin_limit: 'En çok 5 sohbet sabitleyebilirsin.',
@@ -3280,6 +3463,7 @@ export const tr = {
     icon_taken: 'Bu simge mekandaki başka bir masada. Başka bir simge seç.',
     already_in_table: 'Zaten bir masadasın.',
     table_full: 'Masa dolu.',
+    forbidden: 'Bunu yapmaya yetkin yok.',
     invite_unavailable: 'Davet artık geçerli değil.',
     wrong_side: 'Bu masaya yalnızca daha önce bulunduğun taraftan katılabilirsin.',
     not_leader: 'Bunu yalnızca masanın lideri yapabilir.',
@@ -3315,6 +3499,7 @@ export const tr = {
     photo_invalid: 'Fotoğraf yüklenemedi. Başka bir fotoğraf dene.',
     method_not_allowed: 'İstek geçersiz.',
     update_required: 'Uygulamanın yeni sürümünü yüklemen gerekiyor.',
+    feature_off: 'Bu özellik henüz açık değil.',
     internal: 'Bir şeyler ters gitti. Tekrar dener misin?',
   },
 } as const;

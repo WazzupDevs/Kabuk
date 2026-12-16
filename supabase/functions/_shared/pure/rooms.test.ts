@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   isIntent,
   JOIN_REQUEST_TTL_SECONDS,
+  LOBBY_READ_GAP_MS,
+  LOBBY_READ_JITTER_MS,
+  lobbyReadDelay,
   MAX_JOIN_REQUESTS_PER_HOUR,
   proposalNotAccepted,
   proposalView,
@@ -132,5 +135,27 @@ describe('game proposals on screen (docs/SPEC_V3.md §5.3)', () => {
     expect(isIntent('game')).toBe(true);
     expect(isIntent('chat')).toBe(true);
     expect(isIntent('sohbet')).toBe(false);
+  });
+});
+
+describe('lobbyReadDelay', () => {
+  it('spreads the first read over the random wait', () => {
+    expect(lobbyReadDelay(10_000, null, 0)).toBe(LOBBY_READ_JITTER_MS.min);
+    expect(lobbyReadDelay(10_000, null, 0.999999)).toBe(LOBBY_READ_JITTER_MS.max);
+    expect(lobbyReadDelay(10_000, null, 0.5)).toBe(900);
+  });
+
+  it('keeps the gap since the last read', () => {
+    expect(lobbyReadDelay(10_000, 9_000, 0)).toBe(LOBBY_READ_GAP_MS - 1_000);
+    expect(lobbyReadDelay(10_000, 10_000, 0.5)).toBe(LOBBY_READ_GAP_MS);
+  });
+
+  it('uses the random wait once the gap has passed', () => {
+    expect(lobbyReadDelay(20_000, 10_000, 0)).toBe(LOBBY_READ_JITTER_MS.min);
+  });
+
+  it('clamps a random value out of range', () => {
+    expect(lobbyReadDelay(0, null, -1)).toBe(LOBBY_READ_JITTER_MS.min);
+    expect(lobbyReadDelay(0, null, 2)).toBe(LOBBY_READ_JITTER_MS.max);
   });
 });

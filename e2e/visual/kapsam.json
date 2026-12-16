@@ -1114,6 +1114,18 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisi olmayan profil bugünkü gibi (Yön D yalnız şarkı seçiliyken); yeni hâl ekran/profil/ben-sevdikler, proje sahibi test APK'da görecek"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1158,6 +1170,18 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisi olmayan profil bugünkü gibi (Yön D yalnız şarkı seçiliyken); yeni hâl ekran/profil/ben-sevdikler, proje sahibi test APK'da görecek"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1191,6 +1215,18 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profilin kaydırılmış hâli değişmedi; Yön D'nin uçuşu test APK'da proje sahibine"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1224,6 +1260,18 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profilin kaydırılmış hâli değişmedi; Yön D'nin uçuşu test APK'da proje sahibine"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -1253,6 +1301,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu (tuval Profil: film ve şarkı, Duzenle panosu); görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1282,6 +1334,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu (tuval Profil: film ve şarkı, Duzenle panosu); görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1312,6 +1368,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu; görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1342,6 +1402,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: düzenlemeye \"Sevdiklerin\" grubu; görsel kapı koşusu bu PR'da, proje sahibi test APK'da görecek"
       }
     ]
   },
@@ -1539,6 +1603,18 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 817,
+        "sebep": "Ayarlar: yalnız moderatöre görünen \"Şikayetler\" satırı (docs/SPEC_V4.md §4.AF); başka herkes için ekran değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
       }
     ]
   },
@@ -1570,6 +1646,18 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 817,
+        "sebep": "Ayarlar: yalnız moderatöre görünen \"Şikayetler\" satırı (docs/SPEC_V4.md §4.AF); başka herkes için ekran değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: TMDB atıf satırı film kapalıyken çizilmiyor; Ayarlar değişmedi"
       }
     ]
   },
@@ -3515,6 +3603,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -3558,6 +3650,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -3779,6 +3875,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -3832,6 +3932,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -3874,6 +3978,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -3916,6 +4024,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -3963,6 +4075,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -4010,6 +4126,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -4057,6 +4177,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -4104,6 +4228,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -5021,6 +5149,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5072,6 +5204,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5132,6 +5268,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5192,6 +5332,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -5366,6 +5510,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -5412,6 +5564,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -5453,6 +5613,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -5494,6 +5662,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -5728,6 +5904,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -5762,6 +5946,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -5794,6 +5986,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -5826,6 +6026,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -6054,6 +6262,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -6096,6 +6312,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -6369,6 +6593,22 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 817,
+        "sebep": "api.ts'e yalnız moderasyon çağrıları eklendi; bu ekranın kodu değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: yalnız api.ts'e profil favori çağrıları eklendi; bu ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -6410,6 +6650,22 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
+      },
+      {
+        "pr": 817,
+        "sebep": "api.ts'e yalnız moderasyon çağrıları eklendi; bu ekranın kodu değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: yalnız api.ts'e profil favori çağrıları eklendi; bu ekranın görünüşü değişmedi"
       }
     ]
   },
@@ -8284,6 +8540,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -8326,6 +8586,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -8367,6 +8631,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -8408,6 +8676,10 @@
       {
         "pr": 791,
         "sebep": "Toplu revize (5 Aralık): Inter yazı, solmaların kalkması, yüzen yazma alanı, balon tikleri, istek geri sayımı; proje sahibi emülatörde baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -10010,6 +10282,18 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profil değişmedi; Yön D'nin büyük yazı hâli test APK'da bakılacak"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10050,6 +10334,18 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
+      },
+      {
+        "pr": 821,
+        "sebep": "#821: favorisiz profil değişmedi; Yön D'nin büyük yazı hâli test APK'da bakılacak"
+      },
+      {
+        "pr": 825,
+        "sebep": "#825: favori film ve şarkı ikisi de seçiliyse afişlerin yerine ruh hâli köprüsü (§4.AI); proje sahibi test APK'sında baktı (\"oldu\"), görsel kapı görüntüsüyle doğrulanmadı"
       }
     ]
   },
@@ -10160,6 +10456,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10210,6 +10510,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10344,6 +10648,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10394,6 +10702,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10444,6 +10756,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10494,6 +10810,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10544,6 +10864,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10594,6 +10918,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10644,6 +10972,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10694,6 +11026,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10744,6 +11080,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10794,6 +11134,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10843,6 +11187,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -10892,6 +11240,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 808,
+        "sebep": "Moderatörün \"Kaldır\" menü satırı: yalnız moderatör hesabında çizilir; başka herkes için ekran değişmedi (docs/SPEC_V4.md §4.AF)"
       }
     ]
   },
@@ -11066,6 +11418,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -11098,6 +11454,10 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -12739,6 +13099,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -12784,6 +13148,10 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -12892,6 +13260,14 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -12954,6 +13330,14 @@
       {
         "pr": 797,
         "sebep": "Skall Üniversitesi arması ve sahnesi, harita düğmeleri 44 ve hizada, sekme başlıkları tek yükseklikte (6 Aralık): Keşfet, harita, mekan detayı ve Aktiviteler emülatörde açık temada bakıldı; koyu tema ve Mekan sekmesi görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -13470,6 +13854,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -13512,6 +13904,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "#820: deneme özellikleri bayrak arkasında; üretim build'inde ve E2E APK'sında kapalı, görsel kapının görüntüsü değişmez (yalnız preview build'de görünür). Proje sahibi dev build'de deneyip tutarsa Atölye ve görüntüyle doğrulanır"
       }
     ]
   },
@@ -13923,6 +14323,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -13978,6 +14386,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14012,6 +14428,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14046,6 +14470,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14162,6 +14594,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14184,6 +14620,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14204,6 +14644,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14224,6 +14668,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14512,6 +14960,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Kaupholl görünümü, Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14532,6 +14984,10 @@
       {
         "pr": 768,
         "sebep": "Toplu aktarım (1 Aralık): Kaupholl görünümü, Signum liman ve oyun logoları (K-92); ekranın düzeni değişmedi, görüntüyle doğrulanmadı"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14606,6 +15062,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },
@@ -14640,6 +15104,14 @@
       {
         "pr": 794,
         "sebep": "Toplu revize 2 (5 ve 6 Aralık): beyaz zemin, Lucide ikonları, saydam üst bar düğmeleri, sohbet balonları, masa kartı, akış, geçmiş, set kartı; proje sahibi emülatörde baktı (olmuş), görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 816,
+        "sebep": "Oyuncu aranıyor (§4.AG): sahibin ⋮ menüsüne lobideyken 'Oyuncu ara' satırı (var olan menü satırı); ekranın düzeni değişmedi"
+      },
+      {
+        "pr": 820,
+        "sebep": "Uzak Masa bayrak arkasında; E2E APK'sında bayraklar kapalı, görüntü değişmez"
       }
     ]
   },

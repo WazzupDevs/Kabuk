@@ -79,6 +79,12 @@ import {
 
 export { signumMode };
 
+// Uzak Masa (docs/SPEC_V4.md §4.AJ): this table is one team (the host's Mor, the guest's Pembe);
+// the other team is the other table, shown by its name only. The guest plays in the host table's
+// game (`room.id` is the host's), talks in its own table's chat and goes back to its table instead
+// of leaving the game; there is no "Yeniden oyna" (the owner starts again from the table).
+export type SignumRemote = { guest: boolean; opponent: string; tableId: string };
+
 type Room = {
   id: string;
   concept: string | null;
@@ -95,17 +101,26 @@ export function SignumGame({
   people,
   profiles,
   onHide,
+  remote,
 }: {
   room: Room;
   me: string;
   people: readonly TablePerson[];
   profiles: ReadonlyMap<string, string> | undefined;
   onHide: () => void;
+  remote?: SignumRemote;
 }) {
   return (
     <DarkGameScope>
       <StatusBar style="light" />
-      <SignumScreens room={room} me={me} people={people} profiles={profiles} onHide={onHide} />
+      <SignumScreens
+        room={room}
+        me={me}
+        people={people}
+        profiles={profiles}
+        onHide={onHide}
+        remote={remote}
+      />
     </DarkGameScope>
   );
 }
@@ -116,15 +131,29 @@ function SignumScreens({
   people,
   profiles,
   onHide,
+  remote,
 }: {
   room: Room;
   me: string;
   people: readonly TablePerson[];
   profiles: ReadonlyMap<string, string> | undefined;
   onHide: () => void;
+  remote: SignumRemote | undefined;
 }) {
   const owner = room.owner_session_id === me;
-  const faces: Faces = { me, people: new Map(people.map((p) => [p.sessionId, p])), profiles };
+  const seats = (readSignumState(room.game_state) ?? lastSignum(room.game_state))?.seats ?? [];
+  const theirs = remote ? (remote.guest ? 'a' : 'b') : null;
+  const faces: Faces = {
+    me,
+    people: new Map(people.map((p) => [p.sessionId, p])),
+    profiles,
+    other: remote
+      ? {
+          sids: new Set(seats.filter((s) => s.team === theirs).map((s) => s.sid)),
+          name: remote.opponent,
+        }
+      : undefined,
+  };
   const mode = signumMode(room);
   const queryClient = useQueryClient();
   const reread = () => {
@@ -144,7 +173,8 @@ function SignumScreens({
     },
     onSettled: reread,
   });
-  const chat = () => router.push({ pathname: '/room-chat/[id]', params: { id: room.id } });
+  const chat = () =>
+    router.push({ pathname: '/room-chat/[id]', params: { id: remote?.tableId ?? room.id } });
 
   if (mode === 'pregame') {
     return (
@@ -168,7 +198,7 @@ function SignumScreens({
         roomId={room.id}
         state={over}
         faces={faces}
-        owner={owner}
+        owner={owner && !remote}
         onBack={onHide}
         onChat={chat}
       />
@@ -176,7 +206,8 @@ function SignumScreens({
   }
   const state = readSignumState(room.game_state);
   if (mode !== 'play' || !state) return null;
-  const playing = !!seatOf(state, me);
+  // A guest of a remote game cannot leave the host table's game: back to its own table.
+  const playing = !!seatOf(state, me) && !remote?.guest;
   const sheet = owner
     ? { title: tr.kinshi.endTitle, body: tr.kinshi.endBody, confirm: tr.signum.endGame }
     : playing

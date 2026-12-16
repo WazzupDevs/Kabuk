@@ -1,15 +1,9 @@
+import { deleteAccount } from '../_shared/accountDelete.ts';
 import { requireUser, serviceClient } from '../_shared/auth.ts';
-import { inBackground } from '../_shared/background.ts';
 import { assignCapsuleIdentity } from '../_shared/capsule.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
-import { deleteProfilePhotos } from '../_shared/photos.ts';
-import {
-  drainAnalyticsDeletions,
-  forgetAnalyticsDeletion,
-  queueAnalyticsDeletion,
-} from '../_shared/posthog.ts';
 import { checkBirthDate, isAdult, istanbulToday } from '../_shared/pure/age.ts';
 import type {
   AccountRequest,
@@ -54,25 +48,6 @@ async function revokeDeviceKeys(userIds: string[]): Promise<void> {
   if (dropped.error) throw dbError('push_outbox', dropped.error);
 }
 
-// "Hesabımı sil", and sign-up under 18: end the table, delete the photos, delete the account (the
-// rest goes by cascade), then the PostHog person (and earlier ones that failed: analytics_deletions).
-async function deleteAccount(userId: string): Promise<void> {
-  // End the table first so its rooms close or go back to waiting for the other table.
-  const ended = await db.rpc('end_table_session', { target_user_id: userId });
-  if (ended.error) throw dbError('end_table_session', ended.error);
-  // Photos before the account: the profile row names the files.
-  await deleteProfilePhotos(db, userId);
-  // The PostHog person goes after the account; queued first so a failure is tried again.
-  await queueAnalyticsDeletion(db, userId);
-  const { error } = await db.auth.admin.deleteUser(userId);
-  if (error) {
-    // The account is still there: its PostHog person must not go with a later deletion.
-    await forgetAnalyticsDeletion(db, userId);
-    throw error;
-  }
-  inBackground(drainAnalyticsDeletions(db, userId));
-}
-
 // Consents and the profile in one write (docs/SPEC_V3.md §3), then the capsule identity. The age is
 // checked before anything is written: under 18 the account is deleted and nothing about the person
 // is kept.
@@ -107,7 +82,7 @@ async function completeOnboarding(userId: string, body: CompleteOnboardingReques
     const checked = checkBirthDate(body.birthDate, istanbulToday(new Date()));
     if (!checked.ok) throw new AppError('birth_date_invalid', 'Invalid birth date.');
     if (!isAdult(checked.age)) {
-      await deleteAccount(userId);
+      await deleteAccount(db, userId);
       throw new AppError('under_age', 'Kabuk is for 18 and over.');
     }
     birthDate = checked.value;
@@ -161,7 +136,7 @@ Deno.serve(
 
       case 'delete': {
         const user = await requireUser(req, db);
-        await deleteAccount(user.id);
+        await deleteAccount(db, user.id);
         return { ok: true };
       }
 

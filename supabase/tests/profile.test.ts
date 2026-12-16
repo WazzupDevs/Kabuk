@@ -484,6 +484,8 @@ describe('profile/get', () => {
         capsuleNick: expect.stringMatching(/^(terra|luna|sol)-[a-z]{2}\d{2,3}$/),
         capsuleLook: expect.stringMatching(/^c:\S+ e:\S+/),
         nickRefreshAt: null,
+        // docs/SPEC_V4.md §4.AH: nothing chosen yet.
+        favorites: { film: null, song: null },
       },
     });
   });
@@ -1011,5 +1013,162 @@ describe('random photo paths', () => {
 
     // Again: nothing left to move.
     expect(await moveLegacyPhotos(admin)).toEqual({ moved: 0, removed: 0 });
+  });
+});
+
+// docs/SPEC_V4.md §4.AH: the favourite film and song. The catalogues are not reached here (no TMDB
+// key in the local stack); what the function decides without them is checked.
+describe('favourites (§4.AH)', () => {
+  it('keeps the favourite columns and the search limit away from the client', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    expect((await a.from('profiles').select('fav_song_id')).error?.code).toBe('42501');
+    expect((await a.from('profiles').select('fav_film_title')).error?.code).toBe('42501');
+    expect((await a.from('media_search_rate').select('*')).error?.code).toBe('42501');
+    const hit = await a.rpc('media_search_rate_hit', {
+      target_user_id: await userIdOf(a),
+      window_seconds: 60,
+      window_max: 1000,
+    });
+    expect(hit.error).not.toBeNull();
+  });
+
+  it('says the catalogue cannot be reached, and refuses a too short search', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    expect(await profile(a, { action: 'media-search', kind: 'film', q: 'Matrix' })).toEqual({
+      status: 424,
+      body: errorBody('media_unavailable'),
+    });
+    expect(await profile(a, { action: 'media-search', kind: 'song', q: 'a' })).toEqual({
+      status: 400,
+      body: errorBody('bad_request'),
+    });
+  });
+
+  it('clears a pick, and limits searches and picks together per account', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    for (let i = 0; i < 15; i++) {
+      expect(await profile(a, { action: 'set-favorite', kind: 'song', clear: true })).toEqual({
+        status: 200,
+        body: { ok: true },
+      });
+    }
+    expect(await profile(a, { action: 'media-search', kind: 'film', q: 'Matrix' })).toEqual({
+      status: 429,
+      body: errorBody('rate_limited'),
+    });
+    // Another account has its own limit.
+    const b = await named(PHONES[1], 'Burak');
+    expect((await profile(b, { action: 'set-favorite', kind: 'film', clear: true })).status).toBe(
+      200,
+    );
+    const own = await get(a, await publicIdOf(a));
+    expect(own.body).toMatchObject({ favorites: { film: null, song: null } });
+  });
+
+  it('shows the picks where the profile goes, and to nobody it does not', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const b = await named(PHONES[1], 'Burak');
+    const c = await named(PHONES[2], 'Cem');
+    const ida = await userIdOf(a);
+    await sql`
+      update public.profiles set
+        fav_song_id = 1, fav_song_title = 'Şarkı', fav_song_artist = 'Sanatçı',
+        fav_song_url = 'https://music.apple.com/tr/song/1',
+        fav_song_kind = 'tu',
+        fav_film_id = 2, fav_film_title = 'Film', fav_film_year = 1999, fav_film_kind = 'sc'
+      where id = ${ida}
+    `;
+    const idb = await userIdOf(b);
+    const [x, y] = ida < idb ? [ida, idb] : [idb, ida];
+    await sql`insert into public.friendships (user_a, user_b, source) values (${x}, ${y}, 'request')`;
+    const ref = await publicIdOf(a);
+    const friend = await get(b, ref);
+    expect(friend.status).toBe(200);
+    expect(friend.body).toMatchObject({
+      favorites: {
+        film: { title: 'Film', year: 1999, posterUrl: null, kind: 'sc' },
+        song: {
+          title: 'Şarkı',
+          artist: 'Sanatçı',
+          artUrl: null,
+          url: 'https://music.apple.com/tr/song/1',
+          kind: 'tu',
+        },
+      },
+    });
+    const stranger = await get(c, ref);
+    expect(JSON.stringify(stranger.body)).not.toContain('Şarkı');
+  });
+
+  it('removes a kept picture once no profile has the pick', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const b = await named(PHONES[1], 'Burak');
+    const path = 'm/s9.jpg';
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    const up = await admin.storage
+      .from(PHOTO_BUCKET)
+      .upload(path, jpeg, { contentType: 'image/jpeg', upsert: true });
+    expect(up.error).toBeNull();
+    for (const id of [await userIdOf(a), await userIdOf(b)]) {
+      await sql`
+        update public.profiles set fav_song_id = 9, fav_song_title = 'x',
+          fav_song_url = 'https://music.apple.com/tr/song/9', fav_song_art_path = ${path}
+        where id = ${id}
+      `;
+    }
+    const kept = async () =>
+      ((await admin.storage.from(PHOTO_BUCKET).list('m', { search: 's9.jpg' })).data ?? []).some(
+        (o) => o.name === 's9.jpg',
+      );
+    expect((await profile(a, { action: 'set-favorite', kind: 'song', clear: true })).status).toBe(
+      200,
+    );
+    expect(await kept()).toBe(true);
+    expect((await profile(b, { action: 'set-favorite', kind: 'song', clear: true })).status).toBe(
+      200,
+    );
+    expect(await kept()).toBe(false);
+  });
+
+  it('accepts only Apple Music links and the catalogue picture paths', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const id = await userIdOf(a);
+    await expect(sql`
+      update public.profiles set fav_song_id = 1, fav_song_title = 'x',
+        fav_song_url = 'https://example.com/x' where id = ${id}
+    `).rejects.toThrow(/profiles_fav_song_url/);
+    await expect(sql`
+      update public.profiles set fav_film_id = 1, fav_film_title = 'x',
+        fav_film_poster_path = ${'abc/m/f1.jpg'} where id = ${id}
+    `).rejects.toThrow(/profiles_fav_film_poster_path/);
+  });
+
+  // §4.AI: the mood's kinds are only the table's, and only with their favourite.
+  it('accepts only the mood kinds, and only with a pick', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const id = await userIdOf(a);
+    expect((await a.from('profiles').select('fav_film_kind')).error?.code).toBe('42501');
+    // A profile with no favourite (every new one) and a cleared pick keep no kind.
+    expect((await profile(a, { action: 'set-favorite', kind: 'film', clear: true })).status).toBe(
+      200,
+    );
+    await sql`
+      update public.profiles set fav_film_id = 1, fav_film_title = 'x', fav_film_kind = 'sc'
+      where id = ${id}
+    `;
+    expect((await profile(a, { action: 'set-favorite', kind: 'film', clear: true })).status).toBe(
+      200,
+    );
+    const [row] = await sql`select fav_film_kind from public.profiles where id = ${id}`;
+    expect(row?.fav_film_kind).toBeNull();
+    await expect(sql`
+      update public.profiles set fav_film_id = 1, fav_film_title = 'x', fav_film_kind = 'po'
+      where id = ${id}
+    `).rejects.toThrow(/profiles_fav_film_kind/);
+    await expect(sql`
+      update public.profiles set fav_song_id = null, fav_song_title = null, fav_song_url = null,
+        fav_song_kind = 'po'
+      where id = ${id}
+    `).rejects.toThrow(/profiles_fav_song_kind/);
   });
 });

@@ -104,10 +104,27 @@ function seedOwn(c: QueryClient) {
   c.setQueryData(giftKeys.state, NINJA);
 }
 
+// Yön D (§4.AH): a favourite film and song, the posters on their grounds (no picture off the
+// network).
+const OWN_FAVORITES: NonNullable<ProfileView['favorites']> = {
+  film: { title: 'Babam ve Oğlum', year: 2005, posterUrl: null },
+  song: {
+    title: 'Gülpembe',
+    artist: 'Barış Manço',
+    artUrl: null,
+    url: 'https://music.apple.com/tr/song/1',
+  },
+};
+
+function seedOwnFavorites(c: QueryClient) {
+  seedOwn(c);
+  c.setQueryData(profileViewKeys.view(OWN_ID), { ...OWN_VIEW, favorites: OWN_FAVORITES });
+}
+
 // ProfilBen, ProfilBenKaydir (the state scrolls it), DarProfilim (the state's width 320).
-export function OwnProfileFixture() {
+export function OwnProfileFixture({ favorites }: { favorites?: boolean }) {
   return (
-    <GateClient seed={seedOwn}>
+    <GateClient seed={favorites ? seedOwnFavorites : seedOwn}>
       <ProfileScreen />
     </GateClient>
   );
@@ -144,7 +161,12 @@ export function EditProfileFixture({ empty }: { empty?: boolean }) {
     <GateClient
       seed={(c) => {
         if (!empty) {
+          // Sevdiklerin (§4.AH): the film and the song chosen.
           seedOwn(c);
+          c.setQueryData(profileViewKeys.view(OWN_ID), {
+            ...OWN_VIEW,
+            favorites: OWN_FAVORITES,
+          });
           return;
         }
         c.setQueryData(['profile', undefined], {
@@ -160,6 +182,7 @@ export function EditProfileFixture({ empty }: { empty?: boolean }) {
           photoUrl: null,
           coverUrl: null,
           badges: [],
+          favorites: { film: null, song: null },
           age: null,
         };
         c.setQueryData(profileViewKeys.view(OWN_ID), none);

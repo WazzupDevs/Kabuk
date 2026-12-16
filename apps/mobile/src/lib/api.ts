@@ -2,12 +2,19 @@ import { FunctionRegion, FunctionsHttpError, isAuthApiError } from '@supabase/su
 
 import type { AccountRequest, AccountResponse } from '@shared/api/account.ts';
 import type {
+  RemoteCancelAnswer,
+  RemoteSearchAnswer,
+  RemoteStartAnswer,
+} from '@shared/api/remote.ts';
+import type {
   GiftEquipResponse,
   GiftLoginResponse,
   GiftOpenResponse,
   GiftStateResponse,
   GiftWearResponse,
 } from '@shared/api/gifts.ts';
+import type { CapsuleMark } from '@shared/capsuleMarks.ts';
+import type { FavoriteKind } from '@shared/favorites.ts';
 import type { GiftPack } from '@shared/gifts.ts';
 import type {
   ChatDeleteResponse,
@@ -40,6 +47,7 @@ import type {
   RerollNameResponse,
   RoomsOkResponse,
   SetIconResponse,
+  CallResponse,
   TestBotsResponse,
 } from '@shared/api/rooms.ts';
 import type {
@@ -60,11 +68,13 @@ import type {
   FriendsMutualResponse,
   FriendsSentResponse,
   FriendsHistoryPhotosResponse,
+  FriendsMarksResponse,
   FriendsOkResponse,
   NotificationsResponse,
 } from '@shared/api/friends.ts';
 import type {
   ChatProfileView,
+  MediaSearchResponse,
   ProfileRequest,
   ProfileUploadUrl,
   ProfileView,
@@ -98,6 +108,12 @@ import { readSahtekarView, type SahtekarView } from '@shared/sahtekarGame.ts';
 import { readKibritView, type KibritView } from '@shared/kibrit.ts';
 import type { Pick } from '@shared/gameFrame.ts';
 import type { GameFlowReportReason, ReportReason } from '@shared/chat.ts';
+import type {
+  ModerationMeResponse,
+  ModerationQueueResponse,
+  ModerationShowResponse,
+} from '@shared/api/moderation.ts';
+import type { ModerationHideTarget } from '@shared/moderation.ts';
 import type { Concept, Intent } from '@shared/rooms.ts';
 import { callName, RETRY_DELAY_MS, retriesAfter } from '@shared/apiRetry.ts';
 import { type ErrorCode, isApiErrorBody } from '@shared/errors.ts';
@@ -241,6 +257,9 @@ export const roomsApi = {
     open: boolean,
     tags: { intent?: Intent; gameTag?: Concept } = {},
   ) => invoke<RoomsOkResponse>('rooms', { action: 'set-visibility', roomId, open, ...tags }),
+  // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the owner's call for players, or its end.
+  call: (roomId: string, calling: boolean) =>
+    invoke<CallResponse>('rooms', { action: 'call', roomId, calling }),
   // The owner's icon picker (K-45, K-59).
   setIcon: (roomId: string, icon: string) =>
     invoke<SetIconResponse>('rooms', { action: 'set-icon', roomId, icon }),
@@ -419,6 +438,14 @@ export const profileApi = {
       look,
       accessoryIds: [...accessoryIds],
     }),
+  // §4.AH: the favourite film and song. The search goes through the server (the phone never
+  // reaches the catalogues); the pick is fetched again there by its id.
+  mediaSearch: (kind: FavoriteKind, q: string) =>
+    invoke<MediaSearchResponse>('profile', { action: 'media-search', kind, q }),
+  setFavorite: (kind: FavoriteKind, id: number) =>
+    invoke<{ ok: true }>('profile', { action: 'set-favorite', kind, id }),
+  clearFavorite: (kind: FavoriteKind) =>
+    invoke<{ ok: true }>('profile', { action: 'set-favorite', kind, clear: true }),
 };
 
 export const friendsApi = {
@@ -450,12 +477,31 @@ export const friendsApi = {
   // "Eklendi" pressed again (K-67): the quiet add is taken back; after a match it stays.
   withdrawAdd: (historyId: string) =>
     invoke<FriendsOkResponse>('friends', { action: 'withdraw-add', historyId }),
+  // Kanki izleri (deneme özelliği `capsule_marks`): one kind word on a seat of the table just ended.
+  mark: (historyId: string, mark: CapsuleMark) =>
+    invoke<FriendsOkResponse>('friends', { action: 'mark', historyId, mark }),
+  marks: () => invoke<FriendsMarksResponse>('friends', { action: 'marks' }),
   remove: (publicId: string, report?: ReportReason) =>
     invoke<FriendsOkResponse>('friends', {
       action: 'remove',
       publicId,
       ...(report ? { report } : {}),
     }),
+};
+
+// In-app moderation (docs/SPEC_V4.md §4.AF): only accounts in public.moderators; any other gets
+// forbidden. `hide` takes a feed post or reply, a venue or district chat message away from everyone
+// but its author, as enough reports would.
+export const moderationApi = {
+  me: () => invoke<ModerationMeResponse>('moderation', { action: 'me' }),
+  hide: (target: ModerationHideTarget, id: string) =>
+    invoke<{ ok: true }>('moderation', { action: 'hide', target, id }),
+  queue: () => invoke<ModerationQueueResponse>('moderation', { action: 'queue' }),
+  show: (reportId: string) =>
+    invoke<ModerationShowResponse>('moderation', { action: 'show', reportId }),
+  // What a report allows: hide its post or message, remove the photo and cover, ban, or close it.
+  act: (action: 'hide-report' | 'remove-photo' | 'ban' | 'dismiss', reportId: string) =>
+    invoke<{ ok: true }>('moderation', { action, reportId }),
 };
 
 export const venueChatApi = {
@@ -656,6 +702,13 @@ export const tabuApi = {
 
 // Signum (docs/SPEC_V4.md §4.F "Adım 4.6.7"). A game answer's `applied: false` is not an error:
 // the phone reads the table again, without the failure haptic.
+// Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ).
+export const remoteApi = {
+  search: (roomId: string) => invoke<RemoteSearchAnswer>('remote', { action: 'search', roomId }),
+  cancel: (roomId: string) => invoke<RemoteCancelAnswer>('remote', { action: 'cancel', roomId }),
+  start: (roomId: string) => invoke<RemoteStartAnswer>('remote', { action: 'start', roomId }),
+};
+
 export const signumApi = {
   volunteer: (roomId: string, on: boolean) =>
     invoke<SignumPageAnswer>('signum', { action: 'volunteer', roomId, on }),

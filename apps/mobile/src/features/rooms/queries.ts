@@ -1,6 +1,7 @@
 import type { Database } from '@shared/database.ts';
 import {
   BROADCAST,
+  lobbyReadDelay,
   type RequesterStatus,
   ROOM_CHECK_COLUMNS,
   ROOM_CHECK_LIVE_SECONDS,
@@ -10,9 +11,9 @@ import {
   venueChannel,
 } from '@shared/rooms.ts';
 import { gameTag } from '@shared/tableCard.ts';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useIsFocused } from 'expo-router';
-import { useCallback } from 'react';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useFocusEffect, useIsFocused } from 'expo-router';
+import { useCallback, useRef } from 'react';
 
 import { roomsApi } from '@/lib/api';
 import { privateChannel, useChannel } from '@/lib/realtime';
@@ -231,7 +232,7 @@ export function useTableVotes(roomId: string, enabled = true) {
 }
 
 // The venue's tables (docs/SPEC_V4.md §4.E): the lobby's open ones ("Açık masalar", "Katıl") and the
-// running ones ("Süren masalar", "Bu masadayım"). One read, again on lobby_changed. No person's name,
+// running ones ("Süren masalar", "Bu masadayım"). One read, again on lobby_changed (paced, below). No person's name,
 // public id or account id.
 export type VenueTable = {
   roomId: string;
@@ -245,12 +246,58 @@ export type VenueTable = {
   waitingSince: string;
 };
 
+// The venue's pending lobby read, shared by every screen that shows the venue's tables: one read
+// per wait, however many changes and screens heard of it (docs/decisions/yuk-testi.md).
+const lobbyReads = new Map<
+  string,
+  { timer: ReturnType<typeof setTimeout> | null; lastReadAt: number | null }
+>();
+
+function readLobbySoon(queryClient: QueryClient, venueId: string): void {
+  let pace = lobbyReads.get(venueId);
+  if (!pace) {
+    pace = { timer: null, lastReadAt: null };
+    lobbyReads.set(venueId, pace);
+  }
+  if (pace.timer) return;
+  const state = pace;
+  state.timer = setTimeout(
+    () => {
+      state.timer = null;
+      state.lastReadAt = Date.now();
+      void queryClient.invalidateQueries({ queryKey: roomKeys.venueTables(venueId) });
+    },
+    lobbyReadDelay(Date.now(), state.lastReadAt, Math.random()),
+  );
+}
+
 export function useVenueTables(venueId: string | undefined) {
   const queryClient = useQueryClient();
-  const refetch = useCallback(() => {
-    if (venueId) void queryClient.invalidateQueries({ queryKey: roomKeys.venueTables(venueId) });
+  // Whether the screen showing the tables is on screen; kept out of render (draw budget).
+  const onScreen = useRef(false);
+  // A change heard on screen is read after the lobby's paced wait; heard off screen (another tab,
+  // the table over Mekan), it only marks the tables stale and they are read on return.
+  const changed = useCallback(() => {
+    if (!venueId) return;
+    if (onScreen.current) readLobbySoon(queryClient, venueId);
+    else
+      void queryClient.invalidateQueries({
+        queryKey: roomKeys.venueTables(venueId),
+        refetchType: 'none',
+      });
   }, [queryClient, venueId]);
-  useBroadcast(venueId ? venueChannel(venueId) : null, BROADCAST.lobbyChanged, refetch);
+  useBroadcast(venueId ? venueChannel(venueId) : null, BROADCAST.lobbyChanged, changed);
+  useFocusEffect(
+    useCallback(() => {
+      onScreen.current = true;
+      if (venueId && queryClient.getQueryState(roomKeys.venueTables(venueId))?.isInvalidated) {
+        void queryClient.invalidateQueries({ queryKey: roomKeys.venueTables(venueId) });
+      }
+      return () => {
+        onScreen.current = false;
+      };
+    }, [queryClient, venueId]),
+  );
 
   return useQuery({
     queryKey: roomKeys.venueTables(venueId ?? ''),

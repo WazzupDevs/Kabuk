@@ -407,6 +407,14 @@ export const KIT_TYPE = {
   lobbyRow: BASE.line600,
   lobbyTeam: BASE.line700,
   lobbyTeamCount: BASE.small700,
+  // The favourite film and song (tuval profilfilm, YonKose): a poster's kind in capitals (the
+  // board's 9 at the scale's 10) and its name (11); in Profili düzenle and the picking sheet a
+  // row's name (15, 600) and its line (13).
+  favKicker: BASE.micro700,
+  favName: BASE.mini600,
+  favRowName: BASE.line600,
+  favRowSub: BASE.small500,
+  favSource: BASE.mini500,
   av: {
     // A face in Masa's row of faces (`.fcs .av`, 10 700).
     roomFace: t(700, 10, 12),

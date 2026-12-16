@@ -97,7 +97,7 @@ Sıra:
 3. Vault anahtarı (yukarıdaki tabloya göre yeni), sonra `db push --include-seed --skip-vault` (seed notu tabloda) ve 21 fonksiyonun deploy'u ("main'den dev projesine yayın" adım 5).
 4. Panel → Authentication: Email kapalı, Phone açık (Twilio kutularında sahte değerler; SMS'i Netgsm kancası gönderir, `docs/SPEC_V3.md` §2.3), test numarası yalnızca inceleme hesabı, Rate Limits, Hooks → Before User Created → `private.before_user_created` ve Send SMS Hook.
 5. Panel → Realtime → Settings → Allow public access **kapalı**.
-6. `pnpm supabase secrets set POSTHOG_PERSONAL_API_KEY=… POSTHOG_PROJECT_ID=…`. `MIN_APP_BUILD` ilk production AAB'den sonra.
+6. `pnpm supabase secrets set POSTHOG_PERSONAL_API_KEY=… POSTHOG_PROJECT_ID=…`. `MIN_APP_BUILD` ilk production AAB'den sonra. `TMDB_API_KEY` (profilde film, `docs/SPEC_V4.md` §4.AH; themoviedb.org → Ayarlar → API; panelde Edge Functions → Secrets'tan da girilir; yoksa film araması `media_unavailable` döner).
 7. EAS `production` ortam değişkenleri (tabloda), sonra `eas build --profile production`.
 
 - Asla: `supabase config push`, `supabase/local/secrets.sql`, secret key'i bir dosyaya yazmak, dev Vault anahtarını üretimde kullanmak.

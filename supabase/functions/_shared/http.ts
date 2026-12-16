@@ -59,6 +59,8 @@ const STATUS: Record<ErrorCode, number> = {
   too_soon: 429,
   no_cards: 500,
   not_found: 404,
+  // A catalogue's trouble, not ours: not a 5xx (no retry, no error report).
+  media_unavailable: 424,
   reply_unavailable: 409,
   quote_unavailable: 409,
   pin_limit: 409,
@@ -79,6 +81,7 @@ const STATUS: Record<ErrorCode, number> = {
   icon_taken: 409,
   already_in_table: 409,
   table_full: 409,
+  forbidden: 403,
   invite_unavailable: 409,
   wrong_side: 409,
   not_leader: 403,
@@ -112,6 +115,7 @@ const STATUS: Record<ErrorCode, number> = {
   unauthorized: 401,
   method_not_allowed: 405,
   update_required: 426,
+  feature_off: 404,
   internal: 500,
 };
 

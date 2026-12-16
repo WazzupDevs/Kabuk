@@ -15,8 +15,10 @@ import {
   Note,
   NOTES,
   SettingsPageRow,
+  SwitchRow,
   segBoard,
 } from '@/features/settings/SettingsParts';
+import { useIsModerator } from '@/features/moderation/useModeratorHide';
 import { useSignOutConfirm } from '@/features/settings/signOutConfirm';
 import { useOwnPhoto } from '@/features/profile/useOwnPhoto';
 import { errorMessage } from '@/i18n/errors';
@@ -24,10 +26,12 @@ import { tr } from '@/i18n/tr';
 import { profileApi } from '@/lib/api';
 import { appBuild } from '@/lib/appBuild';
 import { openDrawLab, toggleLabJank, toggleLabJankWho } from '@/lib/drawLab';
+import { FEATURE_BUILD, FEATURES, setFeature, useFeaturesOff } from '@/lib/features';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { KIT } from '@/theme/auraKit';
 import { capsuleSkiaOn } from '@/theme/capsuleSkia';
 import { errorReportingOn, sendErrorLog } from '@/lib/errorReporting';
+import { FAVORITE_FILM_ON } from '@/theme/favorites';
 import { SETTINGS } from '@/theme/settings';
 import { designPickerEnabled } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
@@ -81,6 +85,7 @@ function Body() {
   const signOut = useSignOutConfirm();
   const open = (path: Parameters<typeof router.push>[0]) => router.push(path);
   const photoNeeded = value === 'profile' && photo.known && !photo.has;
+  const moderator = useIsModerator();
 
   return (
     <View>
@@ -103,6 +108,15 @@ function Body() {
           label={tr.settings.accountTitle}
           onPress={() => open('/settings-account')}
         />
+        {/* Only a moderator's (docs/SPEC_V4.md §4.AF): the open reports. */}
+        {moderator ? (
+          <SettingsPageRow
+            testID="settings-moderation"
+            icon="shield"
+            label={tr.moderation.queueRow}
+            onPress={() => open('/moderation')}
+          />
+        ) : null}
       </Group>
       <Eyebrow label={tr.settings.participation.title} />
       <Seg<Participation>
@@ -146,6 +160,13 @@ function Body() {
           danger
         />
       </View>
+      {/* Hakkında: the attribution TMDB's terms ask for (the favourite film, §4.AH). */}
+      {FAVORITE_FILM_ON ? (
+        <>
+          <Eyebrow label={tr.settings.about} />
+          <Note>{tr.settings.tmdbNotice}</Note>
+        </>
+      ) : null}
       {designPickerEnabled ? <TestRows /> : null}
     </View>
   );
@@ -207,7 +228,34 @@ function TestRows() {
           </Note>
         </View>
       ) : null}
+      {FEATURE_BUILD ? <FeatureRows /> : null}
       <BuildIdNote />
+    </View>
+  );
+}
+
+// Deneme özellikleri (lib/features.ts, docs/decisions/deneme-ozellikleri.md): each new feature's
+// switch, for this phone only; all on until turned off here.
+function FeatureRows() {
+  const off = useFeaturesOff();
+  return (
+    <View>
+      <Eyebrow label={tr.settings.features.title} />
+      <Group>
+        {FEATURES.map((feature) => (
+          <SwitchRow
+            key={feature}
+            testID={`feature-${feature}`}
+            label={tr.settings.features.items[feature].label}
+            hint={tr.settings.features.items[feature].hint}
+            value={!off.includes(feature)}
+            onChange={(on) => setFeature(feature, on)}
+          />
+        ))}
+      </Group>
+      <View style={NOTES}>
+        <Note>{tr.settings.features.note}</Note>
+      </View>
     </View>
   );
 }

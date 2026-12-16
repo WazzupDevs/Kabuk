@@ -88,6 +88,9 @@ export const GATE_STATES: Record<string, GateEntry> = {
   'ekran/profil/baskasi': { full: true, render: () => <PersonFixture /> },
   // The Profil family: the routes themselves over the boards' sample (profilFixture.tsx).
   'ekran/profil/ben': { full: true, render: () => <OwnProfileFixture /> },
+  // Yön D (§4.AH): with a favourite film and song.
+  'ekran/profil/ben-sevdikler': { full: true, render: () => <OwnProfileFixture favorites /> },
+  'ekran/profil/baskasi-sevdikler': { full: true, render: () => <PersonFixture favorites /> },
   'ekran/profil/susle': { full: true, render: () => <SusleFixture /> },
   'ekran/profil/duzenle': { full: true, render: () => <EditProfileFixture /> },
   'ekran/profil/duzenle-bos': { full: true, render: () => <EditProfileFixture empty /> },
