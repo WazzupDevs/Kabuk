@@ -1411,6 +1411,24 @@ export type Database = {
           },
         ];
       };
+      login_bridge_codes: {
+        Row: {
+          created_at: string;
+          otp: string | null;
+          phone_key: string;
+        };
+        Insert: {
+          created_at?: string;
+          otp?: string | null;
+          phone_key: string;
+        };
+        Update: {
+          created_at?: string;
+          otp?: string | null;
+          phone_key?: string;
+        };
+        Relationships: [];
+      };
       media_search_rate: {
         Row: {
           count: number;

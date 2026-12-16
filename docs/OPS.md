@@ -112,6 +112,20 @@ Android giriş kodunu SMS'ten izinsiz okur (SMS Retriever, `modules/skall-auth`)
 - Yalnız üretim projesinde: `pnpm supabase secrets set SMS_APP_HASH=<kod>`, sonra `sms` fonksiyonu yayınlanır. Dev projesinde SMS yoktur, sır tanımlanmaz. Netgsm şablonu değişiyorsa (mesajın sonuna kod eklendi) şablon onayı yenilenir.
 - Play Integrity: build yalnız belirteci veren yerel kodu taşır; sunucu denetimi Play Console'un Google Cloud projesine bağlanmasından sonra ayrı işle gelir.
 
+## Firebase ile SMS girişi (`login`, `docs/decisions/firebase-sms.md`)
+
+Sunucu hazır, varsayılan kapalı (`LOGIN_MODE` yokken uygulama bugünkü kod girişini gösterir). Açmak için, önce dev projesinde, sonra üretimde:
+
+1. **Firebase konsolu** (push için açılan proje): Blaze plan ve Cloud Billing'de bütçe uyarısı (ör. 5, 20, 50 $); Authentication → Sign-in method → Phone açık; Identity Platform'a yükselt; Settings → SMS region policy → Allow → yalnız `TR`; Android uygulamasına Play imza sertifikasının ve preview APK anahtarının SHA-1 ve SHA-256'sı; yeni `google-services.json` EAS'taki `GOOGLE_SERVICES_JSON`'a.
+2. **Servis hesabı:** Google Cloud → IAM → yalnız "Firebase Authentication Admin" rolüyle hesap, JSON anahtarı. Sır kabukta verilir, dosyaya yazılmaz:
+   ```
+   pnpm supabase secrets set FIREBASE_PROJECT_ID=<proje-id> FIREBASE_SERVICE_ACCOUNT="$(cat anahtar.json)"
+   ```
+   Anahtar yoksa giriş çalışır ama Firebase kullanıcısı silinmez.
+3. **Supabase paneli → Authentication → Hooks → Send SMS** açık ve `sms` fonksiyonunu gösterir (üretimde zaten açık; dev projesinde `docs/SPEC_V3.md` §2.3'teki gibi açılır, `SMS_PROVIDER` tanımlanmaz: köprü dışındaki numaralara SMS gitmez). Rate Limits → saatlik SMS sınırı beklenen saatlik giriş sayısının üstüne (ör. 1000).
+4. **Test numaraları:** Firebase yolunda Supabase panelinin test numaraları giremez (kanca çağrılmaz). Dev girişleri ve inceleme hesabı Firebase'in test numaralarına (en çok 10) taşınır; inceleme numarası Supabase panelinden çıkarılır. Kod hiçbir dosyaya yazılmaz.
+5. **Yayın:** `pnpm supabase functions deploy login sms`, sonra `pnpm supabase secrets set LOGIN_MODE=firebase`. Geri dönüş: `pnpm supabase secrets unset LOGIN_MODE`; uygulama build atmadan kod girişine döner.
+
 ## Başlangıç profili (`apps/mobile/assets/baseline-prof.txt`, 0.16.0)
 
 Açılışta ve ilk ekranlarda çalışan Java ve Kotlin kodunun listesi (React Native'in ve modüllerin kodu; JS'i etkilemez): build araçları APK'nın profiline çevirir, Play'den inmeyen kurulumda `profileinstaller` kurar (`app.config.ts` → `withBaselineProfile`). Elle düzenlenmez; native bağımlılıklar çok değişince yeniden alınır:
