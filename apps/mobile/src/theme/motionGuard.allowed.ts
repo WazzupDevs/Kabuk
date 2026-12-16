@@ -15,6 +15,7 @@ export const MOTION_ALLOWED: readonly string[] = [
   'src/features/design/capsuleMeasurePreview.tsx',
   'src/features/design/gorsel/GateState.tsx',
   'src/features/design/gorsel/stres/StresCanvas.tsx',
+  'src/features/design/lottieLab.tsx',
   'src/features/district/parts.tsx',
   'src/features/games/FirstGameIntro.tsx',
   'src/features/games/GameBits.tsx',

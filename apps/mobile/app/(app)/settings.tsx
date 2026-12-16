@@ -199,6 +199,12 @@ function TestRows() {
           label={tr.design.drawLab.open}
           onPress={() => openDrawLab(true, capsuleSkiaOn(Platform.OS))}
         />
+        <SettingsPageRow
+          testID="lottie-lab-open"
+          icon="eye"
+          label={tr.design.lottieLab.open}
+          onPress={() => router.push('/lottie-lab')}
+        />
         {errorReportingOn ? (
           <SettingsPageRow
             testID="send-error-log"

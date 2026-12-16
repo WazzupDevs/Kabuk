@@ -6,6 +6,10 @@
   "scripts": {
     "build-seed": "node --experimental-strip-types build-seed.ts",
     "build-icons": "node --experimental-strip-types build-icons.ts",
+    "build-lottie": "node --experimental-strip-types lottie/build.ts",
+    "lottie-video": "node --experimental-strip-types lottie/video.ts",
+    "lottie-gosteri": "node --experimental-strip-types lottie/gosteriBuild.ts",
+    "lottie-gosteri-video": "node --experimental-strip-types lottie/gosteriVideo.ts",
     "build-launch-textures": "node --experimental-strip-types build-launch-textures.ts",
     "build-site": "node --experimental-strip-types build-site.ts",
     "store-screenshots": "node --experimental-strip-types store-screenshots.ts",
@@ -41,6 +45,7 @@
   "devDependencies": {
     "@types/node": "^22.18.0",
     "@types/pngjs": "^6.0.5",
+    "lottie-web": "5.12.2",
     "marked": "^18.0.14",
     "pixelmatch": "^7.2.0",
     "playwright": "1.63.0",
