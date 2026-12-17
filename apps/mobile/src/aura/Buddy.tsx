@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Easing } from 'react-native';
+import { Animated, View } from 'react-native';
 
+import { loopMove, swing } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 import { LayeredLook, snapTo } from '@/components/LayeredLook';
 import { useLoopActive } from '@/components/Loader';
 import { useReduceMotion } from '@/lib/useReduceMotion';
@@ -20,8 +22,8 @@ function between([lo, hi]: readonly [number, number]): number {
 
 // A capsule buddy standing in a scene (docs/design/aura: the Mekan card, the table, the badges): it
 // pops in with a bounce after `delay`, then floats a little and blinks now and then, a soft shadow
-// under its feet that shrinks as it rises. Floating loops on the native driver (loopGuard), the
-// blink is a timer. Still with reduce motion.
+// under its feet that shrinks as it rises. Floating goes on the player's clock (NativeLoop: nothing
+// runs here while it floats), the blink is a timer. Still with reduce motion.
 export function Buddy({
   look,
   height,
@@ -50,7 +52,6 @@ export function Buddy({
   const [blink] = useState(() => new Animated.Value(0));
 
   const [pop] = useState(() => new Animated.Value(reduce ? 1 : 0));
-  const [float] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduce) {
       pop.setValue(1);
@@ -62,22 +63,22 @@ export function Buddy({
     return () => arrive.stop();
   }, [reduce, delay, pop]);
 
-  useEffect(() => {
-    if (reduce || !active) return undefined;
-    const ease = Easing.inOut(Easing.sin);
-    const ms = MOTION.idle.floatMs;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(float, { toValue: 1, duration: ms, easing: ease, useNativeDriver: true }),
-        Animated.timing(float, { toValue: 0, duration: ms, easing: ease, useNativeDriver: true }),
-      ]),
-    );
-    const start = setTimeout(() => loop.start(), delay + (phase % (2 * ms)));
-    return () => {
-      clearTimeout(start);
-      loop.stop();
+  // Up and back, `floatMs` each way; `delay` and `phase` are where on the clock it starts.
+  const moves = useMemo(() => {
+    const ms = 2 * MOTION.idle.floatMs;
+    const late = (delay + phase) % ms;
+    return {
+      rise: loopMove({ ms, ease: 'sine', delay: late, y: swing(0, -MOTION.idle.floatPx) }),
+      shadow: loopMove({
+        ms,
+        ease: 'sine',
+        delay: late,
+        origin: [width * 0.25, height * 0.035],
+        scaleX: swing(1, 0.86),
+        opacity: swing(1, 0.7),
+      }),
     };
-  }, [reduce, active, delay, phase, float]);
+  }, [delay, phase, width, height]);
 
   useEffect(() => {
     if (reduce || !active) return undefined;
@@ -98,7 +99,6 @@ export function Buddy({
     };
   }, [reduce, active, blink]);
 
-  const rise = float.interpolate({ inputRange: [0, 1], outputRange: [0, -MOTION.idle.floatPx] });
   return (
     <Animated.View
       style={{
@@ -112,25 +112,24 @@ export function Buddy({
       }}
     >
       {shadow ? (
-        <Animated.View
+        <NativeLoop
+          move={moves.shadow}
           style={{
             position: 'absolute',
             left: width * 0.25,
             right: width * 0.25,
             bottom: height * 0.025,
             height: height * 0.07,
-            borderRadius: height,
-            backgroundColor: AURA.scene[scheme].shadow,
-            opacity: float.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7] }),
-            transform: [
-              { scaleX: float.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) },
-            ],
           }}
-        />
+        >
+          <View
+            style={{ flex: 1, borderRadius: height, backgroundColor: AURA.scene[scheme].shadow }}
+          />
+        </NativeLoop>
       ) : null}
-      <Animated.View style={{ transform: [{ translateY: rise }] }}>
+      <NativeLoop move={moves.rise}>
         <LayeredLook xml={base} width={width} height={height} blink={blink} />
-      </Animated.View>
+      </NativeLoop>
     </Animated.View>
   );
 }

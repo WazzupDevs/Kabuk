@@ -1,32 +1,36 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
-import {
-  Animated as RNAnimated,
-  Easing as RNEasing,
-  type ScrollViewProps,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { type ScrollViewProps, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   type AnimatedRef,
+  cancelAnimation,
   Easing,
   runOnJS,
   scrollTo,
   type SharedValue,
+  useAnimatedProps,
   useAnimatedRef,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+import Svg, { G, Rect } from 'react-native-svg';
 
-import { CachedSvg } from '@/components/CachedSvg';
 import { useLoopActive } from '@/components/Loader';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { LOADER_MIN_VISIBLE_MS } from '@/theme/markMotion';
-import { PULL, pullDrop, pullIndicator, pullOffset } from '@/theme/pullRefresh';
-import { useTheme } from '@/theme/ThemeProvider';
-import { PULL_KANKI, pullKankiXml } from '@/theme/waits';
+import { BRAND } from '@/theme/brand';
+import {
+  PULL,
+  PULL_MARK,
+  PULL_MARK_OUTLINE,
+  pullIndicator,
+  pullMarkDrawn,
+  pullMarkRun,
+  pullOffset,
+} from '@/theme/pullRefresh';
 
 type Props = Pick<
   ScrollViewProps,
@@ -75,9 +79,9 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const START = 6;
 
 // v46's pull to refresh (`.ptr-ind` over `.dbody`; theme/pullRefresh.ts): at the top of the list a
-// finger pulled down takes the list with it and brings a buddy down on its rope (the owner's pick,
-// 1 Aralık: tuval BekHepsi 2A, "İpte kanki"); at `lockAt` it is in place, and a release there
-// refreshes: the list rests `restAt` down and the buddy bounces like a yoyo. Let go earlier and the
+// finger pulled down takes the list with it and draws the mark's two capsules (PullMark below); at
+// `lockAt` they are whole, and a release there refreshes: the list rests `restAt` down and the
+// mark's line runs round its capsules. Let go earlier and the
 // list settles back. The list settles with
 // v46's transition (none with reduce motion); the indicator follows the finger and goes at once,
 // as in v46. Only the list view has it (v46: `vm === 'list'`).
@@ -272,17 +276,25 @@ export function PullScroll({
         }}
       >
         <Animated.View style={[{ alignItems: 'center' }, indicator]}>
-          <PullKanki finger={finger} busy={busy} refreshing={refreshing} />
+          <PullMark finger={finger} busy={busy} refreshing={refreshing} />
         </Animated.View>
       </View>
     </View>
   );
 }
 
-// The indicator (tuval BekHepsi 2A): a buddy on a rope, `drop` up at no pull and coming down as
-// the finger pulls (on the UI thread), in place at the lock; while the list refreshes it bounces
-// like a yoyo on the native driver (loopGuard), still with reduce motion.
-function PullKanki({
+// The indicator (the owner's pick, 14 Aralık; tuval "yenileme animasyonu", K; theme/pullRefresh.ts
+// → PULL_MARK): the mark's two capsules as outlines that draw themselves as the finger pulls (on
+// the UI thread), whole at the lock; while the list refreshes a stretch of each line runs round its
+// capsule and the two fill and empty in turn, one clock on the UI thread (loopGuard: it stops off
+// screen and in the background). With reduce motion the outlines stand whole, half filled.
+const MarkRect = Animated.createAnimatedComponent(Rect);
+const M = PULL_MARK;
+const L = PULL_MARK_OUTLINE;
+const MID = M.box;
+const VIEW = `${MID - M.box / 2} ${MID - M.box / 2} ${M.box} ${M.box}`;
+
+function PullMark({
   finger,
   busy,
   refreshing,
@@ -291,61 +303,74 @@ function PullKanki({
   busy: SharedValue<boolean>;
   refreshing: boolean;
 }) {
-  const { scheme } = useTheme();
   const reduce = useReduceMotion();
   const active = useLoopActive();
-  const [bounce] = useState(() => new RNAnimated.Value(0));
-  const k = PULL_KANKI.height / PULL_KANKI.restHeight;
-  const v = PULL_KANKI.viewBox;
+  const clock = useSharedValue(0);
+  const running = refreshing && !reduce && active;
   useEffect(() => {
-    bounce.setValue(0);
-    if (!refreshing || reduce || !active) return undefined;
-    const ease = RNEasing.inOut(RNEasing.quad);
-    const half = (to: number) =>
-      RNAnimated.timing(bounce, {
-        toValue: to,
-        duration: PULL_KANKI.bounceMs,
-        easing: ease,
-        useNativeDriver: true,
-      });
-    const loop = RNAnimated.loop(RNAnimated.sequence([half(1), half(-1)]));
-    loop.start();
-    return () => loop.stop();
-  }, [bounce, refreshing, reduce, active]);
-  const down = useAnimatedStyle(() => ({
-    transform: [{ translateY: pullDrop(busy.get() ? p.lockAt : finger.get(), p) }],
-  }));
+    cancelAnimation(clock);
+    clock.set(0);
+    if (!running) return undefined;
+    clock.set(withRepeat(withTiming(1, { duration: M.loopMs, easing: Easing.linear }), -1, false));
+    return () => cancelAnimation(clock);
+  }, [clock, running]);
   return (
-    <View style={{ width: v.w * k, height: p.size }}>
-      <Animated.View
-        style={[
-          {
-            position: 'absolute',
-            left: 0,
-            // The buddy's own part of the drawing stands in the indicator's box; the rope goes up
-            // out of it.
-            top: (v.y - PULL_KANKI.restTop) * k + (p.size - PULL_KANKI.height),
-            width: v.w * k,
-            height: v.h * k,
-          },
-          down,
-        ]}
-      >
-        <RNAnimated.View
-          style={{
-            transform: [
-              {
-                translateY: bounce.interpolate({
-                  inputRange: [-1, 0, 1],
-                  outputRange: [PULL_KANKI.down, 0, PULL_KANKI.up],
-                }),
-              },
-            ],
-          }}
-        >
-          <CachedSvg xml={pullKankiXml(scheme)} width={v.w * k} height={v.h * k} />
-        </RNAnimated.View>
-      </Animated.View>
-    </View>
+    <Svg width={PULL.size} height={PULL.size} viewBox={VIEW}>
+      <G transform={`rotate(${M.turn} ${MID} ${MID})`}>
+        <MarkCapsule i={0} color={BRAND.purple} {...{ finger, busy, clock, reduce }} />
+        <MarkCapsule i={1} color={BRAND.pink} {...{ finger, busy, clock, reduce }} />
+      </G>
+    </Svg>
+  );
+}
+
+function MarkCapsule({
+  i,
+  color,
+  finger,
+  busy,
+  clock,
+  reduce,
+}: {
+  i: 0 | 1;
+  color: string;
+  finger: SharedValue<number>;
+  busy: SharedValue<boolean>;
+  clock: SharedValue<number>;
+  reduce: boolean;
+}) {
+  const x = MID + (i === 0 ? -M.gap / 2 : M.gap / 2) - M.w / 2;
+  const y = MID - M.h / 2;
+  const fill = useAnimatedProps(() => {
+    if (!busy.get()) return { fillOpacity: 0 };
+    return { fillOpacity: reduce ? M.fill / 2 : pullMarkRun(clock.get(), i).fill };
+  });
+  // Pulled: the line drawn so far. Refreshing and moving: the running stretch in its place.
+  const drawn = useAnimatedProps(() => {
+    const runs = busy.get() && !reduce;
+    const d = busy.get() ? 1 : pullMarkDrawn(finger.get(), i, p);
+    return { strokeDashoffset: L * (1 - d), strokeOpacity: runs ? 0 : 1 };
+  });
+  const run = useAnimatedProps(() => {
+    const runs = busy.get() && !reduce;
+    return {
+      strokeDashoffset: runs ? pullMarkRun(clock.get(), i).offset : 0,
+      strokeOpacity: runs ? 1 : 0,
+    };
+  });
+  const box = { x, y, width: M.w, height: M.h, rx: M.w / 2, ry: M.w / 2 };
+  const line = {
+    ...box,
+    fill: 'none',
+    stroke: color,
+    strokeWidth: M.stroke,
+    strokeLinecap: 'round' as const,
+  };
+  return (
+    <>
+      <MarkRect {...box} fill={color} animatedProps={fill} />
+      <MarkRect {...line} strokeDasharray={[L, L]} animatedProps={drawn} />
+      <MarkRect {...line} strokeDasharray={[L * M.run, L * (1 - M.run)]} animatedProps={run} />
+    </>
   );
 }

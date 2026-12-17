@@ -77,32 +77,6 @@ const INK = {
   dark: { muted: '#9DB5A3', paper: '#2B3B31', shade: 'rgba(0,0,0,.35)', keys: '#2A3C31' },
 } as const satisfies Record<Scheme, Record<string, string>>;
 
-// ------------------------------------------------------------------ 2A · pull to refresh
-
-// "İpte kanki": pulled, a buddy comes down on a rope (`drop` above at the start, in place at the
-// lock); while the list refreshes it bounces like a yoyo, `up` and `down` in turn, each `bounceMs`.
-export const PULL_KANKI = {
-  drop: 60,
-  up: -8,
-  down: 2,
-  bounceMs: 240,
-  // The drawing: the buddy 44 high, the rope going `rope` above its head.
-  height: 44,
-  viewBox: { x: 18, y: -40, w: 44, h: 100 },
-  restTop: 6,
-  restHeight: 54,
-} as const;
-
-export function pullKankiXml(scheme: Scheme): string {
-  const v = PULL_KANKI.viewBox;
-  const rope = `<line x1="40" y1="${v.y}" x2="40" y2="14" stroke="${INK[scheme].muted}" stroke-width="2"/>`;
-  const body = buddy('c:nane e:mutlu h:kask', 40, 56, 32, (b) => [
-    [b.x + 2, b.y + b.h * 0.35, b.x - 2, b.y + b.h * 0.1, b.x + b.w * 0.5, b.y - 2],
-    [b.x + b.w - 2, b.y + b.h * 0.35, b.x + b.w + 4, b.y + b.h * 0.1, b.x + b.w * 0.5, b.y - 2],
-  ]);
-  return svgOf(`${v.x} ${v.y} ${v.w} ${v.h}`, rope + body);
-}
-
 // ------------------------------------------------------------------ 3B · a button waiting
 
 // "Parıltı ve yazı": a light passes over the button (1.6 s, ease in and out) and its words become

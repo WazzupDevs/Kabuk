@@ -1,89 +1,106 @@
 import type { LookSlot } from '@shared/capsule.ts';
 import { memo } from 'react';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 
-import { useTheme } from '@/theme/ThemeProvider';
+import { CAPSULE_EDIT } from '@/theme/capsuleEdit';
 
-// Süsle's tab icons as little capsule buddies (the owner's call, 22 Kasım): the same small capsule
-// in each, the slot's own part in the strong tone. On a 24 grid, two tones as the app's icon family
-// draws them (aura/CapIcon.tsx): the part in `color`, the body in `second` at `soft`. Renk: the
-// whole body; Göz: the eyes; Baş: a hat; Yüz: glasses; Ağız: the mouth; Gövde: a necklace.
+// Süsle's tab icons as little capsule buddies (the owner's call, 22 Kasım), in the capsule's own
+// colours (the owner's pick, 12 Aralık; the grey two-tone ones read alike): the purple body with
+// its shade and white visor, the slot's part in a bright colour. On a 24 grid. Renk: the body in
+// three colours; Göz: big eyes; Baş: a hat; Yüz: glasses; Ağız: a smile; Gövde: a bow tie. The
+// tab not open is the same icon faded.
 
 const BODY = { x: 5, y: 5, width: 14, height: 18, rx: 7 } as const;
+// The body's right side, inside its outline.
+const SHADE = 'M15 5.68A7 7 0 0 1 19 12V16A7 7 0 0 1 15 22.32Z';
+const I = CAPSULE_EDIT.tabIcon;
+
+function Visor({ y = 8.2 }: { y?: number }) {
+  return (
+    <>
+      <Rect x={7} y={y} width={10} height={5} rx={2.5} fill={I.visor} />
+      <Circle cx={10} cy={y + 2.5} r={1.05} fill={I.dark} />
+      <Circle cx={14} cy={y + 2.5} r={1.05} fill={I.dark} />
+    </>
+  );
+}
 
 export const SlotIcon = memo(function SlotIcon({
   slot,
-  color,
-  second,
-  soft = 0.5,
+  on,
   size,
 }: {
   slot: LookSlot;
-  color: string;
-  second?: string;
-  soft?: number;
+  on: boolean;
   size: number;
 }) {
-  const { colors } = useTheme();
-  const b = second ?? color;
-  const whole = slot === 'c';
   return (
     <Svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
+      opacity={on ? 1 : I.rest}
       importantForAccessibility="no-hide-descendants"
     >
-      <Rect {...BODY} fill={whole ? color : b} fillOpacity={whole ? 1 : soft} />
-      {whole ? (
-        // The visor cut in the surface's colour, its eyes in the strong tone.
+      {slot === 'c' ? (
         <>
-          <Rect x={7} y={8.2} width={10} height={5} rx={2.5} fill={colors.surface} />
-          <Circle cx={10} cy={10.7} r={1.1} fill={color} />
-          <Circle cx={14} cy={10.7} r={1.1} fill={color} />
+          <Defs>
+            <ClipPath id="slot-icon-body">
+              <Rect {...BODY} />
+            </ClipPath>
+          </Defs>
+          <G clipPath="url(#slot-icon-body)">
+            <Rect x={5} y={5} width={14} height={18} fill={I.pink} />
+            <Path d="M5 5h14v8.6L5 18.2Z" fill={I.body} />
+            <Path d="M5 5h14v1.6L5 11.4Z" fill={I.yellow} />
+          </G>
         </>
-      ) : null}
+      ) : (
+        <Rect {...BODY} fill={I.body} />
+      )}
+      <Path d={SHADE} fill={I.dark} fillOpacity={I.shade} />
+      {slot === 'c' || slot === 'm' || slot === 'n' ? <Visor /> : null}
       {slot === 'e' ? (
         <>
-          <Circle cx={9.8} cy={10.6} r={2} fill={color} />
-          <Circle cx={14.2} cy={10.6} r={2} fill={color} />
+          <Rect x={6.2} y={7.4} width={11.6} height={6.4} rx={3.2} fill={I.visor} />
+          <Circle cx={9.7} cy={10.6} r={2} fill={I.dark} />
+          <Circle cx={14.3} cy={10.6} r={2} fill={I.dark} />
+          <Circle cx={10.4} cy={9.9} r={0.7} fill={I.visor} />
+          <Circle cx={15} cy={9.9} r={0.7} fill={I.visor} />
         </>
       ) : null}
       {slot === 'h' ? (
-        // A beanie over the head: its crown and its band.
+        // A beanie over the head: its crown and its band, the visor under it.
         <>
-          <Path d="M5 7.8C5 3.6 8.2 1.4 12 1.4S19 3.6 19 7.8Z" fill={color} />
-          <Rect x={3.6} y={6.6} width={16.8} height={2.8} rx={1.4} fill={color} />
+          <Visor y={10} />
+          <Path d="M5 8C5 3.8 8.2 1.4 12 1.4S19 3.8 19 8Z" fill={I.yellow} />
+          <Rect x={3.6} y={6.8} width={16.8} height={2.8} rx={1.4} fill={I.band} />
         </>
       ) : null}
       {slot === 'f' ? (
-        // Round glasses over the eyes.
+        // Round glasses over the visor.
         <>
-          <Circle cx={9.3} cy={10.6} r={2.8} fill="none" stroke={color} strokeWidth={1.8} />
-          <Circle cx={14.7} cy={10.6} r={2.8} fill="none" stroke={color} strokeWidth={1.8} />
-          <Path d="M11.9 10.4H12.1" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+          <Rect x={7} y={8.2} width={10} height={5} rx={2.5} fill={I.visor} />
+          <Circle cx={9.3} cy={10.7} r={2.8} fill={I.lens} stroke={I.frame} strokeWidth={1.6} />
+          <Circle cx={14.7} cy={10.7} r={2.8} fill={I.lens} stroke={I.frame} strokeWidth={1.6} />
         </>
       ) : null}
       {slot === 'm' ? (
-        <Path
-          d="M9.2 14Q12 17.4 14.8 14"
-          fill="none"
-          stroke={color}
-          strokeWidth={2}
-          strokeLinecap="round"
-        />
+        <>
+          <Path d="M9 15h6a3 3 0 0 1-6 0Z" fill={I.dark} />
+          <Path d="M10.4 17.2a1.8 1.2 0 0 1 3.2 0 3 3 0 0 1-3.2 0Z" fill={I.tongue} />
+        </>
       ) : null}
       {slot === 'n' ? (
-        // A necklace round the neck, its pendant.
         <>
           <Path
-            d="M5.6 15.6Q12 20.4 18.4 15.6"
-            fill="none"
-            stroke={color}
-            strokeWidth={1.8}
-            strokeLinecap="round"
+            d="M12 17 7.4 14.4v5.2ZM12 17l4.6-2.6v5.2Z"
+            fill={I.bow}
+            stroke={I.bow}
+            strokeWidth={1}
+            strokeLinejoin="round"
           />
-          <Circle cx={12} cy={19.4} r={1.9} fill={color} />
+          <Circle cx={12} cy={17} r={1.5} fill={I.knot} />
         </>
       ) : null}
     </Svg>

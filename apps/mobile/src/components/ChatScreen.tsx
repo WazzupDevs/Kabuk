@@ -55,9 +55,10 @@ import { ChatWallpaper, WallBand } from './ChatWallpaper';
 import { SPLIT_PILL } from './ChatTopBar';
 import { faceMovers, sameKeys } from '@/lib/faceMovers';
 
-import { ChatMoversContext, ChatScrollingContext } from './chatScrolling';
+import { ChatMotionContext, createChatMotion } from './chatScrolling';
 import { useTabBarSpace } from './TabBar';
 import { AppIcon } from './AppIcon';
+import { EASE_ON, EaseFade } from '@/motion/EaseFade';
 // Frame by frame with the keyboard (react-native-keyboard-controller), on the UI thread: the
 // message bar rises with it (KeyboardStickyView) and the stream keeps its end above it
 // (KeyboardChatScrollView), without laying the screen out again on every frame of the keyboard.
@@ -560,7 +561,21 @@ function NewMessages({
   onPress: () => void;
 }) {
   const { c } = useKit();
-  if (!show) return null;
+  // Once shown it stays mounted, so the fade out is the same view's (EaseFade draws nothing
+  // while hidden).
+  const [seen, setSeen] = useState(show);
+  if (show && !seen) setSeen(true);
+  if (EASE_ON ? !seen : !show) return null;
+  const round = (
+    <Round
+      testID="chat-new-messages"
+      label={count > 0 ? tr.chat.newMessagesLabel(count) : tr.chat.toLatest}
+      badge={count}
+      onPress={onPress}
+    >
+      <AppIcon name="chevron-down" size={ICON.md} color={c.ink} />
+    </Round>
+  );
   return (
     <KeyboardStickyView
       pointerEvents="box-none"
@@ -568,19 +583,18 @@ function NewMessages({
       offset={{ closed: 0, opened: keyboardOffset ?? 0 }}
       style={{ position: 'absolute', right: SPACING[4], bottom }}
     >
-      <Reanimated.View
-        entering={FadeIn.duration(JUMP_FADE_MS)}
-        exiting={FadeOut.duration(JUMP_FADE_MS)}
-      >
-        <Round
-          testID="chat-new-messages"
-          label={count > 0 ? tr.chat.newMessagesLabel(count) : tr.chat.toLatest}
-          badge={count}
-          onPress={onPress}
+      {EASE_ON ? (
+        <EaseFade show={show} ms={JUMP_FADE_MS}>
+          {round}
+        </EaseFade>
+      ) : (
+        <Reanimated.View
+          entering={FadeIn.duration(JUMP_FADE_MS)}
+          exiting={FadeOut.duration(JUMP_FADE_MS)}
         >
-          <AppIcon name="chevron-down" size={ICON.md} color={c.ink} />
-        </Round>
-      </Reanimated.View>
+          {round}
+        </Reanimated.View>
+      )}
     </KeyboardStickyView>
   );
 }
@@ -970,12 +984,13 @@ function ChatList<T extends ChatListItem>({
   useEffect(() => {
     timeOfRef.current = timeOf;
   });
+  // What the rows read of the stream's motion (chatScrolling.ts): written here, never a state.
+  const [motion] = useState(createChatMotion);
   // The same function for the list's life.
-  const [movers, setMovers] = useState<ReadonlySet<string>>(() => new Set());
   const [onViewable] = useState(() => ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
     // The faces that move: the newest few of the rows on the screen.
     const next = faceMovers(viewableItems);
-    setMovers((prev) => (sameKeys(prev, next) ? prev : next));
+    if (!sameKeys(motion.movers(), next)) motion.setMovers(next);
     const time = timeOfRef.current;
     if (!time) return;
     let oldest: T | null = null;
@@ -995,10 +1010,14 @@ function ChatList<T extends ChatListItem>({
   const showDay = () => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     setScrolling(true);
+    motion.setScrolling(true);
   };
   const hideDaySoon = () => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setScrolling(false), DAY_HIDE_MS);
+    hideTimer.current = setTimeout(() => {
+      setScrolling(false);
+      motion.setScrolling(false);
+    }, DAY_HIDE_MS);
   };
   useEffect(
     () => () => {
@@ -1096,106 +1115,104 @@ function ChatList<T extends ChatListItem>({
         <ChatJumpContext.Provider value={jump}>
           <ChatRowStoreContext.Provider value={store}>
             <ChatInvertedContext.Provider value={flipped}>
-              <ChatScrollingContext.Provider value={scrolling}>
-                <ChatMoversContext.Provider value={movers}>
-                  {items.length === 0 && empty ? (
-                    // Clear of the top bar and the message bar (the list's own padding, unflipped).
-                    <View
-                      style={{
-                        flex: 1,
-                        paddingTop: contentContainerStyle?.paddingBottom,
-                        paddingBottom: contentContainerStyle?.paddingTop,
-                        paddingHorizontal: contentContainerStyle?.paddingHorizontal,
-                      }}
-                    >
-                      {empty}
-                    </View>
-                  ) : (
-                    <MetaReportContext.Provider value={reportMeta}>
-                      <DayReportContext.Provider value={timeOf ? reportDay : null}>
-                        <CellItemContext.Provider value={itemAt}>
-                          <CellGapContext.Provider value={rowGap}>
-                            <StreamKeyboardOffset.Provider value={keyboardOffset}>
-                              <FlashList
-                                ref={list}
-                                testID={testID}
-                                data={items}
-                                inverted={flipped}
-                                keyExtractor={(item) => item.key}
-                                renderItem={renderRow}
-                                renderScrollComponent={renderHeldScroll}
-                                drawDistance={drawAhead}
-                                CellRendererComponent={MetaCell}
-                                onLayout={(e) => {
-                                  listHeight.current = e.nativeEvent.layout.height;
-                                  placeDay();
-                                }}
-                                showsVerticalScrollIndicator={false}
-                                showsHorizontalScrollIndicator={false}
-                                // Rows added under the reader leave what is shown where it is (the
-                                // first row on the screen keeps its place, Telegram's anchor); at
-                                // the end the list goes on to the new one.
-                                maintainVisibleContentPosition={FOLLOW}
-                                onEndReached={onReachOld}
-                                onEndReachedThreshold={OLD_THRESHOLD}
-                                ListFooterComponent={older ? <>{older}</> : null}
-                                ListHeaderComponent={
-                                  latest ? (
-                                    <View
-                                      onLayout={(e) => setLatestHeight(e.nativeEvent.layout.height)}
-                                    >
-                                      {latest}
-                                    </View>
-                                  ) : null
+              <ChatMotionContext.Provider value={motion}>
+                {items.length === 0 && empty ? (
+                  // Clear of the top bar and the message bar (the list's own padding, unflipped).
+                  <View
+                    style={{
+                      flex: 1,
+                      paddingTop: contentContainerStyle?.paddingBottom,
+                      paddingBottom: contentContainerStyle?.paddingTop,
+                      paddingHorizontal: contentContainerStyle?.paddingHorizontal,
+                    }}
+                  >
+                    {empty}
+                  </View>
+                ) : (
+                  <MetaReportContext.Provider value={reportMeta}>
+                    <DayReportContext.Provider value={timeOf ? reportDay : null}>
+                      <CellItemContext.Provider value={itemAt}>
+                        <CellGapContext.Provider value={rowGap}>
+                          <StreamKeyboardOffset.Provider value={keyboardOffset}>
+                            <FlashList
+                              ref={list}
+                              testID={testID}
+                              data={items}
+                              inverted={flipped}
+                              keyExtractor={(item) => item.key}
+                              renderItem={renderRow}
+                              renderScrollComponent={renderHeldScroll}
+                              drawDistance={drawAhead}
+                              CellRendererComponent={MetaCell}
+                              onLayout={(e) => {
+                                listHeight.current = e.nativeEvent.layout.height;
+                                placeDay();
+                              }}
+                              showsVerticalScrollIndicator={false}
+                              showsHorizontalScrollIndicator={false}
+                              // Rows added under the reader leave what is shown where it is (the
+                              // first row on the screen keeps its place, Telegram's anchor); at
+                              // the end the list goes on to the new one.
+                              maintainVisibleContentPosition={FOLLOW}
+                              onEndReached={onReachOld}
+                              onEndReachedThreshold={OLD_THRESHOLD}
+                              ListFooterComponent={older ? <>{older}</> : null}
+                              ListHeaderComponent={
+                                latest ? (
+                                  <View
+                                    onLayout={(e) => setLatestHeight(e.nativeEvent.layout.height)}
+                                  >
+                                    {latest}
+                                  </View>
+                                ) : null
+                              }
+                              ListHeaderComponentStyle={
+                                latest && rowGap > 0 ? { marginBottom: rowGap } : undefined
+                              }
+                              // Dragging the messages puts the keyboard away, like any chat app.
+                              keyboardDismissMode="on-drag"
+                              keyboardShouldPersistTaps="handled"
+                              contentContainerStyle={listStyle}
+                              scrollEventThrottle={64}
+                              onScroll={onScroll}
+                              onScrollBeginDrag={() => {
+                                dragging.current = true;
+                                flung.current = true;
+                                pinned.current = false;
+                                bar.setOpen(null);
+                                showDay();
+                              }}
+                              onScrollEndDrag={(e) => {
+                                dragging.current = false;
+                                if (e.nativeEvent.contentOffset.y <= BOTTOM_SLACK) {
+                                  pinned.current = true;
                                 }
-                                ListHeaderComponentStyle={
-                                  latest && rowGap > 0 ? { marginBottom: rowGap } : undefined
+                                hideDaySoon();
+                              }}
+                              // Only the reader's own fling shows the floating day: the list's
+                              // own scrolls (to the end on a send, with the keyboard) showed it
+                              // over a day line still on the screen, two "Bugün" (the owner's
+                              // report, 25 Kasım).
+                              onMomentumScrollBegin={() => {
+                                if (flung.current) showDay();
+                              }}
+                              onMomentumScrollEnd={(e) => {
+                                flung.current = false;
+                                if (e.nativeEvent.contentOffset.y <= BOTTOM_SLACK) {
+                                  pinned.current = true;
                                 }
-                                // Dragging the messages puts the keyboard away, like any chat app.
-                                keyboardDismissMode="on-drag"
-                                keyboardShouldPersistTaps="handled"
-                                contentContainerStyle={listStyle}
-                                scrollEventThrottle={64}
-                                onScroll={onScroll}
-                                onScrollBeginDrag={() => {
-                                  dragging.current = true;
-                                  flung.current = true;
-                                  pinned.current = false;
-                                  bar.setOpen(null);
-                                  showDay();
-                                }}
-                                onScrollEndDrag={(e) => {
-                                  dragging.current = false;
-                                  if (e.nativeEvent.contentOffset.y <= BOTTOM_SLACK) {
-                                    pinned.current = true;
-                                  }
-                                  hideDaySoon();
-                                }}
-                                // Only the reader's own fling shows the floating day: the list's
-                                // own scrolls (to the end on a send, with the keyboard) showed it
-                                // over a day line still on the screen, two "Bugün" (the owner's
-                                // report, 25 Kasım).
-                                onMomentumScrollBegin={() => {
-                                  if (flung.current) showDay();
-                                }}
-                                onMomentumScrollEnd={(e) => {
-                                  flung.current = false;
-                                  if (e.nativeEvent.contentOffset.y <= BOTTOM_SLACK) {
-                                    pinned.current = true;
-                                  }
-                                  hideDaySoon();
-                                }}
-                                onViewableItemsChanged={onViewable}
-                                viewabilityConfig={VIEWABLE}
-                              />
-                            </StreamKeyboardOffset.Provider>
-                          </CellGapContext.Provider>
-                        </CellItemContext.Provider>
-                      </DayReportContext.Provider>
-                    </MetaReportContext.Provider>
-                  )}
-                </ChatMoversContext.Provider>
-              </ChatScrollingContext.Provider>
+                                hideDaySoon();
+                              }}
+                              onViewableItemsChanged={onViewable}
+                              viewabilityConfig={VIEWABLE}
+                            />
+                          </StreamKeyboardOffset.Provider>
+                        </CellGapContext.Provider>
+                      </CellItemContext.Provider>
+                    </DayReportContext.Provider>
+                  </MetaReportContext.Provider>
+                )}
+              </ChatMotionContext.Provider>
             </ChatInvertedContext.Provider>
           </ChatRowStoreContext.Provider>
         </ChatJumpContext.Provider>

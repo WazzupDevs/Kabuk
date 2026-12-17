@@ -81,6 +81,8 @@ object SpriteBitmaps {
     merged.clear()
   }
 
+  private const val EDGE = 2
+
   fun trimmed(bitmap: Bitmap): Sprite {
     val w = bitmap.width
     val h = bitmap.height
@@ -102,6 +104,12 @@ object SpriteBitmaps {
       }
     }
     if (r < 0) return Sprite(null, 0, 0, w, h)
+    // A clear rim of EDGE pixels stays round what is drawn: a bitmap's own border is not smoothed
+    // when a node turns or scales it, so a drawing cut to its last pixel shows stairs on its edge.
+    l = maxOf(0, l - EDGE)
+    t = maxOf(0, t - EDGE)
+    r = minOf(w - 1, r + EDGE)
+    b = minOf(h - 1, b + EDGE)
     val cut = if (l == 0 && t == 0 && r == w - 1 && b == h - 1) bitmap
       else Bitmap.createBitmap(bitmap, l, t, r - l + 1, b - t + 1)
     cut.prepareToDraw()
@@ -109,16 +117,58 @@ object SpriteBitmaps {
   }
 }
 
-// A scene's text read once, whatever number of views show it (every face of the same look).
-object SpriteScenes {
-  private val cache = object : android.util.LruCache<String, JSONArray>(96) {}
+// A scene read once into what a frame and a recording need (its places in pixels, its curves as
+// arrays), whatever number of views show it (every face of the same look). The app has it read off
+// the main thread before the first view that shows it comes (`warmSpriteScene`), so a capsule
+// coming on the screen only records its layers: reading the text and its curves in the view's
+// first draw held the main thread as each capsule scrolled in (the audit, 8 Aralık).
+class SceneNode(
+  // A picture's key (null: a moving group of `kids`).
+  val img: String?,
+  val dst: RectF,
+  // Shown only in this window of its cycle.
+  val winMs: Float,
+  val winFrom: Float,
+  val winTo: Float,
+  val kids: List<SceneNode>,
+  val move: Move?,
+) {
+  val windowed get() = winMs > 0f
+}
 
-  fun of(json: String): JSONArray {
+object SpriteScenes {
+  private val cache = object : android.util.LruCache<String, List<SceneNode>>(96) {}
+
+  fun of(json: String, d: Float): List<SceneNode> {
     cache.get(json)?.let { return it }
-    val nodes = JSONObject(json).getJSONArray("nodes")
+    val nodes = read(JSONObject(json).getJSONArray("nodes"), d)
     cache.put(json, nodes)
     return nodes
   }
+
+  private val none = RectF()
+
+  private fun read(nodes: JSONArray, d: Float): List<SceneNode> =
+    List(nodes.length()) { i ->
+      val n = nodes.getJSONObject(i)
+      if (n.getString("k") == "img") {
+        val x = n.getDouble("x").toFloat() * d
+        val y = n.getDouble("y").toFloat() * d
+        val dst = RectF(x, y, x + n.getDouble("w").toFloat() * d, y + n.getDouble("h").toFloat() * d)
+        val win = n.optJSONObject("win")
+        SceneNode(
+          n.getString("img"),
+          dst,
+          win?.getDouble("ms")?.toFloat() ?: 0f,
+          win?.getDouble("from")?.toFloat() ?: 0f,
+          win?.getDouble("to")?.toFloat() ?: 0f,
+          emptyList(),
+          null,
+        )
+      } else {
+        SceneNode(null, none, 0f, 0f, 0f, read(n.getJSONArray("kids"), d), Move(n.getJSONObject("move"), d))
+      }
+    }
 }
 
 private class Curve(val input: FloatArray, val output: FloatArray) {
@@ -153,7 +203,7 @@ private class Curve(val input: FloatArray, val output: FloatArray) {
 }
 
 // theme/capsuleSkia.ts → wholeMove and moveMatrixAt, in pixels.
-private class Move(o: JSONObject, private val d: Float) {
+class Move(o: JSONObject, private val d: Float) {
   val ms = o.getDouble("ms").toFloat()
   private val ox = o.getDouble("ox").toFloat()
   private val oy = o.getDouble("oy").toFloat()
@@ -208,11 +258,33 @@ private class Move(o: JSONObject, private val d: Float) {
   }
 
   fun alpha(t: Float): Float = opacity?.at(t) ?: 1f
+
+  // The move at `t` on a view's own properties (LoopView: no skew there): a scale and a turn
+  // about the pivot, then the translate, as the nodes' way multiplies them.
+  fun applyTo(view: View, t: Float) {
+    view.pivotX = ox * d
+    view.pivotY = oy * d
+    view.translationX = (tx?.at(t) ?: 0f) * d
+    view.translationY = (ty?.at(t) ?: 0f) * d
+    view.rotation = Math.toDegrees((rotate?.at(t) ?: 0f).toDouble()).toFloat()
+    val s = scale?.at(t) ?: 1f
+    view.scaleX = s * (sx?.at(t) ?: 1f)
+    view.scaleY = s * (sy?.at(t) ?: 1f)
+    // Only a move that fades sets it: the view's own opacity stays otherwise.
+    opacity?.let { view.alpha = it.at(t) }
+  }
 }
 
-class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+// What the clock steps each frame. `tick`: true when it drew, null when off the screen (it is then
+// put to sleep and leaves the clock until its window draws it in sight again).
+interface SpriteTicker {
+  fun tick(nowMs: Double, redraw: Boolean): Boolean?
+  fun sleep()
+}
+
+class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(context, appContext), SpriteTicker {
   private val d = resources.displayMetrics.density
-  private var scene: JSONArray? = null
+  private var scene: List<SceneNode>? = null
   private var round = false
   private var playing = true
   private var root: RenderNode? = null
@@ -220,6 +292,15 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
   private val windows = ArrayList<WindowNode>()
   private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
   private val rect = Rect()
+  // Off the screen: no frame steps it; it looks again each time its window draws.
+  private var asleep = false
+  private val look = android.view.ViewTreeObserver.OnPreDrawListener {
+    if (asleep && getGlobalVisibleRect(rect)) {
+      wake()
+      if (playing) SpriteClock.add(this)
+    }
+    true
+  }
 
   private class MoveNodes(val outer: RenderNode, val inner: RenderNode, val move: Move)
 
@@ -235,7 +316,7 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
   }
 
   fun setScene(json: String) {
-    scene = SpriteScenes.of(json)
+    scene = SpriteScenes.of(json, d)
     root = null
     invalidate()
   }
@@ -250,7 +331,37 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
   fun setPlaying(value: Boolean) {
     if (playing == value) return
     playing = value
-    if (!value) SpriteClock.remove(this) else invalidate()
+    if (!value) {
+      wake()
+      SpriteClock.remove(this)
+    } else invalidate()
+  }
+
+  // Off the screen (SpriteClock): out of the clock until its window draws it in sight again.
+  override fun sleep() {
+    if (asleep || !isAttachedToWindow) return
+    asleep = true
+    viewTreeObserver.addOnPreDrawListener(look)
+  }
+
+  private fun wake() {
+    if (!asleep) return
+    asleep = false
+    viewTreeObserver.removeOnPreDrawListener(look)
+  }
+
+  // Whether what was recorded is still there. The system throws a node's recording away whenever
+  // it likes (its view off the window, the window hidden, memory asked back) and with it those of
+  // the nodes it draws: a capsule drawn without looking was an empty view once its screen had
+  // been behind another or the app behind another app (the ticket's, the empty states' scenes;
+  // 10 Aralık).
+  private fun recorded(): Boolean {
+    val r = root ?: return false
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    if (!r.hasDisplayList()) return false
+    for (m in moves) if (!m.outer.hasDisplayList() || !m.inner.hasDisplayList()) return false
+    for (w in windows) if (!w.node.hasDisplayList()) return false
+    return true
   }
 
   private fun build(): Boolean {
@@ -268,7 +379,23 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
     node.endRecording()
     if (!ok) return false
     root = node
+    // The first frame in its place too: a layer left as recorded drew its part unmoved (a capsule
+    // at its picture's size, before its scale) until the clock's next tick. The clock's time is
+    // the display's (Choreographer: System.nanoTime).
+    pose(if (playing) System.nanoTime() / 1e6 else 0.0)
     return true
+  }
+
+  private fun pose(nowMs: Double) {
+    for (m in moves) {
+      val t = ((nowMs % m.move.ms) / m.move.ms).toFloat()
+      m.move.apply(t, m.outer, m.inner)
+      m.outer.setAlpha(m.move.alpha(t))
+    }
+    for (win in windows) {
+      val t = ((nowMs % win.ms) / win.ms).toFloat()
+      win.node.setAlpha(if (t >= win.from && t < win.to) 1f else 0f)
+    }
   }
 
   private fun drawSprite(c: Canvas, sprite: SpriteBitmaps.Sprite, dst: RectF) {
@@ -284,114 +411,103 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
     c.drawBitmap(cut, null, RectF(l, t, l + cut.width * sx, t + cut.height * sy), p)
   }
 
-  private fun dstOf(n: JSONObject): RectF {
-    val x = n.getDouble("x").toFloat() * d
-    val y = n.getDouble("y").toFloat() * d
-    return RectF(x, y, x + n.getDouble("w").toFloat() * d, y + n.getDouble("h").toFloat() * d)
-  }
-
   // A run of still pictures as one picture of the view's size, made once for the same run.
-  private fun mergedOf(run: List<JSONObject>, w: Int, h: Int): SpriteBitmaps.Sprite? {
-    val key = "$w x $h:" + run.joinToString("|") { it.getString("img") + "@" + it.getDouble("x") + "," + it.getDouble("y") }
+  private fun mergedOf(run: List<SceneNode>, w: Int, h: Int): SpriteBitmaps.Sprite? {
+    val key = "$w x $h:" + run.joinToString("|") { it.img + "@" + it.dst.left + "," + it.dst.top }
     SpriteBitmaps.merged[key]?.let { return it }
     val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val c = Canvas(bitmap)
     val p = Paint(Paint.FILTER_BITMAP_FLAG)
     for (n in run) {
-      val sprite = SpriteBitmaps.map[n.getString("img")] ?: return null
-      drawCut(c, sprite, dstOf(n), p)
+      val sprite = SpriteBitmaps.map[n.img!!] ?: return null
+      drawCut(c, sprite, n.dst, p)
     }
     val made = SpriteBitmaps.trimmed(bitmap)
     SpriteBitmaps.merged[key] = made
     return made
   }
 
-  private fun record(c: Canvas, nodes: JSONArray, w: Int, h: Int): Boolean {
-    val run = ArrayList<JSONObject>()
+  private fun record(c: Canvas, nodes: List<SceneNode>, w: Int, h: Int): Boolean {
+    val run = ArrayList<SceneNode>()
     fun flush(): Boolean {
       if (run.isEmpty()) return true
       if (SpriteClock.merge && run.size > 1) {
         val sprite = mergedOf(run, w, h) ?: return false
         drawSprite(c, sprite, RectF(0f, 0f, w.toFloat(), h.toFloat()))
       } else {
-        for (n in run) drawSprite(c, SpriteBitmaps.map[n.getString("img")] ?: return false, dstOf(n))
+        for (n in run) drawSprite(c, SpriteBitmaps.map[n.img!!] ?: return false, n.dst)
       }
       run.clear()
       return true
     }
-    for (i in 0 until nodes.length()) {
-      val n = nodes.getJSONObject(i)
-      if (n.getString("k") == "img") {
-        if (!SpriteBitmaps.map.containsKey(n.getString("img"))) return false
-        val win = n.optJSONObject("win")
-        if (win == null) {
+    for (n in nodes) {
+      val img = n.img
+      if (img != null) {
+        val sprite = SpriteBitmaps.map[img] ?: return false
+        if (!n.windowed) {
           run.add(n)
         } else {
           if (!flush()) return false
-          val sprite = SpriteBitmaps.map[n.getString("img")] ?: return false
           val node = RenderNode("cut")
           node.setPosition(0, 0, w, h)
           val cc = node.beginRecording()
-          drawSprite(cc, sprite, dstOf(n))
+          drawSprite(cc, sprite, n.dst)
           node.endRecording()
-          windows.add(
-            WindowNode(
-              node,
-              win.getDouble("ms").toFloat(),
-              win.getDouble("from").toFloat(),
-              win.getDouble("to").toFloat(),
-            ),
-          )
+          windows.add(WindowNode(node, n.winMs, n.winFrom, n.winTo))
           c.drawRenderNode(node)
         }
       } else {
         if (!flush()) return false
+        // Neither node clips: a move split into turn · scale · turn (Move.apply) may turn the inner
+        // node a quarter round, past the outer node's box, for the outer one to turn it back; a clip
+        // there wiped the part out for as long as the split stayed so (a stretched or mirrored part).
         val inner = RenderNode("move-in")
         inner.setPosition(0, 0, w, h)
+        inner.setClipToBounds(false)
         inner.setPivotX(0f)
         inner.setPivotY(0f)
         val cc = inner.beginRecording()
-        val ok = record(cc, n.getJSONArray("kids"), w, h)
+        val ok = record(cc, n.kids, w, h)
         inner.endRecording()
         if (!ok) return false
         val outer = RenderNode("move")
         outer.setPosition(0, 0, w, h)
+        outer.setClipToBounds(false)
         outer.setPivotX(0f)
         outer.setPivotY(0f)
         outer.beginRecording().drawRenderNode(inner)
         outer.endRecording()
-        moves.add(MoveNodes(outer, inner, Move(n.getJSONObject("move"), d)))
+        moves.add(MoveNodes(outer, inner, n.move!!))
         c.drawRenderNode(outer)
       }
     }
     return flush()
   }
 
-  // The frame's time on every layer: properties only.
-  fun tick(nowMs: Double, redraw: Boolean): Boolean {
+  // The frame's time on every layer: properties only. Null: off the screen, to be put to sleep.
+  override fun tick(nowMs: Double, redraw: Boolean): Boolean? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
     if (root == null || (moves.isEmpty() && windows.isEmpty())) return false
-    if (!getGlobalVisibleRect(rect)) return false
-    for (m in moves) {
-      val t = ((nowMs % m.move.ms) / m.move.ms).toFloat()
-      m.move.apply(t, m.outer, m.inner)
-      m.outer.setAlpha(m.move.alpha(t))
+    if (!getGlobalVisibleRect(rect)) return null
+    // Thrown away: recorded again by the next draw.
+    if (!recorded()) {
+      root = null
+      invalidate()
+      return false
     }
-    for (win in windows) {
-      val t = ((nowMs % win.ms) / win.ms).toFloat()
-      win.node.setAlpha(if (t >= win.from && t < win.to) 1f else 0f)
-    }
+    pose(nowMs)
     if (redraw) invalidate()
     return true
   }
 
   override fun onDraw(canvas: Canvas) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !canvas.isHardwareAccelerated) return
-    if (root == null && !build()) {
+    if (!recorded() && !build()) {
+      root = null
       SpriteBitmaps.wait(this)
       return
     }
-    if (playing && (moves.isNotEmpty() || windows.isNotEmpty())) SpriteClock.add(this)
+    if (playing && !asleep && (moves.isNotEmpty() || windows.isNotEmpty())) SpriteClock.add(this)
     canvas.drawRenderNode(root!!)
   }
 
@@ -401,31 +517,35 @@ class CapsuleSpriteView(context: Context, appContext: AppContext) : ExpoView(con
   }
 
   override fun onDetachedFromWindow() {
+    wake()
     super.onDetachedFromWindow()
     SpriteClock.remove(this)
   }
 }
 
-// One frame callback for every capsule. `fps`: at most this many steps a second (0: every frame
+// One frame callback for every capsule in sight: a capsule off the screen leaves the clock (it
+// looks again whenever its window draws, CapsuleSpriteView → sleep), and with none in sight no
+// frame is asked for (it woke every frame for capsules scrolled away; the audit, 8 Aralık). `fps`: at most this many steps a second (0: every frame
 // of the display; Telegram steps its decorative content at 60 whatever the display). `one`: only
 // the first capsule shown is redrawn, the others' layers changing their properties alone (the
 // render thread syncs every node's properties each frame it draws).
 object SpriteClock : Choreographer.FrameCallback {
-  private val views = LinkedHashSet<CapsuleSpriteView>()
+  private val views = LinkedHashSet<SpriteTicker>()
   private var posted = false
   @Volatile var fps = 0
   @Volatile var one = false
   @Volatile var merge = false
   private var last = 0L
+  private val gone = ArrayList<SpriteTicker>()
 
-  fun add(view: CapsuleSpriteView) {
+  fun add(view: SpriteTicker) {
     if (views.add(view) && !posted) {
       posted = true
       Choreographer.getInstance().postFrameCallback(this)
     }
   }
 
-  fun remove(view: CapsuleSpriteView) {
+  fun remove(view: SpriteTicker) {
     views.remove(view)
   }
 
@@ -438,7 +558,19 @@ object SpriteClock : Choreographer.FrameCallback {
       val now = frameTimeNanos / 1e6
       var redrawn = false
       for (v in views) {
-        if (v.tick(now, !one || !redrawn)) redrawn = true
+        when (v.tick(now, !one || !redrawn)) {
+          true -> redrawn = true
+          null -> gone.add(v)
+          else -> {}
+        }
+      }
+      if (gone.isNotEmpty()) {
+        for (v in gone) {
+          views.remove(v)
+          v.sleep()
+        }
+        gone.clear()
+        if (views.isEmpty()) return
       }
     }
     posted = true

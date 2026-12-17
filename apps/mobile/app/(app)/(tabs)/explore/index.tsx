@@ -48,6 +48,7 @@ import { EventTag } from '@/features/explore/EventTag';
 import { type CityVenue, useCityVenues } from '@/features/explore/useExploreVenues';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
+import { firstRows, useOpenRows } from '@/lib/afterTransition';
 import { track } from '@/lib/analytics';
 import { dayLine, dayPart } from '@/lib/dayPart';
 import { haptic } from '@/lib/haptics';
@@ -755,6 +756,8 @@ function VenueList({
 }) {
   const [placeSheet, setPlaceSheet] = useState(false);
   const [sheetKey, setSheetKey] = useState(0);
+  // A long list opens with its first screenfuls, the rest right after in steps (useOpenRows).
+  const shown = useOpenRows(venues.length, true);
   const cityList = useMemo(() => exploreCities(listed), [listed]);
   // The university whose campuses are open in the sheet (docs/SPEC_V4.md §4.Q).
   const [uni, setUni] = useState<ExploreUniversity | null>(null);
@@ -883,7 +886,7 @@ function VenueList({
         ) : (
           // A university with several campuses is one row opening its campuses (docs/SPEC_V4.md
           // §4.Q); every other venue, a single campus included, is its own row.
-          groupByUniversity(venues, listed).map((row, i) => (
+          firstRows(groupByUniversity(venues, listed), shown).map((row, i) => (
             <Reveal
               key={row.type === 'venue' ? row.venue.id : `u-${row.university.id}`}
               index={ROWS_AT + i}

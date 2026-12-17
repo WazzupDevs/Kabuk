@@ -47,3 +47,12 @@ export function withAlpha(hex: string, alpha: number): string {
   const [r, g, b] = channels(hex);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
+
+// 'rgba(r, g, b, a)' → the colour and its opacity apart, as a native scrim takes them
+// (motion/NativeSheet.tsx).
+export function colorAndOpacity(rgba: string): { color: string; opacity: number } {
+  const m = /rgba?\(([^)]+)\)/.exec(rgba);
+  const parts = m?.[1]?.split(',').map((v) => Number(v.trim())) ?? [];
+  const [r = 0, g = 0, b = 0, a = 1] = parts;
+  return { color: `rgb(${r}, ${g}, ${b})`, opacity: a };
+}

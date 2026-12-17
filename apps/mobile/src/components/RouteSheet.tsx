@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import {
   createContext,
   type ReactNode,
@@ -15,6 +15,7 @@ import { InSheet, T } from '@/aura/kit';
 import { Peek, type PeekKind } from '@/aura/Peek';
 import { tr } from '@/i18n/tr';
 import { useOverlaySlot } from '@/lib/useOverlaySlot';
+import { NATIVE_SHEET, NativeSheet } from '@/motion/NativeSheet';
 import { useSheetMotion } from '@/motion/useSheetMotion';
 import { KIT, type KitTextVariant } from '@/theme/auraKit';
 import { peekShown, SHEET_MAX } from '@/lib/sheetFit';
@@ -36,7 +37,14 @@ export function useCloseSheet(): () => void {
   return useContext(CloseContext);
 }
 
-export function RouteSheet({
+type RouteSheetProps = Parameters<typeof JsRouteSheet>[0];
+
+// On Android the system's own bottom sheet (motion/NativeSheet.tsx; the owner's call, 8 Aralık).
+export function RouteSheet(props: RouteSheetProps) {
+  return NATIVE_SHEET ? <NativeRouteSheet {...props} /> : <JsRouteSheet {...props} />;
+}
+
+function JsRouteSheet({
   title,
   children,
   testID,
@@ -165,6 +173,63 @@ export function RouteSheet({
           </Animated.View>
         </View>
       </View>
+    </CloseContext.Provider>
+  );
+}
+
+// The route's sheet in the system's bottom sheet: closed (a tap outside, back, a pull, a button's
+// useCloseSheet) it leaves, then the route pops. A screen pushed from it opens over the route, and
+// the native sheet stands over every screen: while the route is not the one in front the sheet is
+// away, and it comes back with the route.
+function NativeRouteSheet({
+  title,
+  children,
+  testID,
+  peek,
+  footer,
+  look,
+  titleType = 'sheetTitle',
+  subtitle,
+}: RouteSheetProps) {
+  const focused = useIsFocused();
+  const [open, setOpen] = useState(true);
+  const closing = useRef(false);
+  const close = useCallback(() => {
+    closing.current = true;
+    setOpen(false);
+  }, []);
+  const gone = useCallback(() => {
+    if (!closing.current) return;
+    closing.current = false;
+    if (router.canGoBack()) router.back();
+    else router.replace('/explore');
+  }, []);
+  return (
+    <CloseContext.Provider value={close}>
+      <ScreenStatusBar style="light" />
+      <NativeSheet
+        route
+        testID={testID}
+        visible={open && focused}
+        onClose={close}
+        onGone={gone}
+        look={look}
+        gap={footer ? KIT.size.sheetGap : KIT.size.rowGap}
+        above={peek ? <Peek kind={peek} fit={!!footer} /> : null}
+        footer={footer}
+        head={
+          title ? (
+            <View>
+              <T v={titleType} accessibilityRole="header">
+                {title}
+              </T>
+              {subtitle ? <T v="venueHint">{subtitle}</T> : null}
+            </View>
+          ) : undefined
+        }
+      >
+        {children}
+      </NativeSheet>
     </CloseContext.Provider>
   );
 }

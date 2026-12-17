@@ -1,3 +1,4 @@
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import {
   memo,
   type ReactNode,
@@ -5,15 +6,9 @@ import {
   useEffect,
   useImperativeHandle,
   useMemo,
-  useState,
+  useRef,
 } from 'react';
-import { useWindowDimensions, View } from 'react-native';
-import Reanimated, {
-  runOnJS,
-  useAnimatedRef,
-  useAnimatedScrollHandler,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { type NativeScrollEvent, type NativeSyntheticEvent, View } from 'react-native';
 
 import {
   type GridRow,
@@ -21,12 +16,7 @@ import {
   gridLayout,
   offsetOfSection,
   sectionIndexAt,
-  windowOf,
-  windowOfRows,
 } from '@/lib/gridWindow';
-
-// The rows bound either side of the screen (a flick finds them drawn).
-const OVERSCAN_ROWS = 3;
 
 // The options bound, first to last, as a section's key and the option's index in it.
 export type GridVisible = {
@@ -43,10 +33,12 @@ export type GridWindowHandle = {
 };
 
 // The sectioned grid of "Tüm aksesuarlar" (docs/design/iskelet.md → 3.3, 4.2): a title row, then
-// rows of `columns` options, section after section. Only the rows on the screen and `OVERSCAN_ROWS`
-// either side are bound (lib/gridWindow.ts; the rest is the height of the grid, as SnapStrip's
-// stretches are its width). The scroll is read on the UI thread; JS hears of it only when the
-// bound rows change (`onWindow`) or the section at the top does (`onSection`).
+// rows of `columns` options, section after section, in FlashList (the owner's call, 8 Aralık: ready
+// modules, and the list did not scroll smoothly). Its rows are FlashList's cells: a row scrolled
+// away is handed to the row coming in, its views kept and only what they show changed. The grid's
+// own window before it built every row coming in from nothing as the list scrolled. The rows'
+// places are still worked out ahead (lib/gridWindow.ts: every row's height is known), for a chip's
+// scroll to its section and for the section at the screen's top.
 // The scroll view is a list screen's: no scroll bar and no bounce (`Screen`). The grid brings its
 // own scroll, so it is the screen's one scrolling body (`Screen` `list`), not inside another.
 // `renderItem` and `renderHeader` are what the rows redraw on: keep their identity while the
@@ -80,7 +72,7 @@ export function GridWindow({
   stickyPad?: number;
   renderItem: (sectionKey: string, index: number) => ReactNode;
   renderHeader: (sectionKey: string) => ReactNode;
-  // The bound options when they change; null when there are none.
+  // The options on the screen when they change; null when there are none.
   onWindow?: (visible: GridVisible | null) => void;
   // The section at the top, when it changes.
   onSection?: (key: string) => void;
@@ -91,58 +83,12 @@ export function GridWindow({
     () => gridLayout({ sections, columns, rowHeight, gap, paddingTop, paddingBottom }),
     [sections, columns, rowHeight, gap, paddingTop, paddingBottom],
   );
-  const scroll = useAnimatedRef<Reanimated.ScrollView>();
-  const y = useSharedValue(0);
-  const [viewport, setViewport] = useState(useWindowDimensions().height);
-  const [bound, setBound] = useState(() => ({
-    layout,
-    viewport,
-    range: windowOf(layout, 0, viewport, OVERSCAN_ROWS),
-  }));
-  // The sections or the viewport changed: the rows to bind are worked out again from where it is.
-  let range = bound.range;
-  if (bound.layout !== layout || bound.viewport !== viewport) {
-    range = windowOf(layout, y.get(), viewport, OVERSCAN_ROWS);
-    setBound({ layout, viewport, range });
-  }
-  const winFrom = useSharedValue(range.from);
-  const winTo = useSharedValue(range.to);
-  const section = useSharedValue(-1);
+  const list = useRef<FlashListRef<GridRow>>(null);
+  // The section last named: a scroll inside the same section says nothing.
+  const section = useRef(-1);
   useEffect(() => {
-    winFrom.set(range.from);
-    winTo.set(range.to);
-    section.set(-1);
-  }, [range, layout, winFrom, winTo, section]);
-
-  const moveWindow = (from: number, to: number) =>
-    setBound((b) =>
-      b.range.from === from && b.range.to === to ? b : { ...b, range: { from, to } },
-    );
-  const reachSection = (at: number) => {
-    const key = layout.sectionKeys[at];
-    if (key !== undefined) onSection?.(key);
-  };
-  const { offsets, ends, sectionOffsets } = layout;
-  const onScroll = useAnimatedScrollHandler(
-    {
-      onScroll: (e) => {
-        const top = e.contentOffset.y;
-        y.set(top);
-        const w = windowOfRows(offsets, ends, top, viewport, OVERSCAN_ROWS);
-        if (w.from !== winFrom.get() || w.to !== winTo.get()) {
-          winFrom.set(w.from);
-          winTo.set(w.to);
-          runOnJS(moveWindow)(w.from, w.to);
-        }
-        const s = sectionIndexAt(sectionOffsets, top, stickyPad);
-        if (s !== section.get()) {
-          section.set(s);
-          if (s >= 0) runOnJS(reachSection)(s);
-        }
-      },
-    },
-    [offsets, ends, sectionOffsets, viewport, stickyPad],
-  );
+    section.current = -1;
+  }, [layout]);
 
   useImperativeHandle(
     ref,
@@ -150,99 +96,108 @@ export function GridWindow({
       scrollToSection: (key, animated = true) => {
         const at = offsetOfSection(layout, key);
         if (at === null) return false;
-        scroll.current?.scrollTo({ y: at, animated });
+        list.current?.scrollToOffset({ offset: at, animated });
         return true;
       },
     }),
-    [layout, scroll],
+    [layout],
   );
 
-  // What the bound rows hold, told to whoever prepares what is drawn (the preparation queue).
-  useEffect(() => {
-    if (!onWindow) return;
-    let first: GridRow | null = null;
-    let last: GridRow | null = null;
-    for (let i = range.from; i <= range.to; i++) {
-      const row = layout.rows[i];
-      if (row?.kind !== 'items') continue;
-      first ??= row;
-      last = row;
-    }
-    if (!first || !last) return onWindow(null);
-    onWindow({
-      fromKey: first.key,
-      fromIndex: first.first,
-      toKey: last.key,
-      toIndex: last.first + last.count - 1,
-    });
-  }, [range, layout, onWindow]);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const s = sectionIndexAt(layout.sectionOffsets, e.nativeEvent.contentOffset.y, stickyPad);
+    if (s === section.current) return;
+    section.current = s;
+    const key = layout.sectionKeys[s];
+    if (key !== undefined) onSection?.(key);
+  };
 
-  const rows: ReactNode[] = [];
-  for (let i = range.from; i <= range.to; i++) {
-    const row = layout.rows[i];
-    if (!row) continue;
-    rows.push(
-      <Row
-        key={`${row.kind}:${row.section}:${row.first}`}
-        row={row}
-        sectionKey={row.key}
-        columns={layout.columns}
-        gap={gap}
-        left={paddingHorizontal}
-        renderItem={renderItem}
-        renderHeader={renderHeader}
-      />,
-    );
-  }
+  // What the rows redraw on: a new `renderItem` (another piece ringed) draws the cells again.
+  const draw = useMemo(
+    () => ({ renderItem, renderHeader, columns: layout.columns, gap }),
+    [renderItem, renderHeader, layout.columns, gap],
+  );
 
   return (
-    <Reanimated.ScrollView
-      ref={scroll}
+    <FlashList
+      ref={list}
       testID={testID}
+      data={layout.rows}
+      extraData={draw}
+      keyExtractor={rowKey}
+      getItemType={rowKind}
+      renderItem={({ item }) => <Row row={item} draw={draw} />}
       showsVerticalScrollIndicator={false}
       showsHorizontalScrollIndicator={false}
       bounces={false}
       overScrollMode="never"
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      onLayout={(e) => setViewport(Math.round(e.nativeEvent.layout.height))}
+      onScroll={onSection ? onScroll : undefined}
+      scrollEventThrottle={32}
+      onViewableItemsChanged={
+        onWindow
+          ? ({ viewableItems }) => {
+              let first: GridRow | null = null;
+              let last: GridRow | null = null;
+              for (const v of viewableItems) {
+                const row = v.item;
+                if (row.kind !== 'items') continue;
+                if (!first || row.offset < first.offset) first = row;
+                if (!last || row.offset > last.offset) last = row;
+              }
+              if (!first || !last) return onWindow(null);
+              onWindow({
+                fromKey: first.key,
+                fromIndex: first.first,
+                toKey: last.key,
+                toIndex: last.first + last.count - 1,
+              });
+            }
+          : undefined
+      }
       style={{ flex: 1 }}
-    >
-      <View style={{ height: layout.total }}>{rows}</View>
-    </Reanimated.ScrollView>
+      // Each row carries the gap under it (the last one's is taken from the foot's room).
+      contentContainerStyle={{
+        paddingTop,
+        paddingBottom: Math.max(0, paddingBottom - gap),
+        paddingHorizontal,
+      }}
+    />
   );
 }
 
-const Row = memo(function Row({
-  row,
-  sectionKey,
-  columns,
-  gap,
-  left,
-  renderItem,
-  renderHeader,
-}: {
-  row: GridRow;
-  sectionKey: string;
-  columns: number;
-  gap: number;
-  left: number;
+function rowKey(row: GridRow): string {
+  return `${row.kind}:${row.section}:${row.first}`;
+}
+function rowKind(row: GridRow): string {
+  return row.kind;
+}
+
+type Draw = {
   renderItem: (sectionKey: string, index: number) => ReactNode;
   renderHeader: (sectionKey: string) => ReactNode;
-}) {
-  const place = {
-    position: 'absolute',
-    top: row.offset,
-    left,
-    right: left,
-    height: row.height,
-  } as const;
-  if (row.kind === 'header') return <View style={place}>{renderHeader(sectionKey)}</View>;
+  columns: number;
+  gap: number;
+};
+
+const Row = memo(function Row({ row, draw }: { row: GridRow; draw: Draw }) {
+  if (row.kind === 'header') {
+    return (
+      <View style={{ height: row.height, marginBottom: draw.gap }}>
+        {draw.renderHeader(row.key)}
+      </View>
+    );
+  }
   return (
-    <View style={[place, { flexDirection: 'row', columnGap: gap }]}>
-      {Array.from({ length: columns }, (_, c) => (
+    <View
+      style={{
+        height: row.height,
+        marginBottom: draw.gap,
+        flexDirection: 'row',
+        columnGap: draw.gap,
+      }}
+    >
+      {Array.from({ length: draw.columns }, (_, c) => (
         <View key={c} style={{ flex: 1 }}>
-          {c < row.count ? renderItem(sectionKey, row.first + c) : null}
+          {c < row.count ? draw.renderItem(row.key, row.first + c) : null}
         </View>
       ))}
     </View>

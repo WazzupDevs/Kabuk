@@ -20,6 +20,8 @@ Ajan `capsule-art-studio`. Yordamlar: `.claude/skills/capsule-accessory-design`,
 - Masa simgesi ve kapsül kimse hakkında bilgi taşımaz (değişmez kural 4); aksesuar cinsiyet, yaş ya da kimlik ima eden bir işaret olarak tasarlanmaz.
 - Çizim maliyeti ölçülmüş bir sınırdır: çok öğeli ve klip içinde hareket eden aksesuar küçük avatarda pahalıdır (`docs/denetim/olcum-protokolu.md` → T1, T2). Öğe sayısı ve hareket teslimde yazılır.
 
+- Gövdenin gölgesi gövdenin sınırında biter (proje sahibinin kuralı, 12 Aralık 2026): sağ yandaki koyu şerit üstte ve altta gövdenin yuvarlağını izler, hiçbir çizimde gövdenin dışına taşmaz. Kitaplığın gölge yolu altta köşelidir (`M30 10a14 14 0 0 1 8 12v42h-8z`); halka ya da avatar dairesi onu keserken görünmez, kapsül bütün olarak ayakta çizildiğinde köşe açıkta kalır. Kapsülü halkasız çizen her yol gölgeyi gövdenin biçimine kırpar (`apps/mobile/src/theme/capsuleLook.ts` → `lookStand`, testi `capsuleLook.test.ts`). Skin katmanı kırpmanın dışında kalır: giysi gövdeden taşabilir. Yeni kapsül görseli, referans sayfası ve dışarıya verilen brif de bu kurala uyar.
+
 ## Açık konular
 
 - Tasarım performans prensipleri (bütçe, boya göre kademe, izinli hareket listesi, içerik sayım testi) karar bekliyor; `docs/PROGRESS.md` → Skia build'i devir notu, madde 5.

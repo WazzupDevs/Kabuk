@@ -123,12 +123,10 @@ describe("the app's Keşfet", () => {
     const pull = app('src/components/PullScroll.tsx');
     // At the top and not already refreshing.
     expect(pull).toMatch(/pulling\.set\(atTop\.get\(\) && !busy\.get\(\)\)/);
-    // A release past the lock refreshes; the buddy on its rope bounces (BekHepsi 2A) at least as
-    // long as a loader stays.
+    // A release past the lock refreshes; the mark's line runs (PULL_MARK) at least as long as a
+    // loader stays.
     expect(pull).toMatch(/if \(finger\.get\(\) >= p\.lockAt\) \{/);
-    expect(pull).toMatch(
-      /<PullKanki finger=\{finger\} busy=\{busy\} refreshing=\{refreshing\} \/>/,
-    );
+    expect(pull).toMatch(/<PullMark finger=\{finger\} busy=\{busy\} refreshing=\{refreshing\} \/>/);
     expect(pull).toMatch(/wait\(LOADER_MIN_VISIBLE_MS\)/);
     // The list settles with its transition, at once with reduce motion; it does not stretch.
     expect(pull).toMatch(/const still = reduce && p\.settle\.offWhenReduced;/);

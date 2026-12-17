@@ -1,18 +1,20 @@
 import { useMemo } from 'react';
-import { Animated, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { loopMove } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 import { svgKey } from '@/lib/svgKey';
+import { useReduceMotion } from '@/lib/useReduceMotion';
 import { gradientStyle } from '@/theme/gradient';
 import { STAR_BURST } from '@/theme/gifts';
 
-import { useBeat } from './loops';
 import type { Stage } from './stage';
 
 // The Efsanevi card's star bursts (the owner's call, 7 Kasım: stars in place of the two capsules;
 // the preview he approved): at each side of the foot a cluster of four-pointed stars that swell,
-// turn and fade in turn, and white sparks. Every star is drawn once (svgKey); one clock on the
-// native driver moves them all (loops.ts); still with reduce motion.
+// turn and fade in turn, and white sparks. Every star is drawn once (svgKey) and moved by the
+// player's clock (NativeLoop), its place in the beat the move's phase; still with reduce motion.
 const BOX = { w: 140, h: 136, foot: 104, edge: 4 };
 // left, top in the box's shares; size on the board; colour; when in the beat it is fullest.
 const STARS = [
@@ -34,56 +36,52 @@ const STAR_PATH = 'M12 1.5 14.2 9.8 22.5 12 14.2 14.2 12 22.5 9.8 14.2 1.5 12 9.
 const BEAT_MS = 1700;
 const LOW = { scale: 0.55, opacity: 0.45, turn: 0 };
 const HIGH = { scale: 1.12, opacity: 1, turn: 18 };
-const STEPS = 8;
 
-// A value that is HIGH at `at` of the beat and LOW half a beat away, smoothly (a sampled cosine).
-function wave(t: Animated.Value, at: number, low: number, high: number) {
-  const inputRange = Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
-  const outputRange = inputRange.map(
-    (x) => low + ((high - low) * (1 + Math.cos(2 * Math.PI * (x - at)))) / 2,
-  );
-  return t.interpolate({ inputRange, outputRange });
-}
+// HIGH at `at` of the beat and LOW half a beat away, smoothly (a cosine: the sine ease there and
+// back, begun `at` late).
+const there = (low: number, high: number) => [high, low, high] as const;
 
 export function StarBursts({ stage }: { stage: Stage }) {
-  const t = useBeat(BEAT_MS);
   return (
     <>
-      <Burst stage={stage} side="left" t={t} />
-      <Burst stage={stage} side="right" t={t} />
+      <Burst stage={stage} side="left" />
+      <Burst stage={stage} side="right" />
     </>
   );
 }
 
-function Burst({
-  stage,
-  side,
-  t,
-}: {
-  stage: Stage;
-  side: 'left' | 'right';
-  t: Animated.Value | null;
-}) {
+function Burst({ stage, side }: { stage: Stage; side: 'left' | 'right' }) {
+  const reduce = useReduceMotion();
   const { s } = stage;
   const w = BOX.w * s;
   const h = BOX.h * s;
   const moves = useMemo(
     () =>
-      t
-        ? STARS.map(([, , , , at]) => ({
-            opacity: wave(t, at, LOW.opacity, HIGH.opacity),
-            scale: wave(t, at, LOW.scale, HIGH.scale),
-            rotate: wave(t, at, LOW.turn, HIGH.turn).interpolate({
-              inputRange: [0, 360],
-              outputRange: ['0deg', '360deg'],
-            }),
-          }))
-        : null,
-    [t],
+      STARS.map(([, , size, , at]) => {
+        const px = (size / 3.9) * s;
+        return loopMove({
+          ms: BEAT_MS,
+          ease: 'sine',
+          delay: at * BEAT_MS,
+          origin: [px / 2, px / 2],
+          opacity: there(LOW.opacity, HIGH.opacity),
+          scale: there(LOW.scale, HIGH.scale),
+          rotate: there(LOW.turn, HIGH.turn),
+        });
+      }),
+    [s],
   );
   const sparks = useMemo(
-    () => (t ? SPARKS.map(([, , , at]) => wave(t, at, LOW.opacity, HIGH.opacity)) : null),
-    [t],
+    () =>
+      SPARKS.map(([, , , at]) =>
+        loopMove({
+          ms: BEAT_MS,
+          ease: 'sine',
+          delay: at * BEAT_MS,
+          opacity: there(LOW.opacity, HIGH.opacity),
+        }),
+      ),
+    [],
   );
   return (
     <View
@@ -100,22 +98,16 @@ function Burst({
     >
       {STARS.map(([x, y, size, color, at], i) => {
         const px = (size / 3.9) * s;
-        const move = moves?.[i];
-        return (
-          <Animated.View
-            key={i}
-            style={{
-              position: 'absolute',
-              left: x * w,
-              top: y * h,
-              width: px,
-              height: px,
-              opacity: move ? move.opacity : HIGH.opacity,
-              transform: move
-                ? [{ scale: move.scale }, { rotate: move.rotate }]
-                : [{ scale: at === 0 ? 1 : 0.85 }],
-            }}
-          >
+        const move = moves[i];
+        const place = {
+          position: 'absolute',
+          left: x * w,
+          top: y * h,
+          width: px,
+          height: px,
+        } as const;
+        const star = (
+          <>
             <View
               style={{
                 position: 'absolute',
@@ -134,26 +126,53 @@ function Burst({
             >
               <Path d={STAR_PATH} fill={STAR_BURST[color]} />
             </Svg>
-          </Animated.View>
+          </>
+        );
+        if (reduce || !move) {
+          return (
+            <View key={i} style={[place, { transform: [{ scale: at === 0 ? 1 : 0.85 }] }]}>
+              {star}
+            </View>
+          );
+        }
+        return (
+          <NativeLoop key={i} move={move} style={place}>
+            {star}
+          </NativeLoop>
         );
       })}
       {SPARKS.map(([x, y, size], i) => {
         const px = size * s;
-        return (
-          <Animated.View
-            key={`s${i}`}
+        const place = {
+          position: 'absolute',
+          left: x * w,
+          top: y * h,
+          width: px,
+          height: px,
+        } as const;
+        const dot = (
+          <View
             style={{
-              position: 'absolute',
-              left: x * w,
-              top: y * h,
               width: px,
               height: px,
               borderRadius: px / 2,
               backgroundColor: STAR_BURST.spark,
               boxShadow: `0 0 ${px * 1.6}px ${px * 0.5}px ${STAR_BURST.glow}`,
-              opacity: sparks?.[i] ?? HIGH.opacity,
             }}
           />
+        );
+        const move = sparks[i];
+        if (reduce || !move) {
+          return (
+            <View key={`s${i}`} style={place}>
+              {dot}
+            </View>
+          );
+        }
+        return (
+          <NativeLoop key={`s${i}`} move={move} style={place}>
+            {dot}
+          </NativeLoop>
         );
       })}
     </View>

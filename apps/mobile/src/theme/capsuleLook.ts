@@ -125,6 +125,40 @@ export function lookStage(code: string, emo = '', halo = true): string {
     .replace(POP_CLIP_PATH, `<path d="M-6 ${-CARD_TOP}H54V24H48A24 24 0 0 1 0 24H-6Z"/>`);
 }
 
+// Süsle's capsule standing on its feet, out of its circle (the owner's call, 11 Aralık: in the
+// wardrobe, theme/wardrobeScene.ts): the editor's drawing (LOOK.pop: the feeling's face and the
+// things around it) with nothing cut by the circle, the whole body down to its feet (STAND.feet),
+// the same room over the head as lookStage. The library's geometry is untouched.
+export const STAND = {
+  width: 60,
+  height: 66 + CARD_TOP,
+  left: 6,
+  top: CARD_TOP,
+  feet: 64,
+} as const;
+const POP_DEFS = /<defs><clipPath id="cpc\d+">.*?<\/clipPath><\/defs>/;
+const POP_GROUP = /<g clip-path="url\(#cpc\d+\)">/;
+// The body's shade is drawn square at the feet (the circle cut it there): standing, it is kept to
+// the body's own outline.
+const STAND_BODY = 'stand-body';
+const STAND_BODY_CLIP = `<clipPath id="${STAND_BODY}"><rect x="10" y="8" width="28" height="56" rx="14"/></clipPath>`;
+export function lookStand(code: string, emo = ''): string {
+  const { parts, layers, eyes } = dressed(code);
+  let svg = LOOK.pop(parts, emo);
+  if (eyes) svg = svg.replace(EYE_SHAPE, '');
+  const over = layers.lowEdge + layers.low + layers.edge + layers.front;
+  if (over) svg = svg.replace('</g></g>', `${over}</g></g>`);
+  // The skin after the shade, outside its clip: a skin may reach past the body.
+  svg = svg.replace(
+    SHADE,
+    (shade) => `<g clip-path="url(#${STAND_BODY})">${shade}</g>${layers.skin}`,
+  );
+  return svg
+    .replace(POP_DEFS, '')
+    .replace(POP_GROUP, `${STAND_BODY_CLIP}<g>${layers.back}`)
+    .replace('viewBox="-6 -8 60 57"', `viewBox="-6 ${-STAND.top} ${STAND.width} ${STAND.height}"`);
+}
+
 export function lookGround(code: string): string {
   return LOOK.bg(lookParts(code));
 }

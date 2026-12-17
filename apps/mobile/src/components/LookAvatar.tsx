@@ -5,7 +5,7 @@ import { createLru } from '@/lib/lru';
 import { lookSvg } from '@/theme/capsuleLook';
 
 import { NativeFx, useNativeFx } from './capsulePlayer/NativeFx';
-import { useChatMovers, useChatScrolling } from './chatScrolling';
+import { useChatMoves, useChatScrolling } from './chatScrolling';
 import { FxSvg, type InsidePainter, readStillAhead } from './FxSvg';
 
 // A look's avatar drawing, made once (the options of Kapsülünü süsle make the same ones again and
@@ -83,8 +83,8 @@ const CHAT_LANE = 'chatface';
 // holds still while the stream scrolls. `id` is the row's key.
 export function ChatLookAvatar({ look, size, id }: { look: string; size: number; id: string }) {
   const player = useNativeFx(avatarSvg(look));
-  const moves = useChatMovers().has(id);
-  const scrolling = useChatScrolling();
+  const moves = useChatMoves(id, !player);
+  const scrolling = useChatScrolling(!player);
   if (player) return <LookAvatar look={look} size={size} />;
   return <LookAvatar look={look} size={size} still={!moves} paused={scrolling} lane={CHAT_LANE} />;
 }

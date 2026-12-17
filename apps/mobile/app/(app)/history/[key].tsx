@@ -78,6 +78,7 @@ export default function HistoryGameScreen() {
       ) : !session || !concept ? (
         <EmptyState
           kind="empty"
+          riso="history"
           inPage
           title={tr.activities.noHistory}
           body={tr.friends.noHistory}

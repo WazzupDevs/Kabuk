@@ -25,22 +25,27 @@ type NativeProps = {
   scene: string;
   round: boolean;
   playing: boolean;
-  style: { width: number; height: number };
+  style: { width: number; height: number; position?: 'absolute'; left?: number; top?: number };
 };
 type SpriteModule = {
   putSpritePixels?: (key: string, width: number, height: number, pixels: Uint8Array) => void;
   spritesSettled?: () => Promise<void>;
   dropSprites?: (keys: string[]) => void;
   setSpriteMode?: (fps: number, one: boolean, merge: boolean) => void;
+  // 0.17.0: the scene read by the player off the main thread, ahead of its first view. A build
+  // without it reads the scene as the view first draws, as before.
+  warmSpriteScene?: (scene: string) => Promise<void>;
 };
 
 // The player only where the installed build has it (an update reaching an older build runs this
 // code without it): its module's functions there, and its view.
-function playerModule(): Required<SpriteModule> | null {
+type Player = Required<Omit<SpriteModule, 'warmSpriteScene'>> &
+  Pick<SpriteModule, 'warmSpriteScene'>;
+function playerModule(): Player | null {
   if (Platform.OS !== 'android' || Number(Platform.Version) < 29) return null;
   const m = requireOptionalNativeModule<SpriteModule>('SkallGlass');
   if (!m?.putSpritePixels || !m.spritesSettled || !m.dropSprites || !m.setSpriteMode) return null;
-  return m as Required<SpriteModule>;
+  return m as Player;
 }
 const native = playerModule();
 const NativeView = (() => {
@@ -62,6 +67,11 @@ export function setSpriteMode(fps: number, one: boolean, merge: boolean): void {
 export function useNativeFx(xml: string): boolean {
   const moving = useFxMoving(xml);
   return !!NativeView && moving && nativeCapsulesOn() !== false;
+}
+
+// Whether the player is here and on (Süsle's stage keeps its canvas under the player's view then).
+export function playerOn(): boolean {
+  return !!NativeView && nativeCapsulesOn() !== false;
 }
 
 // A picture at the screen's pixels, made by Skia off the screen.
@@ -139,7 +149,7 @@ function drawThread(): WorkletRuntime | null {
 function drawn(jobs: Job[]): Promise<Drawn[]> {
   const l = skia();
   if (!l) return Promise.resolve(jobs.map(() => null));
-  const at = drawThread();
+  const at = threadBad ? null : drawThread();
   const colorType = l.ColorType.RGBA_8888 as number;
   const alphaType = l.AlphaType.Premul as number;
   if (at) {
@@ -217,6 +227,47 @@ function given(scene: SpriteScene): boolean {
   return scene.images.every((img) => done.has(img.key));
 }
 
+// What went wrong making pictures, for the test builds' frame counter (JankPill): pictures made,
+// those drawn again on this thread (the picture thread gave none, or an empty one where this
+// thread drew something), and those that could not be made at all.
+const stats = { made: 0, again: 0, failed: 0 };
+export function spriteStats(): { made: number; again: number; failed: number } {
+  return { ...stats };
+}
+
+// Whether a picture's pixels draw anything (its alpha, sampled).
+function hasInk(px: Uint8Array): boolean {
+  const step = Math.max(4, Math.floor(px.length / 4 / 4096) * 4);
+  for (let i = 3; i < px.length; i += step) if (px[i] !== 0) return true;
+  return false;
+}
+
+// The picture thread's picture, or (when it gave none, or an empty one) the same drawn on this
+// thread: on a phone where the picture thread's pictures came empty, every moving drawing was an
+// empty view (the ticket's capsule, the empty states' scenes; 9 Aralık). A picture empty both ways
+// draws nothing by itself and is given as it is. Null: it could not be made.
+let threadBad = false;
+function checked(first: Drawn, job: Job): Drawn {
+  if (first && hasInk(first.px)) {
+    stats.made += 1;
+    return first;
+  }
+  const l = skia();
+  const here = l
+    ? (drawJobs(l.Skia, [job], l.ColorType.RGBA_8888 as number, l.AlphaType.Premul as number)[0] ??
+      null)
+    : null;
+  if (!here) {
+    stats.failed += 1;
+    return null;
+  }
+  if (hasInk(here.px)) {
+    stats.again += 1;
+    threadBad = true;
+  } else stats.made += 1;
+  return here;
+}
+
 // A drawing's pictures the player does not hold yet: drawn off this thread, their pixels given (the
 // player cuts them off this thread too), ready once it holds them all.
 function give(scene: SpriteScene): Promise<void> {
@@ -237,16 +288,25 @@ function give(scene: SpriteScene): Promise<void> {
       pw: Math.max(1, Math.round(img.w * ratio)),
       ph: Math.max(1, Math.round(img.h * ratio)),
     }));
+    const made: SpriteImage[] = [];
     const p = drawn(jobs)
       .then((out) => {
-        out.forEach((d, i) => {
+        out.forEach((first, i) => {
           const img = mine[i];
-          if (d && img) player.putSpritePixels(img.key, d.w, d.h, d.px);
+          const job = jobs[i];
+          if (!img || !job) return;
+          const d = checked(first, job);
+          if (!d) return;
+          player.putSpritePixels(img.key, d.w, d.h, d.px);
+          made.push(img);
         });
         return player.spritesSettled();
       })
       .then(() => {
-        for (const img of mine) done.add(img.key);
+        for (const img of made) done.add(img.key);
+        // A picture that could not be made is asked for again by the next drawing that needs it;
+        // until then its drawing stays on its still picture (never an empty view).
+        for (const img of mine) if (!done.has(img.key)) sent.delete(img.key);
       });
     for (const img of mine) sent.set(img.key, p);
     waits.push(p);
@@ -287,19 +347,24 @@ function sceneText(scene: SpriteScene): string {
 // circle (a capsule's face). `waiting`: what stands in its place until then, its still picture's
 // views when not given (FxSvg gives the whole canvas's still drawing where it has one: the
 // picture's views were the profile ticket's first frames, some 100 ms, 5 Aralık). It moves while
-// its screen is on top with the app in front.
+// its screen is on top with the app in front. `under`: see NativeScene. `on` false: no scene is cut and no
+// picture made, only what is under stays (a still drawing in a place a moving one may take).
 export function NativeFx({
   xml,
   width,
   height,
   round = false,
   waiting,
+  under,
+  on = true,
 }: {
   xml: string;
   width: number;
   height: number;
   round?: boolean;
   waiting?: ReactNode;
+  under?: (shown: boolean) => ReactNode;
+  on?: boolean;
 }) {
   // The scene is cut after the first frames (a capsule's took the JavaScript thread some 60 ms
   // in the frames the profile opened with, 5 Aralık), its still picture standing in meanwhile;
@@ -307,24 +372,68 @@ export function NativeFx({
   const ratio = PixelRatio.get();
   const key = sceneKey(xml, width, height, ratio);
   const [made, setMade] = useState<{ key: string; scene: SpriteScene } | null>(null);
-  const scene = made?.key === key ? made.scene : (scenes.get(key) ?? null);
+  const cut = made?.key === key ? made.scene : (scenes.get(key) ?? null);
+  const scene = on ? cut : null;
+  useEffect(() => {
+    if (cut || !on) return undefined;
+    const id = setTimeout(() => setMade({ key, scene: sceneOf(xml, width, height, ratio) }), 0);
+    return () => clearTimeout(id);
+  }, [cut, on, key, xml, width, height, ratio]);
+  return (
+    <NativeScene
+      scene={scene}
+      width={width}
+      height={height}
+      round={round}
+      {...(under ? { under } : null)}
+      waiting={
+        under ? null : (waiting ?? <FxPicture xml={stillOf(xml)} width={width} height={height} />)
+      }
+    />
+  );
+}
+
+// Whether the player is here (Android 10 and later, a build that has it).
+export const hasPlayer = !!NativeView;
+
+// A scene of pictures and moves drawn by the player, one view: `waiting` stands in its place until
+// the player holds its pictures (once for each picture, whatever shows it); `scene` null: not cut
+// yet. It moves while its screen is on top with the app in front, unless `held`. `under`:
+// drawn under the player's view and kept there whatever the scene, told whether the player's view
+// is over it (Süsle's stage: its one canvas stays in the tree, the player's view comes and goes
+// over it, so no change of look shows an empty frame; `waiting` is not used with it).
+export function NativeScene({
+  scene,
+  width,
+  height,
+  round = false,
+  held = false,
+  waiting,
+  under,
+}: {
+  scene: SpriteScene | null;
+  width: number;
+  height: number;
+  round?: boolean;
+  held?: boolean;
+  waiting: ReactNode;
+  under?: (shown: boolean) => ReactNode;
+}) {
   const [ready, setReady] = useState<SpriteScene | null>(() =>
     scene && given(scene) ? scene : null,
   );
-  const playing = useLoopActive();
-  useEffect(() => {
-    if (scene) return undefined;
-    const id = setTimeout(() => setMade({ key, scene: sceneOf(xml, width, height, ratio) }), 0);
-    return () => clearTimeout(id);
-  }, [scene, key, xml, width, height, ratio]);
+  const playing = useLoopActive() && !held;
   useEffect(() => {
     if (!scene) return undefined;
     use(scene, 1);
     let live = true;
     if (!given(scene)) {
-      void give(scene).then(() => {
-        if (live) setReady(scene);
-      });
+      void give(scene)
+        // Read by the player before its view comes (a scene that cannot be is read by the view).
+        .then(() => native?.warmSpriteScene?.(sceneText(scene)).catch(() => undefined))
+        .then(() => {
+          if (live && given(scene)) setReady(scene);
+        });
     }
     return () => {
       live = false;
@@ -332,10 +441,24 @@ export function NativeFx({
       letGoSoon();
     };
   }, [scene]);
-  if (!NativeView) return <View style={{ width, height }} />;
-  if (!scene || (ready !== scene && !given(scene))) {
-    return waiting ?? <FxPicture xml={stillOf(xml)} width={width} height={height} />;
+  if (under) {
+    const shown = !!NativeView && !!scene && (ready === scene || given(scene));
+    return (
+      <View style={{ width, height }}>
+        {under(shown)}
+        {NativeView && scene && shown ? (
+          <NativeView
+            scene={sceneText(scene)}
+            round={round}
+            playing={playing}
+            style={{ position: 'absolute', left: 0, top: 0, width, height }}
+          />
+        ) : null}
+      </View>
+    );
   }
+  if (!NativeView) return <View style={{ width, height }} />;
+  if (!scene || (ready !== scene && !given(scene))) return waiting;
   return (
     <NativeView
       scene={sceneText(scene)}

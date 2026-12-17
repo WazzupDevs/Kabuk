@@ -154,3 +154,37 @@ Gerçek sohbet ekranı (kalabalık, sınırlar kapalı `&sinir=0`, 30 kişi, ana
   | yüz + süslü balon, kaydırırken | 25 / 27                  | 41 / 56    | 29 / 40  |
 
   Ana iş parçacığı oynatıcıyla her sahnede p90 ≤ 5 ms (önceki hâlde 8–10). Kaydırırken yüzlerin payı sıfırdır; süslü balonlarla +5 / +13 ms kalır (önceki +16 / +29). Hiçbir şey hareket etmeyen sohbet bu emülatörde kaydırırken 25 ms'dir: 16 ms'ye kalan fark kapsüllerden değil, ekranın geri kalanından ya da emülatörün çeviri katmanından gelir. Telefonda, 120 Hz'de, pilde ve iOS'ta ölçüm yok; Süsle ve hediye ekranı emülatörde açılamadığı için görüntüyle doğrulanmadı.
+
+## Kalan döngüler (9 Aralık, proje sahibinin kararı: "hepsini taşı")
+
+4 Aralık kararı "hareketli her çizim oynatıcıda" diyordu, ama yalnız kapsüller ve balon süsleri taşınmıştı. Boşta duran ekranların sürekli çizmesinin kaynağı kalan süs döngüleriydi ("Çizdireni bul" okumaları, 8 Aralık): her hareketli parça ayrı görünüm, React Native'in native sürücüsü her karede her birini tek tek günceller. Hareketi durdurmak çözüm değildir (proje sahibi, 8 Aralık: yan sayfanın döngüsünü durduran deneme geri alındı); hareket aynı kalır, onu yürüten yol değişir.
+
+İki parça, ikisi de kapsüllerin saatinde (`SpriteClock`):
+
+- **Sahne** (`capsulePlayer/NativeFx.tsx` → `NativeScene`): yalnız SVG katmanlarından oluşan çizim tek görünümdür; katmanların resmi Skia'da ayrı iş parçacığında bir kez yapılır, hareketli katman oynatıcının düğümüdür. Boş, hata ve çevrimdışı hâllerinin sahneleri (`aura/EmptyScene.tsx`).
+- **Döngü** (`capsulePlayer/NativeLoop.tsx`, yerelde `LoopView.kt`): içinde ne olursa olsun (çizim, kanki, yıldızlar, yazı) tek bir görünümü taşır, döndürür, ölçekler, soldurur; hareket bir kez verilir (`loopKit.ts` → `loopMove`), oynarken JavaScript'te hiçbir şey çalışmaz ve animasyon grafiği yoktur. Ekran dışında saatten çıkar. Çizilen şey (zemin, köşe, kırpma) `NativeLoop`'un içindeki görünümdedir, kendisinde değil.
+- Oynatıcının olmadığı yerde (iOS, Android 9 ve öncesi, 0.17.0'dan eski derleme) `NativeLoop` aynı hareketi native sürücüde tek saatle yürütür; `EmptyScene` eski yolundadır.
+- Saat ortaktır: döngü ekrana geldiği anda değil, saatin o anki yerinden başlar; başlangıç gecikmesi (`delay`) saatteki faz olur.
+
+Taşınanlar (9 Aralık): boş hâl sahneleri, uzay sahnesi, kankinin süzülmesi ve gölgesi (`Buddy`), canlılık noktası, ışık süzmesi (`LiveShine`), Keşfet kartlarının desenleri ve parıltısı (`DriftPattern`, `LogoPattern`, `HoloSheen`), set balonunun sallanan süsü (`Swing`), onay sahnesi (`DialogScene`), hediye kartının paketleri ve "açılabilir" rozeti, paket halkasının süzülmesi.
+
+Taşınanlar (10 Aralık, proje sahibinin kararı: "ilk tablo, yazıyor noktaları ve yüz ışığı, tek seferde"): Süsle'nin süzülen sahnesi ve gölgesi (`Float.tsx`; düşme yayı dıştaki görünümde kalır), Süsle zemini ve halkaları (`AuraBackdrop.tsx`, `auraLoops.ts`), Geçit zemini (`GecitGround.tsx`), Semt ve Geçit sahneleri (kilit, damlalar, bank noktaları, bekleme halkası), hediye yıldızları, Akış'ın ifade yüzleri ve kalbi (`FeedArt.tsx`), karşılama sahnesi (`IntroStage.tsx`: kankiler, yıldızlar, lamba), kayıt sahneleri (`SignupMotion.tsx`), "yazıyor" noktaları, kalemi ve klavye kankisi, yüz ışığı (`FaceSheen`).
+
+Süsle ve Geçit zemini eskiden bütün ekranı kaplayan tek Skia tuvaliydi ve her karede yeniden çizilirdi. Şimdi her öğe bir kez çizilen durağan resimdir (küçük Skia tuvali ya da gradyanlı görünüm), oynatıcı onu taşır, döndürür, ölçekler ve soldurur. Görünüşte bilinen farklar: Süsle'de dışarı giden halkanın çizgisi ölçekle kalınlaşır (3 yerine yaklaşık 2 ile 5 arası), gökkuşağı ve ışıldayan halka küçük çizilip büyütülür, zerre parıltısı ve halka bulanıklığı gradyandır, zemin merkezi süzülmeyi izlemez (en çok 4 pt); Geçit'te ışık çizgileri tek renk çubuktur ve soluşu çizginin başındaki değerden okunur, girdap halkaları yarı boyda çizilir.
+
+Döngünün görünürlük denetimi (10 Aralık): `LoopView` ekranda olup olmadığını kendi kutusundan soruyordu; kendi hareketi onu taşıyıcısının kenarından dışarı çıkarınca (ekrandan çıkan ışık çizgisi) saatten düşüyor ve onu geri getirecek olan saat olduğu için orada kalıyordu. Artık taşıyıcısına sorar; boyu sıfır olan taşıyıcı (dönme noktası) atlanır.
+
+`loopMove` iki şey kazandı: dikey ölçek (`scaleY`) ve hareket sayfasının eğrileri için dört sayılı bezier.
+
+Taşınmayanlar ve sebebi: yükleme ve bekleme işaretleri (`Mark`, `CapsuleWave`, `ButtonWait`, `Skeleton`, `PullScroll`, `CapsuleRefresh`: yalnız beklerken döner; proje sahibinin kararı, 10 Aralık), bağlantı uyarısı, sohbetteki tepki çubuğunun yüzleri (yalnız çubuk açıkken), oyunlar (oyun ekranları değişecek). Denenmeyen: Android 9 ve öncesinde ve iOS'ta yedek yol (native driver) altında Süsle'nin SVG kapsülü.
+
+Ölçüm: telefonda yapılacak (kare süresi; kare sayısı hareket varken sıfıra inmez).
+
+İlk derlemede iki hata (9 Aralık, telefonda görüldü):
+
+- **Uzay kartı bembeyazdı.** `LoopView` bir `ExpoView`, o da `LinearLayout`'tur: çocuklarını kendisi yeniden yerleştirdi, ilk yıldız kartın tamamını kapladı. `onLayout` boş, `onMeasure` verilen boyu alır; çocukların yeri React'indir. İçinde React çocuğu taşıyan her yerel görünümde aynısı gerekir.
+- **Bilet kapsülü ve boş hâl sahneleri kayboluyordu** (bilet bu işten önce de; ilk açılışta gelir, ekranlar arası geçişten ya da uygulamadan çıkıp dönmekten sonra boş görünüm kalır). Sebep (10 Aralık, emülatörde yeniden üretildi): Android bir `RenderNode`'un kaydını, görünümü pencereden çıkınca, pencere gizlenince ya da bellek geri istenince atar, çizdiği düğümlerinkini de; oynatıcı kaydı bir kez yapıp `hasDisplayList()`'e bakmadan çiziyordu. Şimdi her çizimde ve saatin her adımında bakar (`CapsuleSpriteView` → `recorded`), atılmışsa yeniden kaydeder (resimler yeniden yapılmaz, yalnız kayıt). Ayrıca önlem (`NativeFx.tsx` → `checked`): ayrı iş parçacığının resmi gelmediyse ya da boşsa aynı resim JavaScript iş parçacığında çizilir; kare sayacı bunu yazar ("Kapsül resmi: … yeniden çizildi, … yapılamadı").
+
+Emülatörde görüntüyle doğrulandı (9 Aralık, release derlemesi, hareket açık): uzay kartı, boş Mesajlar sahnesi, bilet kapsülü.
+
+Ölçüm (10 Aralık, Android 17 emülatörü, release ölçüm yapısı, Süsle açık dururken 8 sn): eski yol ortanca kare 250 ms (65 kare), yeni yol 77 ile 89 ms (134 ile 143 kare). Tane dokusu düz karışımla ve daha hafif çizilir (GRAIN_PLAIN); solan döngü ara katman açmaz (LoopView.hasOverlappingRendering). Geçit zemini ve Akış'ın ifade yüzleri cihazda görülmedi (kapı durumu yok).

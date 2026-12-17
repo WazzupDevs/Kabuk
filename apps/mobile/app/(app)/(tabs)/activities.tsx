@@ -20,6 +20,8 @@ import { useCityVenues } from '@/features/explore/useExploreVenues';
 import { usePlayHistory } from '@/features/friends/queries';
 import { errorMessage } from '@/i18n/errors';
 import { type HistoryConcept, historyConcept, tr } from '@/i18n/tr';
+import { useOpenRows } from '@/lib/afterTransition';
+import { firstGroups } from '@/lib/rowSteps';
 import { useNow } from '@/lib/useNow';
 import { Rise } from '@/motion';
 import { ACTIVITIES as A } from '@/theme/activities';
@@ -210,6 +212,8 @@ function Events({ now, city }: { now: number; city: ReturnType<typeof useCity> }
 
 function History({ now }: { now: number }) {
   const history = usePlayHistory();
+  // A long history opens with its first days, the rest right after in steps (useOpenRows).
+  const shown = useOpenRows(history.data?.length ?? 0, true);
   const results = useGameResults();
   const loading = useLoaderHold(history.isPending);
   const today = new Date(now);
@@ -261,7 +265,7 @@ function History({ now }: { now: number }) {
   }));
   return (
     <View>
-      {groups.map((group) => (
+      {firstGroups(groups, shown, (g) => g.sessions.length).map((group) => (
         // Gecmis: a day's name with its number of games beside it (16/600 and 13/500 on one
         // baseline, 8 apart), its games as flat rows 6 under it, no card; a hairline between a day's rows from
         // where the words start (the owner's call, 6 Aralık).

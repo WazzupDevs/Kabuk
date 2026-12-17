@@ -1,6 +1,9 @@
+import { loopMove } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
+import { useReduceMotion } from '@/lib/useReduceMotion';
 import { type GiftTier, withAccessories } from '@shared/gifts.ts';
 import { useMemo } from 'react';
-import { Animated, Image, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { Round, T, Tag, useKit } from '@/aura/kit';
 import { CapIcon } from '@/aura/CapIcon';
@@ -14,7 +17,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { ICON, SPACING } from '@/theme/tokens';
 
 import { blankCard } from './art';
-import { useBeat } from './loops';
+
 import { tierName } from './model';
 
 const TIER_MARKS: Record<GiftTier, number> = { siradan: 1, nadir: 2, destansi: 3, efsanevi: 4 };
@@ -86,55 +89,61 @@ export function SoonTag({ large }: { large?: boolean }) {
 // The "can open" badge (GaleriHediye: 24, pink, a white ring, a halo): it beats every 1.6 s
 // (1 → 1.12 → 1) and its ring spreads (1 → 2.1, fading); still with reduce motion.
 export const BADGE = 24;
+const B = GIFT_MOTION.badge;
+// On the player's clock (NativeLoop). The ring spreads and fades over the beat; the badge goes up
+// in the first quarter, down in the second, still after.
+const RING = loopMove({
+  ms: B.ms,
+  ease: 'linear',
+  times: [0, 1],
+  origin: [BADGE / 2, BADGE / 2],
+  scale: [1, B.ringTo],
+  opacity: [B.ringFrom, 0],
+});
+const BEAT = loopMove({
+  ms: B.ms,
+  ease: 'linear',
+  times: [0, 0.25, 0.5, 1],
+  origin: [BADGE / 2, BADGE / 2],
+  scale: [1, B.scale, 1, 1],
+});
 export function CanOpenBadge({ count }: { count: number }) {
-  const t = useBeat(GIFT_MOTION.badge.ms);
-  const { scale, ringTo, ringFrom } = GIFT_MOTION.badge;
+  const reduce = useReduceMotion();
   return (
     <View
       accessible
       accessibilityLabel={tr.gifts.canOpen(count)}
       style={{ width: BADGE, height: BADGE }}
     >
-      {t ? (
-        <Animated.View
-          pointerEvents="none"
+      {reduce ? null : (
+        <NativeLoop move={RING} style={{ position: 'absolute', inset: 0 }}>
+          <View
+            style={{
+              flex: 1,
+              borderRadius: BADGE / 2,
+              borderWidth: 2,
+              borderColor: GIFT_BADGE.fill,
+            }}
+          />
+        </NativeLoop>
+      )}
+      <NativeLoop move={BEAT} style={{ width: BADGE, height: BADGE }}>
+        <View
           style={{
-            position: 'absolute',
-            inset: 0,
+            width: BADGE,
+            height: BADGE,
             borderRadius: BADGE / 2,
-            borderWidth: 2,
-            borderColor: GIFT_BADGE.fill,
-            opacity: t.interpolate({ inputRange: [0, 1], outputRange: [ringFrom, 0] }),
-            transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, ringTo] }) }],
+            backgroundColor: GIFT_BADGE.fill,
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: `0 0 0 2.5px ${GIFT_BADGE.ring}, 0 0 0 8px ${GIFT_BADGE.halo}, 0 0 18px 4px ${GIFT_BADGE.glow}`,
           }}
-        />
-      ) : null}
-      <Animated.View
-        style={{
-          width: BADGE,
-          height: BADGE,
-          borderRadius: BADGE / 2,
-          backgroundColor: GIFT_BADGE.fill,
-          alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: `0 0 0 2.5px ${GIFT_BADGE.ring}, 0 0 0 8px ${GIFT_BADGE.halo}, 0 0 18px 4px ${GIFT_BADGE.glow}`,
-          // Up in the first quarter, down in the second, still after.
-          transform: t
-            ? [
-                {
-                  scale: t.interpolate({
-                    inputRange: [0, 0.25, 0.5, 1],
-                    outputRange: [1, scale, 1, 1],
-                  }),
-                },
-              ]
-            : undefined,
-        }}
-      >
-        <T v="stamp" color={GIFT_BADGE.ink} strong>
-          {tr.gifts.count(count)}
-        </T>
-      </Animated.View>
+        >
+          <T v="stamp" color={GIFT_BADGE.ink} strong>
+            {tr.gifts.count(count)}
+          </T>
+        </View>
+      </NativeLoop>
     </View>
   );
 }

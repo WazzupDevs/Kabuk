@@ -4,14 +4,16 @@ import { needsOnboarding } from '@shared/consent.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { PortalHost, PortalProvider } from 'react-native-teleport';
 
 import { Loader } from '@/components/Loader';
 import { useProfile } from '@/features/account/useProfile';
 import { startSessionSync, useSessionStore } from '@/features/auth/session';
 import { DrawLabPanel } from '@/features/design/DrawLabPanel';
+import { JankPill } from '@/features/design/JankPill';
 import { LaunchCurtain } from '@/features/launch/LaunchCurtain';
 import { markLaunchReady } from '@/features/launch/launchStore';
 import { useOnboardingStore } from '@/features/onboarding/store';
@@ -93,8 +95,12 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <LaunchCurtain>
             <ThemeProvider>
-              <RootNavigator />
+              <PortalProvider>
+                <RootNavigator />
+                <PortalHost name="overlay" style={StyleSheet.absoluteFill} />
+              </PortalProvider>
               <DrawLabPanel />
+              <JankPill />
             </ThemeProvider>
           </LaunchCurtain>
         </QueryClientProvider>

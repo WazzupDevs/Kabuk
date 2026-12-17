@@ -252,7 +252,17 @@ export const VENUE = {
   // Mekan's switch as words over a line (Mekan · Masalar / Akış anahtarı, A; the owner's pick,
   // 2 Aralık): 15 words 24 apart, 10 over and 9 under them, the shown one's 2 green line on the
   // hairline under both; 40 high with the hairline.
-  viewSwitchLine: { height: 40, gap: 24, padTop: 10, line: 2 },
+  viewSwitchLine: {
+    height: 40,
+    gap: 24,
+    padTop: 10,
+    line: 2,
+    // The lively line (every screen's; sekme başlığı E, the owner's pick, 12 Aralık): the shown word 1.2
+    // times its size from its left, the line 3 thick and as wide as the grown word; between two
+    // words its front edge runs over the first 60 % of the way and its back edge over the last
+    // 60 %, so it stretches across both and gathers.
+    lively: { grow: 1.2, line: 3, lead: 0.6 },
+  },
   // The views side by side (TabPager): a sideways run of 24 takes the swipe (12 up or down leaves
   // it to the scroll), past 30 % of the page or a 500 px/s flick turns it, the row settles in 260
   // ms, and past the first or the last page it follows the finger at 30 %.

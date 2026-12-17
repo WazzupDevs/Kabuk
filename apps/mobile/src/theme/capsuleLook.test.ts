@@ -5,7 +5,17 @@ import { GIFT_CATALOG } from '../../../../supabase/functions/_shared/pure/giftCa
 
 import { ACCESSORY_ART, accessoryFigure } from './capsuleAccessories';
 import { fxTree, type FxLayer, insideFrames } from './capsuleFx';
-import { eyeLayers, lookCard, lookParts, lookPop, lookSvg, posedEyes } from './capsuleLook';
+import {
+  eyeLayers,
+  lookCard,
+  lookParts,
+  lookPop,
+  lookStage,
+  lookStand,
+  lookSvg,
+  posedEyes,
+  STAND,
+} from './capsuleLook';
 
 describe('capsule look', () => {
   it('reads a stored code into slots, the first id a slot', () => {
@@ -267,5 +277,31 @@ describe('posed eyes', () => {
         }
         expect(layers.open, code).toContain('class="eye"');
       }
+  });
+});
+
+describe('the capsule standing out of its circle', () => {
+  it('draws the whole body, nothing cut by the circle, every look and feeling', () => {
+    const codes = ['c:krem e:klasik', 'c:gok e:klasik h:walkman f:yuvarlak n:boa'];
+    for (const item of GIFT_CATALOG.accessories) codes.push(`c:mor e:klasik x:${item.id}`);
+    for (const code of codes)
+      for (const emo of ['', 'mutlu', 'uzgun']) {
+        const svg = lookStand(code, emo);
+        expect(svg, code).toContain(`viewBox="-6 ${-STAND.top} ${STAND.width} ${STAND.height}"`);
+        expect(svg, code).not.toContain('clip-path="url(#cpc');
+        expect(svg, code).not.toContain('<clipPath id="cpc');
+        expect(svg, code).toContain('width="28" height="56" rx="14"');
+        // The shade, square at the feet, is kept to the body's outline.
+        expect(svg, code).toMatch(
+          /<g clip-path="url\(#stand-body\)"><path d="M30 10a14 14 0 0 1 8 12v42h-8z"[^>]*\/><\/g>/,
+        );
+        expect(svg.match(/<g\b/g)?.length, code).toBe(svg.match(/<\/g>/g)?.length);
+      }
+  });
+
+  it('keeps what the circle drawing wears', () => {
+    const code = 'c:gok e:klasik h:walkman n:boa';
+    const worn = (svg: string) => svg.replace(/<defs>.*?<\/defs>/, '').match(/<path\b/g)?.length;
+    expect(worn(lookStand(code))).toBe(worn(lookStage(code)));
   });
 });

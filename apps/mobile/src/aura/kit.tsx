@@ -1304,8 +1304,15 @@ export function Li({
     >
       {/* The style on an inner View: NativeWind drops a function `style` on Pressable in release
           (docs/arsiv/DECISIONS.md). */}
+      {/* Pressed, the row dims as one picture: dimmed part by part, a face's photo went see-through
+          and the coloured ground under it showed (the owner's report, 8 Aralık). */}
       {({ pressed }) => (
-        <View style={[style, pressed ? { opacity: PRESSED_ROW } : null]}>{row}</View>
+        <View
+          needsOffscreenAlphaCompositing={pressed}
+          style={[style, pressed ? { opacity: PRESSED_ROW } : null]}
+        >
+          {row}
+        </View>
       )}
     </Pressable>
   );
@@ -1468,22 +1475,24 @@ export function Av({
           ) : photoUrl ? (
             <>
               {/* Under the photo while it comes (OrtHepsi 7A): the ground and its capsules. */}
-              <View
-                style={[
-                  {
-                    position: 'absolute',
-                    top: 1,
-                    left: 1,
-                    right: 1,
-                    bottom: 1,
-                    borderRadius: inner / 2,
-                    overflow: 'hidden',
-                  },
-                  gradientStyle(avatarGround(name, scheme)),
-                ]}
-              >
-                <FacePattern side={inner - 2} />
-              </View>
+              {board.copy ? null : (
+                <View
+                  style={[
+                    {
+                      position: 'absolute',
+                      top: 1,
+                      left: 1,
+                      right: 1,
+                      bottom: 1,
+                      borderRadius: inner / 2,
+                      overflow: 'hidden',
+                    },
+                    gradientStyle(avatarGround(name, scheme)),
+                  ]}
+                >
+                  <FacePattern side={inner - 2} />
+                </View>
+              )}
               <PhotoView
                 source={{ uri: photoUrl, cacheKey: photoCacheKey(photoUrl) }}
                 recyclingKey={photoCacheKey(photoUrl)}
@@ -1597,6 +1606,10 @@ export type AvBoard = {
   outside?: boolean;
   // The initial's own type (tuval Mesajlar `.rw .av`: 17).
   letter?: TextStyle;
+  // A copy of a face already on the screen (a held row raised over its scrim): no coloured ground
+  // under its photo, which showed for the frames the copy's photo took to come (the owner's
+  // report, 8 Aralık: a green flash on the face as the long press opened).
+  copy?: boolean;
 };
 
 function initial(name: string): string {
