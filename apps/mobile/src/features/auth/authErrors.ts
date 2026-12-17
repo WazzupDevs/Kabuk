@@ -1,5 +1,7 @@
 import type { AuthError } from '@supabase/supabase-js';
 
+import type { FirebaseLoginReason } from '@/features/auth/firebaseLogin';
+
 import { tr } from '@/i18n/tr';
 
 // Messages from the before_user_created hook and Supabase Auth.
@@ -13,4 +15,20 @@ export function authErrorMessage(error: AuthError): string {
     return tr.auth.errors.invalidCode;
   }
   return tr.common.genericError;
+}
+
+// Messages of the sign-in through Firebase (firebaseLogin.ts).
+export function firebaseLoginMessage(reason: FirebaseLoginReason): string {
+  switch (reason) {
+    case 'invalid_phone':
+      return tr.auth.errors.invalidPhone;
+    case 'invalid_code':
+      return tr.auth.errors.invalidCode;
+    case 'too_many_requests':
+      return tr.auth.errors.tooManyRequests;
+    case 'signup_not_allowed':
+      return tr.auth.errors.signupNotAllowed;
+    default:
+      return tr.common.genericError;
+  }
 }
