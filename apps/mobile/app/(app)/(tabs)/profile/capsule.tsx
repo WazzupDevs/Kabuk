@@ -23,9 +23,7 @@ import Reanimated, {
   makeMutable,
   runOnJS,
   type SharedValue,
-  useAnimatedRef,
   useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -37,6 +35,7 @@ import { Btn, Glass, Round, T, useKit } from '@/aura/kit';
 import { CachedSvg, readAhead } from '@/components/CachedSvg';
 import { EmptyState } from '@/components/EmptyState';
 import { LookAvatar } from '@/components/LookAvatar';
+import { playerOn } from '@/components/capsulePlayer/NativeFx';
 import { FxMoves } from '@/components/FxSvg';
 import { shadowParts } from '@/components/NativeShadow';
 import { PageTop } from '@/components/PageTop';
@@ -83,7 +82,7 @@ import { FEELING_MOVES, JUMP, type Move, SHUFFLE } from '@/features/capsule/moti
 import { findChosen, type Option, shownIn, slotOptions } from '@/features/capsule/options';
 import { stageAhead, tileOrder } from '@/features/capsule/readAhead';
 import { saveNoticeShown } from '@/features/capsule/saveNotice';
-import { AURA_RINGS_ROOM, AuraBackdrop, AuraRings } from '@/motion/AuraBackdrop';
+import { WardrobeBackdrop } from '@/motion/WardrobeBackdrop';
 import { SusleTabs } from '@/features/capsule/SusleTabs';
 import { packOptions } from '@/features/capsule/strip';
 import { optionFigure } from '@/features/capsule/tileArt';
@@ -105,7 +104,6 @@ import { KIT } from '@/theme/auraKit';
 import { CAPSULE_EDIT } from '@/theme/capsuleEdit';
 import { FEELINGS } from '@/theme/capsuleLook';
 import { useTheme } from '@/theme/ThemeProvider';
-import { AURA_BACKDROP } from '@/theme/capsuleAura';
 import { TIER_COLOR } from '@/theme/gifts';
 import { ICON, SPACING } from '@/theme/tokens';
 
@@ -131,8 +129,9 @@ const MORE_AT = 600;
 // The sets' view: 16 from the panel's sides, its head as high as the tabs' pill, the row and the
 // cards round, the capsule 104 across.
 const E_SETS = { side: 16, head: 72, rowRadius: 20, cardRadius: 24, avatar: 104 } as const;
-// The capsule's white ring (A3), the aura's rings leave from it.
+// The room round the capsule's box that its ring took (the stage's place is set with it).
 const CAPSULE_RING = 3;
+const FEET_GAP = SPACING[1];
 const SNAP = { duration: 320, easing: Easing.bezier(0.2, 0.8, 0.2, 1) };
 const FLING = 500;
 
@@ -389,7 +388,8 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
   useEffect(() => {
     if (!ready) return undefined;
     const gen = capsulePrep.next();
-    const moving = !reduce;
+    // Where the player draws the stage's motion, its canvas draws only the still drawing.
+    const moving = !reduce && !playerOn();
     const at = Math.max(chosen, 0);
     const near = stageAhead(shown.length, at).flatMap((i) => {
       const o = shown[i];
@@ -401,8 +401,8 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
       capsulePrep.ahead(
         `ahead|${needOf ? 'whole' : 'views'}|${moving ? 1 : 0}|${stageSize}|${next}`,
         () => {
-          if (needOf) aheadLook(stageNeed(next, stageSize, moving, needOf), gen);
-          else readStageAhead(next, stageSize, moving, prepare);
+          if (needOf) aheadLook(stageNeed(next, stageSize, moving, needOf, '', true), gen);
+          else readStageAhead(next, stageSize, moving, prepare, undefined, true);
         },
         NEAR,
         gen,
@@ -456,7 +456,7 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
     const gen = capsulePrep.generation;
     capsulePrep.ahead(
       `ahead|feeling|${after[0]}|${now}`,
-      () => aheadLook(stageNeed(now, stageSize, true, needOf, after[0]), gen),
+      () => aheadLook(stageNeed(now, stageSize, !playerOn(), needOf, after[0], true), gen),
       NEAR,
       gen,
     );
@@ -486,11 +486,13 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
   const sceneHeight = E.scene.height + E.scene.actionsRoom;
   const room = bodyHeight === null ? sceneHeight : bodyHeight - E.panel.top - DRAWER_MIN;
   const sceneScale = Math.min(1, Math.max(SCENE_MIN, room / sceneHeight));
-  // The night card's height, and the stage set so that the capsule's circle stands in the card's
-  // middle (the owner's report, 23 Kasım); the room over the circle reaches up over the card's top.
+  // The scene's height over its two buttons.
   const cardHeight = sceneHeight * sceneScale - KIT.size.btnSm - SPACING[3];
   const headroom = stageHeadroom(CAPSULE_EDIT.scene.circle);
-  const stageTop = cardHeight / 2 / sceneScale - headroom - CAPSULE_EDIT.scene.circle / 2;
+  // The capsule stands on the wardrobe's floor (the owner's call, 11 Aralık): its feet FEET_GAP over
+  // "Hepsini çıkar" and "Rastgele", so that the wardrobe's top comes under the bar as drawn.
+  const stageTop =
+    (cardHeight - FEET_GAP) / sceneScale - headroom - CAPSULE_EDIT.scene.circle - CAPSULE_RING * 2;
   // Drawn up: the capsule SMALL across in the middle of the room over the drawer.
   const closedTop = sceneHeight * sceneScale + E.panel.top;
   const travel = Math.max(0, closedTop - SMALL_ROOM);
@@ -503,20 +505,13 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
     ],
   }));
   const sceneFade = useAnimatedStyle(() => ({ opacity: 1 - drawer.value }));
-  // The aura (AuraBackdrop) is drawn behind the whole screen, round the capsule: it finds the disc's
-  // centre by measuring this mark at the disc's centre (CapsuleStage → behind), and its radius by
-  // the stage's scale as the drawer moves it.
-  const discMark = useAnimatedRef<Reanimated.View>();
-  const discScale = useDerivedValue(() => sceneScale + (smallScale - sceneScale) * drawer.get());
-  // The disc's centre in the body, from the same values that move the stage (stageMotion) and the
-  // float's lift: the rings move in the same frame as the capsule, never after it.
-  const lift = useSharedValue(0);
-  const discY = useDerivedValue(() => {
-    const d = drawer.get();
-    const scale = sceneScale + (smallScale - sceneScale) * d;
-    const top = stageTop * sceneScale + (smallTop - stageTop * sceneScale) * d;
-    return top + (headroom + CAPSULE_RING + CAPSULE_EDIT.scene.circle / 2 + lift.get()) * scale;
-  });
+  // The wardrobe (WardrobeBackdrop) is drawn behind the whole screen, its floor under the capsule's
+  // feet: the foot of the stage's box, down the window, while the drawer is down (it fades as the
+  // drawer comes up).
+  const feetY =
+    pinnedY === null
+      ? null
+      : pinnedY + (stageTop + headroom + stageSize + CAPSULE_RING * 2) * sceneScale;
 
   const roundsIn = useAnimatedStyle(() => ({ opacity: drawer.value }));
   const drawerMotion = useAnimatedStyle(() => ({
@@ -560,7 +555,7 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
         // it.
         edges={['top', 'left', 'right']}
         plain
-        backdrop={<AuraBackdrop look={scheme} mark={discMark} discY={discY} scale={discScale} />}
+        backdrop={<WardrobeBackdrop look={scheme} feetY={feetY} fade={sceneFade} />}
         side={0}
         pinned={
           <View
@@ -635,7 +630,11 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
                 stageMotion,
               ]}
             >
-              <FloatStage drop={drop} dropPx={KIT.size.capsuleDrop} lift={lift}>
+              <FloatStage
+                drop={drop}
+                dropPx={KIT.size.capsuleDrop}
+                breathe={[stageSize / 2 + CAPSULE_RING, headroom + stageSize + CAPSULE_RING * 2]}
+              >
                 <FxMoves>
                   <CapsuleStage
                     testID="capsule-preview"
@@ -645,22 +644,7 @@ function Editor({ saved, publicId }: { saved: string; publicId: string }) {
                     beat={beat}
                     size={stageSize}
                     ring={CAPSULE_RING}
-                    ringColor={AURA_BACKDROP[scheme].ring}
-                    behind={
-                      <View>
-                        <AuraRings look={scheme} disc={stageSize + CAPSULE_RING * 2} />
-                        <Reanimated.View
-                          ref={discMark}
-                          style={{
-                            position: 'absolute',
-                            width: 2,
-                            height: 2,
-                            left: ((stageSize + CAPSULE_RING * 2) * AURA_RINGS_ROOM) / 2 - 1,
-                            top: ((stageSize + CAPSULE_RING * 2) * AURA_RINGS_ROOM) / 2 - 1,
-                          }}
-                        />
-                      </View>
-                    }
+                    stand
                     label={tr.capsule.tapHead}
                     hint={null}
                     onPress={feel}

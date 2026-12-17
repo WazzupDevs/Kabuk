@@ -13,6 +13,7 @@
 // - Android draws no shade of its own behind the navigation buttons (withClearNavigationBar).
 // - Android's status bar icon follows the push's kind (withNotificationIcons).
 // - The launcher's static shortcuts (withShortcuts).
+// - The fast network stack keeps no HTTP cache on disk (withNoHttpDiskCache).
 // This file imports no other .ts file: Node before 22.18 cannot load one (the Expo CLI and the EAS
 // build server read this config with plain Node). The app name therefore lives in app.json;
 // scripts/app-name.test.ts keeps it equal to APP_NAME (supabase/functions/_shared/pure/brand.ts).
@@ -29,6 +30,7 @@ import {
   withAndroidStyles,
   withAppBuildGradle,
   withDangerousMod,
+  withGradleProperties,
   withMainActivity,
 } from 'expo/config-plugins';
 
@@ -272,6 +274,17 @@ export const withBaselineProfile: ConfigPlugin = (config) =>
     },
   );
 
+// The fast network stack (react-native-nitro-fetch, lib/netFetch.ts) keeps no response on the
+// phone's disk: its HTTP cache is off (the library's default is 50 MB). What the server answers
+// (profiles, messages) stays only where the app itself decides to keep it (lib/keptQuery.ts).
+export const withNoHttpDiskCache: ConfigPlugin = (config) =>
+  withGradleProperties(config, (cfg) => {
+    const key = 'NitroFetch_httpCacheSizeMB';
+    cfg.modResults = cfg.modResults.filter((item) => item.type !== 'property' || item.key !== key);
+    cfg.modResults.push({ type: 'property', key, value: '0' });
+    return cfg;
+  });
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
   const hasGoogleServices = existsSync(resolve(__dirname, googleServicesFile));
@@ -281,32 +294,34 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   // stay as they are.
   const webPreview = process.env.SKALL_WEB_ONIZLEME === '1';
 
-  return withBaselineProfile(
-    withShortcuts(
-      withNotificationIcons(
-        withClearNavigationBar(
-          withHighRefreshRate(
-            withGwpAsanOff({
-              ...config,
-              name: config.name,
-              slug: config.slug ?? 'masa',
-              ...(webPreview
-                ? {
-                    platforms: [...(config.platforms ?? []), 'web'],
-                    web: { bundler: 'metro', output: 'single' },
-                  }
-                : {}),
-              android: {
-                ...config.android,
-                ...(hasGoogleServices ? { googleServicesFile } : {}),
-              },
-              extra: {
-                ...config.extra,
-                eas: { projectId: EAS_PROJECT_ID },
-              },
-              runtimeVersion: { policy: 'appVersion' },
-              updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}`, enabled: true },
-            }),
+  return withNoHttpDiskCache(
+    withBaselineProfile(
+      withShortcuts(
+        withNotificationIcons(
+          withClearNavigationBar(
+            withHighRefreshRate(
+              withGwpAsanOff({
+                ...config,
+                name: config.name,
+                slug: config.slug ?? 'masa',
+                ...(webPreview
+                  ? {
+                      platforms: [...(config.platforms ?? []), 'web'],
+                      web: { bundler: 'metro', output: 'single' },
+                    }
+                  : {}),
+                android: {
+                  ...config.android,
+                  ...(hasGoogleServices ? { googleServicesFile } : {}),
+                },
+                extra: {
+                  ...config.extra,
+                  eas: { projectId: EAS_PROJECT_ID },
+                },
+                runtimeVersion: { policy: 'appVersion' },
+                updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}`, enabled: true },
+              }),
+            ),
           ),
         ),
       ),

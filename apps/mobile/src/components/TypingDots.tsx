@@ -1,63 +1,66 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { View } from 'react-native';
 
-import { useReduceMotion } from '@/lib/useReduceMotion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SPACING } from '@/theme/tokens';
 import { TYPING_KANKI, TYPING_KANKI_XML, typingKeyboardXml } from '@/theme/waits';
 
 import { CachedSvg } from './CachedSvg';
-import { useLoopActive } from './Loader';
+import { loopMove } from './capsulePlayer/loopKit';
+import { NativeLoop } from './capsulePlayer/NativeLoop';
 
-// One clock going 0 → 1 over `ms`, again and again on the native driver (loopGuard), while its
-// screen is on top; stopped with reduce motion.
-function useClock(ms: number, easing = Easing.linear): Animated.Value {
-  const reduce = useReduceMotion();
-  const active = useLoopActive();
-  const [clock] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    clock.setValue(0);
-    if (reduce || !active) return undefined;
-    const loop = Animated.loop(
-      Animated.timing(clock, { toValue: 1, duration: ms, easing, useNativeDriver: true }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [clock, ms, easing, reduce, active]);
-  return clock;
-}
+// The loops here are the player's (NativeLoop): held while their screen is not on top, still with
+// reduce motion.
+const T0 = TYPING_KANKI;
+const PEN = loopMove({
+  ms: T0.penMs,
+  ease: 'linear',
+  origin: [T0.pen.w / 2, T0.pen.h],
+  rotate: [-T0.penDeg, T0.penDeg, -T0.penDeg],
+});
+const BOB = loopMove({ ms: T0.bobMs, ease: 'linear', y: [0, T0.bob, 0] });
+// Lit for its share of the beat, out the rest (the board's `steps(1)`).
+const EDGE = 0.001;
+const KEYS = T0.keys.map((_, i) => {
+  const n = T0.keys.length;
+  const from = i / n;
+  const to = (i + 1) / n;
+  return loopMove({
+    ms: T0.keyMs,
+    ease: 'linear',
+    times: i === 0 ? [0, to - EDGE, to, 1] : [0, from - EDGE, from, to - EDGE, to, 1],
+    opacity: i === 0 ? [1, 1, 0, 0] : [0, 0, 1, 1, 0, 0],
+  });
+});
 
 // "yazıyor" in the Mesajlar row (the owner's pick, 1 Aralık; tuval BekHepsi 5B): a pencil wags
 // beside the word. Still with reduce motion. The text beside it says it; the pencil is not read.
 export function TypingPen() {
   const T = TYPING_KANKI;
-  const clock = useClock(T.penMs);
   const box = T.penBox;
   return (
     <View
       style={{ width: box.width, height: box.height, marginLeft: SPACING[1] }}
       importantForAccessibility="no-hide-descendants"
     >
-      <Animated.View
+      <NativeLoop
+        move={PEN}
         style={{
           position: 'absolute',
           left: T.pen.x,
           top: T.pen.y,
           width: T.pen.w,
           height: T.pen.h,
-          borderRadius: T.pen.w / 2,
-          backgroundColor: T.penColor,
-          transformOrigin: 'bottom',
-          transform: [
-            {
-              rotate: clock.interpolate({
-                inputRange: [0, 0.5, 1],
-                outputRange: [`${-T.penDeg}deg`, `${T.penDeg}deg`, `${-T.penDeg}deg`],
-              }),
-            },
-          ],
         }}
-      />
+      >
+        <View
+          style={{
+            width: T.pen.w,
+            height: T.pen.h,
+            borderRadius: T.pen.w / 2,
+            backgroundColor: T.penColor,
+          }}
+        />
+      </NativeLoop>
     </View>
   );
 }
@@ -68,9 +71,6 @@ export function TypingPen() {
 export function TypingKanki() {
   const { scheme } = useTheme();
   const T = TYPING_KANKI;
-  const keys = useClock(T.keyMs);
-  const bob = useClock(T.bobMs);
-  const n = T.keys.length;
   return (
     <View
       style={{ width: T.width, height: T.height }}
@@ -80,47 +80,26 @@ export function TypingKanki() {
         <CachedSvg xml={typingKeyboardXml(scheme)} width={T.width} height={T.height} />
       </View>
       {T.keys.map((k, i) => {
-        const from = i / n;
-        const to = (i + 1) / n;
-        // Lit for its quarter of the beat, out the rest (the board's `steps(1)`).
-        const lit = keys.interpolate({
-          inputRange: i === 0 ? [0, to - 0.001, to, 1] : [0, from - 0.001, from, to - 0.001, to, 1],
-          outputRange: i === 0 ? [1, 1, 0, 0] : [0, 0, 1, 1, 0, 0],
-          extrapolate: 'clamp',
-        });
+        const move = KEYS[i];
+        if (!move) return null;
         return (
-          <Animated.View
+          <NativeLoop
             key={i}
-            style={{
-              position: 'absolute',
-              left: k.x,
-              top: k.y,
-              width: k.w,
-              height: k.h,
-              borderRadius: k.r,
-              backgroundColor: T.keyOn,
-              opacity: lit,
-            }}
-          />
+            move={move}
+            style={{ position: 'absolute', left: k.x, top: k.y, width: k.w, height: k.h }}
+          >
+            <View
+              style={{ width: k.w, height: k.h, borderRadius: k.r, backgroundColor: T.keyOn }}
+            />
+          </NativeLoop>
         );
       })}
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          transform: [
-            {
-              translateY: bob.interpolate({
-                inputRange: [0, 0.5, 1],
-                outputRange: [0, T.bob, 0],
-              }),
-            },
-          ],
-        }}
+      <NativeLoop
+        move={BOB}
+        style={{ position: 'absolute', left: 0, top: 0, width: T.width, height: T.height }}
       >
         <CachedSvg xml={TYPING_KANKI_XML} width={T.width} height={T.height} />
-      </Animated.View>
+      </NativeLoop>
     </View>
   );
 }

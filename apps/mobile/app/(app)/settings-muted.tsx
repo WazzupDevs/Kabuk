@@ -18,6 +18,7 @@ import {
 } from '@/features/settings/SettingsParts';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
+import { firstRows, useOpenRows } from '@/lib/afterTransition';
 import { venueChatApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { KIT } from '@/theme/auraKit';
@@ -44,6 +45,7 @@ export default function MutedScreen() {
     },
   });
   const list = mutes.data?.mutes ?? [];
+  const shown = useOpenRows(list.length);
   return (
     <SettingsPage list title={tr.settings.muted}>
       <Lede>{tr.settings.mutedNote}</Lede>
@@ -67,7 +69,7 @@ export default function MutedScreen() {
           />
         ) : (
           <Group hairIn={PERSON_HAIR}>
-            {list.map((m) => (
+            {firstRows(list, shown).map((m) => (
               <PersonRow
                 key={m.id}
                 face={

@@ -1,4 +1,11 @@
-import { type ComponentType, type ReactNode, useContext, useEffect, useMemo } from 'react';
+import {
+  type ComponentType,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { Animated, Easing, PixelRatio, StyleSheet, View } from 'react-native';
 
 import { useLoopActive } from '@/components/Loader';
@@ -20,7 +27,7 @@ import {
 } from '@/theme/capsuleFx';
 
 import { readAhead } from './CachedSvg';
-import { NativeFx, useNativeFx } from './capsulePlayer/NativeFx';
+import { NativeFx, playerOn, useNativeFx } from './capsulePlayer/NativeFx';
 import { FxMotion, stillOf } from './fxMotion';
 import { FxPicture } from './RasterSvg';
 
@@ -146,7 +153,11 @@ const NO_PLACE: FxPlace = { unit: 1, dx: 0, dy: 0, bx: 0, by: 0 };
 // the motions inside a clip (the pictures in turn when not given). `whole`: what draws all of it on
 // one canvas (the views and their pictures when not given). `idle`: with `whole`, its canvas kept on
 // the screen drawing nothing, no clock held (Süsle's stage's second canvas between two changes:
-// features/capsule/CapsuleStage.tsx); nothing without it.
+// features/capsule/CapsuleStage.tsx); nothing without it. `steady`: with `whole`, where the
+// player is, the canvas stays in the tree under the player's view whatever the drawing (Süsle's
+// stage, 11 Aralık): a still drawing is the canvas's alone, as before; a moving one is on the canvas
+// still in the frame it comes and the player's over it once the player holds its pictures. No view
+// is put in or taken out as the look changes, so no frame is empty between two looks.
 export function FxSvg({
   xml,
   width,
@@ -157,6 +168,7 @@ export function FxSvg({
   inside,
   whole: Whole,
   idle = false,
+  steady = false,
 }: {
   xml: string;
   width: number;
@@ -167,13 +179,37 @@ export function FxSvg({
   inside?: InsidePainter;
   whole?: WholePainter;
   idle?: boolean;
+  steady?: boolean;
 }) {
   const moves = useContext(FxMotion);
   const reduceMotion = useReduceMotion();
   const moving = moves && !reduceMotion && !still && xml.includes(' data-fx="');
   // Android 10 and later: a moving drawing is the native player's (capsulePlayer/NativeFx.tsx;
   // the owner's call, 4 Aralık), whatever painter it was given.
-  const player = useNativeFx(xml) && !still && !idle;
+  const playerMoves = useNativeFx(xml);
+  if (steady && Whole && playerOn() && !still && !idle) {
+    return (
+      <NativeFx
+        xml={xml}
+        width={width}
+        height={height}
+        on={playerMoves}
+        under={(shown) => (
+          <UnderPlayer
+            xml={xml}
+            width={width}
+            height={height}
+            paused={paused}
+            lane={lane}
+            inside={inside}
+            whole={Whole}
+            covered={shown && playerMoves}
+          />
+        )}
+      />
+    );
+  }
+  const player = playerMoves && !still && !idle;
   if (player) {
     return (
       <NativeFx
@@ -232,6 +268,36 @@ export function FxSvg({
 }
 
 const NO_LAYERS: FxLayer[] = [];
+
+// The whole canvas under the player's view (FxSvg with `steady`): the still drawing, and nothing
+// once the player's moving drawing has been over it for COVER_MS (the player's first frame comes
+// after its view does: let go at once, the canvas was empty a frame before the view drew). Under
+// a still drawing it keeps drawing: the two are the same picture.
+const COVER_MS = 120;
+function UnderPlayer({
+  covered,
+  ...rest
+}: {
+  xml: string;
+  width: number;
+  height: number;
+  paused: boolean;
+  lane: string;
+  inside: InsidePainter | undefined;
+  whole: WholePainter;
+  covered: boolean;
+}) {
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (!covered) return undefined;
+    const id = setTimeout(() => setGone(true), COVER_MS);
+    return () => {
+      clearTimeout(id);
+      setGone(false);
+    };
+  }, [covered]);
+  return <WholeSvg {...rest} moving={false} idle={covered && gone} />;
+}
 
 // The whole canvas's drawing (FxSvg with `whole`): the still drawing's one layer, or the moving
 // one's layers at its place, or none while idle; what it falls back on as FxSvg drew it without.

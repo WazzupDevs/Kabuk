@@ -45,7 +45,11 @@ export type AppTheme = {
 // Ayarlar → Tasarım (test) → Bileşen önizleme exists only in preview builds, development and the
 // E2E APK (built with EXPO_PUBLIC_APP_ENV=e2e, no update channel).
 export const designPickerEnabled =
-  Updates.channel === 'preview' || __DEV__ || process.env.EXPO_PUBLIC_APP_ENV === 'e2e';
+  Updates.channel === 'preview' ||
+  __DEV__ ||
+  process.env.EXPO_PUBLIC_APP_ENV === 'e2e' ||
+  // The test APK built on the developer's machine (no update channel): set in that build's shell.
+  process.env.EXPO_PUBLIC_LOCAL_TEST === '1';
 
 // Ayarlar → Görünüm (K-54): Sistem, Açık or Koyu, in every build, kept only on the phone. The key
 // is the one test builds used, so a test choice carries over.

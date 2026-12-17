@@ -1,6 +1,8 @@
-import { Fragment, useEffect, useState } from 'react';
-import { Animated, Easing, Text, type TextStyle, View } from 'react-native';
+import { Fragment, useState } from 'react';
+import { Text, type TextStyle, View } from 'react-native';
 
+import { loopMove } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
 import { useLoopActive } from '@/components/Loader';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { KIT } from '@/theme/auraKit';
@@ -8,7 +10,7 @@ import { KIT } from '@/theme/auraKit';
 // What is live, said by its words (the owner's pick, 2 Aralık, canlılık noktası M "Işık
 // süzmesi"; in place of the live dot): a light glides over the words from left to right, then
 // rests a moment. The light is a band of the same words in a lighter ink, cut out of a window
-// that moves across them (soft edges from wider, fainter bands round it), on the native driver. Still
+// that moves across them (soft edges from wider, fainter bands round it), on the player's clock. Still
 // with reduce motion, and only while its screen is in view (useLoopActive).
 export function LiveShine({
   text,
@@ -30,28 +32,11 @@ export function LiveShine({
   const active = useLoopActive();
   const S = KIT.liveShine;
   const [width, setWidth] = useState(0);
-  const [t] = useState(() => new Animated.Value(0));
   const moving = !reduce && active && width > 0;
-  useEffect(() => {
-    if (!moving) {
-      t.setValue(0);
-      return undefined;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(t, {
-          toValue: 1,
-          duration: S.ms,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.delay(S.restMs),
-        Animated.timing(t, { toValue: 0, duration: 0, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [moving, t, S.ms, S.restMs]);
+  // Across in `ms`, then at rest for `restMs`, then again from the left.
+  const times = [0, S.ms / (S.ms + S.restMs), 1];
+  const glide = (from: number, to: number) =>
+    loopMove({ ms: S.ms + S.restMs, ease: 'quad', times, x: [from, to, to] });
 
   const words = (ink: string) => (
     <Text
@@ -62,35 +47,24 @@ export function LiveShine({
       {text}
     </Text>
   );
+  // The window moves across, the words inside it move back by as much: they stand still, lit
+  // where the window is. Both on the player's clock (NativeLoop).
   const band = (share: number, opacity: number) => {
     const w = Math.max(1, width * share);
-    const x = t.interpolate({ inputRange: [0, 1], outputRange: [-w, width] });
     return (
-      <Animated.View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: w,
-          overflow: 'hidden',
-          opacity,
-          transform: [{ translateX: x }],
-        }}
+      <NativeLoop
+        move={glide(-w, width)}
+        style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: w }}
       >
-        <Animated.View
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            width,
-            transform: [{ translateX: Animated.multiply(x, -1) }],
-          }}
-        >
-          {words(light)}
-        </Animated.View>
-      </Animated.View>
+        <View style={{ flex: 1, overflow: 'hidden', opacity }}>
+          <NativeLoop
+            move={glide(w, -width)}
+            style={{ position: 'absolute', left: 0, top: 0, width }}
+          >
+            {words(light)}
+          </NativeLoop>
+        </View>
+      </NativeLoop>
     );
   };
   return (

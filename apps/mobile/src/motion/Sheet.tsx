@@ -1,9 +1,18 @@
-import { memo, type ReactNode, useEffect, useState } from 'react';
-import { Animated, Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  BackHandler,
+  Modal,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import type Reanimated from 'react-native-reanimated';
 import type { AnimatedRef } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Portal } from 'react-native-teleport';
 
 import { InSheet, T, useKit } from '@/aura/kit';
 import { Peek, type PeekKind } from '@/aura/Peek';
@@ -22,6 +31,8 @@ import { useOverlaySlot } from '@/lib/useOverlaySlot';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ICON } from '@/theme/tokens';
 
+import { OVERLAY_HOST, OVERLAY_PORTAL } from './OverlayWindow';
+import { NATIVE_SHEET, NativeSheet } from './NativeSheet';
 import { useSheetMotion } from './useSheetMotion';
 
 // A closing slide that never reports its end: off the screen this long after it should have ended.
@@ -35,7 +46,7 @@ const SUBTITLE_GAP = 4;
 // The title's line with a picture (`titleArt`): only the game's sheet has one (tuval Sohbet).
 const ART = ACTIVITIES.sheet;
 
-type Props = {
+export type SheetProps = {
   visible: boolean;
   // Without it the sheet can only be left through its own buttons (the join request).
   onClose?: () => void;
@@ -72,6 +83,9 @@ type Props = {
   look?: SheetLook;
   // The title's type where a board gives one (tuval Mekan's invite: 22/800).
   titleType?: KitTextVariant;
+  // Once it has left the screen: a screen that mounts its sheet only while it is open takes it
+  // down here, after its leaving (Masa kur, Lobiye aç).
+  onGone?: () => void;
   children: ReactNode;
 };
 
@@ -86,6 +100,104 @@ const Held = memo(
   (_before, next) => next.frozen,
 );
 
+// The sheet's title block under its handle: the icon disc, the picture or the round button before
+// the title, the note beside it and the line under it.
+function SheetHead({
+  title,
+  titleNote,
+  subtitle,
+  icon,
+  titleIcon,
+  titleArt,
+  lead,
+  centered,
+  titleLarge,
+  titleType,
+}: Pick<
+  SheetProps,
+  | 'title'
+  | 'titleNote'
+  | 'subtitle'
+  | 'icon'
+  | 'titleIcon'
+  | 'titleArt'
+  | 'lead'
+  | 'centered'
+  | 'titleLarge'
+  | 'titleType'
+>) {
+  const { colors, shape } = useTheme();
+  const { c: kit } = useKit();
+  return (
+    <View className={`gap-3 ${centered ? 'items-center' : ''}`}>
+      {icon ? (
+        <View
+          className="mt-2 items-center justify-center"
+          style={{
+            width: ICON_DISC,
+            height: ICON_DISC,
+            borderRadius: shape.radius.pill,
+            backgroundColor: colors.surface2,
+          }}
+        >
+          <AppIcon name={icon} size={ICON.lg} color={colors.accent} />
+        </View>
+      ) : null}
+      {title ? (
+        <View
+          style={
+            titleArt
+              ? { flexDirection: 'row', alignItems: 'center', gap: ART.artGap }
+              : lead
+                ? { flexDirection: 'row', alignItems: 'center', gap: KIT.size.rowGap }
+                : { alignSelf: 'stretch' }
+          }
+        >
+          {titleArt ?? lead}
+          {/* With a picture (tuval Sohbet, the game's sheet): the title 22/800, its line 13/600,
+                3 apart. */}
+          <View
+            style={{
+              gap: titleArt ? ART.titleGap : SUBTITLE_GAP,
+              alignSelf: 'stretch',
+              flex: titleArt || lead ? 1 : undefined,
+              justifyContent: 'center',
+            }}
+          >
+            <View className="flex-row items-center" style={{ gap: KIT.size.titleIconGap }}>
+              {titleIcon ? (
+                <AppIcon name={titleIcon} size={KIT.size.titleIcon} color={colors.accent} />
+              ) : null}
+              <View className="flex-1">
+                <T
+                  v={
+                    titleType ??
+                    (titleArt ? 'sheetGame' : titleLarge ? 'sheetTitleLg' : 'sheetTitle')
+                  }
+                  center={centered}
+                  accessibilityRole="header"
+                >
+                  {title}
+                  {titleNote ? <T v="fine">{`  ${titleNote}`}</T> : null}
+                </T>
+              </View>
+            </View>
+            {subtitle ? (
+              <T
+                v={titleArt ? 'exploreCount' : 'fine'}
+                color={titleArt ? kit.muted : undefined}
+                center={centered}
+              >
+                {subtitle}
+              </T>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 // A bottom sheet over a scrim (iskelet.md → 3.5): menus, confirmations and the join request.
 // Always a trust surface (`Quiet`): hairlines, one clear action. Its handle and title stay put; no close
 // button (the owner's call, 18 Kasım), no "Tamam" or "Kapat" of its own. It opens on springs.sheet
@@ -93,7 +205,7 @@ const Held = memo(
 // screen; with reduce motion it appears and goes at once. A tap outside, Android's back button and a
 // pull down close it. Its card is the flat surface over a flat scrim (yeni
 // arayüz tuvali: SikayetEt, Masadakiler).
-export function Sheet({
+function JsSheet({
   visible,
   onClose,
   title,
@@ -111,10 +223,9 @@ export function Sheet({
   scrollRef,
   look,
   titleType,
+  onGone,
   children,
-}: Props) {
-  const { colors, shape } = useTheme();
-  const { c: kit } = useKit();
+}: SheetProps) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [travel, setTravel] = useState(0);
@@ -124,7 +235,8 @@ export function Sheet({
   // render (~170 ms measured on the emulator, 5 Aralık). The opening waits for it (`onShow`): started
   // at once, most of the spring ran before anything was drawn and the sheet appeared already half
   // open. Telegram Android's sheet, a dialog window too, also starts its opening once it is shown.
-  const [windowShown, setWindowShown] = useState(false);
+  const [modalShown, setWindowShown] = useState(false);
+  const windowShown = OVERLAY_PORTAL ? mounted : modalShown;
   useLeaveKeyboard(visible);
   // While the sheet is on the screen the screen behind holds its loops (Loader.tsx → useLoopActive).
   useEffect(() => {
@@ -137,6 +249,12 @@ export function Sheet({
   // tap outside does.
   useOverlaySlot('sheet', visible, onClose);
 
+  // The latest `onGone`, read when the sheet has left: a new one each render must not start the
+  // slide again.
+  const gone = useRef(onGone);
+  useEffect(() => {
+    gone.current = onGone;
+  }, [onGone]);
   const { show, hide, reset, leaveMs, reduce } = motion;
   useEffect(() => {
     if (!mounted) return undefined;
@@ -152,86 +270,115 @@ export function Sheet({
       // Only off the screen here: putting the motion back to its start while the sheet is still
       // drawn showed it once more at the opening's first frame, faded, a moment after it had left
       // (docs/denetim/pano-fark-2026-11.md → PF-25).
-      () => setMounted(false),
+      () => {
+        setMounted(false);
+        gone.current?.();
+      },
       leaveMs + SLIDE_FALLBACK_MS,
     );
   }, [visible, mounted, windowShown, reduce, show, hide, leaveMs]);
   // Gone: the next opening starts from below again, in a new window.
-  if (!mounted && windowShown) setWindowShown(false);
+  if (!mounted && modalShown) setWindowShown(false);
   useEffect(() => {
     if (!mounted) reset();
   }, [mounted, reset]);
+  // In the root's window Android's back comes to the app, not to a Modal.
+  useEffect(() => {
+    if (!OVERLAY_PORTAL || !visible) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose?.();
+      return true;
+    });
+    return () => sub.remove();
+  }, [visible, onClose]);
 
   const head =
     title || icon ? (
-      <View className={`gap-3 ${centered ? 'items-center' : ''}`}>
-        {icon ? (
-          <View
-            className="mt-2 items-center justify-center"
-            style={{
-              width: ICON_DISC,
-              height: ICON_DISC,
-              borderRadius: shape.radius.pill,
-              backgroundColor: colors.surface2,
-            }}
-          >
-            <AppIcon name={icon} size={ICON.lg} color={colors.accent} />
-          </View>
-        ) : null}
-        {title ? (
-          <View
-            style={
-              titleArt
-                ? { flexDirection: 'row', alignItems: 'center', gap: ART.artGap }
-                : lead
-                  ? { flexDirection: 'row', alignItems: 'center', gap: KIT.size.rowGap }
-                  : { alignSelf: 'stretch' }
-            }
-          >
-            {titleArt ?? lead}
-            {/* With a picture (tuval Sohbet, the game's sheet): the title 22/800, its line 13/600,
-                3 apart. */}
-            <View
-              style={{
-                gap: titleArt ? ART.titleGap : SUBTITLE_GAP,
-                alignSelf: 'stretch',
-                flex: titleArt || lead ? 1 : undefined,
-                justifyContent: 'center',
-              }}
-            >
-              <View className="flex-row items-center" style={{ gap: KIT.size.titleIconGap }}>
-                {titleIcon ? (
-                  <AppIcon name={titleIcon} size={KIT.size.titleIcon} color={colors.accent} />
-                ) : null}
-                <View className="flex-1">
-                  <T
-                    v={
-                      titleType ??
-                      (titleArt ? 'sheetGame' : titleLarge ? 'sheetTitleLg' : 'sheetTitle')
-                    }
-                    center={centered}
-                    accessibilityRole="header"
-                  >
-                    {title}
-                    {titleNote ? <T v="fine">{`  ${titleNote}`}</T> : null}
-                  </T>
-                </View>
-              </View>
-              {subtitle ? (
-                <T
-                  v={titleArt ? 'exploreCount' : 'fine'}
-                  color={titleArt ? kit.muted : undefined}
-                  center={centered}
-                >
-                  {subtitle}
-                </T>
-              ) : null}
-            </View>
-          </View>
-        ) : null}
-      </View>
+      <SheetHead
+        title={title}
+        titleNote={titleNote}
+        subtitle={subtitle}
+        icon={icon}
+        titleIcon={titleIcon}
+        titleArt={titleArt}
+        lead={lead}
+        centered={centered}
+        titleLarge={titleLarge}
+        titleType={titleType}
+      />
     ) : undefined;
 
+  const body = (
+    <>
+      <SheetScrim opacity={motion.scrim} />
+      <Pressable
+        accessibilityRole={onClose ? 'button' : undefined}
+        accessibilityLabel={onClose ? tr.common.close : undefined}
+        disabled={!onClose}
+        onPress={onClose}
+        className="absolute inset-0"
+      />
+      <Animated.View
+        accessibilityViewIsModal
+        onLayout={(e) => setTravel(Math.ceil(e.nativeEvent.layout.height) + LEAVE_OVER)}
+        // iskelet.md → 3.5, down to the screen's foot as Telegram Android's sheets (the owner's
+        // call, 30 Ekim). Pulled down, it closes like a tap outside (SheetCard).
+        style={{
+          ...(top !== undefined ? { height: height - top } : { maxHeight: '90%' }),
+          opacity: motion.opacity,
+          transform: [{ translateY: motion.translateY }],
+        }}
+      >
+        <Held frozen={!visible}>
+          <SheetCard
+            onClose={onClose}
+            bottomInset={insets.bottom}
+            above={peek ? <Peek kind={peek} /> : null}
+            head={
+              head ? (
+                <InSheet>
+                  <Quiet value>{head}</Quiet>
+                </InSheet>
+              ) : undefined
+            }
+            fill={top !== undefined}
+            scrollRef={scrollRef}
+            look={look}
+            footer={
+              footer ? (
+                <InSheet>
+                  <Quiet value>{footer}</Quiet>
+                </InSheet>
+              ) : undefined
+            }
+          >
+            <InSheet>
+              <Quiet value>
+                <View
+                  style={{
+                    gap: KIT.size.rowGap,
+                    flexGrow: top !== undefined ? 1 : undefined,
+                  }}
+                >
+                  {children}
+                </View>
+              </Quiet>
+            </InSheet>
+          </SheetCard>
+        </Held>
+      </Animated.View>
+    </>
+  );
+  if (OVERLAY_PORTAL) {
+    if (!mounted) return null;
+    return (
+      <Portal hostName={OVERLAY_HOST}>
+        <InSheetLoops.Provider value>
+          <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end' }]}>{body}</View>
+        </InSheetLoops.Provider>
+      </Portal>
+    );
+  }
   return (
     <Modal
       transparent
@@ -243,65 +390,29 @@ export function Sheet({
       {/* A Modal is a window of its own: the sheet's pull needs its own gesture root there. */}
       <InSheetLoops.Provider value>
         <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
-          <SheetScrim opacity={motion.scrim} />
-          <Pressable
-            accessibilityRole={onClose ? 'button' : undefined}
-            accessibilityLabel={onClose ? tr.common.close : undefined}
-            disabled={!onClose}
-            onPress={onClose}
-            className="absolute inset-0"
-          />
-          <Animated.View
-            accessibilityViewIsModal
-            onLayout={(e) => setTravel(Math.ceil(e.nativeEvent.layout.height) + LEAVE_OVER)}
-            // iskelet.md → 3.5, down to the screen's foot as Telegram Android's sheets (the owner's
-            // call, 30 Ekim). Pulled down, it closes like a tap outside (SheetCard).
-            style={{
-              ...(top !== undefined ? { height: height - top } : { maxHeight: '90%' }),
-              opacity: motion.opacity,
-              transform: [{ translateY: motion.translateY }],
-            }}
-          >
-            <Held frozen={!visible}>
-              <SheetCard
-                onClose={onClose}
-                bottomInset={insets.bottom}
-                above={peek ? <Peek kind={peek} /> : null}
-                head={
-                  head ? (
-                    <InSheet>
-                      <Quiet value>{head}</Quiet>
-                    </InSheet>
-                  ) : undefined
-                }
-                fill={top !== undefined}
-                scrollRef={scrollRef}
-                look={look}
-                footer={
-                  footer ? (
-                    <InSheet>
-                      <Quiet value>{footer}</Quiet>
-                    </InSheet>
-                  ) : undefined
-                }
-              >
-                <InSheet>
-                  <Quiet value>
-                    <View
-                      style={{
-                        gap: KIT.size.rowGap,
-                        flexGrow: top !== undefined ? 1 : undefined,
-                      }}
-                    >
-                      {children}
-                    </View>
-                  </Quiet>
-                </InSheet>
-              </SheetCard>
-            </Held>
-          </Animated.View>
+          {body}
         </GestureHandlerRootView>
       </InSheetLoops.Provider>
     </Modal>
+  );
+}
+
+export function Sheet(props: SheetProps) {
+  // On Android the system's own bottom sheet (NativeSheet.tsx); the buddies over the edge and a
+  // scroll the screen moves itself stay with the app's own.
+  if (!NATIVE_SHEET || props.peek || props.scrollRef) return <JsSheet {...props} />;
+  const { visible, onClose, footer, children, title, icon, top, look, onGone } = props;
+  return (
+    <NativeSheet
+      visible={visible}
+      onClose={onClose}
+      footer={footer}
+      top={top}
+      look={look}
+      onGone={onGone}
+      head={title || icon ? <SheetHead {...props} /> : undefined}
+    >
+      {children}
+    </NativeSheet>
   );
 }

@@ -5,7 +5,7 @@ import { type LayoutChangeEvent, View } from 'react-native';
 import { Badge, T, useKit } from '@/aura/kit';
 import { Tap } from '@/motion';
 import { LiveShine } from '@/motion/LiveShine';
-import { TabLine, TabWord } from '@/motion/TabPager';
+import { TabGrow, TabLine, TabWord } from '@/motion/TabPager';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { VENUE } from '@/theme/venue';
 
@@ -140,8 +140,13 @@ function LineSwitch<V extends string>({
   const [boxes, setBoxes] = useState<{ x: number; w: number }[]>([]);
   const index = options.findIndex((o) => o.value === value);
   const ready = boxes.length === options.length && boxes.every(Boolean);
+  // With the pages' row the shown word grows and the line stretches between the words (sekme
+  // başlığı E; every screen's, the owner's pick, 12 Aralık).
+  const live = position ? L.lively : undefined;
   const xs = boxes.map((b) => b?.x ?? 0);
-  const ws = boxes.map((b) => b?.w ?? 0);
+  // The lively line is as wide as the grown word.
+  const rest = boxes.map((b) => b?.w ?? 0);
+  const ws = rest.map((w) => w * (live?.grow ?? 1));
   return (
     <View
       accessibilityRole="tablist"
@@ -158,6 +163,12 @@ function LineSwitch<V extends string>({
         {options.map((o, i) => {
           const on = o.value === value;
           const ink = position ? c.ink : on ? c.ink : c.muted;
+          const row = {
+            height: L.height,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: S.inner,
+          } as const;
           // One weight for both: a word turning bold when its page settles grew wider, and the
           // line under it opened and shut once (the owner's report, 2 Aralık).
           const word = o.live ? (
@@ -195,22 +206,22 @@ function LineSwitch<V extends string>({
                   if (!on) onChange(o.value);
                   else onReselect?.();
                 }}
-                style={{
-                  height: L.height,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: S.inner,
-                }}
               >
-                {o.lead}
-                {position ? (
-                  <TabWord position={position} index={i} quiet={S.quietInk}>
-                    {word}
-                  </TabWord>
+                {position && live ? (
+                  <TabGrow position={position} index={i} grow={live.grow} widths={rest} style={row}>
+                    {o.lead}
+                    <TabWord position={position} index={i} quiet={S.quietInk}>
+                      {word}
+                    </TabWord>
+                    {o.badge ? <Badge count={o.badge} /> : null}
+                  </TabGrow>
                 ) : (
-                  word
+                  <View style={row}>
+                    {o.lead}
+                    {word}
+                    {o.badge ? <Badge count={o.badge} /> : null}
+                  </View>
                 )}
-                {o.badge ? <Badge count={o.badge} /> : null}
               </Tap>
             </View>
           );
@@ -222,7 +233,8 @@ function LineSwitch<V extends string>({
         ready={ready}
         xs={xs}
         ws={ws}
-        height={L.line}
+        height={live?.line ?? L.line}
+        lead={live?.lead}
         color={c.link}
         bottom={-KIT.size.hair}
       />

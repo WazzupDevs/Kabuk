@@ -13,3 +13,8 @@ android {
     versionName "0.1.0"
   }
 }
+
+dependencies {
+  // The system's frame timing for Kare sayacı (JankMeter.kt); Apache-2.0.
+  implementation "androidx.metrics:metrics-performance:1.0.0"
+}

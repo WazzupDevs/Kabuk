@@ -22,7 +22,11 @@ export type { DrawPart, DrawStep, DrawStepKey } from './drawLabParts';
 // (useLabOff and labOff are false there and the store never changes).
 // Also the measuring build (EXPO_PUBLIC_APP_ENV=e2e): the gate's `&kapat=` turns parts off there.
 export const DRAW_LAB =
-  Updates.channel === 'preview' || __DEV__ || process.env.EXPO_PUBLIC_APP_ENV === 'e2e';
+  Updates.channel === 'preview' ||
+  __DEV__ ||
+  process.env.EXPO_PUBLIC_APP_ENV === 'e2e' ||
+  // The test APK built on the developer's machine (no update channel): set in that build's shell.
+  process.env.EXPO_PUBLIC_LOCAL_TEST === '1';
 
 type LabState = LabParts & {
   open: boolean;
@@ -52,6 +56,10 @@ type LabState = LabParts & {
   // (MessagePop, Menu → hold): off unless turned on here (the owner's call, 17 Kasım,
   // docs/decisions/scrim-glass.md); kept as `whole` is. Off, the scrim's colour alone.
   scrimGlass: boolean;
+  // Kare sayacı: the small frame counter over every screen (features/design/JankPill.tsx).
+  jank: boolean;
+  // Çizdireni bul: the counter also names what asks for the frames.
+  jankWho: boolean;
 };
 export const useDrawLab = create<LabState>(() => ({
   open: false,
@@ -66,6 +74,8 @@ export const useDrawLab = create<LabState>(() => ({
   keep: true,
   hold: false,
   scrimGlass: false,
+  jank: false,
+  jankWho: false,
 }));
 
 export function useLabOff(part: DrawPart): boolean {
@@ -158,6 +168,16 @@ export function useLabScrimGlass(): boolean {
 export function toggleLabScrimGlass() {
   if (!DRAW_LAB) return;
   useDrawLab.setState((s) => ({ scrimGlass: !s.scrimGlass }));
+}
+
+export function toggleLabJank() {
+  if (!DRAW_LAB) return;
+  useDrawLab.setState((s) => ({ jank: !s.jank }));
+}
+
+// Çizdireni bul: on with the counter (it has no line of its own).
+export function toggleLabJankWho(): void {
+  useDrawLab.setState((s) => (s.jankWho ? { jankWho: false } : { jank: true, jankWho: true }));
 }
 
 export function toggleLabSkia() {

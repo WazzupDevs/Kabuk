@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Modal } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CapIcon } from '@/aura/CapIcon';
@@ -9,6 +7,7 @@ import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { useLeaveKeyboard } from '@/lib/modalKeyboard';
 import { Dialog } from '@/motion/Dialog';
+import { OverlayWindow } from '@/motion/OverlayWindow';
 import {
   closeOverlay,
   type ConfirmOptions,
@@ -100,28 +99,18 @@ export function OverlayHost() {
 
   if (!shown) return null;
   return (
-    <Modal
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      navigationBarTranslucent
-      visible
-      onShow={() => setWindowShown(true)}
-      onRequestClose={cancel}
-    >
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <Dialog
-          options={shown.payload}
-          visible={dialog !== null}
-          running={running}
-          onConfirm={confirmIt}
-          onOther={otherIt}
-          onCancel={cancel}
-          onHidden={hidden}
-          ready={windowShown}
-        />
-        <Toast message={notice} top={insets.top + TOAST_TOP} testID="dialog-error" />
-      </GestureHandlerRootView>
-    </Modal>
+    <OverlayWindow onShow={() => setWindowShown(true)} onBack={cancel}>
+      <Dialog
+        options={shown.payload}
+        visible={dialog !== null}
+        running={running}
+        onConfirm={confirmIt}
+        onOther={otherIt}
+        onCancel={cancel}
+        onHidden={hidden}
+        ready={windowShown}
+      />
+      <Toast message={notice} top={insets.top + TOAST_TOP} testID="dialog-error" />
+    </OverlayWindow>
   );
 }

@@ -1,7 +1,7 @@
 import { emojiOnly } from '@shared/emojiOnly.ts';
 import { isReaction, type Reaction, REACTIONS } from '@shared/reactions.ts';
 import * as Clipboard from 'expo-clipboard';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import {
   Animated,
   Keyboard,
@@ -28,7 +28,6 @@ import { KIT, KIT_TYPE } from '@/theme/auraKit';
 
 import { tr } from '@/i18n/tr';
 import { haptic } from '@/lib/haptics';
-import { useLoopActive } from './Loader';
 import { TypingKanki } from './TypingDots';
 import { useReduceMotion } from '@/lib/useReduceMotion';
 import { withAlpha } from '@/theme/contrast';
@@ -49,6 +48,8 @@ import { useChatMetaRef } from './chatMeta';
 import { useChatScrolling } from './chatScrolling';
 import { FxPicture } from './RasterSvg';
 import { NativeFx, useNativeFx } from './capsulePlayer/NativeFx';
+import { loopMove } from './capsulePlayer/loopKit';
+import { NativeLoop } from './capsulePlayer/NativeLoop';
 import { FxSvg } from './FxSvg';
 import { HOLD_MS } from '@/motion/Tap';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -170,6 +171,14 @@ const WIDEN_SLACK = 4;
 const CHIP_ALPHA = 0.12;
 const CHIP_ALPHA_ON = 0.22;
 const DOUBLE_TAP_MS = 280;
+// The held message and its copy in the layer change hands over two frames, both drawn at the same
+// place meanwhile: the layer is drawn in the root's host, and its copy and the cell's own did not
+// always change on the same frame, so the message went out and came back as the layer closed (the
+// owner's report, 8 Aralık). Opening, the copy comes first; closing, the cell's own comes back first.
+function afterFrames(run: () => void) {
+  requestAnimationFrame(() => requestAnimationFrame(run));
+}
+
 // The longest wait for the keyboard to go before a held message is measured anyway.
 const KEYBOARD_AWAY_MS = 450;
 
@@ -264,8 +273,8 @@ export function ChatBubble({
   const open = (at: PopAnchor) => {
     // The layer draws itself in the app's layer (MessagePop → motion/menuLayer.tsx): this cell
     // stays as it is and nothing else redraws (CLAUDE.md → Çizim bütçesi).
-    setHeld(true);
     setPop(at);
+    afterFrames(() => setHeld(true));
   };
   // Telegram Android's bubble (the owner's call, 30 Ekim; iskelet.md → 5.5: 20 round, 7 tight): on
   // the author's side (left for others, right for the viewer's own) the corners inside a run are
@@ -729,7 +738,7 @@ export function ChatBubble({
   const bar = pop
     ? popLayer(pop, () => {
         setHeld(false);
-        setPop(null);
+        afterFrames(() => setPop(null));
       })
     : null;
 
@@ -981,7 +990,6 @@ function SkinFrame({
   moves: boolean;
 }) {
   const radii = skinRadii(skin, mine, first);
-  const scrolling = useChatScrolling();
   const [w, setW] = useState(0);
   const round = (r: readonly [number, number, number, number], less: number): ViewStyle => ({
     borderTopLeftRadius: Math.max(r[0] - less, 0),
@@ -1028,7 +1036,7 @@ function SkinFrame({
           transform: [...turn, ...flip],
         }}
       >
-        <SkinOrnament xml={c.svg} width={c.w} height={c.h} moves={moves} scrolling={scrolling} />
+        <SkinOrnament xml={c.svg} width={c.w} height={c.h} moves={moves} />
       </View>
     );
   };
@@ -1070,15 +1078,15 @@ function SkinOrnament({
   width,
   height,
   moves,
-  scrolling,
 }: {
   xml: string;
   width: number;
   height: number;
   moves: boolean;
-  scrolling: boolean;
 }) {
-  if (useNativeFx(xml)) return <NativeFx xml={xml} width={width} height={height} />;
+  const player = useNativeFx(xml);
+  const scrolling = useChatScrolling(!player);
+  if (player) return <NativeFx xml={xml} width={width} height={height} />;
   return (
     <FxSvg
       xml={xml}
@@ -1666,6 +1674,19 @@ const SENT_TICK = 'M5 12.5l4.2 4.2L17 8.4';
 const FAILED_BAR = 'M12 7.5v5.5';
 
 const TYPING_MS = 400;
+// Each dot up and down over TYPING_MS, a third of it after the one before, then all again: the
+// round is a dot's rise and the two starts after it. On the player's clock (NativeLoop).
+const TYPING_ROUND = (TYPING_MS * 5) / 3;
+const TYPING_MOVES = [0, 1, 2].map((i) =>
+  loopMove({
+    ms: TYPING_ROUND,
+    times: [0, 0.3, 0.6, 1],
+    ease: 'easeIo',
+    delay: (i * TYPING_MS) / 3,
+    opacity: [0.45, 1, 0.45, 0.45],
+    y: [0, -SPACING[1], 0, 0],
+  }),
+);
 
 // The other side is typing: three dots in a left bubble, rising in turn; still under reduce motion.
 // `label`: what a screen reader hears (DmSohbet `.typing`: "Fevve yazıyor").
@@ -1680,32 +1701,8 @@ export function TypingBubble({
 }) {
   const { shape } = useTheme();
   const reduce = useReduceMotion();
-  // Stopped while another screen or a sheet covers the chat and in the background (A-36).
-  const active = useLoopActive();
-  const [dots] = useState(() => [0, 1, 2].map(() => new Animated.Value(0)));
-  // Not moving, the dots stand in the board's frame (DM.typing), not faded at the loop's start.
-  const still = reduce || !active;
-
-  useEffect(() => {
-    if (reduce) {
-      dots.forEach((d) => d.setValue(0));
-      return undefined;
-    }
-    if (!active) return undefined;
-    const loop = Animated.loop(
-      Animated.stagger(
-        TYPING_MS / 3,
-        dots.map((d) =>
-          Animated.sequence([
-            Animated.timing(d, { toValue: 1, duration: TYPING_MS / 2, useNativeDriver: true }),
-            Animated.timing(d, { toValue: 0, duration: TYPING_MS / 2, useNativeDriver: true }),
-          ]),
-        ),
-      ),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduce, active, dots]);
+  // Held while another screen or a sheet covers the chat and in the background (A-36; NativeLoop).
+  // With reduce motion the dots stand in the board's frame (DM.typing).
 
   const { scheme } = useKit();
   const kind = useChatKind();
@@ -1749,27 +1746,27 @@ export function TypingBubble({
           borderBottomLeftRadius: DM.bubble.foot,
         }}
       >
-        {dots.map((d, i) => (
-          <Animated.View
-            key={i}
-            style={{
-              width: T.dot,
-              height: T.dot,
-              borderRadius: shape.radius.pill,
-              backgroundColor: dotsDm[i] ?? dotInk,
-              opacity: still ? 1 : d.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }),
-              transform: [
-                {
-                  translateY: still
-                    ? i === 1
-                      ? -T.lift
-                      : 0
-                    : d.interpolate({ inputRange: [0, 1], outputRange: [0, -SPACING[1]] }),
-                },
-              ],
-            }}
-          />
-        ))}
+        {TYPING_MOVES.map((move, i) => {
+          const dot = (
+            <View
+              style={{
+                width: T.dot,
+                height: T.dot,
+                borderRadius: shape.radius.pill,
+                backgroundColor: dotsDm[i] ?? dotInk,
+              }}
+            />
+          );
+          return reduce ? (
+            <View key={i} style={{ transform: [{ translateY: i === 1 ? -T.lift : 0 }] }}>
+              {dot}
+            </View>
+          ) : (
+            <NativeLoop key={i} move={move} style={{ width: T.dot, height: T.dot }}>
+              {dot}
+            </NativeLoop>
+          );
+        })}
       </View>
     </View>
   );

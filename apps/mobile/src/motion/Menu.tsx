@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -324,6 +325,8 @@ function isNegative(row: ReactNode): boolean {
 
 // A closing that never reports its end: gone this long after it should have ended.
 const LEAVE_FALLBACK_MS = 250;
+// How small it is as it has faded out.
+const MENU_LEAVE_SCALE = 0.96;
 
 // iskelet.md → 3.5: a menu grown out of its button, scaled from 0.18 to 1 from the button's centre
 // on springs.menu (menuPlace.ts); a tap outside or Android's back closes it, no "Vazgeç" row; a
@@ -361,6 +364,11 @@ function MenuPop({
   const [mounted, setMounted] = useState(visible);
   const [measured, setSize] = useState<{ width: number; height: number } | null>(null);
   const [p] = useState(() => new Animated.Value(0));
+  // Its leaving, apart from its growing (the owner's report, 8 Aralık: shrinking back into its
+  // button over 150 ms read as cut short): it fades out where it stands, a touch smaller, as
+  // Material's menus and Telegram Android's popups do. 1 while it is open, 0 once it has left.
+  const [out] = useState(() => new Animated.Value(1));
+  const hasLeft = useRef(false);
   const L = KIT.layer.size;
   const edge = side ?? KIT.size.menuGap;
   // At most the screen less its edges (320 dp: 292 still fits).
@@ -379,11 +387,17 @@ function MenuPop({
   useEffect(() => {
     if (!mounted || !ready) return undefined;
     const leaveMs = reduce ? 0 : MOTION.dissolve.outMs;
+    // A new opening after it has left: grown from its button again, whole.
+    if (visible && hasLeft.current) {
+      hasLeft.current = false;
+      p.setValue(0);
+      out.setValue(1);
+    }
     const anim = visible
       ? reduce
         ? Animated.timing(p, { toValue: 1, duration: 0, useNativeDriver: true })
         : Animated.spring(p, { ...springConfig(MOTION.springs.menu), toValue: 1 })
-      : Animated.timing(p, {
+      : Animated.timing(out, {
           toValue: 0,
           duration: leaveMs,
           easing: LEAVE_RN,
@@ -393,12 +407,13 @@ function MenuPop({
       anim,
       !visible,
       () => {
+        hasLeft.current = true;
         setMounted(false);
         setSize(null);
       },
       leaveMs + LEAVE_FALLBACK_MS,
     );
-  }, [visible, mounted, ready, reduce, p]);
+  }, [visible, mounted, ready, reduce, p, out]);
 
   // Inside a status-bar-translucent Modal the safe area can come back 0 (MessagePop).
   const topInset = Math.max(insets.top, StatusBar.currentHeight ?? 0);
@@ -409,16 +424,14 @@ function MenuPop({
   // Its own distance from the sides (MesajlarUzunBas: 20 from the left).
   const left = placed ? Math.min(Math.max(placed.left, edge), screen.width - edge - width) : 0;
   const place = placed ? { ...placed, left, originX: placed.originX + placed.left - left } : null;
-  const fade = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' });
+  const fade = Animated.multiply(
+    p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }),
+    out,
+  );
   const shadow = boxShadowParts(shadowOff, KIT.layer[scheme].menuShadow, radius);
   const layer = (
     <>
-      {hold ? (
-        <SheetScrim
-          hold
-          opacity={p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' })}
-        />
-      ) : null}
+      {hold ? <SheetScrim hold opacity={fade} /> : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={tr.common.close}
@@ -456,15 +469,23 @@ function MenuPop({
           top: place?.top ?? 0,
           width,
           opacity: place
-            ? p.interpolate({
-                inputRange: [0, MENU_FADE_UNTIL, 1],
-                outputRange: [0, 1, 1],
-                extrapolate: 'clamp',
-              })
+            ? Animated.multiply(
+                p.interpolate({
+                  inputRange: [0, MENU_FADE_UNTIL, 1],
+                  outputRange: [0, 1, 1],
+                  extrapolate: 'clamp',
+                }),
+                out,
+              )
             : 0,
           transformOrigin: place ? [place.originX, place.originY, 0] : undefined,
           transform: [
-            { scale: p.interpolate({ inputRange: [0, 1], outputRange: [...MENU_SCALE] }) },
+            {
+              scale: Animated.multiply(
+                p.interpolate({ inputRange: [0, 1], outputRange: [...MENU_SCALE] }),
+                out.interpolate({ inputRange: [0, 1], outputRange: [MENU_LEAVE_SCALE, 1] }),
+              ),
+            },
           ],
         }}
       >
@@ -587,7 +608,10 @@ export function MenuItem({
     popClose
       ? () => {
           popClose();
-          onPress();
+          // The row's work after the menu has left (the owner's report, 8 Aralık: the menu's
+          // closing stuttered or was cut short): started in the same turn, the screen's redraw or
+          // the next screen's opening held the closing back and then ran over it.
+          setTimeout(onPress, MOTION.dissolve.outMs);
         }
       : onPress,
   );

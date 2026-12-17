@@ -13,6 +13,8 @@ import { Animated, BackHandler, Modal, StyleSheet, View } from 'react-native';
 
 import { useLeaveKeyboard } from '@/lib/modalKeyboard';
 
+import { OVERLAY_PORTAL, OverlayWindow } from './OverlayWindow';
+
 // The layer the menus grown from a button draw in (Menu → MenuPop): over the screens, in the app's
 // own window. A Modal is a window of its own, and Android builds it as the menu opens: the menu
 // stood still about 160 ms before it began to grow (the owner's report, 21 Kasım; Telegram Android
@@ -88,7 +90,8 @@ export function Layer({
   // The keyboard goes away as it opens, as for every layer (lib/modalKeyboard.ts).
   useLeaveKeyboard(visible);
   const body = fade ? <FadeIn>{children}</FadeIn> : children;
-  const inLayer = useMenuLayer(visible ? body : null);
+  // In the root's host (OverlayWindow): the content stays in this tree, nothing is copied.
+  const inLayer = useMenuLayer(OVERLAY_PORTAL ? null : visible ? body : null) && !OVERLAY_PORTAL;
   useEffect(() => {
     if (!inLayer || !visible || !onBack) return undefined;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -98,6 +101,7 @@ export function Layer({
     return () => sub.remove();
   }, [inLayer, visible, onBack]);
   if (inLayer) return null;
+  if (OVERLAY_PORTAL) return visible ? <OverlayWindow onBack={onBack}>{body}</OverlayWindow> : null;
   return (
     <Modal
       transparent

@@ -58,6 +58,9 @@ const QUICK = 4;
 // is swapped for a free one. Then the table opens.
 export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anonymous }: Props) {
   const queryClient = useQueryClient();
+  // Closed, the sheet leaves first; the screen takes it down once it has (Sheet → onGone).
+  const [open, setOpen] = useState(true);
+  const leave = () => setOpen(false);
   const k = useKit();
   const profile = useProfile();
   const photo = useOwnPhoto();
@@ -122,7 +125,8 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
   if (picking) {
     return (
       <Sheet
-        visible
+        visible={open}
+        onGone={onClose}
         // Back, a tap outside and a pull down go back to Masa kur (the page inside the sheet).
         onClose={closePicker}
         title={tr.createTable.picture}
@@ -166,8 +170,9 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
   const rowPad = lobby ? S.row.padYLobby : S.row.padY;
   return (
     <Sheet
-      visible
-      onClose={onClose}
+      visible={open}
+      onClose={leave}
+      onGone={onClose}
       title={tr.createTable.title}
       titleType="pageBarTitle"
       subtitle={venueName || undefined}

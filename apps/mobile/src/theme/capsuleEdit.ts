@@ -78,7 +78,24 @@ export const CAPSULE_EDIT = {
   bar: { row: 48, gap: 12 },
   // `each`: "Hepsini çıkar" and "Rastgele" as wide as each other (the owner's call, 22 Kasım).
   actions: { top: 12, gap: 8, each: 144 },
-  tabs: { side: 12, icon: 22, gap: 3, padTop: 8, padBottom: 9, line: 3, lineIn: 0.22 },
+  tabs: { side: 12, icon: 24, gap: 3, padTop: 8, padBottom: 9, line: 3, lineIn: 0.22 },
+  // The tabs' little capsule in its own colours (the owner's pick, 12 Aralık: features/capsule/
+  // SlotIcon.tsx), the same in both themes; the tab not open is the icon at `rest`.
+  tabIcon: {
+    rest: 0.45,
+    body: '#8C6CFF',
+    dark: '#14112B',
+    shade: 0.12,
+    visor: '#FFFFFF',
+    pink: '#FF5FA2',
+    yellow: '#FFC23D',
+    band: '#F29A1F',
+    lens: '#BFE9FF',
+    frame: '#FF4F8B',
+    tongue: '#FF5A7A',
+    bow: '#FF4F5E',
+    knot: '#C9283A',
+  },
   filter: { top: 12, gap: 6, link: 2, chevron: 16 },
   catalog: {
     columns: 4,

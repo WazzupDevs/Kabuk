@@ -43,6 +43,8 @@ export function OpenLobbySheet({
   const queryClient = useQueryClient();
   const [intent, setIntent] = useState<Intent | null>(initialIntent ?? (gameTag ? 'game' : null));
   const [tag, setTag] = useState<Concept | null>(gameTag ?? null);
+  // Closed, the sheet leaves first; the screen takes it down once it has (Sheet → onGone).
+  const [shown, setShown] = useState(true);
 
   const open = useMutation({
     meta: FEEL_ERROR,
@@ -67,8 +69,9 @@ export function OpenLobbySheet({
 
   return (
     <Sheet
-      visible
-      onClose={onClose}
+      visible={shown}
+      onClose={() => setShown(false)}
+      onGone={onClose}
       title={tr.rooms.newTitle}
       footer={
         // "Lobiye aç" at the sheet's foot, whatever the chips' height (K4); a press outside, a swipe

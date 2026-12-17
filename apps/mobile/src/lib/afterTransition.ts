@@ -33,13 +33,14 @@ export function useAfterTransition(): boolean {
 // After the slide the rest comes in steps of MORE_ROWS, each in its own frame (MORE_MS apart), so
 // no single frame puts every row on the screen (the owner's video, 29 Ekim: a DM's remaining rows
 // stalled it for a quarter second right after it slid in). Returns how many rows to draw;
-// Infinity once all of them are (later rows, new or older, come at once).
+// Infinity once all of them are (later rows, new or older, come at once). `staged`: a screen that
+// does not slide in (a tab's first screen) opens in the same steps, so a long list is not one frame.
 const MORE_ROWS = 10;
 const MORE_MS = 50;
 
-export function useOpenRows(total: number): number {
+export function useOpenRows(total: number, staged = false): number {
   const settled = useAfterTransition();
-  const [limit, setLimit] = useState(() => (settled ? Infinity : FIRST_ROWS));
+  const [limit, setLimit] = useState(() => (settled && !staged ? Infinity : FIRST_ROWS));
   useEffect(() => {
     // Rows that load after the slide come in the same steps.
     if (!settled || limit === Infinity || total === 0) return undefined;

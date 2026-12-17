@@ -59,6 +59,12 @@ class SkallGlassModule : Module() {
 
     Function("dropSprites") { keys: List<String> -> SpriteBitmaps.drop(keys) }
 
+    // A scene read ahead of its first view, off the main thread (SpriteScenes).
+    AsyncFunction("warmSpriteScene") { json: String ->
+      val context = appContext.reactContext ?: return@AsyncFunction
+      SpriteScenes.of(json, context.resources.displayMetrics.density)
+    }
+
     // Measuring: the clock's steps and the still pictures made one.
     Function("setSpriteMode") { fps: Int, one: Boolean, merge: Boolean ->
       SpriteClock.fps = fps
@@ -66,11 +72,37 @@ class SkallGlassModule : Module() {
       SpriteClock.merge = merge
     }
 
+    // Kare sayacı (JankMeter.kt): the screen's frames by the system's own timing.
+    AsyncFunction("jankStart") {
+      appContext.currentActivity?.let { JankMeter.start(it) }
+      Unit
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("jankStop") { JankMeter.stop() }.runOnQueue(Queues.MAIN)
+
+    Function("jankReset") { JankMeter.reset() }
+
+    AsyncFunction("jankWatch") { on: Boolean ->
+      appContext.currentActivity?.let { JankMeter.watch(it, on) }
+      Unit
+    }.runOnQueue(Queues.MAIN)
+
+    Function("jankRead") { JankMeter.read(appContext.currentActivity) }
+
     View(CapsuleSpriteView::class) {
       Name("CapsuleSpriteView")
       Prop("scene") { view: CapsuleSpriteView, json: String -> view.setScene(json) }
       Prop("round") { view: CapsuleSpriteView, value: Boolean -> view.setRound(value) }
       Prop("playing") { view: CapsuleSpriteView, value: Boolean -> view.setPlaying(value) }
+    }
+
+    // 0.17.0: this build has LoopView (an update reaching an older build asks before using it).
+    Function("hasLoopView") { true }
+
+    View(LoopView::class) {
+      Name("LoopView")
+      Prop("move") { view: LoopView, json: String -> view.setMove(json) }
+      Prop("playing") { view: LoopView, value: Boolean -> view.setPlaying(value) }
     }
 
     View(GlassTargetView::class) {

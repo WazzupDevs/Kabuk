@@ -30,7 +30,12 @@ export type SpriteScene = {
   images: SpriteImage[];
 };
 
-function imageOf(images: Map<string, SpriteImage>, xml: string, w: number, h: number): string {
+export function imageOf(
+  images: Map<string, SpriteImage>,
+  xml: string,
+  w: number,
+  h: number,
+): string {
   const key = `${Math.round(w * 100)}x${Math.round(h * 100)}:${textKey(xml)}`;
   if (!images.has(key)) images.set(key, { key, xml, w, h });
   return key;

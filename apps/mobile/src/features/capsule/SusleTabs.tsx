@@ -77,12 +77,7 @@ export function SusleTabs({
                 paddingBottom: E.tabs.padBottom,
               }}
             >
-              <SlotIcon
-                slot={t.id}
-                size={E.tabs.icon}
-                color={on ? c.ink : c.muted}
-                second={on ? KIT.pink : c.muted}
-              />
+              <SlotIcon slot={t.id} size={E.tabs.icon} on={on} />
               <T v="eyebrow" ink={on} strong={on} lines={1} fit center>
                 {t.name}
               </T>

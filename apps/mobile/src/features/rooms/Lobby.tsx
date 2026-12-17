@@ -14,10 +14,12 @@ import type { ToastMessage } from '@/components/Toast';
 import { Loader } from '@/components/Loader';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
+import { useOpenRows } from '@/lib/afterTransition';
 import { track } from '@/lib/analytics';
 import { ApiError, roomsApi } from '@/lib/api';
 import { registerForPush } from '@/features/push/push';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
+import { firstGroups } from '@/lib/rowSteps';
 import { useNowUntil } from '@/lib/useNow';
 import { MOTION } from '@/theme/aura';
 import { KIT } from '@/theme/auraKit';
@@ -217,6 +219,8 @@ export function Lobby({
   }, [noticeKind, noticeTitle, requestId, onNotice, left, expiresAt]);
   useEffect(() => () => onNotice(null), [onNotice]);
 
+  // A crowded lobby opens with its first tables, the rest right after in steps (useOpenRows).
+  const shown = useOpenRows(open.length + running.length, true);
   const groups = (list: VenueTable[]) =>
     groupRoomsBySpot(
       list.map((t) => ({ ...t, spot_id: t.spotId, spot_name: t.spotName })),
@@ -243,7 +247,7 @@ export function Lobby({
       ) : open.length === 0 ? (
         <NoOpenTables />
       ) : (
-        groups(open).map((group) => (
+        firstGroups(groups(open), shown, tablesIn).map((group) => (
           <View key={group.spotId ?? 'none'} className="gap-2.5">
             {venueHasSpots ? (
               <SpotHeading spotId={group.spotId} spotName={group.spotName} mine={group.mine} />
@@ -297,7 +301,10 @@ export function Lobby({
       ) : null}
       {/* By spot as well, the person's own first (audit VEN-13): "Bu masadayım" to a table at
           another spot only met different_spot. */}
-      {(read ? groups(running) : []).map((group) => (
+      {(read && shown > open.length
+        ? firstGroups(groups(running), shown - open.length, tablesIn)
+        : []
+      ).map((group) => (
         <View key={group.spotId ?? 'none'} className="gap-2.5">
           {venueHasSpots ? (
             <SpotHeading spotId={group.spotId} spotName={group.spotName} mine={group.mine} />
@@ -478,3 +485,6 @@ function NoOpenTables() {
     />
   );
 }
+
+// How many tables a spot's group holds (firstGroups).
+const tablesIn = (group: { rooms: readonly unknown[] }) => group.rooms.length;

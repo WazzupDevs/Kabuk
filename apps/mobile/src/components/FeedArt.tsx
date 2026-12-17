@@ -1,9 +1,11 @@
 import type { VenuePostReaction } from '@shared/venueFeed.ts';
-import { type ReactNode, useEffect, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { type ReactNode, useMemo } from 'react';
+import { View } from 'react-native';
 
 import { CachedSvg } from '@/components/CachedSvg';
-import { useReduceMotion } from '@/lib/useReduceMotion';
+import { keyed, loopMove } from '@/components/capsulePlayer/loopKit';
+import { NativeLoop } from '@/components/capsulePlayer/NativeLoop';
+import type { WholeMove } from '@/theme/capsuleSkia';
 import { FEED_FACE_LAYERS, FEED_FACES } from '@/theme/feedFaces.generated';
 
 // A reaction's face (ifade tuvali, Face panosu; scripts/sistem/feedFaces.ts): the heart in its
@@ -51,7 +53,7 @@ type Mime = { ms: number; parts: Record<string, PartAct> };
 const LAUGH = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 1];
 const BEATS = [0, 0.12, 0.24, 0.36, 0.5, 1];
 
-// One loop each (input 0 → 1 over `ms`), on the native driver (loopGuard.test.ts).
+// One loop each (0 → 1 over `ms`), every part moved by the player's clock (NativeLoop).
 const MIMES: Partial<Record<VenuePostReaction, Mime>> = {
   // Heart eyes beating, two little hearts rising, the cheeks warming.
   love: {
@@ -151,30 +153,28 @@ const MIMES: Partial<Record<VenuePostReaction, Mime>> = {
   },
 };
 
-function useLoop(ms: number): Animated.Value {
-  const reduce = useReduceMotion();
-  const [t] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (reduce) return undefined;
-    t.setValue(0);
-    const loop = Animated.loop(
-      Animated.timing(t, {
-        toValue: 1,
-        duration: ms,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [reduce, ms, t]);
-  return t;
-}
-
 // The drawing's box and its shift (scripts/sistem/feedFaces.ts → VIEW, SHIFT).
 const BOX = 30;
 const SHIFT_X = 9;
 const SHIFT_Y = 8;
+
+// A part's move in the face's points: each track read as it is keyed, straight between its keys.
+function partMove(ms: number, act: PartAct, k: number): WholeMove {
+  const c = (t: Track | undefined, by = 1) => (t ? keyed(t.at, t.to, 'linear', 0, by) : null);
+  return {
+    ms,
+    ox: act.origin ? (act.origin[0] - SHIFT_X) * k : 0,
+    oy: act.origin ? (act.origin[1] - SHIFT_Y) * k : 0,
+    tx: null,
+    ty: c(act.y, k),
+    rotate: null,
+    scale: c(act.scale),
+    sx: c(act.scaleX),
+    sy: c(act.scaleY),
+    skewX: null,
+    opacity: c(act.opacity),
+  };
+}
 
 function Mimic({
   kind,
@@ -186,45 +186,29 @@ function Mimic({
   layers: { base: string; parts: Record<string, string> };
 }) {
   const mime = MIMES[kind];
-  const t = useLoop(mime?.ms ?? 1000);
-  const k = size / BOX;
-  const run = (track: Track, m = 1) =>
-    t.interpolate({ inputRange: track.at, outputRange: track.to.map((v) => v * m) });
+  const moves = useMemo(() => {
+    const k = size / BOX;
+    const made: Record<string, WholeMove> = {};
+    for (const [name, act] of Object.entries(mime?.parts ?? {})) {
+      made[name] = partMove(mime?.ms ?? 1000, act, k);
+    }
+    return made;
+  }, [mime, size]);
+  const box = { position: 'absolute', left: 0, top: 0, width: size, height: size } as const;
   return (
     <View style={{ width: size, height: size }}>
       <CachedSvg xml={layers.base} width={size} height={size} />
       {Object.entries(layers.parts).map(([name, xml]) => {
-        const act = mime?.parts[name] ?? {};
-        return (
-          <Animated.View
-            key={name}
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              width: size,
-              height: size,
-              ...(act.origin
-                ? {
-                    transformOrigin: [
-                      (act.origin[0] - SHIFT_X) * k,
-                      (act.origin[1] - SHIFT_Y) * k,
-                      0,
-                    ],
-                  }
-                : null),
-              opacity: act.opacity ? run(act.opacity) : 1,
-              transform: [
-                ...(act.y ? [{ translateY: run(act.y, k) }] : []),
-                ...(act.scale ? [{ scale: run(act.scale) }] : []),
-                ...(act.scaleX ? [{ scaleX: run(act.scaleX) }] : []),
-                ...(act.scaleY ? [{ scaleY: run(act.scaleY) }] : []),
-              ],
-            }}
-          >
-            <CachedSvg xml={xml} width={size} height={size} />
-          </Animated.View>
+        const move = moves[name];
+        const part = <CachedSvg xml={xml} width={size} height={size} />;
+        return move ? (
+          <NativeLoop key={name} move={move} style={box}>
+            {part}
+          </NativeLoop>
+        ) : (
+          <View key={name} pointerEvents="none" style={box}>
+            {part}
+          </View>
         );
       })}
     </View>
@@ -232,25 +216,23 @@ function Mimic({
 }
 
 // Beğen's heart beating.
+const BEAT_AT = [0, 0.15, 0.3, 0.45, 0.6, 1];
 function Beat({ size, children }: { size: number; children: ReactNode }) {
-  const t = useLoop(1200);
+  const move = useMemo(
+    () =>
+      loopMove({
+        ms: 1200,
+        ease: 'linear',
+        times: BEAT_AT,
+        origin: [size / 2, size / 2],
+        scale: [1, 1.14, 1, 1.08, 1, 1],
+      }),
+    [size],
+  );
   return (
-    <Animated.View
-      style={{
-        width: size,
-        height: size,
-        transform: [
-          {
-            scale: t.interpolate({
-              inputRange: [0, 0.15, 0.3, 0.45, 0.6, 1],
-              outputRange: [1, 1.14, 1, 1.08, 1, 1],
-            }),
-          },
-        ],
-      }}
-    >
+    <NativeLoop move={move} style={{ width: size, height: size }}>
       {children}
-    </Animated.View>
+    </NativeLoop>
   );
 }
 

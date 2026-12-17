@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, type StyleProp, type ViewStyle } from 'react-native';
 import Reanimated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 
@@ -13,24 +13,31 @@ import { MOTION } from '@/theme/aura';
 // reduced motion). It lets touches through.
 export function FadeMark({
   on,
+  of,
   style,
   children,
 }: {
   on: boolean;
+  // What the mark is on. In a list that hands its cells on (FlashList), the cell coming to another
+  // thing shows that thing's mark at once: only a change on the same thing fades.
+  of?: string;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) {
   const reduce = useReduceMotion();
   const [opacity] = useState(() => new Animated.Value(on ? 1 : 0));
+  const last = useRef(of);
   useEffect(() => {
+    const same = last.current === of;
+    last.current = of;
     const anim = Animated.timing(opacity, {
       toValue: on ? 1 : 0,
-      duration: reduce ? 0 : MOTION.tab.iconFadeMs,
+      duration: reduce || !same ? 0 : MOTION.tab.iconFadeMs,
       useNativeDriver: true,
     });
     anim.start();
     return () => anim.stop();
-  }, [on, reduce, opacity]);
+  }, [on, of, reduce, opacity]);
   return (
     <Animated.View pointerEvents="none" style={[style, { opacity }]}>
       {children}

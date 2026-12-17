@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { EMPTY_SCENE_IDS } from '@/theme/pastelArt';
+
 import { PREVIEW_SETS } from '../previews';
 
 import { DmFixture } from './dmFixture';
@@ -19,6 +21,7 @@ import {
   SenderProfileFixture,
   SusleFixture,
 } from './profilFixture';
+import { SceneFixture } from './sceneFixture';
 import { SemtEmptyFixture } from './semtEmptyFixture';
 import { SemtSheetFixture } from './semtFixture';
 import {
@@ -48,6 +51,13 @@ export type GateEntry = { render: () => ReactNode; full?: boolean; live?: boolea
 // - `ekran/<screen>`: a screen rebuilt from the skall tuvali, with its sample data.
 export const GATE_STATES: Record<string, GateEntry> = {
   ...Object.fromEntries(PREVIEW_SETS.map((s) => [`galeri/${s.key}`, { render: s.render }])),
+  // Each empty-state scene alone and moving, to watch its turn (sceneFixture.tsx).
+  ...Object.fromEntries(
+    EMPTY_SCENE_IDS.map((id) => [
+      `parca/bos/${id}`,
+      { full: true, live: true, render: () => <SceneFixture id={id} /> },
+    ]),
+  ),
   // The sign-up steps (kayıt tuvali, KayitProto): the routes themselves, nothing signed in.
   'ekran/kayit/acilis': { full: true, render: () => <KayitFixture step="acilis" /> },
   'ekran/kayit/onay': { full: true, render: () => <KayitFixture step="onay" /> },

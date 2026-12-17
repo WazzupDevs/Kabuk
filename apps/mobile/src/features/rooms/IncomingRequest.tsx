@@ -2,8 +2,7 @@ import { requestGone } from '@shared/tableCard.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MAX_TABLE_PHONES } from '@shared/tables.ts';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
@@ -20,6 +19,7 @@ import { useNowUntil } from '@/lib/useNow';
 import { AURA } from '@/theme/aura';
 import type { ConfirmOptions } from '@/lib/overlayStore';
 import { Dialog } from '@/motion/Dialog';
+import { OverlayWindow } from '@/motion/OverlayWindow';
 import { Tap } from '@/motion/Tap';
 import { KIT } from '@/theme/auraKit';
 import { gradientStyle } from '@/theme/gradient';
@@ -389,26 +389,17 @@ function RequestModal({
   if (options && options !== shown) setShown(options);
   if (!shown) return null;
   return (
-    <Modal
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      navigationBarTranslucent
-      visible
-      onRequestClose={onCancel}
-    >
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <Dialog
-          options={shown}
-          visible={options !== null}
-          running={running}
-          onConfirm={() => void shown.onConfirm()}
-          onOther={onOther}
-          onCancel={onCancel}
-          onHidden={() => setShown(null)}
-        />
-      </GestureHandlerRootView>
-    </Modal>
+    <OverlayWindow onBack={onCancel}>
+      <Dialog
+        options={shown}
+        visible={options !== null}
+        running={running}
+        onConfirm={() => void shown.onConfirm()}
+        onOther={onOther}
+        onCancel={onCancel}
+        onHidden={() => setShown(null)}
+      />
+    </OverlayWindow>
   );
 }
 
