@@ -476,7 +476,7 @@ Deno.serve(
         const columns =
           'clear' in body
             ? clearedColumns(body.kind)
-            : await favoriteColumns(db, body.kind, body.id);
+            : await favoriteColumns(db, body.kind, body.id, true);
         const artColumn = body.kind === 'film' ? 'fav_film_poster_path' : 'fav_song_art_path';
         const old = await db.from('profiles').select(artColumn).eq('id', user.id).single();
         if (old.error) throw dbError('profiles', old.error);
