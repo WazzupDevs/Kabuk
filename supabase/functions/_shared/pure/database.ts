@@ -3208,15 +3208,7 @@ export type Database = {
           room_id: string | null;
           status: string | null;
         };
-        Relationships: [
-          {
-            foreignKeyName: 'join_requests_room_id_fkey';
-            columns: ['room_id'];
-            isOneToOne: false;
-            referencedRelation: 'rooms';
-            referencedColumns: ['id'];
-          },
-        ];
+        Relationships: [];
       };
     };
     Functions: {
