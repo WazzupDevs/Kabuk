@@ -11,7 +11,9 @@
 # (scripts/e2e/ios/run-on-simulator.sh). The stack job holds until its iOS job has finished.
 #
 # Firebase's phone sign-in is not in this build (no GoogleService-Info.plist: react-native.config.js),
-# so iOS signs in with the Supabase code, as the local test numbers need.
+# and without it the app closed at the phone screen (#838's first run); the build carries placeholder
+# Firebase files (scripts/e2e/ios/firebase-placeholder.sh) and signs in with the Supabase code, as
+# the local test numbers need.
 name: e2e-ios
 
 on:
@@ -48,6 +50,10 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list runtimes
+      # Without Firebase's files the app closes at the phone screen on iOS (the first iOS run, #838):
+      # placeholders link React Native Firebase so the flows get further (the script says why).
+      - name: Firebase placeholders (this run only)
+        run: bash scripts/e2e/ios/firebase-placeholder.sh
       - name: Prebuild (pods), local-stack settings
         run: |
           (cd apps/mobile && npx expo prebuild --platform ios --clean)
@@ -208,6 +214,8 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
+      # GitHub's macOS arm64 capacity: four at once were not picked up (#838's first run).
+      max-parallel: 2
       matrix:
         shard: [1, 2, 3, 4]
     env:

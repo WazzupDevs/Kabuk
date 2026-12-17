@@ -59,12 +59,8 @@ for f in $flows; do
   step=""
   if [ "$rc" -ne 0 ]; then
     status=1
-    # The failing step and the four before it (as scripts/e2e/run-on-emulator.sh).
-    step=$(find "$dir/maestro" -name 'commands-*.json' -print0 | xargs -0 cat 2> /dev/null | jq -rs '
-      [.[][] | {c: (.command | to_entries[0] | "\(.key) \(.value | tostring | .[0:140])"),
-                s: .metadata.status, e: (.metadata.error.message // "")}]
-      | (map(.s) | index("FAILED")) as $i
-      | if $i == null then "" else .[$i] | "\(.c) → \(.e)" end' 2> /dev/null | head -c 400)
+    # Maestro's own line for the failing step.
+    step=$(grep -m1 -E '\[Failed\]' "$dir/console.txt" | sed -E 's/.*\[Failed\] //' | head -c 300)
     echo "--- failed step: $step"
     echo "--- screen (id | text)"
     maestro --device "$udid" hierarchy 2> /dev/null | jq -r '
