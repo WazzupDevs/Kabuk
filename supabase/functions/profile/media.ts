@@ -184,10 +184,14 @@ async function keepArt(
   if (!source) return null;
   const path = mediaArtPath(kind, id);
   const bucket = db.storage.from(PHOTO_BUCKET);
-  const existing = await bucket.list('m', { search: path.slice(2), limit: 1 });
-  if (!fresh && !existing.error && existing.data.some((o) => o.name === path.slice(2))) return path;
+  const kept = async () => {
+    const existing = await bucket.list('m', { search: path.slice(2), limit: 1 });
+    return !existing.error && existing.data.some((o) => o.name === path.slice(2));
+  };
+  if (!fresh && (await kept())) return path;
   const bytes = await getImage(source);
-  if (!bytes) return null;
+  // A fresh pick whose download fails keeps the picture already there.
+  if (!bytes) return fresh && (await kept()) ? path : null;
   const up = await bucket.upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
   if (up.error) throw new Error(`storage upload failed (${up.error.message})`);
   return path;
@@ -239,6 +243,8 @@ export async function favoriteColumns(
   db: SupabaseClient,
   kind: FavoriteKind,
   id: number,
+  // Only a person's pick (set-favorite) writes the film's poster again.
+  fresh = false,
 ): Promise<ProfileUpdate> {
   if (kind === 'film') {
     const film = parseTmdbFilm(await tmdb(`/movie/${id}`, { language: TMDB_LANGUAGE }));
@@ -248,7 +254,7 @@ export async function favoriteColumns(
       'film',
       id,
       film.posterPath ? tmdbImage(film.posterPath, 'w342') : null,
-      true,
+      fresh,
     );
     return {
       fav_film_id: film.id,
