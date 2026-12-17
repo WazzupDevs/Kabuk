@@ -27,10 +27,14 @@ import type {
   LoginRequest,
 } from '../_shared/pure/api/login.ts';
 import { AppError } from '../_shared/pure/errors.ts';
-import { parseLoginMode, SIGN_IN_MAX_AGE_SECONDS } from '../_shared/pure/firebaseToken.ts';
+import {
+  keepsCodeSignIn,
+  parseLoginMode,
+  SIGN_IN_MAX_AGE_SECONDS,
+} from '../_shared/pure/firebaseToken.ts';
 
 const Body: z.ZodType<LoginRequest> = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('mode') }),
+  z.object({ action: z.literal('mode'), phone: z.string().max(32).optional() }),
   z.object({ action: z.literal('firebase'), idToken: z.string().min(1).max(4096) }),
 ]);
 
@@ -109,10 +113,16 @@ Deno.serve(
   handle(async (_req, raw): Promise<LoginModeResponse | LoginFirebaseResponse> => {
     const body = Body.parse(raw);
     switch (body.action) {
-      case 'mode':
-        return {
-          mode: parseLoginMode(Deno.env.get('LOGIN_MODE'), firebaseProjectId() !== null),
-        };
+      case 'mode': {
+        // The project's test numbers and the review account keep the Supabase code (no SMS).
+        const mode = parseLoginMode(Deno.env.get('LOGIN_MODE'), firebaseProjectId() !== null);
+        const keep = keepsCodeSignIn(
+          body.phone,
+          Deno.env.get('OTP_TEST_PHONES'),
+          Deno.env.get('REVIEW_PHONE'),
+        );
+        return { mode: keep ? 'otp' : mode };
+      }
 
       case 'firebase': {
         const checked = await verifyFirebaseIdToken(body.idToken);

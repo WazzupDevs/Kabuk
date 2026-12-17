@@ -225,8 +225,8 @@ export function callAccount(body: AccountRequest): Promise<AccountResponse> {
 }
 
 // Sign-in through Firebase (features/auth/firebaseLogin.ts); called without a session.
-export function callLoginMode(): Promise<LoginModeResponse> {
-  return invoke<LoginModeResponse>('login', { action: 'mode' });
+export function callLoginMode(phone: string): Promise<LoginModeResponse> {
+  return invoke<LoginModeResponse>('login', { action: 'mode', phone });
 }
 
 export function callLoginFirebase(idToken: string): Promise<LoginFirebaseResponse> {
