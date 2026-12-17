@@ -1,0 +1,275 @@
+# iOS end-to-end: the same Maestro shards as e2e.yml (e2e/maestro/shard-<n>.yaml) on an iPhone
+# simulator, light scheme, for a first look at iOS (the team has no iPhone). Not a gate: on a PR
+# only with the `e2e-ios` label, and by hand.
+#
+# macOS runners have no Docker, so the local stack cannot run next to the simulator. Each shard is
+# a pair of jobs: `stack` (Linux) starts the local stack, the Edge Functions and the two bots as
+# e2e.yml does, opens HTTPS tunnels to them (Cloudflare quick tunnels, no account) and publishes
+# their addresses as the `ios-stack-<n>` artifact; `ios` (macOS) waits for it, serves the tunnels
+# on the Mac's own 127.0.0.1:54321, :8787 and :8788 (scripts/e2e/ios/tunnel-proxy.mjs), so the
+# app and the flows keep their local addresses, and runs the shard's flows one by one
+# (scripts/e2e/ios/run-on-simulator.sh). The stack job holds until its iOS job has finished.
+#
+# Firebase's phone sign-in is not in this build (no GoogleService-Info.plist: react-native.config.js),
+# so iOS signs in with the Supabase code, as the local test numbers need.
+name: e2e-ios
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The simulator shares the Mac's network: the proxy listens there.
+  IOS_SUPABASE_URL: http://127.0.0.1:54321
+  E2E_PUBLISHABLE_KEY: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e-ios')
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Xcode
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - name: Prebuild (pods), local-stack settings
+        run: |
+          (cd apps/mobile && npx expo prebuild --platform ios --clean)
+          bash scripts/e2e/ios/patch-ios.sh
+      - name: Release build for the simulator
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ env.IOS_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ env.E2E_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_APP_ENV: e2e
+          SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+          NODE_ENV: production
+        run: |
+          cd apps/mobile/ios
+          ws=$(ls -d *.xcworkspace | head -n 1)
+          scheme=${ws%.xcworkspace}
+          set -o pipefail
+          xcodebuild -workspace "$ws" -scheme "$scheme" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO ARCHS=arm64 \
+            build > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
+              grep -nE 'error:|BUILD FAILED|fatal' "$RUNNER_TEMP/xcodebuild.log" | head -n 80
+              tail -n 120 "$RUNNER_TEMP/xcodebuild.log"
+              exit 1
+            }
+          grep -nE 'warning: .*(skall|modules/)' "$RUNNER_TEMP/xcodebuild.log" | head -n 40 || true
+          app=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -n 1)
+          echo "app: $app"
+          mkdir -p "$RUNNER_TEMP/app"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/app/app.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-app
+          path: ${{ runner.temp }}/app/app.zip
+          retention-days: 3
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          retention-days: 3
+
+  stack:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e-ios')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      OUT: ${{ github.workspace }}/stack-out
+      # bottom-strip reads the Android emulator's pixels with adb; nothing to read here.
+      BOT_NO_ADB: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/local/lib/android
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Local Supabase
+        run: |
+          mkdir -p "$OUT"
+          cp supabase/.env.example supabase/.env
+          pnpm supabase start -x studio,imgproxy,mailpit,logflare,vector,supavisor,postgres-meta,edge-runtime
+          pnpm --filter scripts apply-local-secrets
+          key=$(pnpm -s supabase status -o env | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p')
+          test "$key" = "$E2E_PUBLISHABLE_KEY" || { echo "local publishable key changed: $key"; exit 1; }
+      # Signed photo URLs get the simulator's address for the stack (the Mac's proxy).
+      - name: Edge Functions, E2E venue, bots
+        env:
+          SERVE_STATE: ${{ env.OUT }}/serve-state
+        run: |
+          echo "LOCAL_DEVICE_URL=$IOS_SUPABASE_URL" > "$RUNNER_TEMP/functions.env"
+          nohup bash scripts/ci/functions-serve.sh e2e "$OUT/functions.log" --env-file "$RUNNER_TEMP/functions.env" > /dev/null 2>&1 &
+          bash scripts/ci/wait-for-serve.sh e2e "$OUT/functions.log" "$E2E_PUBLISHABLE_KEY"
+          bash scripts/e2e/start-bots.sh
+      - name: Tunnels
+        run: |
+          curl -sfL --retry 4 -o "$RUNNER_TEMP/cloudflared" \
+            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x "$RUNNER_TEMP/cloudflared"
+          for port in 54321 8787 8788; do
+            nohup "$RUNNER_TEMP/cloudflared" tunnel --no-autoupdate --url "http://127.0.0.1:$port" \
+              > "$OUT/tunnel-$port.log" 2>&1 &
+          done
+          declare -A url
+          for port in 54321 8787 8788; do
+            for _ in $(seq 60); do
+              u=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$OUT/tunnel-$port.log" | head -n 1)
+              [ -n "$u" ] && break
+              sleep 2
+            done
+            test -n "$u" || { cat "$OUT/tunnel-$port.log"; exit 1; }
+            url[$port]=$u
+          done
+          # Through the tunnel once, so the Mac does not meet a name that is not out yet.
+          for _ in $(seq 60); do
+            curl -sf -X POST "${url[54321]}/functions/v1/ping" -H "apikey: $E2E_PUBLISHABLE_KEY" \
+              -H 'content-type: application/json' -d '{}' > /dev/null && break
+            sleep 3
+          done
+          mkdir -p "$RUNNER_TEMP/stack"
+          node -e '
+            const s = require(process.argv[1]);
+            const [supabase, bot, bot2] = process.argv.slice(2);
+            console.log(JSON.stringify({ supabase, bot, bot2,
+              inside: s.inside, outside: s.outside }));' \
+            "$OUT/setup.json" "${url[54321]}" "${url[8787]}" "${url[8788]}" > "$RUNNER_TEMP/stack/stack.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-stack-${{ matrix.shard }}
+          path: ${{ runner.temp }}/stack/stack.json
+          retention-days: 1
+      # Until this shard's iOS job has finished (or the build failed, or 150 minutes).
+      - name: Hold for the iOS job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ios ${{ matrix.shard }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"
+          deadline=$((SECONDS + 9000))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            states=$(gh api "$api" --jq '.jobs[] | "\(.name)\t\(.status)\t\(.conclusion)"')
+            if echo "$states" | grep -qP "^\Q$JOB\E\tcompleted"; then break; fi
+            if echo "$states" | grep -qP '^build\tcompleted\t(failure|cancelled)'; then break; fi
+            sleep 30
+          done
+          echo "$states"
+      - name: Bot and server logs
+        if: always()
+        run: |
+          echo "::group::bot.log"; tail -n 150 "$OUT/bot.log" || true; echo "::endgroup::"
+          echo "::group::bot2.log"; tail -n 80 "$OUT/bot2.log" || true; echo "::endgroup::"
+          echo "::group::functions.log (errors)"
+          grep -iE 'error|exception|uncaught' "$OUT/functions.log" | tail -n 150 || true
+          echo "::endgroup::"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-stack-logs-${{ matrix.shard }}
+          path: ${{ env.OUT }}
+          retention-days: 7
+
+  ios:
+    name: ios ${{ matrix.shard }}
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 120
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      OUT: ${{ github.workspace }}/ios-out
+      SHARD: ${{ matrix.shard }}
+      FLOW: e2e/maestro/shard-${{ matrix.shard }}.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-app
+          path: ${{ runner.temp }}/app
+      - name: App
+        run: |
+          ditto -x -k "$RUNNER_TEMP/app/app.zip" "$RUNNER_TEMP/app"
+          echo "APP=$(ls -d "$RUNNER_TEMP"/app/*.app | head -n 1)" >> "$GITHUB_ENV"
+      - name: Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | MAESTRO_VERSION=2.10.0 bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Stack (the shard's Linux job), proxies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$OUT"
+          api="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          deadline=$((SECONDS + 1800))
+          until [ -n "${id:-}" ]; do
+            id=$(gh api "$api/artifacts?name=ios-stack-$SHARD" --jq '.artifacts[0].id // empty' || true)
+            [ -n "$id" ] && break
+            [ "$SECONDS" -lt "$deadline" ] || { echo "no ios-stack-$SHARD after 30 min"; exit 1; }
+            sleep 15
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/stack.zip"
+          unzip -o -q "$RUNNER_TEMP/stack.zip" -d "$RUNNER_TEMP/stack"
+          s="$RUNNER_TEMP/stack/stack.json"
+          node -e '
+            const s = require(process.argv[1]);
+            console.log(`INSIDE_LAT=${s.inside.lat}\nINSIDE_LNG=${s.inside.lng}\nOUTSIDE_LAT=${s.outside.lat}\nOUTSIDE_LNG=${s.outside.lng}`)' \
+            "$s" >> "$GITHUB_ENV"
+          pick() { node -e 'console.log(require(process.argv[1])[process.argv[2]])' "$s" "$1"; }
+          nohup node scripts/e2e/ios/tunnel-proxy.mjs 54321 "$(pick supabase)" > "$OUT/proxy-54321.log" 2>&1 &
+          nohup node scripts/e2e/ios/tunnel-proxy.mjs 8787 "$(pick bot)" > "$OUT/proxy-8787.log" 2>&1 &
+          nohup node scripts/e2e/ios/tunnel-proxy.mjs 8788 "$(pick bot2)" > "$OUT/proxy-8788.log" 2>&1 &
+          for _ in $(seq 60); do
+            curl -sf -X POST http://127.0.0.1:54321/functions/v1/ping -H "apikey: $E2E_PUBLISHABLE_KEY" \
+              -H 'content-type: application/json' -d '{}' && { echo; echo "stack reachable"; exit 0; }
+            sleep 3
+          done
+          echo "stack not reachable through the proxy"; cat "$OUT"/proxy-*.log; exit 1
+      - name: Simulator and the shard's flows
+        run: bash scripts/e2e/ios/run-on-simulator.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-ios-${{ matrix.shard }}
+          path: ${{ env.OUT }}
+          retention-days: 7
