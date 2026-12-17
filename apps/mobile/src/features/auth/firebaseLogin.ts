@@ -52,20 +52,45 @@ export const useFirebaseVerification = create<Verification>(() => ({
   instant: false,
 }));
 
+// Firebase's verification is reentrant: asked again for the same number before its timeout (60 s
+// on Android), it sends no SMS and calls back nothing. Going back from the code screen and pressing
+// "Kod gönder" again therefore reuses the verification under way; a send that hears nothing at all
+// gives up after SEND_TIMEOUT_MS instead of leaving the button waiting.
+const REUSE_MS = 60_000;
+// Long enough for the reCAPTCHA page of an app not installed from Play.
+const SEND_TIMEOUT_MS = 60_000;
+let lastSend: { phone: string; at: number; reusable: boolean } | null = null;
+
 // Sends the code (again, with `resend`); settles once Firebase has sent it or verified the number.
 export async function sendFirebaseCode(phone: string, resend = false): Promise<void> {
+  const now = Date.now();
+  const recent = lastSend?.phone === phone && now - lastSend.at < REUSE_MS;
+  if (
+    !resend &&
+    recent &&
+    lastSend?.reusable === true &&
+    useFirebaseVerification.getState().verificationId !== null
+  ) {
+    return;
+  }
+  // Within the window Firebase answers only a forced resend (a code tried, or the screen left).
+  const force = resend || recent;
+  lastSend = { phone, at: now, reusable: true };
   useFirebaseVerification.setState({ verificationId: null, code: null, instant: false });
   // The SMS is written in Turkish (Firebase's text; without it the device's or English).
   await setLanguageCode(getAuth(), 'tr').catch(() => undefined);
   return new Promise((resolve, reject) => {
     let settled = false;
+    const timer = setTimeout(() => settle(new FirebaseLoginError('internal')), SEND_TIMEOUT_MS);
     const settle = (error?: unknown) => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
+      if (error !== undefined) lastSend = null;
       if (error === undefined) resolve();
       else reject(error instanceof Error ? error : new Error(String(error)));
     };
-    verifyPhoneNumber(getAuth(), phone, resend).on(
+    verifyPhoneNumber(getAuth(), phone, force).on(
       'state_changed',
       (snapshot) => {
         if (snapshot.state === 'error') return;
@@ -102,6 +127,8 @@ export function finishFirebaseSignIn(code: string | null): Promise<void> {
 
 async function signInOnce(code: string | null): Promise<void> {
   const { verificationId } = useFirebaseVerification.getState();
+  // A code tried is a code Firebase may have spent: sending again asks for a new SMS.
+  if (lastSend) lastSend.reusable = false;
   const auth = getAuth();
   // The native side takes the credential it holds when both are missing (instant verification).
   const credential =
@@ -119,6 +146,9 @@ async function signInOnce(code: string | null): Promise<void> {
       refresh_token: session.refreshToken,
     });
     if (error) throw new FirebaseLoginError('internal');
+    // The code is spent: the next sign-in of this number asks Firebase anew.
+    lastSend = null;
+    useFirebaseVerification.setState({ verificationId: null, code: null, instant: false });
   } finally {
     await signOut(auth).catch(() => undefined);
   }
