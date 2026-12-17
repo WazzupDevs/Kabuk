@@ -107,9 +107,13 @@ function itunes(path: string, params: Record<string, string>): Promise<unknown> 
   return getJson(url);
 }
 
+// Film names and posters in English, whatever the phone's language (owner, 17 Dec 2026): the
+// search still finds a film by its Turkish name (TMDB searches translated titles too).
+const TMDB_LANGUAGE = 'en-US';
+
 async function searchFilms(q: string): Promise<FilmRecord[]> {
   return parseTmdbSearch(
-    await tmdb('/search/movie', { query: q, language: 'tr-TR', include_adult: 'false' }),
+    await tmdb('/search/movie', { query: q, language: TMDB_LANGUAGE, include_adult: 'false' }),
   );
 }
 
@@ -174,12 +178,14 @@ async function keepArt(
   kind: FavoriteKind,
   id: number,
   source: string | null,
+  // A pick writes its picture again: a film's kept poster may be an older (Turkish) one.
+  fresh = false,
 ): Promise<string | null> {
   if (!source) return null;
   const path = mediaArtPath(kind, id);
   const bucket = db.storage.from(PHOTO_BUCKET);
   const existing = await bucket.list('m', { search: path.slice(2), limit: 1 });
-  if (!existing.error && existing.data.some((o) => o.name === path.slice(2))) return path;
+  if (!fresh && !existing.error && existing.data.some((o) => o.name === path.slice(2))) return path;
   const bytes = await getImage(source);
   if (!bytes) return null;
   const up = await bucket.upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
@@ -235,13 +241,14 @@ export async function favoriteColumns(
   id: number,
 ): Promise<ProfileUpdate> {
   if (kind === 'film') {
-    const film = parseTmdbFilm(await tmdb(`/movie/${id}`, { language: 'tr-TR' }));
+    const film = parseTmdbFilm(await tmdb(`/movie/${id}`, { language: TMDB_LANGUAGE }));
     if (!film || film.id !== id) throw new AppError('not_found', 'No such film.');
     const poster = await keepArt(
       db,
       'film',
       id,
       film.posterPath ? tmdbImage(film.posterPath, 'w342') : null,
+      true,
     );
     return {
       fav_film_id: film.id,
