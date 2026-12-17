@@ -11,8 +11,10 @@
 // KVKK 2026-12-03: the anonymous nick's prefix follows the gender (docs/SPEC_V4.md §4.AD).
 // 2026-12-05 (Y-02, Y-03): the gender no longer decides how a person sits at a table; the terms and
 // the KVKK notice drop that rule, the nick's prefix is the gender's only use.
+// KVKK 2026-12-17: the login SMS goes through Google (Firebase Authentication, ABD) instead of
+// Netgsm (docs/decisions/firebase-sms.md); the terms did not change.
 export const CURRENT_TERMS_VERSION = '2026-12-05';
-export const CURRENT_KVKK_VERSION = '2026-12-05';
+export const CURRENT_KVKK_VERSION = '2026-12-17';
 // The location notice at check-in (which text the person was shown; stored on the first check-in).
 // draft-0: the "açık rıza veriyorum" box of the check-in sheet.
 // draft-1: no box; the text over "Konumumu kullan" (aura 31, docs/decisions/aura-31.md). An app
