@@ -88,7 +88,19 @@ export async function sendFirebaseCode(phone: string, resend = false): Promise<v
 // Checks the code with Firebase, trades the ID token for the Supabase session and leaves Firebase
 // signed out (the server deletes the Firebase user). `code` null: the number was verified without
 // an SMS and Firebase holds the credential.
-export async function finishFirebaseSignIn(code: string | null): Promise<void> {
+// Android can hear the same SMS twice (Firebase's own retrieval and the SMS Retriever of
+// useSmsCode) and the code screen then asks twice; a Firebase code is good for one sign-in, so the
+// second ask joins the first instead of spending the code again (and signing the first out).
+let pending: Promise<void> | null = null;
+
+export function finishFirebaseSignIn(code: string | null): Promise<void> {
+  pending ??= signInOnce(code).finally(() => {
+    pending = null;
+  });
+  return pending;
+}
+
+async function signInOnce(code: string | null): Promise<void> {
   const { verificationId } = useFirebaseVerification.getState();
   const auth = getAuth();
   // The native side takes the credential it holds when both are missing (instant verification).

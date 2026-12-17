@@ -35,7 +35,7 @@ Verileriniz, uygulamaya sizin girdiğiniz bilgilerden ve uygulamayı kullanırke
 
 ## 4. Verilerin aktarılması
 
-**Hizmet sağlayıcılar.** Verileriniz, hizmetin sunulması amacıyla ve bu amaçla sınırlı olarak şu veri işleyenlere aktarılır: Supabase (veritabanı ve sunucu; Almanya), Netgsm (giriş SMS'i; Türkiye), Expo, Google Firebase Cloud Messaging ve Apple Push Notification service (bildirim ve güncelleme; ABD), PostHog (kullanım istatistiği; Almanya), Sentry (hata raporu; Almanya), OpenFreeMap (harita görüntüsü; yurt dışı).
+**Hizmet sağlayıcılar.** Verileriniz, hizmetin sunulması amacıyla ve bu amaçla sınırlı olarak şu veri işleyenlere aktarılır: Supabase (veritabanı ve sunucu; Almanya), Google (Firebase Authentication: giriş SMS'i ve telefon numarasının doğrulanması; ABD), Expo, Google Firebase Cloud Messaging ve Apple Push Notification service (bildirim ve güncelleme; ABD), PostHog (kullanım istatistiği; Almanya), Sentry (hata raporu; Almanya), OpenFreeMap (harita görüntüsü; yurt dışı). Google, giriş SMS'i için aldığı telefon numarasını kendi koşulları gereği kötüye kullanımı ve istenmeyen gönderimleri önlemek amacıyla da kullanır; numaranın doğrulanmasından sonra Firebase'deki giriş kaydı tarafımızdan silinir.
 
 **Yurt dışına aktarım.** Yurt dışındaki sağlayıcılara aktarım, KVKK'nın 9. maddesi uyarınca Kişisel Verileri Koruma Kurulu'nun ilan ettiği standart sözleşmeyle sağlanan uygun güvencelere dayanır.
 
