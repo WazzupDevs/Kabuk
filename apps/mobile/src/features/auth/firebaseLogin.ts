@@ -13,6 +13,7 @@ import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { ApiError, callLoginFirebase, callLoginMode } from '@/lib/api';
+import { reportFirebaseLoginFailure } from '@/lib/errorReporting';
 import { supabase } from '@/lib/supabase';
 
 // Sign-in through Firebase (docs/decisions/firebase-sms.md): Firebase sends the SMS and checks the
@@ -81,7 +82,10 @@ export async function sendFirebaseCode(phone: string, resend = false): Promise<v
   await setLanguageCode(getAuth(), 'tr').catch(() => undefined);
   return new Promise((resolve, reject) => {
     let settled = false;
-    const timer = setTimeout(() => settle(new FirebaseLoginError('internal')), SEND_TIMEOUT_MS);
+    const timer = setTimeout(() => {
+      reportFirebaseLoginFailure('send-timeout');
+      settle(new FirebaseLoginError('internal'));
+    }, SEND_TIMEOUT_MS);
     const settle = (error?: unknown) => {
       if (settled) return;
       settled = true;
@@ -188,6 +192,7 @@ function firebaseError(code: string | null): FirebaseLoginError {
     case 'auth/quota-exceeded':
       return new FirebaseLoginError('too_many_requests');
     default:
+      reportFirebaseLoginFailure(code);
       return new FirebaseLoginError('internal');
   }
 }
