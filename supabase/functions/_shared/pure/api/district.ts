@@ -65,6 +65,9 @@ export type DistrictLocateResponse = {
   state: DistrictState;
   // Near a shared border: the districts to choose from (call locate again with choice).
   candidates: DistrictRef[] | null;
+  // With candidates: the one the position is inside (else the nearest). The position taken at
+  // launch chooses it when the district found before is not a candidate.
+  closest?: string;
 };
 export type DistrictAnswerResponse = { correct: boolean; state: DistrictState };
 

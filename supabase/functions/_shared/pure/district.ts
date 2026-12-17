@@ -93,17 +93,23 @@ export function distanceToRing(p: LngLat, ring: readonly LngLat[]): number {
 }
 
 export type Located =
-  { kind: 'found'; ref: string } | { kind: 'choose'; refs: string[] } | { kind: 'outside' };
+  | { kind: 'found'; ref: string }
+  | { kind: 'choose'; refs: string[]; closest: string }
+  | { kind: 'outside' };
 
 // The districts a point may be in: those it is inside or within the tolerance of. One is the
 // district; more than one the person chooses (in the order of the content file); none is outside.
+// `closest`: of the ones to choose from, the one the point is inside, else the nearest edge; the
+// position taken at launch takes it when the district found before is not one of them (no one is
+// asked at launch, and the old district must not stay: a person who changed city kept it).
 export function locate(p: LngLat, shapes: readonly DistrictShape[]): Located {
-  const refs = shapes
-    .filter((s) => insideRing(p, s.ring) || distanceToRing(p, s.ring) <= DISTRICT.borderToleranceM)
-    .map((s) => s.ref);
-  if (refs.length === 0) return { kind: 'outside' };
-  if (refs.length === 1) return { kind: 'found', ref: refs[0] as string };
-  return { kind: 'choose', refs };
+  const near = shapes
+    .map((s) => ({ ref: s.ref, d: insideRing(p, s.ring) ? 0 : distanceToRing(p, s.ring) }))
+    .filter((s) => s.d <= DISTRICT.borderToleranceM);
+  if (near.length === 0) return { kind: 'outside' };
+  if (near.length === 1) return { kind: 'found', ref: (near[0] as { ref: string }).ref };
+  const closest = near.reduce((a, b) => (b.d < a.d ? b : a));
+  return { kind: 'choose', refs: near.map((s) => s.ref), closest: closest.ref };
 }
 
 // A ring as the content and the database keep it: at least three [lng, lat] pairs in range.

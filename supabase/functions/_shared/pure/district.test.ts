@@ -75,6 +75,12 @@ describe('finding the district', () => {
     expect(locate([28.702, 41.0], [WEST, EAST])).toEqual({
       kind: 'choose',
       refs: ['bati', 'dogu'],
+      closest: 'dogu',
+    });
+    expect(locate([28.698, 41.0], [WEST, EAST])).toEqual({
+      kind: 'choose',
+      refs: ['bati', 'dogu'],
+      closest: 'bati',
     });
     // Within the outer tolerance, outside the ring.
     expect(locate([28.595, 41.0], [WEST, EAST])).toEqual({ kind: 'found', ref: 'bati' });
