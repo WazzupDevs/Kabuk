@@ -86,3 +86,18 @@ export type LoginMode = 'firebase' | 'otp';
 export function parseLoginMode(value: string | undefined, hasFirebaseProject: boolean): LoginMode {
   return value === 'firebase' && hasFirebaseProject ? 'firebase' : 'otp';
 }
+
+// Numbers that keep the Supabase code even in Firebase mode: the project's own test numbers
+// (Supabase panel → Auth → test numbers; their code never reaches the SMS hook, so the bridge cannot
+// serve them) and the store review account. `codePhones` is OTP_TEST_PHONES, numbers separated by
+// commas, semicolons or new lines, each in any common spelling (spaces inside a number are fine); `reviewPhone` is REVIEW_PHONE.
+export function keepsCodeSignIn(
+  phone: string | undefined,
+  codePhones: string | undefined,
+  reviewPhone: string | undefined,
+): boolean {
+  const asked = phone ? toTrMobileE164(phone) : null;
+  if (asked === null) return false;
+  const listed = [...(codePhones ?? '').split(/[,;\n]+/), reviewPhone ?? ''];
+  return listed.some((entry) => entry !== '' && toTrMobileE164(entry) === asked);
+}

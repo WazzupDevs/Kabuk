@@ -22,4 +22,4 @@
 
 - Aynı numaraya 60 sn içinde ikinci giriş `rate_limited` alır (Supabase'in tekrar gönderim aralığı).
 - Köprü girişleri Supabase'in saatlik SMS sınırına sayılır; panelde yükseltilir (`docs/OPS.md` → Firebase ile SMS girişi).
-- Panelin test numaralarına kanca çağrılmaz; Firebase yolunda o numaralar giremez (inceleme hesabı Firebase'in test numarasına taşınır).
+- Panelin test numaralarına kanca çağrılmaz; bu yüzden o numaralar (`OTP_TEST_PHONES`) ve inceleme hesabı (`REVIEW_PHONE`) Firebase açıkken de kod girişindedir (`login { mode, phone }`; proje sahibi, 17 Aralık: Firebase yalnız gerçek SMS için). Mod sorusu bir numaranın listede olup olmadığını söyler; listedekilerin kodu yine yalnız paneldedir.

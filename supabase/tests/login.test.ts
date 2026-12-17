@@ -74,6 +74,13 @@ describe('login', () => {
       status: 200,
       body: { mode: 'otp' },
     });
+    expect(await invoke(anon, 'login', { action: 'mode', phone: '+905551112233' })).toEqual({
+      status: 200,
+      body: { mode: 'otp' },
+    });
+    expect((await invoke(anon, 'login', { action: 'mode', phone: 'x'.repeat(33) })).status).toBe(
+      400,
+    );
   });
 
   it("opens the number's session, the same account the next time, and leaves no row", async () => {

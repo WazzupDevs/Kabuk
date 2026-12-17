@@ -29,12 +29,13 @@ export function firebaseReady(): boolean {
   }
 }
 
-// Which sign-in to show. The server decides (LOGIN_MODE), so a Firebase outage is answered without
-// a new build; a phone without Firebase, or no answer, keeps the way it can.
-export async function loginMode(): Promise<LoginMode> {
+// Which sign-in this number gets. The server decides (LOGIN_MODE; the project's test numbers and
+// the review account keep the code), so a Firebase outage is answered without a new build; a phone
+// without Firebase, or no answer, keeps the way it can.
+export async function loginMode(phone: string): Promise<LoginMode> {
   if (!firebaseReady()) return 'otp';
   try {
-    return (await callLoginMode()).mode;
+    return (await callLoginMode(phone)).mode;
   } catch {
     return 'firebase';
   }

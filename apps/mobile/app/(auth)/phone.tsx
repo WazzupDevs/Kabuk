@@ -47,7 +47,7 @@ export default function PhoneStep() {
     setSending(true);
     // Firebase sends the code where the server says so and the phone has Firebase; otherwise the
     // Supabase code (docs/decisions/firebase-sms.md).
-    if ((await loginMode()) === 'firebase') {
+    if ((await loginMode(phone)) === 'firebase') {
       try {
         await sendFirebaseCode(phone);
       } catch (sendError) {

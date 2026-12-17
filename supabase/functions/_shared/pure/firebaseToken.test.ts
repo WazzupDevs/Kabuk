@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkFirebaseClaims,
   FIREBASE_ISSUER_PREFIX,
+  keepsCodeSignIn,
   parseLoginMode,
   SIGN_IN_MAX_AGE_SECONDS,
 } from './firebaseToken.ts';
@@ -93,5 +94,23 @@ describe('parseLoginMode', () => {
     expect(parseLoginMode(undefined, true)).toBe('otp');
     expect(parseLoginMode('otp', true)).toBe('otp');
     expect(parseLoginMode('FIREBASE', true)).toBe('otp');
+  });
+});
+
+describe('keepsCodeSignIn', () => {
+  it('keeps the code for listed test numbers and the review number, in any spelling', () => {
+    const list = '+90 555 000 00 01, 05550000002\n905550000003';
+    expect(keepsCodeSignIn('+905550000001', list, undefined)).toBe(true);
+    expect(keepsCodeSignIn('0555 000 00 02', list, undefined)).toBe(true);
+    expect(keepsCodeSignIn('+905550000003', list, undefined)).toBe(true);
+    expect(keepsCodeSignIn('+905550000009', list, '0555 000 00 09')).toBe(true);
+  });
+
+  it('sends every other number, and no number, to Firebase', () => {
+    expect(keepsCodeSignIn('+905551112233', '+905550000001', '+905550000009')).toBe(false);
+    expect(keepsCodeSignIn(undefined, '+905550000001', undefined)).toBe(false);
+    expect(keepsCodeSignIn('+905550000001', undefined, undefined)).toBe(false);
+    expect(keepsCodeSignIn('+905550000001', '', '')).toBe(false);
+    expect(keepsCodeSignIn('not a number', 'not a number', undefined)).toBe(false);
   });
 });

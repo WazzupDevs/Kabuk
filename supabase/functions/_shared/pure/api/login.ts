@@ -5,7 +5,9 @@ import type { LoginMode } from '../firebaseToken.ts';
 
 // Which sign-in the app shows: `firebase` (Firebase sends the SMS) or `otp` (today's Supabase
 // code). The server decides, so a Firebase outage is answered without a new build.
-export type LoginModeRequest = { action: 'mode' };
+// With `phone`, the answer is for that number: the project's test numbers (OTP_TEST_PHONES) and the
+// store review account (REVIEW_PHONE) keep the Supabase code, whose fixed code no SMS carries.
+export type LoginModeRequest = { action: 'mode'; phone?: string };
 export type LoginModeResponse = { mode: LoginMode };
 
 // The ID token Firebase gave the app after the code was verified. The answer is the Supabase
