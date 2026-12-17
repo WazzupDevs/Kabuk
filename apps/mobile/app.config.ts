@@ -291,7 +291,20 @@ function firebaseIos(config: ConfigContext['config'], plist: string): ConfigCont
   });
   return {
     ...config,
-    ios: { ...config.ios, googleServicesFile: plist },
+    ios: {
+      ...config.ios,
+      googleServicesFile: plist,
+      // Firebase checks the app with a silent push before the SMS (firebase.google.com/docs/auth/ios/phone-auth).
+      infoPlist: {
+        ...config.ios?.infoPlist,
+        UIBackgroundModes: [
+          ...new Set([
+            ...((config.ios?.infoPlist?.UIBackgroundModes as string[] | undefined) ?? []),
+            'remote-notification',
+          ]),
+        ],
+      },
+    },
     plugins: [...plugins, '@react-native-firebase/app', '@react-native-firebase/auth'],
   };
 }

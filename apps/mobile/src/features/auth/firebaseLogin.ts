@@ -4,6 +4,7 @@ import {
   getIdToken,
   PhoneAuthProvider,
   signInWithCredential,
+  setLanguageCode,
   signOut,
   verifyPhoneNumber,
 } from '@react-native-firebase/auth';
@@ -51,8 +52,10 @@ export const useFirebaseVerification = create<Verification>(() => ({
 }));
 
 // Sends the code (again, with `resend`); settles once Firebase has sent it or verified the number.
-export function sendFirebaseCode(phone: string, resend = false): Promise<void> {
+export async function sendFirebaseCode(phone: string, resend = false): Promise<void> {
   useFirebaseVerification.setState({ verificationId: null, code: null, instant: false });
+  // The SMS is written in Turkish (Firebase's text; without it the device's or English).
+  await setLanguageCode(getAuth(), 'tr').catch(() => undefined);
   return new Promise((resolve, reject) => {
     let settled = false;
     const settle = (error?: unknown) => {
