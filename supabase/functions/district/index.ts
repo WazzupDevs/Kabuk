@@ -232,6 +232,7 @@ Deno.serve(
               const d = districts.find((x) => x.ref === r);
               return d ? [{ ref: d.ref, name: d.name }] : [];
             }),
+            ...(found.kind === 'choose' ? { closest: found.closest } : {}),
           };
         }
         const d = districts.find((x) => x.ref === chosen);

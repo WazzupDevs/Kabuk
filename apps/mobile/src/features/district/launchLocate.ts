@@ -25,10 +25,17 @@ async function locateOnLaunch(queryClient: ReturnType<typeof useQueryClient>): P
   const fake = mocked === true;
   const found = await districtApi.locate(coords.latitude, coords.longitude, undefined, fake);
   // Near a shared border: the district found last stays if it is one of the two (the person chose
-  // it before); otherwise the card asks again when it is pressed.
+  // it before); otherwise the one the position is inside (nobody is asked here, and the old district
+  // must not stay: a person who went from Serdivan to Beylikdüzü stayed in Serdivan).
   const kept = state.district?.ref;
-  if (found.candidates && kept && found.candidates.some((c) => c.ref === kept)) {
-    const again = await districtApi.locate(coords.latitude, coords.longitude, kept, fake);
+  const choice =
+    found.candidates && kept && found.candidates.some((c) => c.ref === kept)
+      ? kept
+      : found.candidates
+        ? found.closest
+        : undefined;
+  if (choice) {
+    const again = await districtApi.locate(coords.latitude, coords.longitude, choice, fake);
     putDistrictState(queryClient, again.state);
     return;
   }

@@ -27,6 +27,15 @@ describe('content/districts.json', () => {
     expect(locate([30.387, 40.775], shapes)).toEqual({
       kind: 'choose',
       refs: ['serdivan', 'adapazari'],
+      closest: 'serdivan',
+    });
+  });
+
+  it('takes the district the point is inside near the Beylikdüzü–Esenyurt border', () => {
+    // On the E-5 in Beylikdüzü: within 500 m of Esenyurt, inside Beylikdüzü.
+    expect(locate([28.64, 41.003], shapes)).toMatchObject({
+      kind: 'choose',
+      closest: 'beylikduzu',
     });
   });
 
