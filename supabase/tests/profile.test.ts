@@ -1188,7 +1188,13 @@ describe('kimya (§4.AI.1)', () => {
 
   it('keeps the facts, the sides and the pool away from the client', async () => {
     const a = await named(PHONES[0], 'Ayşe');
-    for (const column of ['fav_film_theme', 'kimya_traits', 'kimya_round', 'fav_song_year']) {
+    for (const column of [
+      'fav_film_theme',
+      'kimya_traits',
+      'kimya_round',
+      'kimya_round_open',
+      'fav_song_year',
+    ]) {
       expect((await a.from('profiles').select(column)).error?.code).toBe('42501');
     }
     expect((await a.from('kimya_questions').select('*')).error?.code).toBe('42501');
@@ -1228,6 +1234,13 @@ describe('kimya (§4.AI.1)', () => {
         answers: ids.map((q) => ({ id: q, option: 2 })),
       }),
     ).toEqual({ status: 200, body: { ok: true } });
+    // A round is answered once: trying another option on it needs a new round.
+    expect(
+      await profile(a, {
+        action: 'kimya-answer',
+        answers: ids.map((q) => ({ id: q, option: 0 })),
+      }),
+    ).toEqual({ status: 409, body: errorBody('round_mismatch') });
     const [row] = await sql<{ kimya_traits: string[] }[]>`
       select kimya_traits from public.profiles where id = ${id}
     `;

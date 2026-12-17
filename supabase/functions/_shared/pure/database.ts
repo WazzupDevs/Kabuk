@@ -1775,6 +1775,7 @@ export type Database = {
           has_gender: boolean | null;
           id: string;
           kimya_round: string[] | null;
+          kimya_round_open: boolean;
           kimya_traits: string[] | null;
           kvkk_accepted_at: string;
           kvkk_version: string;
@@ -1830,6 +1831,7 @@ export type Database = {
           has_gender?: boolean | null;
           id: string;
           kimya_round?: string[] | null;
+          kimya_round_open?: boolean;
           kimya_traits?: string[] | null;
           kvkk_accepted_at: string;
           kvkk_version: string;
@@ -1885,6 +1887,7 @@ export type Database = {
           has_gender?: boolean | null;
           id?: string;
           kimya_round?: string[] | null;
+          kimya_round_open?: boolean;
           kimya_traits?: string[] | null;
           kvkk_accepted_at?: string;
           kvkk_version?: string;
@@ -4371,6 +4374,7 @@ export type Database = {
           has_gender: boolean | null;
           id: string;
           kimya_round: string[] | null;
+          kimya_round_open: boolean;
           kimya_traits: string[] | null;
           kvkk_accepted_at: string;
           kvkk_version: string;

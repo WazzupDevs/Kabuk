@@ -16,6 +16,7 @@ import {
   dropUnusedArt,
   ensureArt,
   FAVORITE_COLUMNS,
+  KIMYA_PRIVATE_COLUMNS,
   favoriteColumns,
   favoritesOf,
   kimyaFactsOf,
@@ -281,7 +282,7 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     db
       .from('profiles')
       .select(
-        `public_id, display_name, bio, photo_path, photo_hidden_at, cover_path, cover_hidden_at, ${FAVORITE_COLUMNS}`,
+        `public_id, display_name, bio, photo_path, photo_hidden_at, cover_path, cover_hidden_at, ${FAVORITE_COLUMNS}, ${KIMYA_PRIVATE_COLUMNS}`,
       )
       .eq('id', owner.data)
       .single(),
@@ -328,7 +329,7 @@ async function chemistryWith(viewer: string, friendFacts: ReturnType<typeof kimy
   if (!friendFacts) return {};
   const { data, error } = await db
     .from('profiles')
-    .select(FAVORITE_COLUMNS)
+    .select(`${FAVORITE_COLUMNS}, ${KIMYA_PRIVATE_COLUMNS}`)
     .eq('id', viewer)
     .single();
   if (error) throw dbError('profiles', error);
@@ -366,7 +367,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
     db
       .from('profiles')
       .select(
-        `birth_date, gender, capsule_nick, capsule_look, capsule_nick_changed_at, cover_path, cover_hidden_at, ${FAVORITE_COLUMNS}`,
+        `birth_date, gender, capsule_nick, capsule_look, capsule_nick_changed_at, cover_path, cover_hidden_at, kimya_traits, ${FAVORITE_COLUMNS}`,
       )
       .eq('id', row.user_id)
       .single(),
@@ -558,7 +559,10 @@ Deno.serve(
         if (ids.length < KIMYA_ROUND) throw new Error('kimya_questions: the pool is too small');
         const picked = await db.from('kimya_questions').select('id, body, options').in('id', ids);
         if (picked.error) throw dbError('kimya_questions', picked.error);
-        const kept = await db.from('profiles').update({ kimya_round: ids }).eq('id', user.id);
+        const kept = await db
+          .from('profiles')
+          .update({ kimya_round: ids, kimya_round_open: true })
+          .eq('id', user.id);
         if (kept.error) throw dbError('profiles', kept.error);
         const byId = new Map(picked.data.map((q) => [q.id, q]));
         return {
@@ -572,9 +576,15 @@ Deno.serve(
       // §4.AI.1: only the round last given is answered, each question once; only the sides are
       // kept, the answers go nowhere.
       case 'kimya-answer': {
-        const me = await db.from('profiles').select('kimya_round').eq('id', user.id).single();
+        await mediaRateHit(user.id);
+        const me = await db
+          .from('profiles')
+          .select('kimya_round, kimya_round_open')
+          .eq('id', user.id)
+          .single();
         if (me.error) throw dbError('profiles', me.error);
-        const round = me.data.kimya_round ?? [];
+        // A round is answered once; the next answer needs a new round.
+        const round = me.data.kimya_round_open ? (me.data.kimya_round ?? []) : [];
         const ids = body.answers.map((a) => a.id);
         if (
           new Set(ids).size !== KIMYA_ROUND ||
@@ -592,8 +602,9 @@ Deno.serve(
         });
         const { error } = await db
           .from('profiles')
-          .update({ kimya_traits: traits })
-          .eq('id', user.id);
+          .update({ kimya_traits: traits, kimya_round_open: false })
+          .eq('id', user.id)
+          .eq('kimya_round_open', true);
         if (error) throw dbError('profiles', error);
         return { ok: true };
       }

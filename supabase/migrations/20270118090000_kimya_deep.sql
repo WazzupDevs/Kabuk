@@ -17,6 +17,8 @@ alter table public.profiles
   -- The round last given (its question ids): only these can be answered, and the next round
   -- leaves them out.
   add column kimya_round text[],
+  -- Whether the round last given is still unanswered: a round is answered once.
+  add column kimya_round_open boolean not null default false,
   add constraint profiles_fav_film_runtime check (
     fav_film_runtime is null or (fav_film_runtime between 1 and 1000 and fav_film_id is not null)
   ),

@@ -33,7 +33,7 @@ const base: KimyaFacts = {
   filmNative: false,
   songNative: false,
   filmTheme: null,
-  birthYear: 1990,
+  age: 36,
   traits: [],
 };
 const NOW = 2026;
@@ -71,9 +71,7 @@ describe('toneOf', () => {
     );
   });
   it('is Old Soul when both came out before the person was born', () => {
-    expect(toneOf({ ...base, filmYear: 1979, songYear: 1985, birthYear: 1999 }, NOW)).toBe(
-      'oldsoul',
-    );
+    expect(toneOf({ ...base, filmYear: 1979, songYear: 1985, age: 27 }, NOW)).toBe('oldsoul');
   });
   it('reads the film standing: Legendary, Hidden, Epic', () => {
     expect(toneOf({ ...base, filmRating: 8.6, filmVotes: 20000 }, NOW)).toBe('legendary');
@@ -81,16 +79,21 @@ describe('toneOf', () => {
     expect(toneOf({ ...base, filmRuntime: 178 }, NOW)).toBe('epic');
   });
   it('is Nostalgic when either came out in the teenage years', () => {
-    expect(toneOf({ ...base, birthYear: 1997 }, NOW)).toBe('nostalgic');
+    expect(toneOf({ ...base, age: 29 }, NOW)).toBe('nostalgic');
+  });
+  it('reads the age only, never more of the birth date', () => {
+    // Only the age decides: the birth year is taken as the age gives it.
+    const at = (age: number) => toneOf({ ...base, filmYear: 2016, songYear: 2016, age }, NOW);
+    expect(at(30)).toBe('nostalgic');
+    expect(at(31)).toBe('digital');
+    expect(at(41)).toBe('digital');
   });
   it('is Native for a Turkish film and song', () => {
-    expect(toneOf({ ...base, birthYear: null, filmNative: true, songNative: true }, NOW)).toBe(
-      'native',
-    );
+    expect(toneOf({ ...base, age: null, filmNative: true, songNative: true }, NOW)).toBe('native');
   });
   it('falls to the era', () => {
     const era = (filmYear: number, songYear: number) =>
-      toneOf({ ...base, birthYear: null, filmYear, songYear }, NOW);
+      toneOf({ ...base, age: null, filmYear, songYear }, NOW);
     expect(era(2024, 2025)).toBe('fresh');
     expect(era(2012, 2016)).toBe('digital');
     expect(era(2003, 2006)).toBe('electric');
@@ -106,7 +109,7 @@ describe('toneOf', () => {
         filmRuntime: null,
         filmRating: null,
         filmVotes: null,
-        birthYear: null,
+        age: null,
       },
       NOW,
     );

@@ -161,8 +161,9 @@ export type KimyaFacts = {
   filmNative: boolean;
   songNative: boolean;
   filmTheme: Theme | null;
-  // Only the server knows it (rule 11); it goes to no phone.
-  birthYear: number | null;
+  // The person's age in completed years (what the profile already shows): the age's tones are
+  // built from it alone, so a tone tells nothing more of the birth date (rule 11).
+  age: number | null;
   // The test's answers as sides; empty when skipped.
   traits: readonly Trait[];
 };
@@ -195,7 +196,8 @@ function eraOf(year: number, currentYear: number, years: readonly number[]): Ton
 // 8. The era, which always holds.
 export function toneOf(f: KimyaFacts, currentYear: number): Tone {
   const years = [f.filmYear, f.songYear].filter((y): y is number => y !== null);
-  const born = f.birthYear;
+  // The birth year as the age gives it (the later of the two it can be).
+  const born = f.age === null ? null : currentYear - f.age;
   if (
     f.filmYear !== null &&
     f.songYear !== null &&
