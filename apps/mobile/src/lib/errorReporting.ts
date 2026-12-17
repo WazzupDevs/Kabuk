@@ -55,3 +55,15 @@ export function reportFunctionFailure(call: string, status: number): void {
     fingerprint: ['edge-function-5xx', call, String(status)],
   });
 }
+
+// A Firebase sign-in error the app shows only as "Bir şeyler ters gitti" (firebaseLogin.ts): the
+// error code alone (like `auth/app-not-authorized`), never the number, the code or the message.
+export function reportFirebaseLoginFailure(code: string | null): void {
+  if (!dsn) return;
+  const tag = code ?? 'unknown';
+  Sentry.captureMessage(`Firebase sign-in failed: ${tag}`, {
+    level: 'error',
+    tags: { firebase_code: tag },
+    fingerprint: ['firebase-login', tag],
+  });
+}
