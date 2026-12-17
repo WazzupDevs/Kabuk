@@ -77,3 +77,5 @@ Birincil: Sosyal ağ (iOS) / Sosyal (Android). İkincil: Oyunlar → Kelime.
 ## Ekran görüntüleri (hazırlanacak)
 
 1. Mekanları keşfet 2. Mekan ekranı ve lobi 3. Katılma isteği 4. Tek masada Kapsül Anlat 5. Masa sonunda "Arkadaş oldunuz" 6. Mesajlaşma (seçim ve başlıklar `docs/store/screenshots.json`)
+
+App Store görüntüleri `store-screenshots/appstore/` (1320×2868, iPhone 6,9"). Android durum çubuğu (Android wifi ve pil simgeleri) ve Android gezinme çizgisi görünmez: Apple 0.15.0 (4)'ü bu yüzden 2.3.10 ile reddetti (17 Aralık 2026). Yeni görüntü Android'den alınırsa üstteki durum çubuğu silinir ya da iOS durum çubuğu konur, alttaki çizgi iOS ana ekran çizgisiyle değişir. Uygulama yalnız iPhone içindir (`supportsTablet: false`); iPad görüntüsü istenmez.
