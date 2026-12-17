@@ -6965,6 +6965,10 @@
       {
         "pr": 821,
         "sebep": "#821: yalnız api.ts'e profil favori çağrıları eklendi; bu ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: api.ts'e Firebase girişinin iki çağrısı eklendi (callLoginMode, callLoginFirebase); bu ekranın görünüşü ve kodu değişmedi"
       }
     ]
   },
@@ -7022,6 +7026,10 @@
       {
         "pr": 821,
         "sebep": "#821: yalnız api.ts'e profil favori çağrıları eklendi; bu ekranın görünüşü değişmedi"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: api.ts'e Firebase girişinin iki çağrısı eklendi (callLoginMode, callLoginFirebase); bu ekranın görünüşü ve kodu değişmedi"
       }
     ]
   },
@@ -7345,6 +7353,10 @@
       {
         "pr": 787,
         "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -7370,6 +7382,10 @@
       {
         "pr": 787,
         "sebep": "Toplu revize (5 Aralık, arayüz taraması kararları ve kayıt sahneleri): proje sahibi emülatörde baktı (\"olmuş\"); görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -7394,6 +7410,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -7418,6 +7438,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -14660,6 +14684,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -14704,6 +14732,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -14748,6 +14780,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -14792,6 +14828,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -14836,6 +14876,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },
@@ -14880,6 +14924,10 @@
       {
         "pr": 795,
         "sebep": "#795: 0.16.0 native paketi; görünüş değişmedi (önbellek deposu, ağ dinleyicisi, SMS kodu dinleyicisi, bildirim ön okuması)"
+      },
+      {
+        "pr": 828,
+        "sebep": "#828: Firebase ile giriş; telefon ve kod ekranı kodu Firebase'den gönderip doğruluyor, hata metinleri aynı tr.ts satırları; ekranda görünen hiçbir şey değişmedi"
       }
     ]
   },

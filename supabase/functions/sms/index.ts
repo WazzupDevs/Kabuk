@@ -2,9 +2,16 @@
 // with Standard Webhooks; this sends the code through the provider named by SMS_PROVIDER. While
 // the hook is disabled in the dashboard, Supabase's built-in Twilio Verify sends instead.
 //
-// The phone number and the code are never logged, stored or reported. Answers follow the auth
+// Firebase sign-in (docs/decisions/firebase-sms.md): when the login function waits for this
+// number's code (a row in login_bridge_codes), the code is kept there for it and no SMS goes;
+// Firebase already sent one. Every other number goes to the provider as before.
+//
+// The phone number and the code are never logged or reported, and stored only in that row for the
+// login call that waits for it. Answers follow the auth
 // hook contract: 200 sent; 503 + retry-after for a transient provider error; 4xx otherwise, as
 // { error: { http_code, message } }.
+import { serviceClient } from '../_shared/auth.ts';
+import { BRIDGE_ROW_SECONDS, phoneKey } from '../_shared/loginBridge.ts';
 import { hmacSha256 } from '../_shared/webhook.ts';
 import {
   hookRecipient,
@@ -60,6 +67,26 @@ async function sendNetgsm(e164: string, message: string): Promise<SendOutcome> {
   }
 }
 
+const db = serviceClient();
+
+// Keeps the code for a waiting login call; false when none waits for this number.
+async function keptForLogin(e164: string, otp: string): Promise<boolean> {
+  const since = new Date(Date.now() - BRIDGE_ROW_SECONDS * 1000).toISOString();
+  const kept = await db
+    .from('login_bridge_codes')
+    .update({ otp })
+    .eq('phone_key', await phoneKey(e164))
+    .is('otp', null)
+    .gte('created_at', since)
+    .select('phone_key');
+  if (kept.error) {
+    // The code sign-in must not fall with the bridge: the provider sends as before.
+    console.error(`sms: login_bridge_codes failed (${kept.error.code})`);
+    return false;
+  }
+  return kept.data.length > 0;
+}
+
 function send(provider: SmsProvider, e164: string, message: string): Promise<SendOutcome> {
   switch (provider) {
     case 'netgsm':
@@ -96,6 +123,15 @@ Deno.serve(async (req) => {
   const recipient = hookRecipient(user?.phone);
   const otp = sms?.otp;
   if (!recipient || !isOtp(otp)) return hookError(400, 'Only Turkish mobile numbers.');
+
+  if (await keptForLogin(recipient, otp)) {
+    return new Response('{}', { headers: { 'content-type': 'application/json' } });
+  }
+  // While the app signs in through Firebase, a code asked for straight from Auth (anyone with the
+  // public key can ask) goes nowhere: no SMS cost, and no resend limit put on someone's number.
+  if (Deno.env.get('LOGIN_MODE') === 'firebase') {
+    return hookError(400, 'Codes go through the login function.');
+  }
 
   // The local stack defaults to `local`; a hosted project must name its provider.
   const provider = parseSmsProvider(env('SMS_PROVIDER') ?? (local ? 'local' : undefined));

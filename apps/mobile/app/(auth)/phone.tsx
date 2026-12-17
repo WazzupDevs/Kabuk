@@ -4,7 +4,8 @@ import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { authErrorMessage } from '@/features/auth/authErrors';
+import { authErrorMessage, firebaseLoginMessage } from '@/features/auth/authErrors';
+import { firebaseLoginReason, loginMode, sendFirebaseCode } from '@/features/auth/firebaseLogin';
 import { InfoRows } from '@/features/onboarding/InfoRows';
 import { SignupField } from '@/features/onboarding/SignupField';
 import { SignupStep } from '@/features/onboarding/SignupStep';
@@ -24,7 +25,8 @@ function phoneScene(input: string) {
       : ('phone2' as const);
 }
 
-// The phone, step 2/7 (v45 §1): after "Başlamadan önce" (K-33). The code goes by SMS.
+// The phone, step 2/7 (v45 §1): after "Başlamadan önce" (K-33). The code goes by SMS (Firebase's
+// or Supabase's, as the server says).
 export default function PhoneStep() {
   const [input, setInput] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +45,20 @@ export default function PhoneStep() {
     setError(null);
     useOnboardingStore.setState({ underAge: false });
     setSending(true);
+    // Firebase sends the code where the server says so and the phone has Firebase; otherwise the
+    // Supabase code (docs/decisions/firebase-sms.md).
+    if ((await loginMode()) === 'firebase') {
+      try {
+        await sendFirebaseCode(phone);
+      } catch (sendError) {
+        setSending(false);
+        setError(firebaseLoginMessage(firebaseLoginReason(sendError)));
+        return;
+      }
+      setSending(false);
+      router.push({ pathname: '/otp', params: { phone, via: 'firebase' } });
+      return;
+    }
     const { error: otpError } = await supabase.auth.signInWithOtp({ phone });
     setSending(false);
     if (otpError) {

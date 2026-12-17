@@ -1,6 +1,7 @@
 import { FunctionRegion, FunctionsHttpError, isAuthApiError } from '@supabase/supabase-js';
 
 import type { AccountRequest, AccountResponse } from '@shared/api/account.ts';
+import type { LoginFirebaseResponse, LoginModeResponse } from '@shared/api/login.ts';
 import type {
   RemoteCancelAnswer,
   RemoteSearchAnswer,
@@ -221,6 +222,15 @@ export function probeConnection(): Promise<boolean> {
 
 export function callAccount(body: AccountRequest): Promise<AccountResponse> {
   return invoke<AccountResponse>('account', body);
+}
+
+// Sign-in through Firebase (features/auth/firebaseLogin.ts); called without a session.
+export function callLoginMode(): Promise<LoginModeResponse> {
+  return invoke<LoginModeResponse>('login', { action: 'mode' });
+}
+
+export function callLoginFirebase(idToken: string): Promise<LoginFirebaseResponse> {
+  return invoke<LoginFirebaseResponse>('login', { action: 'firebase', idToken });
 }
 
 export function callCheckIn(body: CheckInRequest): Promise<CheckInResponse> {

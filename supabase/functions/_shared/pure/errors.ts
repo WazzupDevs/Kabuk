@@ -106,6 +106,8 @@ export type ErrorCode =
   | 'method_not_allowed'
   | 'update_required'
   | 'feature_off'
+  // login/firebase: the number may not sign up (not a Turkish mobile, banned).
+  | 'signup_not_allowed'
   | 'internal';
 
 export type ApiErrorBody = { error: { code: ErrorCode; message: string } };

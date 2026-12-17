@@ -1,0 +1,157 @@
+import { getApps } from '@react-native-firebase/app';
+import {
+  getAuth,
+  getIdToken,
+  PhoneAuthProvider,
+  signInWithCredential,
+  signOut,
+  verifyPhoneNumber,
+} from '@react-native-firebase/auth';
+import type { LoginMode } from '@shared/firebaseToken.ts';
+import { Platform } from 'react-native';
+import { create } from 'zustand';
+
+import { ApiError, callLoginFirebase, callLoginMode } from '@/lib/api';
+import { supabase } from '@/lib/supabase';
+
+// Sign-in through Firebase (docs/decisions/firebase-sms.md): Firebase sends the SMS and checks the
+// code; the `login` function trades Firebase's ID token for the Supabase session of the same
+// number. A build without Firebase's files (google-services.json, on iOS GoogleService-Info.plist
+// too; app.config.ts) has no Firebase app and signs in with the Supabase code as before.
+
+export function firebaseReady(): boolean {
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return false;
+  try {
+    return getApps().length > 0;
+  } catch {
+    return false;
+  }
+}
+
+// Which sign-in to show. The server decides (LOGIN_MODE), so a Firebase outage is answered without
+// a new build; a phone without Firebase, or no answer, keeps the way it can.
+export async function loginMode(): Promise<LoginMode> {
+  if (!firebaseReady()) return 'otp';
+  try {
+    return (await callLoginMode()).mode;
+  } catch {
+    return 'firebase';
+  }
+}
+
+// The verification under way on the code screen. Android may read the SMS itself (`code`) or
+// verify the number with no SMS at all (`instant`); the code screen then signs in on its own. iOS
+// checks the app with a silent push (or a reCAPTCHA page) and always sends the SMS.
+type Verification = { verificationId: string | null; code: string | null; instant: boolean };
+
+export const useFirebaseVerification = create<Verification>(() => ({
+  verificationId: null,
+  code: null,
+  instant: false,
+}));
+
+// Sends the code (again, with `resend`); settles once Firebase has sent it or verified the number.
+export function sendFirebaseCode(phone: string, resend = false): Promise<void> {
+  useFirebaseVerification.setState({ verificationId: null, code: null, instant: false });
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const settle = (error?: unknown) => {
+      if (settled) return;
+      settled = true;
+      if (error === undefined) resolve();
+      else reject(error instanceof Error ? error : new Error(String(error)));
+    };
+    verifyPhoneNumber(getAuth(), phone, resend).on(
+      'state_changed',
+      (snapshot) => {
+        if (snapshot.state === 'error') return;
+        if (snapshot.state === 'verified') {
+          useFirebaseVerification.setState({
+            verificationId: snapshot.verificationId,
+            code: snapshot.code,
+            instant: snapshot.code === null,
+          });
+        } else {
+          useFirebaseVerification.setState({ verificationId: snapshot.verificationId });
+        }
+        settle();
+      },
+      (error) => settle(firebaseError(error.code)),
+    );
+  });
+}
+
+// Checks the code with Firebase, trades the ID token for the Supabase session and leaves Firebase
+// signed out (the server deletes the Firebase user). `code` null: the number was verified without
+// an SMS and Firebase holds the credential.
+export async function finishFirebaseSignIn(code: string | null): Promise<void> {
+  const { verificationId } = useFirebaseVerification.getState();
+  const auth = getAuth();
+  // The native side takes the credential it holds when both are missing (instant verification).
+  const credential =
+    code === null
+      ? PhoneAuthProvider.credential(null as unknown as string, null as unknown as string)
+      : PhoneAuthProvider.credential(verificationId ?? '', code);
+  try {
+    const { user } = await signInWithCredential(auth, credential).catch((error: unknown) => {
+      throw firebaseError(errorCode(error));
+    });
+    const idToken = await getIdToken(user);
+    const { session } = await callLoginFirebase(idToken);
+    const { error } = await supabase.auth.setSession({
+      access_token: session.accessToken,
+      refresh_token: session.refreshToken,
+    });
+    if (error) throw new FirebaseLoginError('internal');
+  } finally {
+    await signOut(auth).catch(() => undefined);
+  }
+}
+
+export type FirebaseLoginReason =
+  'invalid_phone' | 'invalid_code' | 'too_many_requests' | 'signup_not_allowed' | 'internal';
+
+export class FirebaseLoginError extends Error {
+  readonly reason: FirebaseLoginReason;
+
+  constructor(reason: FirebaseLoginReason) {
+    super(reason);
+    this.name = 'FirebaseLoginError';
+    this.reason = reason;
+  }
+}
+
+function errorCode(error: unknown): string | null {
+  return typeof error === 'object' && error !== null && 'code' in error
+    ? String((error as { code: unknown }).code)
+    : null;
+}
+
+function firebaseError(code: string | null): FirebaseLoginError {
+  switch (code) {
+    case 'auth/invalid-phone-number':
+    case 'auth/missing-phone-number':
+      return new FirebaseLoginError('invalid_phone');
+    case 'auth/invalid-verification-code':
+    case 'auth/missing-verification-code':
+    case 'auth/invalid-verification-id':
+    case 'auth/code-expired':
+    case 'auth/session-expired':
+      return new FirebaseLoginError('invalid_code');
+    case 'auth/too-many-requests':
+    case 'auth/quota-exceeded':
+      return new FirebaseLoginError('too_many_requests');
+    default:
+      return new FirebaseLoginError('internal');
+  }
+}
+
+// The reason of anything the Firebase sign-in threw, the `login` function's answers included.
+export function firebaseLoginReason(error: unknown): FirebaseLoginReason {
+  if (error instanceof FirebaseLoginError) return error.reason;
+  if (error instanceof ApiError) {
+    if (error.code === 'signup_not_allowed') return 'signup_not_allowed';
+    if (error.code === 'rate_limited') return 'too_many_requests';
+  }
+  return 'internal';
+}

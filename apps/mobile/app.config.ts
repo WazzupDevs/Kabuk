@@ -3,6 +3,11 @@
 //   environment (push token registration and OTA updates use it).
 // - GOOGLE_SERVICES_JSON: path to Firebase's google-services.json (default ./google-services.json);
 //   added to the Android build only when the file exists.
+// - GOOGLE_SERVICE_INFO_PLIST: path to Firebase's GoogleService-Info.plist (default
+//   ./GoogleService-Info.plist). With it (and google-services.json) the build carries Firebase's
+//   phone sign-in on iOS too: React Native Firebase's config plugins and the dynamic frameworks its
+//   Swift packages need (firebaseIos below). Without it iOS stays as it was, React Native Firebase
+//   is not linked there (react-native.config.js) and iOS signs in with the Supabase code.
 // - runtimeVersion follows app.json's `version` (appVersion policy): an OTA update reaches only builds
 //   of the same version. A change to native code (native dependency, config plugin, native field in
 //   app.json) therefore bumps `version` and ships as a new build. The native fingerprint was dropped:
@@ -274,6 +279,23 @@ export const withBaselineProfile: ConfigPlugin = (config) =>
     },
   );
 
+// Firebase's phone sign-in on iOS (docs/decisions/firebase-sms.md): the plist, React Native
+// Firebase's plugins (AppDelegate, the reCAPTCHA URL scheme) and dynamic frameworks, which Firebase's
+// Swift packages need (rnfirebase.io/ios-spm).
+function firebaseIos(config: ConfigContext['config'], plist: string): ConfigContext['config'] {
+  type Plugins = NonNullable<ConfigContext['config']['plugins']>;
+  const plugins: Plugins = (config.plugins ?? []).map((entry): Plugins[number] => {
+    if (!Array.isArray(entry) || entry[0] !== 'expo-build-properties') return entry;
+    const props = (entry[1] ?? {}) as { ios?: Record<string, unknown> };
+    return ['expo-build-properties', { ...props, ios: { ...props.ios, useFrameworks: 'dynamic' } }];
+  });
+  return {
+    ...config,
+    ios: { ...config.ios, googleServicesFile: plist },
+    plugins: [...plugins, '@react-native-firebase/app', '@react-native-firebase/auth'],
+  };
+}
+
 // The fast network stack (react-native-nitro-fetch, lib/netFetch.ts) keeps no response on the
 // phone's disk: its HTTP cache is off (the library's default is 50 MB). What the server answers
 // (profiles, messages) stays only where the app itself decides to keep it (lib/keptQuery.ts).
@@ -288,6 +310,10 @@ export const withNoHttpDiskCache: ConfigPlugin = (config) =>
 export default ({ config }: ConfigContext): ExpoConfig => {
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
   const hasGoogleServices = existsSync(resolve(__dirname, googleServicesFile));
+  const googleServiceInfoPlist =
+    process.env.GOOGLE_SERVICE_INFO_PLIST ?? './GoogleService-Info.plist';
+  // React Native Firebase's plugin copies google-services.json on Android too: both files or none.
+  const iosFirebase = hasGoogleServices && existsSync(resolve(__dirname, googleServiceInfoPlist));
   if (!config.name) throw new Error('app.json: expo.name is missing');
   // The web preview of the visual gate (`pnpm web:onizleme`, scripts/visual/web-shot.ts) only:
   // web is a platform only when SKALL_WEB_ONIZLEME=1, so app.json and every Android and iOS build
@@ -301,7 +327,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           withClearNavigationBar(
             withHighRefreshRate(
               withGwpAsanOff({
-                ...config,
+                ...(iosFirebase ? firebaseIos(config, googleServiceInfoPlist) : config),
                 name: config.name,
                 slug: config.slug ?? 'masa',
                 ...(webPreview

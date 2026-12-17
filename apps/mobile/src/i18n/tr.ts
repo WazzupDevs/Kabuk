@@ -3500,6 +3500,7 @@ export const tr = {
     method_not_allowed: 'İstek geçersiz.',
     update_required: 'Uygulamanın yeni sürümünü yüklemen gerekiyor.',
     feature_off: 'Bu özellik henüz açık değil.',
+    signup_not_allowed: 'Bu numarayla devam edilemiyor.',
     internal: 'Bir şeyler ters gitti. Tekrar dener misin?',
   },
 } as const;
