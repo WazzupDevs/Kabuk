@@ -51,6 +51,8 @@ export type ErrorCode =
   | 'not_found'
   // The favourite film and song's catalogue (TMDB, Apple) cannot be reached now (§4.AH).
   | 'media_unavailable'
+  // The kimya test's answers are not the round last given (§4.AI.1).
+  | 'round_mismatch'
   | 'reply_unavailable'
   | 'quote_unavailable'
   | 'pin_limit'
@@ -190,6 +192,7 @@ const DOMAIN_ERROR_CODES: readonly ErrorCode[] = [
   'quote_unavailable',
   'not_found',
   'media_unavailable',
+  'round_mismatch',
   // DM yönetimi (docs/SPEC_V4.md §4.X): a sixth pin, a pin in the archive, an edit too late, a
   // sixth real edit of one message.
   'pin_limit',

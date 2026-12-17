@@ -25,6 +25,7 @@ const song = {
   trackViewUrl: 'https://music.apple.com/tr/album/x/1440857000?i=1440857781&uo=4',
   artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ab/cd/source/100x100bb.jpg',
   primaryGenreName: 'Halk',
+  releaseDate: '2009-05-01T07:00:00Z',
 };
 
 describe('favourite film (TMDB)', () => {
@@ -43,6 +44,11 @@ describe('favourite film (TMDB)', () => {
       year: 1999,
       posterPath: '/a1B_c.jpg',
       genreIds: [28, 878],
+      runtime: null,
+      rating: null,
+      votes: null,
+      turkish: false,
+      keywords: [],
     });
     expect(parseTmdbFilm({ id: 3, title: 'Z', genre_ids: [18, 80, 'x'] })?.genreIds).toEqual([
       18, 80,
@@ -53,6 +59,29 @@ describe('favourite film (TMDB)', () => {
     // A poster path that is not TMDB's own shape is dropped.
     expect(parseTmdbFilm({ id: 2, title: 'Y', poster_path: '/../x.jpg' })?.posterPath).toBeNull();
     expect(tmdbYear('')).toBeNull();
+  });
+
+  it('takes the kimya facts from the details answer', () => {
+    const film = parseTmdbFilm({
+      id: 769,
+      title: 'GoodFellas',
+      runtime: 145,
+      vote_average: 8.456,
+      vote_count: 13000,
+      original_language: 'en',
+      origin_country: ['US'],
+      keywords: { keywords: [{ id: 1, name: 'mafia' }, { id: 2, name: 'friendship' }, { id: 3 }] },
+    });
+    expect(film).toMatchObject({
+      runtime: 145,
+      rating: 8.5,
+      votes: 13000,
+      turkish: false,
+      keywords: ['mafia', 'friendship'],
+    });
+    expect(parseTmdbFilm({ id: 1, title: 'X', origin_country: ['TR'] })?.turkish).toBe(true);
+    expect(parseTmdbFilm({ id: 1, title: 'X', original_language: 'tr' })?.turkish).toBe(true);
+    expect(parseTmdbFilm({ id: 1, title: 'X', vote_average: 11 })?.rating).toBeNull();
   });
 
   it('lists at most ten', () => {
@@ -77,6 +106,7 @@ describe('favourite song (Apple)', () => {
       url: 'https://music.apple.com/tr/album/x/1440857000?i=1440857781',
       artUrl: song.artworkUrl100,
       genre: 'Halk',
+      year: 2009,
     });
     expect(parseAppleSong({ ...song, trackExplicitness: 'explicit' })).toBeNull();
     expect(parseAppleSong({ ...song, kind: 'music-video' })).toBeNull();

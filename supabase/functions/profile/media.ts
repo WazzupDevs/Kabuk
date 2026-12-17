@@ -23,7 +23,17 @@ import {
   tmdbAuth,
   tmdbImage,
 } from '../_shared/pure/favorites.ts';
+import { istanbulToday } from '../_shared/pure/age.ts';
 import { filmKindOf, isFilmKind, isSongKind, songKindOf } from '../_shared/pure/kimya.ts';
+import {
+  isTheme,
+  isTrait,
+  isTurkishSong,
+  type KimyaFacts,
+  type KimyaView,
+  kimyaView,
+  themeOf,
+} from '../_shared/pure/kimyaName.ts';
 import { PHOTO_BUCKET, PHOTO_URL_SECONDS } from '../_shared/pure/profile.ts';
 import { reachablePhotoUrl } from '../_shared/photos.ts';
 
@@ -247,7 +257,9 @@ export async function favoriteColumns(
   fresh = false,
 ): Promise<ProfileUpdate> {
   if (kind === 'film') {
-    const film = parseTmdbFilm(await tmdb(`/movie/${id}`, { language: TMDB_LANGUAGE }));
+    const film = parseTmdbFilm(
+      await tmdb(`/movie/${id}`, { language: TMDB_LANGUAGE, append_to_response: 'keywords' }),
+    );
     if (!film || film.id !== id) throw new AppError('not_found', 'No such film.');
     const poster = await keepArt(
       db,
@@ -262,6 +274,11 @@ export async function favoriteColumns(
       fav_film_year: film.year,
       fav_film_poster_path: poster,
       fav_film_kind: filmKindOf(film.genreIds),
+      fav_film_runtime: film.runtime,
+      fav_film_rating: film.rating,
+      fav_film_votes: film.votes,
+      fav_film_native: film.turkish,
+      fav_film_theme: themeOf(film.keywords),
     };
   }
   const answer = (await itunes('/lookup', { id: String(id), country: 'TR', entity: 'song' })) as {
@@ -277,6 +294,8 @@ export async function favoriteColumns(
     fav_song_art_path: art,
     fav_song_url: song.url,
     fav_song_kind: songKindOf(song.genre),
+    fav_song_year: song.year,
+    fav_song_native: isTurkishSong(song.title, song.artist, song.genre),
   };
 }
 
@@ -288,6 +307,11 @@ export function clearedColumns(kind: FavoriteKind): ProfileUpdate {
         fav_film_year: null,
         fav_film_poster_path: null,
         fav_film_kind: null,
+        fav_film_runtime: null,
+        fav_film_rating: null,
+        fav_film_votes: null,
+        fav_film_native: null,
+        fav_film_theme: null,
       }
     : {
         fav_song_id: null,
@@ -296,11 +320,15 @@ export function clearedColumns(kind: FavoriteKind): ProfileUpdate {
         fav_song_art_path: null,
         fav_song_url: null,
         fav_song_kind: null,
+        fav_song_year: null,
+        fav_song_native: null,
       };
 }
 
+// With what the kimya is worked out from (§4.AI.1): the birth date and the test's sides stay on
+// the server, only the kimya's view goes out.
 export const FAVORITE_COLUMNS =
-  'fav_film_title, fav_film_year, fav_film_poster_path, fav_film_kind, fav_song_title, fav_song_artist, fav_song_art_path, fav_song_url, fav_song_kind';
+  'fav_film_title, fav_film_year, fav_film_poster_path, fav_film_kind, fav_song_title, fav_song_artist, fav_song_art_path, fav_song_url, fav_song_kind, fav_film_runtime, fav_film_rating, fav_film_votes, fav_film_native, fav_film_theme, fav_song_year, fav_song_native, kimya_traits, birth_date';
 
 type FavoriteRow = {
   fav_film_title: string | null;
@@ -312,7 +340,41 @@ type FavoriteRow = {
   fav_song_art_path: string | null;
   fav_song_url: string | null;
   fav_song_kind: string | null;
+  fav_film_runtime: number | null;
+  fav_film_rating: number | null;
+  fav_film_votes: number | null;
+  fav_film_native: boolean | null;
+  fav_film_theme: string | null;
+  fav_song_year: number | null;
+  fav_song_native: boolean | null;
+  kimya_traits: string[] | null;
+  birth_date: string | null;
 };
+
+// The facts a kimya needs: both favourites with their kinds; otherwise none.
+export function kimyaFactsOf(row: FavoriteRow): KimyaFacts | null {
+  if (!row.fav_film_title || !row.fav_song_title) return null;
+  if (!isFilmKind(row.fav_film_kind) || !isSongKind(row.fav_song_kind)) return null;
+  const born = row.birth_date ? /^(\d{4})-/.exec(row.birth_date) : null;
+  return {
+    filmKind: row.fav_film_kind,
+    songKind: row.fav_song_kind,
+    filmYear: row.fav_film_year,
+    songYear: row.fav_song_year,
+    filmRuntime: row.fav_film_runtime,
+    filmRating: row.fav_film_rating === null ? null : Number(row.fav_film_rating),
+    filmVotes: row.fav_film_votes,
+    filmNative: row.fav_film_native === true,
+    songNative: row.fav_song_native === true,
+    filmTheme: isTheme(row.fav_film_theme) ? row.fav_film_theme : null,
+    birthYear: born ? Number(born[1]) : null,
+    traits: (row.kimya_traits ?? []).filter(isTrait),
+  };
+}
+
+export function currentYear(): number {
+  return istanbulToday(new Date()).year;
+}
 
 async function signed(db: SupabaseClient, path: string | null): Promise<string | null> {
   if (!path) return null;
@@ -345,5 +407,11 @@ export async function favoritesOf(db: SupabaseClient, row: FavoriteRow): Promise
             kind: isSongKind(row.fav_song_kind) ? row.fav_song_kind : null,
           }
         : null,
+    kimya: kimyaOf(row),
   };
+}
+
+function kimyaOf(row: FavoriteRow): KimyaView | null {
+  const facts = kimyaFactsOf(row);
+  return facts ? kimyaView(facts, currentYear()) : null;
 }

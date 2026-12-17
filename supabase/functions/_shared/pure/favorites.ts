@@ -36,6 +36,14 @@ export type FilmRecord = {
   posterPath: string | null;
   // TMDB's genre ids (the mood's film kind, docs/SPEC_V4.md §4.AI).
   genreIds: number[];
+  // The kimya's facts (§4.AI.1); only the details answer has them, a search answer gives null.
+  runtime: number | null;
+  rating: number | null;
+  votes: number | null;
+  // A Turkish film: its original language or its country of origin.
+  turkish: boolean;
+  // TMDB's keyword names (the details answer with append_to_response=keywords).
+  keywords: string[];
 };
 export type SongRecord = {
   id: number;
@@ -45,6 +53,8 @@ export type SongRecord = {
   artUrl: string | null;
   // Apple's primary genre name (the mood's song kind).
   genre: string | null;
+  // The release year (the kimya's era, §4.AI.1).
+  year: number | null;
 };
 
 const str = (v: unknown): string | null =>
@@ -89,7 +99,30 @@ export function parseTmdbFilm(raw: unknown): FilmRecord | null {
     year: tmdbYear(r.release_date),
     posterPath: poster && /^\/[A-Za-z0-9_-]+\.jpg$/.test(poster) ? poster : null,
     genreIds: genreIds(r),
+    runtime: int(r.runtime),
+    rating:
+      typeof r.vote_average === 'number' && r.vote_average >= 0 && r.vote_average <= 10
+        ? Math.round(r.vote_average * 10) / 10
+        : null,
+    votes:
+      typeof r.vote_count === 'number' && Number.isSafeInteger(r.vote_count) && r.vote_count >= 0
+        ? r.vote_count
+        : null,
+    turkish:
+      r.original_language === 'tr' ||
+      (Array.isArray(r.origin_country) && r.origin_country.includes('TR')),
+    keywords: keywordNames(r.keywords),
   };
+}
+
+// The details answer's keywords: { keywords: [{ id, name }] }; at most 50 names.
+function keywordNames(raw: unknown): string[] {
+  const list = (raw as { keywords?: unknown } | null)?.keywords;
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((k) => (typeof k === 'object' && k !== null ? str((k as { name?: unknown }).name) : null))
+    .filter((n): n is string => n !== null)
+    .slice(0, 50);
 }
 
 export function parseTmdbSearch(raw: unknown): FilmRecord[] {
@@ -142,6 +175,7 @@ export function parseAppleSong(raw: unknown): SongRecord | null {
     url,
     artUrl: str(r.artworkUrl100),
     genre: str(r.primaryGenreName),
+    year: tmdbYear(r.releaseDate),
   };
 }
 

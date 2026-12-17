@@ -3442,6 +3442,7 @@ export const tr = {
     not_starter: 'Bu turu başka biri başlatıyor.',
     not_found: 'Bulunamadı.',
     media_unavailable: 'Şu an aranamıyor. Biraz sonra tekrar dene.',
+    round_mismatch: 'Sorular yenilendi. Baştan çöz.',
     reply_unavailable: 'Yanıtladığın mesaj artık yok.',
     quote_unavailable: 'Alıntıladığın gönderi artık yok.',
     pin_limit: 'En çok 5 sohbet sabitleyebilirsin.',
