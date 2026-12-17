@@ -16,11 +16,11 @@ import { supabase } from '@/lib/supabase';
 
 // Sign-in through Firebase (docs/decisions/firebase-sms.md): Firebase sends the SMS and checks the
 // code; the `login` function trades Firebase's ID token for the Supabase session of the same
-// number. Android only: iOS and a build without google-services.json have no Firebase app and sign
-// in with the Supabase code as before.
+// number. A build without Firebase's files (google-services.json, on iOS GoogleService-Info.plist
+// too; app.config.ts) has no Firebase app and signs in with the Supabase code as before.
 
 export function firebaseReady(): boolean {
-  if (Platform.OS !== 'android') return false;
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return false;
   try {
     return getApps().length > 0;
   } catch {
@@ -40,7 +40,8 @@ export async function loginMode(): Promise<LoginMode> {
 }
 
 // The verification under way on the code screen. Android may read the SMS itself (`code`) or
-// verify the number with no SMS at all (`instant`); the code screen then signs in on its own.
+// verify the number with no SMS at all (`instant`); the code screen then signs in on its own. iOS
+// checks the app with a silent push (or a reCAPTCHA page) and always sends the SMS.
 type Verification = { verificationId: string | null; code: string | null; instant: boolean };
 
 export const useFirebaseVerification = create<Verification>(() => ({
