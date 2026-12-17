@@ -427,7 +427,7 @@ describe('venue chat: profile through the message', () => {
         badges: [],
         age: TEST_AGE,
         // docs/SPEC_V4.md §4.AH: nothing chosen yet.
-        favorites: { film: null, song: null },
+        favorites: { film: null, song: null, kimya: null },
       },
     });
   });

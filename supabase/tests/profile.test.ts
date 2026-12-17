@@ -485,7 +485,7 @@ describe('profile/get', () => {
         capsuleLook: expect.stringMatching(/^c:\S+ e:\S+/),
         nickRefreshAt: null,
         // docs/SPEC_V4.md §4.AH: nothing chosen yet.
-        favorites: { film: null, song: null },
+        favorites: { film: null, song: null, kimya: null },
       },
     });
   });
