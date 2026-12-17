@@ -37,6 +37,7 @@ import {
 import { districtsSql, parseDistricts } from './districts.ts';
 import { gamesSql, parseGames } from './games.ts';
 import { giftsSql, readGiftCatalog } from './gifts.ts';
+import { kimyaQuestionsSql, parseKimyaQuestions } from './kimya.ts';
 import { readSignumWords } from './signum.ts';
 import { parseTableIcons, tableIconsSql } from './tableIcons.ts';
 
@@ -104,6 +105,7 @@ export function buildSeed(root: string): SeedBuild {
     gamesSql(parseGames(readJson('content/games.json'))),
     giftsSql(readGiftCatalog(root)),
     districtsSql(parseDistricts(readJson('content/districts.json'))),
+    kimyaQuestionsSql(parseKimyaQuestions(readJson('content/kimya-sorular.json'))),
     cardsSql(
       parseTabuCards(readJson('content/tabu-cards.json')),
       parseSohbetCards(readJson('content/sohbet-cards.json')),

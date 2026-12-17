@@ -12,11 +12,14 @@ import { handle } from '../_shared/http.ts';
 import { reachablePhotoUrl } from '../_shared/photos.ts';
 import {
   clearedColumns,
+  currentYear,
   dropUnusedArt,
   ensureArt,
   FAVORITE_COLUMNS,
+  KIMYA_PRIVATE_COLUMNS,
   favoriteColumns,
   favoritesOf,
+  kimyaFactsOf,
   searchMedia,
 } from './media.ts';
 import { loadProfanity } from '../_shared/profanity.ts';
@@ -39,6 +42,14 @@ import {
   MEDIA_SEARCH_WINDOW_SECONDS,
 } from '../_shared/pure/favorites.ts';
 import { inspectJpeg } from '../_shared/pure/jpegMetadata.ts';
+import {
+  chemistryPercent,
+  isQuestionId,
+  isTrait,
+  KIMYA_ROUND,
+  pickRound,
+  type Trait,
+} from '../_shared/pure/kimyaName.ts';
 import {
   checkBio,
   checkDisplayName,
@@ -107,6 +118,19 @@ const Body: z.ZodType<ProfileRequest> = z.union([
     action: z.literal('set-favorite'),
     kind: z.enum(['film', 'song']),
     clear: z.literal(true),
+  }),
+  // §4.AI.1: the kimya test.
+  z.strictObject({ action: z.literal('kimya-questions') }),
+  z.strictObject({
+    action: z.literal('kimya-answer'),
+    answers: z
+      .array(
+        z.strictObject({
+          id: z.string().regex(/^q[0-9]{3,4}$/),
+          option: z.number().int().min(0).max(3),
+        }),
+      )
+      .length(KIMYA_ROUND),
   }),
 ]);
 
@@ -258,7 +282,7 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     db
       .from('profiles')
       .select(
-        `public_id, display_name, bio, photo_path, photo_hidden_at, cover_path, cover_hidden_at, ${FAVORITE_COLUMNS}`,
+        `public_id, display_name, bio, photo_path, photo_hidden_at, cover_path, cover_hidden_at, ${FAVORITE_COLUMNS}, ${KIMYA_PRIVATE_COLUMNS}`,
       )
       .eq('id', owner.data)
       .single(),
@@ -282,7 +306,7 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
       age: more.age,
       badges: [],
       // The same keys as the full view: a missing key would tell of the block.
-      favorites: { film: null, song: null },
+      favorites: { film: null, song: null, kimya: null },
     };
   }
   return {
@@ -295,7 +319,22 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     // A friend's profile kimliği goes to the friend (rule 4): the screen offers the DM, not a
     // request (the owner's report, 29 Ekim).
     ...(friendship.data ? { friendPublicId: data.public_id } : {}),
+    ...(friendship.data ? await chemistryWith(viewer, kimyaFactsOf(data)) : {}),
   };
+}
+
+// §4.AI.1: the chemistry of the viewer's kimya and a friend's (both need one); only on a friend's
+// profile, so the caller has checked the friendship.
+async function chemistryWith(viewer: string, friendFacts: ReturnType<typeof kimyaFactsOf>) {
+  if (!friendFacts) return {};
+  const { data, error } = await db
+    .from('profiles')
+    .select(`${FAVORITE_COLUMNS}, ${KIMYA_PRIVATE_COLUMNS}`)
+    .eq('id', viewer)
+    .single();
+  if (error) throw dbError('profiles', error);
+  const mine = kimyaFactsOf(data);
+  return mine ? { chemistry: chemistryPercent(mine, friendFacts, currentYear()) } : {};
 }
 
 // §4.AH: searches and picks together, per account.
@@ -328,7 +367,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
     db
       .from('profiles')
       .select(
-        `birth_date, gender, capsule_nick, capsule_look, capsule_nick_changed_at, cover_path, cover_hidden_at, ${FAVORITE_COLUMNS}`,
+        `birth_date, gender, capsule_nick, capsule_look, capsule_nick_changed_at, cover_path, cover_hidden_at, kimya_traits, ${FAVORITE_COLUMNS}`,
       )
       .eq('id', row.user_id)
       .single(),
@@ -338,6 +377,19 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
   const counts = stats.data[0];
   const born = birth.data.birth_date ? parseIsoDate(birth.data.birth_date) : null;
   const age = born ? ageOn(born, istanbulToday(new Date())) : null;
+  // A friend sees the two kimyas' chemistry (§4.AI.1); a table's people and the rest do not.
+  let chemistry = {};
+  if (!row.is_self) {
+    const [a, b] = viewer < row.user_id ? [viewer, row.user_id] : [row.user_id, viewer];
+    const friendship = await db
+      .from('friendships')
+      .select('user_a')
+      .eq('user_a', a)
+      .eq('user_b', b)
+      .maybeSingle();
+    if (friendship.error) throw dbError('friendships', friendship.error);
+    if (friendship.data) chemistry = await chemistryWith(viewer, kimyaFactsOf(birth.data));
+  }
 
   let photoUrl: string | null = null;
   if (row.photo_path && !row.photo_hidden) {
@@ -358,6 +410,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
       distinctTables: counts?.distinct_tables ?? 0,
     }),
     age,
+    ...chemistry,
     // The owner sees their own birth date (Ayarlar → Hesap) and gender; nobody else does (rules 11
     // and 12). The capsule and the nick too: never on another's profile, a friend's included (K-49).
     ...(row.is_self
@@ -486,6 +539,73 @@ Deno.serve(
         const newPath = columns[artColumn] ?? null;
         if (oldPath !== newPath) await dropUnusedArt(db, oldPath);
         await ensureArt(db, newPath);
+        return { ok: true };
+      }
+
+      // §4.AI.1: a new round of three; the pool's sides stay here.
+      case 'kimya-questions': {
+        await mediaRateHit(user.id);
+        const [pool, me] = await Promise.all([
+          db.from('kimya_questions').select('id').eq('is_active', true),
+          db.from('profiles').select('kimya_round').eq('id', user.id).single(),
+        ]);
+        if (pool.error) throw dbError('kimya_questions', pool.error);
+        if (me.error) throw dbError('profiles', me.error);
+        const ids = pickRound(
+          pool.data.map((q) => q.id),
+          me.data.kimya_round ?? [],
+          Math.random,
+        );
+        if (ids.length < KIMYA_ROUND) throw new Error('kimya_questions: the pool is too small');
+        const picked = await db.from('kimya_questions').select('id, body, options').in('id', ids);
+        if (picked.error) throw dbError('kimya_questions', picked.error);
+        const kept = await db
+          .from('profiles')
+          .update({ kimya_round: ids, kimya_round_open: true })
+          .eq('id', user.id);
+        if (kept.error) throw dbError('profiles', kept.error);
+        const byId = new Map(picked.data.map((q) => [q.id, q]));
+        return {
+          questions: ids.flatMap((id) => {
+            const q = byId.get(id);
+            return q ? [{ id: q.id, text: q.body, options: q.options }] : [];
+          }),
+        };
+      }
+
+      // §4.AI.1: only the round last given is answered, each question once; only the sides are
+      // kept, the answers go nowhere.
+      case 'kimya-answer': {
+        await mediaRateHit(user.id);
+        const me = await db
+          .from('profiles')
+          .select('kimya_round, kimya_round_open')
+          .eq('id', user.id)
+          .single();
+        if (me.error) throw dbError('profiles', me.error);
+        // A round is answered once; the next answer needs a new round.
+        const round = me.data.kimya_round_open ? (me.data.kimya_round ?? []) : [];
+        const ids = body.answers.map((a) => a.id);
+        if (
+          new Set(ids).size !== KIMYA_ROUND ||
+          ids.some((id) => !isQuestionId(id) || !round.includes(id))
+        ) {
+          throw new AppError('round_mismatch', 'Not the round you were given.');
+        }
+        const asked = await db.from('kimya_questions').select('id, traits').in('id', ids);
+        if (asked.error) throw dbError('kimya_questions', asked.error);
+        const sides = new Map(asked.data.map((q) => [q.id, q.traits]));
+        const traits: Trait[] = body.answers.map((a) => {
+          const side = sides.get(a.id)?.[a.option];
+          if (!isTrait(side)) throw new AppError('round_mismatch', 'Not the round you were given.');
+          return side;
+        });
+        const { error } = await db
+          .from('profiles')
+          .update({ kimya_traits: traits, kimya_round_open: false })
+          .eq('id', user.id)
+          .eq('kimya_round_open', true);
+        if (error) throw dbError('profiles', error);
         return { ok: true };
       }
 

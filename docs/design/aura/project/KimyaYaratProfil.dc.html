@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Profilde Kimyanı yarat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mesh{position:absolute;inset:0;overflow:hidden}
+.mesh i{position:absolute;display:block;border-radius:50%;animation:drift var(--t) cubic-bezier(.45,0,.55,1) infinite alternate;animation-delay:var(--d)}
+@keyframes drift{0%{transform:translate(0px,0px) scale(1)}100%{transform:translate(var(--x),var(--y)) scale(var(--s))}}
+@media (prefers-reduced-motion: reduce){.mesh i{animation:none}}
+.s{background-image:url(./img/kimya/profil-bugun.png);background-size:390px 867px;position:absolute;left:0;width:390px}
+</style>
+</helmet>
+<div style="width: 390px; height: 867px; position: relative; overflow: hidden; background: #FFFFFF; font-family: Inter, system-ui, sans-serif">
+  <div class="s" style="top: 0px; height: 378px; background-position: 0px 0px"></div>
+  <div style="position: absolute; left: 160px; top: 105px; width: 230px; height: 60px; overflow: hidden; transform-origin: 0px 0px; transform: scaleY(1.84)"><div class="s" style="top: 0px; left: 0px; height: 60px; width: 230px; background-position: -160px -105px"></div></div>
+  <div style="position: absolute; left: 160px; top: 160px; width: 230px; height: 150px; background: linear-gradient(180deg, rgba(255,255,255,0) 0px, #FFFFFF 50px)"></div>
+  <button aria-label="Kimyanı yarat" style="position: absolute; left: 20px; top: 382px; width: 350px; height: 134px; padding: 0px 16px 0px 14px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; gap: 14px; overflow: visible; text-align: left; box-shadow: 0px 8px 20px rgba(28,29,34,0.2); font-family: Inter, sans-serif">
+    <div style="position: absolute; inset: 0px; border-radius: 24px; overflow: hidden"><div class="mesh" aria-hidden="true" style="background: #24262C"></div></div>
+    <div style="position: relative; flex: none"><svg width="160" height="103" viewBox="0 0 312 200" role="img" aria-label="Boş kimya köprüsü" style="display: block; overflow: visible">
+<defs>
+<clipPath id="p1c"><path d="M24 0 H112 C138 0 144 26 156 26 C168 26 174 0 200 0 H288 Q312 0 312 24 V176 Q312 200 288 200 H200 C174 200 168 174 156 174 C144 174 138 200 112 200 H24 Q0 200 0 176 V24 Q0 0 24 0 Z"></path></clipPath>
+<linearGradient id="p1g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E3038"></stop><stop offset="0.5" stop-color="#454852"></stop><stop offset="1" stop-color="#2A2C33"></stop></linearGradient>
+<radialGradient id="p1r"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"></stop><stop offset="0.45" stop-color="#C9CCD6" stop-opacity="0.25"></stop><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="p1fl" x1="0" x2="1"><stop offset="0.35" stop-color="#fff"></stop><stop offset="0.95" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="p1fr" x1="1" x2="0"><stop offset="0.35" stop-color="#fff"></stop><stop offset="0.95" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+<mask id="p1ml"><rect x="0" width="206" height="200" fill="url(#p1fl)"></rect></mask>
+<mask id="p1mr"><rect x="106" width="206" height="200" fill="url(#p1fr)"></rect></mask>
+<filter id="p1b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter>
+</defs>
+<path d="M24 0 H112 C138 0 144 26 156 26 C168 26 174 0 200 0 H288 Q312 0 312 24 V176 Q312 200 288 200 H200 C174 200 168 174 156 174 C144 174 138 200 112 200 H24 Q0 200 0 176 V24 Q0 0 24 0 Z" transform="translate(0 10)" fill="rgba(0,0,0,0.3)" filter="url(#p1b)"></path>
+<g clip-path="url(#p1c)"><rect width="312" height="200" fill="url(#p1g)"></rect><ellipse cx="156" cy="100" rx="70" ry="80" fill="url(#p1r)"></ellipse><g transform="translate(52 74)" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="22" height="18" rx="3"></rect><path d="M8 5v18M20 5v18M3 10h5M3 18h5M20 10h5M20 18h5"></path></g><text x="66" y="128" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="rgba(255,255,255,0.85)">Film</text><g transform="translate(232 74)" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21V6l12-3v15"></path><circle cx="8" cy="21" r="3"></circle><circle cx="20" cy="18" r="3"></circle></g><text x="246" y="128" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="rgba(255,255,255,0.85)">Şarkı</text>
+<ellipse cx="156" cy="100" rx="34" ry="40" fill="#FFFFFF" opacity="0.3" filter="url(#p1b)"></ellipse>
+</g>
+<path d="M24 0 H112 C138 0 144 26 156 26 C168 26 174 0 200 0 H288 Q312 0 312 24 V176 Q312 200 288 200 H200 C174 200 168 174 156 174 C144 174 138 200 112 200 H24 Q0 200 0 176 V24 Q0 0 24 0 Z" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3"></path>
+<path d="M156 62C159.6 78.4 159.6 78.4 176 82C159.6 85.6 159.6 85.6 156 102C152.4 85.6 152.4 85.6 136 82C152.4 78.4 152.4 78.4 156 62Z" fill="#FFFFFF"></path><path d="M184 54C185.08 58.92 185.08 58.92 190 60C185.08 61.08 185.08 61.08 184 66C182.92 61.08 182.92 61.08 178 60C182.92 58.92 182.92 58.92 184 54Z" fill="rgba(255,255,255,0.85)"></path><path d="M130 127C130.9 131.1 130.9 131.1 135 132C130.9 132.9 130.9 132.9 130 137C129.1 132.9 129.1 132.9 125 132C129.1 131.1 129.1 131.1 130 127Z" fill="rgba(255,255,255,0.7)"></path>
+
+</svg></div>
+    <div style="position: relative; flex: 1; min-width: 0; color: #FFFFFF">
+      <div style="font-size: 17px; line-height: 22px; font-weight: 700">Kimyanı yarat</div>
+      <div style="margin-top: 4px; font-size: 13px; line-height: 16px; color: rgba(255,255,255,0.75)">Bir film, bir şarkı ve sen</div>
+      <div style="margin-top: 12px; display: inline-flex; height: 32px; padding: 0px 14px; border-radius: 16px; background: #FFFFFF; color: #1A1630; align-items: center; font-size: 13px; font-weight: 700">Başla</div>
+    </div>
+  </button>
+  <div class="s" style="top: 528px; height: 339px; background-position: 0px -378px"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":867}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

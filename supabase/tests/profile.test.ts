@@ -485,7 +485,7 @@ describe('profile/get', () => {
         capsuleLook: expect.stringMatching(/^c:\S+ e:\S+/),
         nickRefreshAt: null,
         // docs/SPEC_V4.md §4.AH: nothing chosen yet.
-        favorites: { film: null, song: null },
+        favorites: { film: null, song: null, kimya: null },
       },
     });
   });
@@ -1170,5 +1170,135 @@ describe('favourites (§4.AH)', () => {
         fav_song_kind = 'po'
       where id = ${id}
     `).rejects.toThrow(/profiles_fav_song_kind/);
+  });
+});
+
+// docs/SPEC_V4.md §4.AI.1: the kimya's facts, the test and the chemistry.
+describe('kimya (§4.AI.1)', () => {
+  const pick = (id: string, film: string) => sql`
+    update public.profiles set
+      fav_song_id = 1, fav_song_title = 'Holigan', fav_song_artist = 'Athena',
+      fav_song_url = 'https://music.apple.com/tr/song/1', fav_song_kind = 'ro',
+      fav_song_year = 2004,
+      fav_film_id = 2, fav_film_title = ${film}, fav_film_year = 1990, fav_film_kind = 'sc',
+      fav_film_rating = 8.5, fav_film_votes = 13000, fav_film_runtime = 145,
+      fav_film_theme = 'loyal'
+    where id = ${id}
+  `;
+
+  it('keeps the facts, the sides and the pool away from the client', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    for (const column of [
+      'fav_film_theme',
+      'kimya_traits',
+      'kimya_round',
+      'kimya_round_open',
+      'fav_song_year',
+    ]) {
+      expect((await a.from('profiles').select(column)).error?.code).toBe('42501');
+    }
+    expect((await a.from('kimya_questions').select('*')).error?.code).toBe('42501');
+  });
+
+  it('gives three questions without their sides, a new three the next time', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const first = await profile(a, { action: 'kimya-questions' });
+    expect(first.status).toBe(200);
+    const questions = (first.body as { questions: { id: string; options: string[] }[] }).questions;
+    expect(questions).toHaveLength(3);
+    for (const q of questions) expect(q.options).toHaveLength(4);
+    expect(JSON.stringify(first.body)).not.toMatch(/adventure|mystery|solitude|traits/);
+    const second = await profile(a, { action: 'kimya-questions' });
+    const again = (second.body as { questions: { id: string }[] }).questions.map((q) => q.id);
+    expect(again.some((id) => questions.some((q) => q.id === id))).toBe(false);
+  });
+
+  it('keeps only the sides of the round it gave, and refuses any other', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const id = await userIdOf(a);
+    const given = await profile(a, { action: 'kimya-questions' });
+    const ids = (given.body as { questions: { id: string }[] }).questions.map((q) => q.id);
+    const [otherRow] = await sql<{ id: string }[]>`
+        select id from public.kimya_questions where id <> all (${ids}) limit 1
+      `;
+    const other = otherRow?.id ?? '';
+    expect(
+      await profile(a, {
+        action: 'kimya-answer',
+        answers: [ids[0], ids[1], other].map((q) => ({ id: q, option: 0 })),
+      }),
+    ).toEqual({ status: 409, body: errorBody('round_mismatch') });
+    expect(
+      await profile(a, {
+        action: 'kimya-answer',
+        answers: ids.map((q) => ({ id: q, option: 2 })),
+      }),
+    ).toEqual({ status: 200, body: { ok: true } });
+    // A round is answered once: trying another option on it needs a new round.
+    expect(
+      await profile(a, {
+        action: 'kimya-answer',
+        answers: ids.map((q) => ({ id: q, option: 0 })),
+      }),
+    ).toEqual({ status: 409, body: errorBody('round_mismatch') });
+    const [row] = await sql<{ kimya_traits: string[] }[]>`
+      select kimya_traits from public.profiles where id = ${id}
+    `;
+    const expected = await sql<{ side: string }[]>`
+      select traits[3] as side from public.kimya_questions where id = any (${ids})
+    `;
+    expect([...(row?.kimya_traits ?? [])].sort()).toEqual(expected.map((e) => e.side).sort());
+  });
+
+  it('shows the kimya where the picks go, the chemistry only to a friend', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const b = await named(PHONES[1], 'Burak');
+    const c = await named(PHONES[2], 'Cem');
+    const [ida, idb, idc] = [await userIdOf(a), await userIdOf(b), await userIdOf(c)];
+    await pick(ida, 'GoodFellas');
+    await pick(idb, 'Heat');
+    await pick(idc, 'Seven');
+    await sql`update public.profiles set kimya_traits = ${['adventure', 'chaos', 'dream']} where id = ${ida}`;
+    const [x, y] = ida < idb ? [ida, idb] : [idb, ida];
+    await sql`insert into public.friendships (user_a, user_b, source) values (${x}, ${y}, 'request')`;
+    const ref = await publicIdOf(a);
+
+    const own = await get(a, ref);
+    expect(own.body).toMatchObject({
+      favorites: {
+        kimya: {
+          tone: 'loyal',
+          essence: expect.any(String),
+          signature: { film: expect.any(Array), song: expect.any(Array), own: expect.any(Array) },
+        },
+      },
+    });
+    expect(own.body).not.toHaveProperty('chemistry');
+
+    const friend = await get(b, ref);
+    expect(friend.status).toBe(200);
+    expect((friend.body as ProfileView).chemistry).toBeGreaterThanOrEqual(35);
+    expect((friend.body as ProfileView).chemistry).toBeLessThanOrEqual(99);
+    // Neither the answers' sides as raw data nor the birth date goes out.
+    expect(JSON.stringify(friend.body)).not.toMatch(/birth|kimya_traits|traits/);
+
+    // Not a friend: no chemistry (a stranger does not see the profile at all).
+    const stranger = await get(c, ref);
+    expect(stranger.body).not.toHaveProperty('chemistry');
+  });
+
+  it('takes no facts or sides outside their shapes', async () => {
+    const a = await named(PHONES[0], 'Ayşe');
+    const id = await userIdOf(a);
+    await expect(sql`
+      update public.profiles set fav_film_theme = 'crimson' where id = ${id}
+    `).rejects.toThrow(/profiles_fav_film_theme/);
+    await pick(id, 'Film');
+    await expect(sql`
+      update public.profiles set fav_film_theme = 'sunny' where id = ${id}
+    `).rejects.toThrow(/profiles_fav_film_theme/);
+    await expect(sql`
+      update public.profiles set kimya_traits = ${['adventure', 'gender']} where id = ${id}
+    `).rejects.toThrow(/profiles_kimya_traits/);
   });
 });

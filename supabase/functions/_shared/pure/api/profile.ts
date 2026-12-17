@@ -2,6 +2,7 @@ import type { BadgeId } from '../badges.ts';
 import type { FavoriteKind, MediaHit } from '../favorites.ts';
 import type { Gender } from '../gender.ts';
 import type { FilmKind, SongKind } from '../kimya.ts';
+import type { KimyaQuestion, KimyaView } from '../kimyaName.ts';
 
 // The favourite film and song (docs/SPEC_V4.md §4.AH): part of the profile, seen where the bio is.
 // The pictures are signed like the photo; the song opens on Apple Music (Apple's rule for its
@@ -21,6 +22,10 @@ export type Favorites = {
     url: string;
     kind?: SongKind | null;
   } | null;
+  // The kimya (§4.AI.1): the name's tone and essence as keys and the signature's sides; null
+  // without both favourites and their kinds, absent from a function older than it. Worked out by
+  // the server (the birth date and the test's answers never leave it).
+  kimya?: KimyaView | null;
 };
 
 // `profile` Edge Function (docs/arsiv/SPEC_V2.md §5), shared with the mobile app.
@@ -38,6 +43,8 @@ export type ProfileView = {
   favorites?: Favorites;
   // Completed years (Istanbul day); the birth date itself goes to nobody else (rule 11).
   age: number | null;
+  // Only on a friend's profile, when both have a kimya: the two kimyas' chemistry, 35–99 (§4.AI.1).
+  chemistry?: number;
   // Only on the caller's own profile; the gender goes to nobody else (rule 12).
   photoHidden?: boolean;
   birthDate?: string | null;
@@ -114,13 +121,20 @@ export type ProfileRequest =
   // §4.AH: the record is fetched again from the catalogue by its id; not_found when it has none
   // (an adult or explicit title too).
   | { action: 'set-favorite'; kind: FavoriteKind; id: number }
-  | { action: 'set-favorite'; kind: FavoriteKind; clear: true };
+  | { action: 'set-favorite'; kind: FavoriteKind; clear: true }
+  // §4.AI.1: the test's round, three new questions (without their sides); the round is kept so
+  // only it can be answered.
+  | { action: 'kimya-questions' }
+  // The round's three answers (option 0–3 each); only their sides are kept. round_mismatch when
+  // they are not the round last given.
+  | { action: 'kimya-answer'; answers: { id: string; option: number }[] };
 
 export type ProfileUploadUrl = { path: string; token: string };
 export type RefreshNickResponse = { capsuleNick: string; nickRefreshAt: string | null };
 export type SetLookResponse = { capsuleLook: string };
 export type SaveLookResponse = { capsuleLook: string; worn: string[] };
 export type MediaSearchResponse = { hits: MediaHit[] };
+export type KimyaQuestionsResponse = { questions: KimyaQuestion[] };
 export type ProfileResponse =
   | ProfileView
   | ChatProfileView
@@ -129,4 +143,5 @@ export type ProfileResponse =
   | SetLookResponse
   | SaveLookResponse
   | MediaSearchResponse
+  | KimyaQuestionsResponse
   | { ok: true };

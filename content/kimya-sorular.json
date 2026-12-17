@@ -1,0 +1,2304 @@
+{
+  "traits": {
+    "adventure": "Macera",
+    "mystery": "Gizem",
+    "chaos": "Kaos",
+    "ease": "Keyif",
+    "night": "Gece",
+    "warmth": "Sıcak",
+    "melancholy": "Hüzün",
+    "ambition": "Hırs",
+    "dream": "Hayal",
+    "solitude": "Yalnız"
+  },
+  "questions": [
+    {
+      "id": "q001",
+      "text": "Bir sabah uyandın, ördek olmuşsun. İlk ne yaparsın?",
+      "options": [
+        {
+          "text": "Hemen göle gider, yüzmeyi öğrenirim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Kimseye söylemem, insan gibi davranırım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Parktaki bütün ördekleri örgütlerim",
+          "trait": "chaos"
+        },
+        {
+          "text": "Bankta ekmek kırıntısı beklerim",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q002",
+      "text": "Buzdolabın konuşmaya başladı. İlk cümlesi ne olsun?",
+      "options": [
+        {
+          "text": "\"Saat 3, yine mi sen?\"",
+          "trait": "night"
+        },
+        {
+          "text": "\"Sana kimsenin bilmediği bir şey söyleyeceğim.\"",
+          "trait": "mystery"
+        },
+        {
+          "text": "\"Bugün çok iyi görünüyorsun.\"",
+          "trait": "warmth"
+        },
+        {
+          "text": "Hiçbir şey; derin bir iç çeker",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q003",
+      "text": "Masada oyun sürerken masa havalanıp uçmaya başladı. Sen?",
+      "options": [
+        {
+          "text": "Oyuna devam, sıra bendeydi",
+          "trait": "ambition"
+        },
+        {
+          "text": "Herkesi tek tek yere indiririm",
+          "trait": "warmth"
+        },
+        {
+          "text": "Pencereden manzaranın fotoğrafını çekerim",
+          "trait": "dream"
+        },
+        {
+          "text": "Masayı ben uçurdum zaten",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q004",
+      "text": "Bütün şehirde tek bir şarkı çalıyor ve durmuyor. Sen?",
+      "options": [
+        {
+          "text": "Dans ederim, durmuyorsa durmasın",
+          "trait": "ease"
+        },
+        {
+          "text": "Sözlerini değiştirip yeni hit yaparım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Kulaklığı takıp kendi şarkımı açarım",
+          "trait": "solitude"
+        },
+        {
+          "text": "Sesin nereden geldiğini bulmaya giderim",
+          "trait": "adventure"
+        }
+      ]
+    },
+    {
+      "id": "q005",
+      "text": "Kedin masana bir mektup bırakmış. Ne yazıyor?",
+      "options": [
+        {
+          "text": "\"Kira günü yaklaşıyor.\"",
+          "trait": "ambition"
+        },
+        {
+          "text": "\"Seni izliyorum. Hep izledim.\"",
+          "trait": "night"
+        },
+        {
+          "text": "\"Seni seviyorum ama söylemeyeceğim.\"",
+          "trait": "melancholy"
+        },
+        {
+          "text": "\"Bugün kanepe benim.\"",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q006",
+      "text": "Zaman makinen var ama yalnız 10 dakika geri gidiyor. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Az önceki şakamı daha iyi yaparım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Aynı 10 dakikayı sonsuza kadar yaşarım",
+          "trait": "dream"
+        },
+        {
+          "text": "Son dilimi bu sefer ben alırım",
+          "trait": "ambition"
+        },
+        {
+          "text": "Kullanmam; olan olmuştur",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q007",
+      "text": "Gölgen bir gün senden ayrılıp kendi başına gezmeye başladı. Sen?",
+      "options": [
+        {
+          "text": "Peşine düşer, nereye gittiğine bakarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Rahatladım, artık yalnız takılırım",
+          "trait": "solitude"
+        },
+        {
+          "text": "Gece eve dönünce onunla dertleşirim",
+          "trait": "night"
+        },
+        {
+          "text": "Ona bir isim koyup arkadaş olurum",
+          "trait": "warmth"
+        }
+      ]
+    },
+    {
+      "id": "q008",
+      "text": "Bir sabah bütün kapılar sana kelime sorusu sormaya başladı. Sen?",
+      "options": [
+        {
+          "text": "Her soruyu ilk denemede bilirim",
+          "trait": "ambition"
+        },
+        {
+          "text": "Yanlış cevap verip ne olacağını görürüm",
+          "trait": "chaos"
+        },
+        {
+          "text": "Pencereden girip çıkarım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Kapıyla sohbete dalarım, işe geç kalırım",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q009",
+      "text": "Ay bir gece sana el salladı. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Ben de sallarım, sonra uyurum",
+          "trait": "ease"
+        },
+        {
+          "text": "Sabaha kadar onunla konuşurum",
+          "trait": "night"
+        },
+        {
+          "text": "Kimseye anlatmam, bu bizim sırrımız",
+          "trait": "mystery"
+        },
+        {
+          "text": "Ona bir şarkı yazarım",
+          "trait": "dream"
+        }
+      ]
+    },
+    {
+      "id": "q010",
+      "text": "Telefonun bir gün yalnızca hayvanlarla konuşmana izin veriyor. İlk kimi ararsın?",
+      "options": [
+        {
+          "text": "Bir baykuşu, gece muhabbeti için",
+          "trait": "night"
+        },
+        {
+          "text": "Bir köpeği, beni hep sevdiği için",
+          "trait": "warmth"
+        },
+        {
+          "text": "Bir ahtapotu, sırlarını öğrenmek için",
+          "trait": "mystery"
+        },
+        {
+          "text": "Bir yunusu, beraber kaçmak için",
+          "trait": "adventure"
+        }
+      ]
+    },
+    {
+      "id": "q011",
+      "text": "Bir sabah boyun 3 metre olmuş. İlk iş?",
+      "options": [
+        {
+          "text": "Basketbol takımına yazılırım",
+          "trait": "ambition"
+        },
+        {
+          "text": "Ağaçların tepesinde öğle uykusu",
+          "trait": "ease"
+        },
+        {
+          "text": "Bulutları yakından incelerim",
+          "trait": "dream"
+        },
+        {
+          "text": "Kimseye görünmemek için evde kalırım",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q012",
+      "text": "Hayatına bir anlatıcı sesi eklendi, her şeyi yüksek sesle anlatıyor. Sen?",
+      "options": [
+        {
+          "text": "Onu susturmanın yolunu ararım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Ona daha dramatik cümleler yazdırırım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Hüzünlü anlarımı anlatınca ağlarım",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Ona hikâyemi en baştan anlattırırım",
+          "trait": "dream"
+        }
+      ]
+    },
+    {
+      "id": "q013",
+      "text": "Bir dilek hakkın var ama dilek kafiyeli olmak zorunda. Ne dilersin?",
+      "options": [
+        {
+          "text": "\"Bir ev, bir göl, içinde de hep sol\"",
+          "trait": "ease"
+        },
+        {
+          "text": "\"Hep kazanayım, hiç yorulmayayım\"",
+          "trait": "ambition"
+        },
+        {
+          "text": "\"Gece bitmesin, sabah gelmesin\"",
+          "trait": "night"
+        },
+        {
+          "text": "Kafiye bulamam, hakkımı yakarım",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q014",
+      "text": "Bulutlardan biri seni takip etmeye başladı. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Altında yağmurda dans ederim",
+          "trait": "ease"
+        },
+        {
+          "text": "Onu kaybetmek için şehri koşarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Gölgesinde kitap okurum",
+          "trait": "solitude"
+        },
+        {
+          "text": "Onun da yalnız olduğunu düşünüp üzülürüm",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q015",
+      "text": "Sokaktaki bütün güvercinler bir anda seni lider seçti. İlk emrin?",
+      "options": [
+        {
+          "text": "Hepimiz denize gidiyoruz",
+          "trait": "adventure"
+        },
+        {
+          "text": "Simitçiyi kuşatın",
+          "trait": "chaos"
+        },
+        {
+          "text": "Kimse yalnız uçmayacak",
+          "trait": "warmth"
+        },
+        {
+          "text": "Dağılın, kimseye söylemeyin",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q016",
+      "text": "Bir sabah bütün aynalar sana başka birini gösteriyor. Sen?",
+      "options": [
+        {
+          "text": "Onunla yer değiştirmeyi denerim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Saçını taramayı ona bırakırım",
+          "trait": "ease"
+        },
+        {
+          "text": "Gece yarısı onunla dertleşirim",
+          "trait": "night"
+        },
+        {
+          "text": "Bu kişi kim, gizlice araştırırım",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q017",
+      "text": "Fırından aldığın ekmek konuşmaya başladı. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Yemem; artık arkadaşız",
+          "trait": "warmth"
+        },
+        {
+          "text": "Onu tanıtıp ünlü olurum",
+          "trait": "ambition"
+        },
+        {
+          "text": "Ona hayatın anlamını sorarım",
+          "trait": "dream"
+        },
+        {
+          "text": "Yerim, kimse inanmaz zaten",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q018",
+      "text": "Bir gün bütün renkler kaybolsa sadece bir renk kalsa, hangisi olsun?",
+      "options": [
+        {
+          "text": "Gece mavisi",
+          "trait": "night"
+        },
+        {
+          "text": "Ateş kırmızısı",
+          "trait": "ambition"
+        },
+        {
+          "text": "Gün batımı turuncusu",
+          "trait": "dream"
+        },
+        {
+          "text": "Yağmur grisi",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q019",
+      "text": "Kanepenin altında gizli bir kapı buldun. Sen?",
+      "options": [
+        {
+          "text": "Hemen girerim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Kapatıp halıyı üstüne çekerim",
+          "trait": "mystery"
+        },
+        {
+          "text": "Arkadaşları çağırıp parti veririm",
+          "trait": "chaos"
+        },
+        {
+          "text": "Önce bir çay demlerim, kapı kaçmaz",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q020",
+      "text": "Uyuyunca rüyanda hep aynı tren istasyonuna gidiyorsun. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Her gece başka bir trene binerim",
+          "trait": "adventure"
+        },
+        {
+          "text": "İstasyonda bekleyen birini ararım",
+          "trait": "melancholy"
+        },
+        {
+          "text": "İstasyon şefi olurum",
+          "trait": "ambition"
+        },
+        {
+          "text": "Bankta oturup trenlerin geçişini izlerim",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q021",
+      "text": "Bir gün herkes yalnız şarkı söyleyerek konuşabiliyor. Sen?",
+      "options": [
+        {
+          "text": "Opera gibi abartırım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Hiç konuşmam, susarım",
+          "trait": "solitude"
+        },
+        {
+          "text": "Herkese ninni söylerim",
+          "trait": "warmth"
+        },
+        {
+          "text": "Her cümlemi arabesk yaparım",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q022",
+      "text": "Saksıdaki çiçeğin bir sabah sana göz kırptı. Sen?",
+      "options": [
+        {
+          "text": "Ben de kırparım, artık sevgiliyiz",
+          "trait": "dream"
+        },
+        {
+          "text": "Onu daha güneşli bir yere taşırım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Gece gizlice onu izlerim",
+          "trait": "night"
+        },
+        {
+          "text": "Başka çiçeklere de kırptırmanın yolunu ararım",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q023",
+      "text": "Hayatının bir film müziği olsa, en çok hangi anında çalar?",
+      "options": [
+        {
+          "text": "Gece eve yürürken",
+          "trait": "night"
+        },
+        {
+          "text": "Kazandığım anda",
+          "trait": "ambition"
+        },
+        {
+          "text": "Yalnız otobüs camından bakarken",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Bir şeyi ilk kez denerken",
+          "trait": "adventure"
+        }
+      ]
+    },
+    {
+      "id": "q024",
+      "text": "Bir sabah bütün saatler farklı saati gösteriyor. Sen?",
+      "options": [
+        {
+          "text": "En geç olanı seçer, uyumaya devam ederim",
+          "trait": "ease"
+        },
+        {
+          "text": "Hepsini ileri alıp kaos çıkarırım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Zamanın durduğunu düşünüp hayal kurarım",
+          "trait": "dream"
+        },
+        {
+          "text": "Hepsini düzeltip doğru saati bulurum",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q025",
+      "text": "Merdivenler bir gün aşağı inerken yukarı çıkmaya başladı. Sen?",
+      "options": [
+        {
+          "text": "Yürüyen merdiven gibi keyfini çıkarırım",
+          "trait": "ease"
+        },
+        {
+          "text": "Merdivenin sonunu bulmaya çıkarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Asansörü kullanırım, kimseyle uğraşmam",
+          "trait": "solitude"
+        },
+        {
+          "text": "Merdivenle yarışırım",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q026",
+      "text": "Bir şemsiye seni seçti ve artık seninle uçmak istiyor. Nereye?",
+      "options": [
+        {
+          "text": "Bilmediğim bir şehre",
+          "trait": "adventure"
+        },
+        {
+          "text": "Gece şehrin üstüne",
+          "trait": "night"
+        },
+        {
+          "text": "Eski evimin üstüne",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Bulutların arasında bir saklanma yerine",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q027",
+      "text": "Çay bardağının dibinde geleceğini gördün. Ne gördün?",
+      "options": [
+        {
+          "text": "Bir sahne ve alkış",
+          "trait": "ambition"
+        },
+        {
+          "text": "Uzun bir yol",
+          "trait": "adventure"
+        },
+        {
+          "text": "Sıcak bir mutfak, kalabalık bir sofra",
+          "trait": "warmth"
+        },
+        {
+          "text": "Bir daha bakmaya cesaret edemedim",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q028",
+      "text": "Bir sabah sesin kedi sesine dönüşmüş. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Bütün gün miyavlayarak konuşurum",
+          "trait": "chaos"
+        },
+        {
+          "text": "Kedilerle anlaşıp mahalleyi yönetirim",
+          "trait": "ambition"
+        },
+        {
+          "text": "Susarım, kimse fark etmesin",
+          "trait": "mystery"
+        },
+        {
+          "text": "Kucağa yatıp sevilmeyi beklerim",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q029",
+      "text": "Bir dev, yanlışlıkla seni cebine koydu. Sen?",
+      "options": [
+        {
+          "text": "Cebin içini keşfederim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Uyurum, nasılsa taşıyor",
+          "trait": "ease"
+        },
+        {
+          "text": "Devle arkadaş olmaya çalışırım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Cebinde bir delik açıp kaçarım",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q030",
+      "text": "Bir haritada senin adını taşıyan bir ada var. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Hemen yola çıkarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Adada tek başıma yaşarım",
+          "trait": "solitude"
+        },
+        {
+          "text": "Kimseye söylemem, haritayı saklarım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Adaya bütün arkadaşlarımı davet ederim",
+          "trait": "warmth"
+        }
+      ]
+    },
+    {
+      "id": "q031",
+      "text": "Bir gece yıldızlar senin adını yazdı. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Fotoğrafını çekip herkese gösteririm",
+          "trait": "ambition"
+        },
+        {
+          "text": "Sabaha kadar bakarım",
+          "trait": "night"
+        },
+        {
+          "text": "Bunu kimin yaptığını ararım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Ağlarım, çok güzel",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q032",
+      "text": "Evdeki bütün çoraplar tek kaldı. Sen?",
+      "options": [
+        {
+          "text": "Hepsini farklı giyerim, moda bu",
+          "trait": "chaos"
+        },
+        {
+          "text": "Kayıp eşlerini aramaya çıkarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Tek kalan çoraplara üzülürüm",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Takmam, çıplak ayak gezerim",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q033",
+      "text": "Bir sabah herkes senin aklından geçeni duyuyor. İlk düşüncen ne olur?",
+      "options": [
+        {
+          "text": "\"Kimse bilmesin\" diye düşünürüm, olmaz ki",
+          "trait": "mystery"
+        },
+        {
+          "text": "\"Bu harika bir oyun\"",
+          "trait": "chaos"
+        },
+        {
+          "text": "\"Herkesi seviyorum\" diye düşünürüm",
+          "trait": "warmth"
+        },
+        {
+          "text": "\"Biraz yalnız kalayım\"",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q034",
+      "text": "Kahvaltıda yumurta yerine bir ejderha yumurtası çıktı. Sen?",
+      "options": [
+        {
+          "text": "Onu büyütürüm",
+          "trait": "warmth"
+        },
+        {
+          "text": "Ejderhayla dünyayı gezerim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Kimseye göstermem",
+          "trait": "mystery"
+        },
+        {
+          "text": "Ejderha ordusu kurarım",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q035",
+      "text": "Uyurken yastığın sana hikâye anlatıyor. Hangisini istersin?",
+      "options": [
+        {
+          "text": "Korsanların hikâyesini",
+          "trait": "adventure"
+        },
+        {
+          "text": "Uzak bir yıldızın hikâyesini",
+          "trait": "dream"
+        },
+        {
+          "text": "Kaybolan bir aşkın hikâyesini",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Hiçbirini; sessizce uyumak isterim",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q036",
+      "text": "Bir sabah evin yüzen bir gemiye dönüşmüş. Kaptan sensin. Rota?",
+      "options": [
+        {
+          "text": "Haritada olmayan yere",
+          "trait": "adventure"
+        },
+        {
+          "text": "Gece hiç bitmeyen kutba",
+          "trait": "night"
+        },
+        {
+          "text": "Sakin bir koya; demir atıp uyumaya",
+          "trait": "ease"
+        },
+        {
+          "text": "Diğer gemileri yarışa çağırırım",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q037",
+      "text": "Bir sokak lambası seninle konuşmaya başladı. Ne sorarsın?",
+      "options": [
+        {
+          "text": "Geceleri kimleri gördüğünü",
+          "trait": "night"
+        },
+        {
+          "text": "Hiç yalnız hissedip hissetmediğini",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Şehrin sırlarını",
+          "trait": "mystery"
+        },
+        {
+          "text": "Bir gece onu kapatıp kapatamayacağımı",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q038",
+      "text": "Bir sabah herkes geriye doğru yürüyor. Sen?",
+      "options": [
+        {
+          "text": "Ben de geri yürürüm, uyum sağlarım",
+          "trait": "warmth"
+        },
+        {
+          "text": "İleri yürüyüp dikkat çekerim",
+          "trait": "chaos"
+        },
+        {
+          "text": "Evde kalıp pencereden izlerim",
+          "trait": "solitude"
+        },
+        {
+          "text": "Bunun nedenini çözmeye çalışırım",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q039",
+      "text": "Dünyada bir gün tek bir yemek kalsa, o ne olsun?",
+      "options": [
+        {
+          "text": "Annemin yemeği",
+          "trait": "warmth"
+        },
+        {
+          "text": "Gece yarısı tostu",
+          "trait": "night"
+        },
+        {
+          "text": "Hiç tatmadığım bir şey",
+          "trait": "adventure"
+        },
+        {
+          "text": "Dondurma, hep dondurma",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q040",
+      "text": "Bir sabah elindeki her şey altına dönüşüyor. İlk ne yaparsın?",
+      "options": [
+        {
+          "text": "Zengin olurum, plan hazır",
+          "trait": "ambition"
+        },
+        {
+          "text": "Eldiven giyip saklanırım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Kimseye dokunamayacağım diye üzülürüm",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Bütün şehri altına çeviririm",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q041",
+      "text": "Gökten yağmur yerine konfeti yağıyor. Sen?",
+      "options": [
+        {
+          "text": "Dışarı fırlayıp dans ederim",
+          "trait": "ease"
+        },
+        {
+          "text": "Toplayıp büyük bir parti veririm",
+          "trait": "chaos"
+        },
+        {
+          "text": "Pencereden sessizce izlerim",
+          "trait": "solitude"
+        },
+        {
+          "text": "Konfetinin kimden geldiğini ararım",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q042",
+      "text": "Bir kitabın içine düştün. Hangi tür kitap olsun?",
+      "options": [
+        {
+          "text": "Macera romanı",
+          "trait": "adventure"
+        },
+        {
+          "text": "Polisiye",
+          "trait": "mystery"
+        },
+        {
+          "text": "Bir aşk hikâyesi",
+          "trait": "dream"
+        },
+        {
+          "text": "Bir yemek kitabı",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q043",
+      "text": "Bir robot sana arkadaş olmak istiyor. İlk ne öğretirsin?",
+      "options": [
+        {
+          "text": "Gülmeyi",
+          "trait": "warmth"
+        },
+        {
+          "text": "Kural bozmayı",
+          "trait": "chaos"
+        },
+        {
+          "text": "Gece yıldızlara bakmayı",
+          "trait": "night"
+        },
+        {
+          "text": "Satranç oynamayı, sonra yenmeyi",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q044",
+      "text": "Uzaylılar dünyaya geldi, yalnız seninle konuşmak istiyorlar. Sen?",
+      "options": [
+        {
+          "text": "Onlarla gemiye binerim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Onlara çay ikram ederim",
+          "trait": "warmth"
+        },
+        {
+          "text": "Konuştuğumuzu kimseye söylemem",
+          "trait": "mystery"
+        },
+        {
+          "text": "Onlara dünyanın en garip şarkısını dinletirim",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q045",
+      "text": "Bir gün bütün sesler kayboldu. İlk özlediğin ses ne olur?",
+      "options": [
+        {
+          "text": "Kalabalığın uğultusu",
+          "trait": "warmth"
+        },
+        {
+          "text": "Yağmurun sesi",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Gece cırcır böcekleri",
+          "trait": "night"
+        },
+        {
+          "text": "Hiçbiri; sessizlik iyi geldi",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q046",
+      "text": "Bir sabah her yer bembeyaz kar, ama mevsim yaz. Sen?",
+      "options": [
+        {
+          "text": "Kartopu savaşı başlatırım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Battaniyeye sarılıp kakao içerim",
+          "trait": "ease"
+        },
+        {
+          "text": "Karların üstünde ilk iz bırakan olurum",
+          "trait": "adventure"
+        },
+        {
+          "text": "Bu kar kimin işi diye düşünürüm",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q047",
+      "text": "Hayatın bir oyun olsaydı, sen hangi karakter olurdun?",
+      "options": [
+        {
+          "text": "Herkesi yenen kahraman",
+          "trait": "ambition"
+        },
+        {
+          "text": "Haritanın köşesindeki gizemli tüccar",
+          "trait": "mystery"
+        },
+        {
+          "text": "Kimsenin anlamadığı şakacı",
+          "trait": "chaos"
+        },
+        {
+          "text": "Yalnız yolda ilerleyen gezgin",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q048",
+      "text": "Bir sabah bütün kuşlar senin adını şakıyor. Sen?",
+      "options": [
+        {
+          "text": "Şarkılarına eşlik ederim",
+          "trait": "ease"
+        },
+        {
+          "text": "Kim öğretti diye araştırırım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Duygulanırım",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Kuşlardan bir koro kurarım",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q049",
+      "text": "Bir dakikalığına görünmez olabiliyorsun. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Arkadaşlarımı korkuturum",
+          "trait": "chaos"
+        },
+        {
+          "text": "Kimsenin beni görmediği anın tadını çıkarırım",
+          "trait": "solitude"
+        },
+        {
+          "text": "Bir sırrı öğrenirim",
+          "trait": "mystery"
+        },
+        {
+          "text": "Görünmezken bir iyilik yaparım",
+          "trait": "warmth"
+        }
+      ]
+    },
+    {
+      "id": "q050",
+      "text": "Bir sabah ayakkabıların seni bilmediğin bir yere götürüyor. Sen?",
+      "options": [
+        {
+          "text": "Sonuna kadar giderim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Ayakkabıları çıkarıp eve dönerim",
+          "trait": "ease"
+        },
+        {
+          "text": "Gittiğimiz yeri kimseye söylemem",
+          "trait": "mystery"
+        },
+        {
+          "text": "Yol boyu hayal kurarım",
+          "trait": "dream"
+        }
+      ]
+    },
+    {
+      "id": "q051",
+      "text": "Kalbin bir gün yüksek sesle atmaya başladı, herkes duyuyor. Sen?",
+      "options": [
+        {
+          "text": "Utanmam, ritmiyle dans ederim",
+          "trait": "ease"
+        },
+        {
+          "text": "Kalbimin kimin için attığını saklarım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Herkese kalbimi dinletirim",
+          "trait": "warmth"
+        },
+        {
+          "text": "Ağlarım, çok yoğun",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q052",
+      "text": "Bir sabah tüm şehir bir saklambaç oyununa döndü. Sen?",
+      "options": [
+        {
+          "text": "Ebeyim, herkesi bulurum",
+          "trait": "ambition"
+        },
+        {
+          "text": "Kimsenin bulamayacağı yere saklanırım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Saklanırken uyuyakalırım",
+          "trait": "ease"
+        },
+        {
+          "text": "Kuralları değiştiririm",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q053",
+      "text": "Bir gün nereye gidersen arkanda çiçek açıyor. Sen?",
+      "options": [
+        {
+          "text": "Dünyayı dolaşıp her yeri çiçeklendiririm",
+          "trait": "adventure"
+        },
+        {
+          "text": "Sevdiğim birinin evinin önünde dolanırım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Gece yürürüm, sabah herkes şaşırsın",
+          "trait": "night"
+        },
+        {
+          "text": "Çiçeklerle adımı yazarım",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q054",
+      "text": "Bir sabah bütün kelimelerin tersten çıkıyor. Sen?",
+      "options": [
+        {
+          "text": "Tersten şiir yazarım",
+          "trait": "dream"
+        },
+        {
+          "text": "Buna bir dil diyip herkese öğretirim",
+          "trait": "chaos"
+        },
+        {
+          "text": "Susarım, el işaretiyle anlaşırım",
+          "trait": "solitude"
+        },
+        {
+          "text": "Gizli mesajlar için kullanırım",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q055",
+      "text": "Buzdolabının içinde küçük bir şehir kuruldu. Sen?",
+      "options": [
+        {
+          "text": "Belediye başkanı olurum",
+          "trait": "ambition"
+        },
+        {
+          "text": "Kapağı yavaşça kapatırım, rahatsız etmeyeyim",
+          "trait": "warmth"
+        },
+        {
+          "text": "Gece ışıklarını izlerim",
+          "trait": "night"
+        },
+        {
+          "text": "Peynirlerini çalarım",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q056",
+      "text": "Bir sabah aynada yaşlı hâlini gördün, sana bir şey söylüyor. Ne?",
+      "options": [
+        {
+          "text": "\"Daha çok yolculuk et.\"",
+          "trait": "adventure"
+        },
+        {
+          "text": "\"Endişelendiğin hiçbir şey olmadı.\"",
+          "trait": "ease"
+        },
+        {
+          "text": "\"Onu aramalıydın.\"",
+          "trait": "melancholy"
+        },
+        {
+          "text": "\"Sana söyleyemem.\"",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q057",
+      "text": "Bir trende tek yolcusun, tren durmadan gidiyor. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Makinist kabinine girerim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Cama başımı yaslayıp uyurum",
+          "trait": "ease"
+        },
+        {
+          "text": "Gece camdan ışıkları sayarım",
+          "trait": "night"
+        },
+        {
+          "text": "Bir defter alıp her şeyi yazarım",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q058",
+      "text": "Bir sabah herkesin kafasının üstünde ruh hâli yazıyor. Seninki ne yazsın?",
+      "options": [
+        {
+          "text": "\"Dokunma, düşünüyor\"",
+          "trait": "solitude"
+        },
+        {
+          "text": "\"Bugün her şey olabilir\"",
+          "trait": "chaos"
+        },
+        {
+          "text": "\"Sevgiye açık\"",
+          "trait": "warmth"
+        },
+        {
+          "text": "\"Yüklenmedi\"",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q059",
+      "text": "Bir dondurmacı sana dünyada olmayan bir tat sunuyor. Ne tadı?",
+      "options": [
+        {
+          "text": "Yağmurdan sonraki toprak",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Gece yarısı",
+          "trait": "night"
+        },
+        {
+          "text": "İlk tatil sabahı",
+          "trait": "ease"
+        },
+        {
+          "text": "Zafer",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q060",
+      "text": "Bir sabah evdeki eşyalar kendi aralarında oy kullanıp seni evden çıkarmaya karar verdi. Sen?",
+      "options": [
+        {
+          "text": "İtiraz edip yeniden seçim isterim",
+          "trait": "ambition"
+        },
+        {
+          "text": "Sırt çantamı alıp dünyayı gezerim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Eşyalarla barışmak için yemek yaparım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Gece gizlice geri dönerim",
+          "trait": "night"
+        }
+      ]
+    },
+    {
+      "id": "q061",
+      "text": "Bir gün parmağını şıklatınca müzik başlıyor. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Her yerde müzikli giriş yaparım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Yalnızken hüzünlü şarkılar açarım",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Sokakta herkesi dans ettiririm",
+          "trait": "ease"
+        },
+        {
+          "text": "Gizli bir sinyal olarak kullanırım",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q062",
+      "text": "Bir sabah gökyüzü yeşil oldu. İlk düşüncen?",
+      "options": [
+        {
+          "text": "\"Gidip yakından bakmalıyım\"",
+          "trait": "adventure"
+        },
+        {
+          "text": "\"Bunu bir resme dökmeliyim\"",
+          "trait": "dream"
+        },
+        {
+          "text": "\"Kimse bana bir şey söylemiyor\"",
+          "trait": "mystery"
+        },
+        {
+          "text": "\"Neyse, kahvaltı\"",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q063",
+      "text": "Kendi adına bir bayram ilan edildi. Nasıl kutlanır?",
+      "options": [
+        {
+          "text": "Herkes bir gün işe gitmez",
+          "trait": "ease"
+        },
+        {
+          "text": "Gece boyu sokakta fener alayı",
+          "trait": "night"
+        },
+        {
+          "text": "Herkes en yakınına sarılır",
+          "trait": "warmth"
+        },
+        {
+          "text": "Kimse nedenini bilmez",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q064",
+      "text": "Bir sabah düşüncelerin baloncuk olup başının üstünde uçuyor. Sen?",
+      "options": [
+        {
+          "text": "Şapka takarım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Baloncukları patlatıp yenilerini yaparım",
+          "trait": "chaos"
+        },
+        {
+          "text": "En güzellerini kavanozda saklarım",
+          "trait": "dream"
+        },
+        {
+          "text": "Herkes okusun, saklayacak bir şeyim yok",
+          "trait": "warmth"
+        }
+      ]
+    },
+    {
+      "id": "q065",
+      "text": "Bir sihirbaz seni yanlışlıkla şapkasına sokmuş. İçeride ne var?",
+      "options": [
+        {
+          "text": "Başka bir dünya, keşfe çıkarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Uykucu bir tavşan, yanına kıvrılırım",
+          "trait": "ease"
+        },
+        {
+          "text": "Kayıp eşyalar, hepsi benimmiş",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Karanlık; gözlerim alışana kadar beklerim",
+          "trait": "night"
+        }
+      ]
+    },
+    {
+      "id": "q066",
+      "text": "Bir sabah herkes senin taklidini yapıyor. Sen?",
+      "options": [
+        {
+          "text": "Ben de onların taklidini yaparım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Hiç bozmadan devam ederim, en iyi ben yaparım",
+          "trait": "ambition"
+        },
+        {
+          "text": "Biraz kaybolurum, kimse bulamasın",
+          "trait": "solitude"
+        },
+        {
+          "text": "Sevgiden yaptıklarını düşünürüm",
+          "trait": "warmth"
+        }
+      ]
+    },
+    {
+      "id": "q067",
+      "text": "Okyanusun dibinde bir kapı var ve üstünde adın yazıyor. Sen?",
+      "options": [
+        {
+          "text": "Dalarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Kapının sırrını çözmeye çalışırım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Kapının önünde balıklarla otururum",
+          "trait": "ease"
+        },
+        {
+          "text": "Kapıyı açmaya korkarım ama düşünmeden duramam",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q068",
+      "text": "Bir sabah evin tavanında yıldızlar parlıyor. Sen?",
+      "options": [
+        {
+          "text": "Yatağı ortaya çekip izlerim",
+          "trait": "night"
+        },
+        {
+          "text": "Takımyıldızlarına isim veririm",
+          "trait": "dream"
+        },
+        {
+          "text": "Kimin yaptığını bulurum",
+          "trait": "mystery"
+        },
+        {
+          "text": "Arkadaşları çağırıp gözlem partisi",
+          "trait": "warmth"
+        }
+      ]
+    },
+    {
+      "id": "q069",
+      "text": "Bir gün bir kelimeyi dünyadan silebilirsin. Hangisi?",
+      "options": [
+        {
+          "text": "\"Hemen\"",
+          "trait": "ease"
+        },
+        {
+          "text": "\"Hoşça kal\"",
+          "trait": "melancholy"
+        },
+        {
+          "text": "\"Kaybettin\"",
+          "trait": "ambition"
+        },
+        {
+          "text": "\"Kural\"",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q070",
+      "text": "Uzun bir yolculuktasın ve haritan rüzgârla uçtu. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Haritasız devam, daha güzel",
+          "trait": "adventure"
+        },
+        {
+          "text": "Yerlilere sorarım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Yıldızlara bakarak yolu bulurum",
+          "trait": "night"
+        },
+        {
+          "text": "Olduğum yerde kalıp yeni bir hayat kurarım",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q071",
+      "text": "Bir sabah bütün telefonlar yalnızca mektup gönderebiliyor. Kime yazarsın?",
+      "options": [
+        {
+          "text": "Eski bir arkadaşa",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Kendime, on yıl sonrasına",
+          "trait": "dream"
+        },
+        {
+          "text": "Kimseye, rahatladım",
+          "trait": "solitude"
+        },
+        {
+          "text": "Herkese aynı gizemli mektubu",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q072",
+      "text": "Bir gün bir hayvanla yer değiştireceksin. Hangisi?",
+      "options": [
+        {
+          "text": "Kartal",
+          "trait": "adventure"
+        },
+        {
+          "text": "Baykuş",
+          "trait": "night"
+        },
+        {
+          "text": "Kedi",
+          "trait": "ease"
+        },
+        {
+          "text": "Aslan",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q073",
+      "text": "Mahalledeki fırıncı sana gizli bir tarif verdi. Ne yaparsın?",
+      "options": [
+        {
+          "text": "Kimseye vermem, mezara götürürüm",
+          "trait": "mystery"
+        },
+        {
+          "text": "Herkese pişirip dağıtırım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Tarifi değiştirip kendi icadım yaparım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Pastane açıp zengin olurum",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q074",
+      "text": "Bir sabah gülüşün renkli ışıklar saçıyor. Sen?",
+      "options": [
+        {
+          "text": "Hiç durmadan gülerim",
+          "trait": "ease"
+        },
+        {
+          "text": "Gece karanlıkta gülerim, fener gibi",
+          "trait": "night"
+        },
+        {
+          "text": "Herkesi güldürmek için uğraşırım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Gülmemeye çalışırım, dikkat çekmesin",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q075",
+      "text": "Bir hafta boyunca tek bir kelime söyleyebileceksin. Hangisi?",
+      "options": [
+        {
+          "text": "\"Gidelim\"",
+          "trait": "adventure"
+        },
+        {
+          "text": "\"Belki\"",
+          "trait": "mystery"
+        },
+        {
+          "text": "\"Seninleyim\"",
+          "trait": "warmth"
+        },
+        {
+          "text": "\"Hayır\"",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q076",
+      "text": "Bir sabah bulutlar yere inmiş, şehirde yürüyorsun. Sen?",
+      "options": [
+        {
+          "text": "Bulutların içinde kaybolurum",
+          "trait": "dream"
+        },
+        {
+          "text": "Bir bulutu eve götürürüm",
+          "trait": "chaos"
+        },
+        {
+          "text": "Bulutların arasında yalnız yürürüm",
+          "trait": "solitude"
+        },
+        {
+          "text": "Bulutların üstüne zıplarım",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q077",
+      "text": "Bir gün geçmişinden bir eşya sana konuştu. Hangisi?",
+      "options": [
+        {
+          "text": "Çocukluk oyuncağım",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Eski günlüğüm",
+          "trait": "mystery"
+        },
+        {
+          "text": "İlk bisikletim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Bir okul madalyası",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q078",
+      "text": "Bir sabah gecenin hiç bitmediğini fark ettin. Sen?",
+      "options": [
+        {
+          "text": "Harika, benim zamanım",
+          "trait": "night"
+        },
+        {
+          "text": "Güneşi bulmaya yola çıkarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Herkesi bir araya toplayıp ateş yakarım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Biraz hüzünlenirim",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q079",
+      "text": "Bir dev yarışmada son iki kişi kaldınız: sen ve bir penguen. Sen?",
+      "options": [
+        {
+          "text": "Kazanmak için her şeyi yaparım",
+          "trait": "ambition"
+        },
+        {
+          "text": "Pengueni kazandırırım, çok tatlı",
+          "trait": "warmth"
+        },
+        {
+          "text": "Penguenle ittifak kurup jüriyi devirmeye",
+          "trait": "chaos"
+        },
+        {
+          "text": "Yarışmayı bırakıp penguenle balığa giderim",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q080",
+      "text": "Bir sabah bütün kapı zilleri farklı bir melodi çalıyor. Kendi zilin ne çalsın?",
+      "options": [
+        {
+          "text": "Kimsenin bilmediği eski bir şarkı",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Zafer marşı",
+          "trait": "ambition"
+        },
+        {
+          "text": "Ninni",
+          "trait": "warmth"
+        },
+        {
+          "text": "Rastgele, her seferinde başka",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q081",
+      "text": "Bir dağın tepesinde, her soruya cevap veren bir bilge var. Ne sorarsın?",
+      "options": [
+        {
+          "text": "Bir sonraki yolculuğum nereye",
+          "trait": "adventure"
+        },
+        {
+          "text": "Beni gerçekten kim seviyor",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Kazanmanın sırrı ne",
+          "trait": "ambition"
+        },
+        {
+          "text": "Soru sormam, yanında sessizce otururum",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q082",
+      "text": "Bir sabah evin bir şatoya dönüşmüş. İlk iş?",
+      "options": [
+        {
+          "text": "Gizli geçitleri ararım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Kuleye çıkıp manzarayı seyrederim",
+          "trait": "dream"
+        },
+        {
+          "text": "Büyük bir balo veririm",
+          "trait": "warmth"
+        },
+        {
+          "text": "Bütün odaları tek tek keşfederim",
+          "trait": "adventure"
+        }
+      ]
+    },
+    {
+      "id": "q083",
+      "text": "Gece yarısı buzdolabının ışığında biriyle karşılaştın. Kim?",
+      "options": [
+        {
+          "text": "Kendim, başka bir hâlimle",
+          "trait": "mystery"
+        },
+        {
+          "text": "Ev arkadaşım, aynı amaçla",
+          "trait": "warmth"
+        },
+        {
+          "text": "Bir rakun",
+          "trait": "chaos"
+        },
+        {
+          "text": "Kimse; zaten bu saatte yalnız olmayı seviyorum",
+          "trait": "night"
+        }
+      ]
+    },
+    {
+      "id": "q084",
+      "text": "Bir sabah konuştuğun her şey gerçeğe dönüşüyor. İlk cümlen?",
+      "options": [
+        {
+          "text": "\"Bugün tatil\"",
+          "trait": "ease"
+        },
+        {
+          "text": "\"Kazandım\"",
+          "trait": "ambition"
+        },
+        {
+          "text": "\"Şu an deniz kenarındayım\"",
+          "trait": "adventure"
+        },
+        {
+          "text": "Konuşmaktan korkup susarım",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q085",
+      "text": "Bir sokak kedisi sana bir harita getirdi. Sen?",
+      "options": [
+        {
+          "text": "Haritayı takip ederim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Kediyi evlat edinirim",
+          "trait": "warmth"
+        },
+        {
+          "text": "Haritanın kimden olduğunu araştırırım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Haritayı çerçeveletip asarım",
+          "trait": "dream"
+        }
+      ]
+    },
+    {
+      "id": "q086",
+      "text": "Bir gün bütün şehrin ışıkları senin ruh hâline göre yanıyor. Bugün nasıl?",
+      "options": [
+        {
+          "text": "Loş ve mavi",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Parti ışıkları",
+          "trait": "ease"
+        },
+        {
+          "text": "Tek bir lamba, benim penceremde",
+          "trait": "solitude"
+        },
+        {
+          "text": "Gece yarısı neonu",
+          "trait": "night"
+        }
+      ]
+    },
+    {
+      "id": "q087",
+      "text": "Bir sabah herkes küçülmüş, bir sen normal boydasın. Sen?",
+      "options": [
+        {
+          "text": "Herkesi cebime koyup korurum",
+          "trait": "warmth"
+        },
+        {
+          "text": "Dev gibi gezer, şehri yönetirim",
+          "trait": "ambition"
+        },
+        {
+          "text": "Herkesten saklanırım, garip duruyor",
+          "trait": "solitude"
+        },
+        {
+          "text": "Bu fırsatı bir şaka için kullanırım",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q088",
+      "text": "Bir gün yalnızca bir anıyı sonsuza kadar saklayabilirsin. Hangisi?",
+      "options": [
+        {
+          "text": "En uzun yolculuğum",
+          "trait": "adventure"
+        },
+        {
+          "text": "Bir gece yürüyüşü",
+          "trait": "night"
+        },
+        {
+          "text": "En çok güldüğüm gün",
+          "trait": "ease"
+        },
+        {
+          "text": "Birinin son vedası",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q089",
+      "text": "Bir sabah her adımında yer zil gibi çalıyor. Sen?",
+      "options": [
+        {
+          "text": "Bir şarkı çalana kadar yürürüm",
+          "trait": "dream"
+        },
+        {
+          "text": "Sessizce, parmak ucunda yürürüm",
+          "trait": "mystery"
+        },
+        {
+          "text": "Bütün gün evde otururum",
+          "trait": "solitude"
+        },
+        {
+          "text": "Koşarım, gürültü olsun",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q090",
+      "text": "Uzayda tek başınasın ve bir radyo var. Ne dinlersin?",
+      "options": [
+        {
+          "text": "Dünyadan gelen son yayın",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Uzaylıların gizli frekansı",
+          "trait": "mystery"
+        },
+        {
+          "text": "Kendi sesimle bir program yaparım",
+          "trait": "ambition"
+        },
+        {
+          "text": "Hiçbir şey; sessizlik",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q091",
+      "text": "Bir sabah elinde kalem, ne çizersen gerçek oluyor. Ne çizersin?",
+      "options": [
+        {
+          "text": "Bir kapı",
+          "trait": "adventure"
+        },
+        {
+          "text": "Bir ay",
+          "trait": "night"
+        },
+        {
+          "text": "Bir ev ve içinde sevdiklerim",
+          "trait": "warmth"
+        },
+        {
+          "text": "Bir taç",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q092",
+      "text": "Bir gün hayvanat bahçesinde hayvanlar seni izlemeye geldi. Sen?",
+      "options": [
+        {
+          "text": "Onlara gösteri yaparım",
+          "trait": "chaos"
+        },
+        {
+          "text": "Utanır, köşeye saklanırım",
+          "trait": "solitude"
+        },
+        {
+          "text": "Onlara el sallar, dostluk kurarım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Kafesten kaçmanın planını yaparım",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q093",
+      "text": "Bir sabah her şey yavaş çekimde. Sen?",
+      "options": [
+        {
+          "text": "Her anın tadını çıkarırım",
+          "trait": "ease"
+        },
+        {
+          "text": "Yavaşlığı fırsat bilip herkesi geçerim",
+          "trait": "ambition"
+        },
+        {
+          "text": "Yavaşça düşen yağmur damlalarını izlerim",
+          "trait": "dream"
+        },
+        {
+          "text": "Biraz hüzünlenirim, zaman hiç geçmiyor",
+          "trait": "melancholy"
+        }
+      ]
+    },
+    {
+      "id": "q094",
+      "text": "Bir gün bir sihirli lamba buldun ama cin uykucu. Sen?",
+      "options": [
+        {
+          "text": "Uyandırmam, yanında ben de uyurum",
+          "trait": "ease"
+        },
+        {
+          "text": "Uyanana kadar beklerim, dilek listem hazır",
+          "trait": "ambition"
+        },
+        {
+          "text": "Lambayı başka birine hediye ederim",
+          "trait": "warmth"
+        },
+        {
+          "text": "Lambayı tersten ovarım",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q095",
+      "text": "Bir sabah gökyüzünde iki güneş var. Sen?",
+      "options": [
+        {
+          "text": "Gölgemin ikiye bölünmesine bakarım",
+          "trait": "dream"
+        },
+        {
+          "text": "Birini bulmaya yola çıkarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Güneş kremi stokladım",
+          "trait": "ease"
+        },
+        {
+          "text": "Gece hiç gelmeyecek diye üzülürüm",
+          "trait": "night"
+        }
+      ]
+    },
+    {
+      "id": "q096",
+      "text": "Bir gün bir aynanın içinde mahsur kaldın. Sen?",
+      "options": [
+        {
+          "text": "Aynanın öbür tarafını keşfederim",
+          "trait": "adventure"
+        },
+        {
+          "text": "Dışarıdakileri gizlice izlerim",
+          "trait": "mystery"
+        },
+        {
+          "text": "Biri beni çıkarana kadar beklerim",
+          "trait": "solitude"
+        },
+        {
+          "text": "Aynayı kırıp çıkarım",
+          "trait": "chaos"
+        }
+      ]
+    },
+    {
+      "id": "q097",
+      "text": "Bir sabah bütün çiçekler senin en sevdiğin şarkıyı söylüyor. Sen?",
+      "options": [
+        {
+          "text": "Eşlik ederim",
+          "trait": "ease"
+        },
+        {
+          "text": "Duygulanırım",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Çiçek korosuyla turneye çıkarım",
+          "trait": "ambition"
+        },
+        {
+          "text": "Sessizce bir bankta dinlerim",
+          "trait": "solitude"
+        }
+      ]
+    },
+    {
+      "id": "q098",
+      "text": "Bir gün geceye bir saat eklenebiliyor. O saati nasıl geçirirsin?",
+      "options": [
+        {
+          "text": "Yıldızları seyrederek",
+          "trait": "night"
+        },
+        {
+          "text": "Hiç yapmadığım bir şeyi deneyerek",
+          "trait": "adventure"
+        },
+        {
+          "text": "Sevdiğim biriyle konuşarak",
+          "trait": "warmth"
+        },
+        {
+          "text": "O saati saklar, kimseye söylemem",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q099",
+      "text": "Bir sabah sesin yankı yapıyor, ne söylersen üç kez tekrarlanıyor. Sen?",
+      "options": [
+        {
+          "text": "Kendi kendime şarkı söylerim",
+          "trait": "ease"
+        },
+        {
+          "text": "Her cümlemi üçüncüde değiştiririm",
+          "trait": "chaos"
+        },
+        {
+          "text": "Fısıldayarak konuşurum",
+          "trait": "mystery"
+        },
+        {
+          "text": "\"Kazandım\" diye bağırırım",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q100",
+      "text": "Bir şehir haritada yok ama sen oraya gittin. Ne gördün?",
+      "options": [
+        {
+          "text": "Herkesin gece yaşadığı bir şehir",
+          "trait": "night"
+        },
+        {
+          "text": "Hiç kimsenin olmadığı bir şehir",
+          "trait": "solitude"
+        },
+        {
+          "text": "Kayıp eşyaların toplandığı bir şehir",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Her sokağı bir labirent olan bir şehir",
+          "trait": "mystery"
+        }
+      ]
+    },
+    {
+      "id": "q101",
+      "text": "Bir gün hayatın bir dizi olsa, ilk bölümün adı ne olurdu?",
+      "options": [
+        {
+          "text": "\"Kimse Beklemiyordu\"",
+          "trait": "chaos"
+        },
+        {
+          "text": "\"Yol\"",
+          "trait": "adventure"
+        },
+        {
+          "text": "\"Sessiz Gece\"",
+          "trait": "night"
+        },
+        {
+          "text": "\"Kazanan\"",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q102",
+      "text": "Bir sabah bütün otobüsler seni bildiğin değil, hayal ettiğin yerlere götürüyor. Nereye?",
+      "options": [
+        {
+          "text": "Çocukluğumun sokağına",
+          "trait": "melancholy"
+        },
+        {
+          "text": "Bir bulutun üstüne",
+          "trait": "dream"
+        },
+        {
+          "text": "Hiç bilmediğim bir ülkeye",
+          "trait": "adventure"
+        },
+        {
+          "text": "En sevdiğim kafeye, her zamanki gibi",
+          "trait": "ease"
+        }
+      ]
+    },
+    {
+      "id": "q103",
+      "text": "Bir gün sana bir sır verildi ve söylersen dünya kahkahadan çatlayacak. Sen?",
+      "options": [
+        {
+          "text": "Hemen söylerim",
+          "trait": "chaos"
+        },
+        {
+          "text": "Sonsuza kadar saklarım",
+          "trait": "mystery"
+        },
+        {
+          "text": "Yalnız en yakınıma fısıldarım",
+          "trait": "warmth"
+        },
+        {
+          "text": "Doğru anı beklerim",
+          "trait": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "q104",
+      "text": "Bir sabah her şey pastadan yapılmış. İlk neyi yersin?",
+      "options": [
+        {
+          "text": "Kapıyı, kaçarım",
+          "trait": "adventure"
+        },
+        {
+          "text": "Yastığı, sonra uyurum",
+          "trait": "ease"
+        },
+        {
+          "text": "Hiçbirini, çok güzeller",
+          "trait": "dream"
+        },
+        {
+          "text": "Komşunun arabasını",
+          "trait": "chaos"
+        }
+      ]
+    }
+  ]
+}
