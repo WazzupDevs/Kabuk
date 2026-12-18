@@ -41,6 +41,17 @@ summary="$OUT/summary.md"
   echo "| --- | --- | --- |"
 } > "$summary"
 
+# The flows as written for Android, with one change for iOS: `hideKeyboard` runs on Android only.
+# iOS's number pad has no key that closes it, and Maestro fails the step there ("Couldn't hide the
+# keyboard", #838's fourth run); the buttons the flows tap next stay visible above the keyboard.
+# `back` stays as it is (Maestro does nothing with it on iOS): where a flow needs it, it fails.
+flowdir="${RUNNER_TEMP:-/tmp}/maestro-ios"
+rm -rf "$flowdir"
+cp -R e2e/maestro "$flowdir"
+find "$flowdir" -name '*.yaml' -exec perl -i -pe \
+  's/^(\s*)- hideKeyboard\s*$/$1- runFlow:\n$1    when:\n$1      platform: Android\n$1    commands:\n$1      - hideKeyboard\n/' {} +
+echo "hideKeyboard steps made Android-only: $(grep -rc 'platform: Android' "$flowdir" | awk -F: '{ s += $2 } END { print s }')"
+
 status=0
 flows=$(sed -nE 's/^- runFlow: (flows\/[^ ]+\.yaml)$/\1/p' "$FLOW")
 for f in $flows; do
@@ -51,7 +62,7 @@ for f in $flows; do
   # Maestro's driver on the simulator can miss its start-up window on a busy runner (#838's
   # second run, shard 2): then, and only then, the flow is run once more.
   for attempt in 1 2; do
-    maestro --device "$udid" test "e2e/maestro/$f" \
+    maestro --device "$udid" test "$flowdir/$f" \
       --test-output-dir "$dir/screenshots" \
       -e INSIDE_LAT="$INSIDE_LAT" -e INSIDE_LNG="$INSIDE_LNG" \
       -e OUTSIDE_LAT="$OUTSIDE_LAT" -e OUTSIDE_LNG="$OUTSIDE_LNG" \
