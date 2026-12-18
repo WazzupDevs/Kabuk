@@ -5,7 +5,8 @@
 # there: firebaseLogin.ts imports @react-native-firebase/app, whose native module is not linked
 # ("Native module NativeRNFBTurboApp is not registered"). The values are well-formed and point
 # nowhere; the local stack answers `login` with the Supabase code (no LOGIN_MODE), so Firebase
-# never sends anything. Never in a real build.
+# never sends anything. Firebase checks only their form (the API key starts with A and is 39
+# characters). Never in a real build.
 set -euo pipefail
 cd apps/mobile
 test ! -e GoogleService-Info.plist && test ! -e google-services.json
@@ -14,7 +15,7 @@ cat > GoogleService-Info.plist << 'EOF'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>API_KEY</key><string>e2e-placeholder-not-a-key-0000000000000</string>
+  <key>API_KEY</key><string>Ae2e-placeholder-not-a-key-000000000000</string>
   <key>GCM_SENDER_ID</key><string>123456789012</string>
   <key>PLIST_VERSION</key><string>1</string>
   <key>BUNDLE_ID</key><string>app.kabuk.mobile</string>
@@ -42,7 +43,7 @@ cat > google-services.json << 'EOF'
         "mobilesdk_app_id": "1:123456789012:android:0000000000000000000000",
         "android_client_info": { "package_name": "app.kabuk.mobile" }
       },
-      "api_key": [{ "current_key": "e2e-placeholder-not-a-key-0000000000000" }]
+      "api_key": [{ "current_key": "Ae2e-placeholder-not-a-key-000000000000" }]
     }
   ],
   "configuration_version": "1"
