@@ -8,6 +8,7 @@
 # OUTSIDE_LAT/OUTSIDE_LNG.
 set -uo pipefail
 mkdir -p "$OUT"
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=${MAESTRO_DRIVER_STARTUP_TIMEOUT:-240000}
 
 # The newest iOS runtime's plain or Pro iPhone.
 udid=$(xcrun simctl list devices available -j | node -e '
@@ -47,14 +48,21 @@ for f in $flows; do
   dir="$OUT/$name"
   mkdir -p "$dir/screenshots" "$dir/maestro"
   echo "::group::$name"
-  maestro --device "$udid" test "e2e/maestro/$f" \
-    --test-output-dir "$dir/screenshots" \
-    -e INSIDE_LAT="$INSIDE_LAT" -e INSIDE_LNG="$INSIDE_LNG" \
-    -e OUTSIDE_LAT="$OUTSIDE_LAT" -e OUTSIDE_LNG="$OUTSIDE_LNG" \
-    -e SCHEME=light \
-    --format junit --output "$dir/report.xml" \
-    --debug-output "$dir/maestro" > "$dir/console.txt" 2>&1
-  rc=$?
+  # Maestro's driver on the simulator can miss its start-up window on a busy runner (#838's
+  # second run, shard 2): then, and only then, the flow is run once more.
+  for attempt in 1 2; do
+    maestro --device "$udid" test "e2e/maestro/$f" \
+      --test-output-dir "$dir/screenshots" \
+      -e INSIDE_LAT="$INSIDE_LAT" -e INSIDE_LNG="$INSIDE_LNG" \
+      -e OUTSIDE_LAT="$OUTSIDE_LAT" -e OUTSIDE_LNG="$OUTSIDE_LNG" \
+      -e SCHEME=light \
+      --format junit --output "$dir/report.xml" \
+      --debug-output "$dir/maestro" > "$dir/console.txt" 2>&1
+    rc=$?
+    if [ "$rc" -eq 0 ] || ! grep -q 'IOSDriverTimeoutException' "$dir/console.txt"; then break; fi
+    echo "Maestro's iOS driver did not start: $name once more"
+    cp "$dir/console.txt" "$dir/console-driver-timeout.txt"
+  done
   tail -n 60 "$dir/console.txt"
   step=""
   if [ "$rc" -ne 0 ]; then
