@@ -201,24 +201,19 @@ appId: app.kabuk.mobile
 - assertVisible:
     id: explore-view-map
 - takeScreenshot: 06b-explore-single
-# The row lies at the tab bar again (the list opens at its top): pulled up as above.
-# Android only (the 320x640 emulator; the iPhone's list has the row well above its bar and too
-# little below it to pull up).
+# The row lies at the tab bar again (the list opens at its top). Pulled up as above it once went
+# too far, under the search row (#838's dark-3, 19 Aralık): here the search finds it instead, the
+# row then right under the Semte Git card, clear of the bar (as "iki" above). Android only (the
+# 320x640 emulator; the iPhone's list has the row well above its bar).
 - runFlow:
     when:
       platform: Android
     commands:
-      - swipe:
-          start: 50%, 70%
-          end: 50%, 25%
-          duration: 800
-      - swipe:
-          start: 50%, 70%
-          end: 50%, 25%
-          duration: 800
+      - tapOn:
+          id: explore-search
+      - inputText: E2E Kafe
+      - hideKeyboard
       - waitForAnimationToEnd
-      - assertNotVisible:
-          id: explore-sort
 # A tap while the list still glides only stops it (#838's runs, 19 Aralık: one and even two taps
 # went nowhere): up to three, each given a moment.
 - repeat:
