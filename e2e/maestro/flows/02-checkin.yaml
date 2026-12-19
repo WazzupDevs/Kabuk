@@ -158,18 +158,23 @@ appId: app.kabuk.mobile
 # floating tab bar (row 530-606, bar from about 545): a tap there, by id or by the name's text,
 # lands on the Keşfet tab, which resets the list (#838's runs, 19 Aralık). With every venue shown
 # the list is long enough to pull up (a campus filter left it too short); pulled from above the bar.
-- swipe:
-    start: 50%, 70%
-    end: 50%, 25%
-    duration: 800
-- swipe:
-    start: 50%, 70%
-    end: 50%, 25%
-    duration: 800
-- waitForAnimationToEnd
-# The list has moved: the sort row above the venues is gone from the screen.
-- assertNotVisible:
-    id: explore-sort
+# Android only (the 320x640 emulator; the iPhone's list has the row well above its bar and too
+# little below it to pull up).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 25%
+          duration: 800
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 25%
+          duration: 800
+      - waitForAnimationToEnd
+      - assertNotVisible:
+          id: explore-sort
 - tapOn:
     id: explore-venue-E2E Kafe
 - extendedWaitUntil:
@@ -197,17 +202,23 @@ appId: app.kabuk.mobile
     id: explore-view-map
 - takeScreenshot: 06b-explore-single
 # The row lies at the tab bar again (the list opens at its top): pulled up as above.
-- swipe:
-    start: 50%, 70%
-    end: 50%, 25%
-    duration: 800
-- swipe:
-    start: 50%, 70%
-    end: 50%, 25%
-    duration: 800
-- waitForAnimationToEnd
-- assertNotVisible:
-    id: explore-sort
+# Android only (the 320x640 emulator; the iPhone's list has the row well above its bar and too
+# little below it to pull up).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 25%
+          duration: 800
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 25%
+          duration: 800
+      - waitForAnimationToEnd
+      - assertNotVisible:
+          id: explore-sort
 # A tap while the list still glides only stops it (#838's runs, 19 Aralık: one and even two taps
 # went nowhere): up to three, each given a moment.
 - repeat:
