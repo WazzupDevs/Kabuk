@@ -44,12 +44,17 @@ summary="$OUT/summary.md"
 # The flows as written for Android, with one change for iOS: `hideKeyboard` runs on Android only.
 # iOS's number pad has no key that closes it, and Maestro fails the step there ("Couldn't hide the
 # keyboard", #838's fourth run); the buttons the flows tap next stay visible above the keyboard.
-# `back` stays as it is (Maestro does nothing with it on iOS): where a flow needs it, it fails.
+# `back` and `pressKey: back` (Android's back key; Maestro does nothing with them on iOS) become
+# iOS's own back: a swipe from the screen's left edge. It pops a pushed page as Android's key does;
+# a menu, sheet or dialog that only Android's key closes stays open, and the flow fails there.
 flowdir="${RUNNER_TEMP:-/tmp}/maestro-ios"
 rm -rf "$flowdir"
 cp -R e2e/maestro "$flowdir"
 find "$flowdir" -name '*.yaml' -exec perl -i -pe \
   's/^(\s*)- hideKeyboard\s*$/$1- runFlow:\n$1    when:\n$1      platform: Android\n$1    commands:\n$1      - hideKeyboard\n/' {} +
+find "$flowdir" -name '*.yaml' -exec perl -i -pe \
+  's/^(\s*)- (back|pressKey: back)\s*$/$1- swipe:\n$1    start: 1%, 50%\n$1    end: 80%, 50%\n$1    duration: 400\n/' {} +
+echo "back steps made edge swipes: $(grep -rc 'start: 1%, 50%' "$flowdir" | awk -F: '{ s += $2 } END { print s }')"
 echo "hideKeyboard steps made Android-only: $(grep -rc 'platform: Android' "$flowdir" | awk -F: '{ s += $2 } END { print s }')"
 
 status=0
