@@ -36,11 +36,26 @@ appId: app.kabuk.mobile
 - waitForAnimationToEnd
 - eraseText
 - inputText: '5550000001'
-# On iOS the typed digits sometimes go nowhere (#838's iOS runs, 19 Aralık: the field empty, once
-# again after a second try): then the keypad's own keys are pressed.
+# On iOS the typed digits sometimes go nowhere, or only some of them (#838's iOS runs, 19 Aralık:
+# the field empty, once "50000001"): typed again, up to three times, each after a second for the
+# keyboard; then the keypad's own keys are pressed.
+- repeat:
+    times: 3
+    while:
+      notVisible: '5550000001'
+    commands:
+      - tapOn:
+          id: phone-input
+      - extendedWaitUntil:
+          visible:
+            id: gorsel-bekle
+          timeout: 1000
+          optional: true
+      - eraseText
+      - inputText: '5550000001'
 - runFlow:
     when:
-      notVisible: '.*555.*'
+      notVisible: '5550000001'
     commands:
       - tapOn:
           id: phone-input
