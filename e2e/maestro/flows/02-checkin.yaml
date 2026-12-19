@@ -142,10 +142,7 @@ appId: app.kabuk.mobile
     timeout: 30000
 - tapOn:
     id: explore-view-list
-# At 320 dp the venue's row sits at the floating tab bar's edge, and whether scrollUntilVisible
-# centres it depends on the run: the tap landed on the bar (Mesajlar since 8 Kasım; Keşfet, which
-# scrolls the list back to the top, in #838's runs of 19 Aralık). Only campuses, chosen at the
-# list's top where the chips are: the venue is then the first row, far above the bar.
+# Only campuses, chosen at the list's top where the chips are (scrolled, they are clipped).
 - tapOn:
     id: explore-kind-campus
 - extendedWaitUntil:
@@ -153,21 +150,16 @@ appId: app.kabuk.mobile
       id: explore-venue-E2E Kafe
     timeout: 10000
 # Skall Üniversitesi stays pinned at the top whatever the filter, so E2E Kafe is the second row and
-# at 320x640 its lower half lies under the floating tab bar (row 530-606, tab 573-623 on the run of
-# 19 Aralık, 967683c). On Android the row's name sits in its upper half, above the bar; iOS folds the
-# row into one element (no separate text), and its screen is tall enough for the row's centre.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          text: E2E Kafe
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn:
-          id: explore-venue-E2E Kafe
+# at 320x640 it lies at the floating tab bar (row 530-606, bar from about 545): a tap there, by id
+# or by the name's text, lands on the Keşfet tab, which resets the list (#838's runs, 19 Aralık).
+# The list is pulled up from above the bar first, then the row is tapped by its id.
+- swipe:
+    start: 50%, 72%
+    end: 50%, 30%
+    duration: 800
+- waitForAnimationToEnd
+- tapOn:
+    id: explore-venue-E2E Kafe
 - extendedWaitUntil:
     visible: Buraya giriş yap
     timeout: 10000
