@@ -160,7 +160,6 @@ appId: app.kabuk.mobile
     id: explore-sort
 - tapOn:
     id: explore-venue-E2E Kafe
-- takeScreenshot: 05i-venue-tapped
 - extendedWaitUntil:
     visible: Buraya giriş yap
     timeout: 10000
@@ -185,9 +184,20 @@ appId: app.kabuk.mobile
 - assertVisible:
     id: explore-view-map
 - takeScreenshot: 06b-explore-single
+# The row lies at the tab bar again (the list opens at its top): pulled up as above.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+    duration: 800
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+    duration: 800
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: explore-sort
 - tapOn:
     id: explore-venue-E2E Kafe
-- takeScreenshot: 05i-venue-tapped
 - extendedWaitUntil:
     visible: Buraya giriş yap
     timeout: 10000
