@@ -142,20 +142,17 @@ appId: app.kabuk.mobile
     timeout: 30000
 - tapOn:
     id: explore-view-list
-# Only campuses, chosen at the list's top where the chips are (scrolled, they are clipped).
-- tapOn:
-    id: explore-kind-campus
-- extendedWaitUntil:
-    visible:
-      id: explore-venue-E2E Kafe
-    timeout: 10000
-# Skall Üniversitesi stays pinned at the top whatever the filter, so E2E Kafe is the second row and
-# at 320x640 it lies at the floating tab bar (row 530-606, bar from about 545): a tap there, by id
-# or by the name's text, lands on the Keşfet tab, which resets the list (#838's runs, 19 Aralık).
-# The list is pulled up from above the bar first, then the row is tapped by its id.
+# At 320x640 E2E Kafe is the second row (Skall Üniversitesi stays pinned first) and lies at the
+# floating tab bar (row 530-606, bar from about 545): a tap there, by id or by the name's text,
+# lands on the Keşfet tab, which resets the list (#838's runs, 19 Aralık). With every venue shown
+# the list is long enough to pull up (a campus filter left it too short); pulled from above the bar.
 - swipe:
-    start: 50%, 72%
-    end: 50%, 30%
+    start: 50%, 70%
+    end: 50%, 25%
+    duration: 800
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
     duration: 800
 - waitForAnimationToEnd
 - tapOn:
