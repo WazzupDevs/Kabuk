@@ -101,7 +101,19 @@ appId: app.kabuk.mobile
       id: invite-sheet
     timeout: 10000
 - takeScreenshot: 13c-invite
-- back
+# Android's back closes the sheet; on iOS a tap above it does (every sheet closes on a tap outside):
+# the "Geri" behind it would leave the table (#838's iOS run, 19 Aralık).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: 50%, 15%
 - extendedWaitUntil:
     notVisible:
       id: invite-sheet
