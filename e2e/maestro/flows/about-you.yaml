@@ -24,14 +24,22 @@ appId: app.kabuk.mobile
 - eraseText
 - inputText: ${NAME}
 # On iOS the text sometimes goes nowhere while the keyboard is still coming up (#838's iOS run,
-# 19 Aralık: the field empty, "Devam" off): typed once more.
-- runFlow:
-    when:
+# 19 Aralık: the field empty, "Devam" off): typed again, up to three times, each after a second
+# for the keyboard.
+- repeat:
+    times: 3
+    while:
       notVisible: ${NAME}
     commands:
       - tapOn:
           id: signup-name
-      - waitForAnimationToEnd
+          waitToSettleTimeoutMs: 1000
+      - extendedWaitUntil:
+          visible:
+            id: gorsel-bekle
+          timeout: 1000
+          optional: true
+      - eraseText
       - inputText: ${NAME}
 - hideKeyboard
 - scrollUntilVisible:
