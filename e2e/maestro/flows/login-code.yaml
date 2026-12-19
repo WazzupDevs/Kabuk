@@ -4,6 +4,26 @@ appId: app.kabuk.mobile
 ---
 - tapOn:
     id: welcome-start
+# On iOS the tap is sometimes lost, the scene still settling (#838's iOS run, 19 Aralık: the first
+# screen still up three minutes later): up to twice more.
+- repeat:
+    times: 2
+    while:
+      notVisible:
+        id: signup-consents
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: signup-consents
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: welcome-start
+          commands:
+            - tapOn:
+                id: welcome-start
 - extendedWaitUntil:
     visible:
       id: signup-consents
