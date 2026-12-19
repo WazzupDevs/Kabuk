@@ -12,6 +12,7 @@ import { broadcast } from '../_shared/broadcast.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
+import { notifyModerators } from '../_shared/moderationPush.ts';
 import { signPhotos } from '../_shared/photos.ts';
 import { loadProfanity } from '../_shared/profanity.ts';
 import type {
@@ -173,6 +174,7 @@ Deno.serve(
         });
         if (error) throw dbError('safety_report_district_chat', error);
         if (data) announce(data, DISTRICT_CHAT_BROADCAST);
+        notifyModerators(db, user.id);
         return { ok: true };
       }
 

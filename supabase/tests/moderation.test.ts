@@ -7,10 +7,12 @@ import type {
   ModerationQueueResponse,
   ModerationShowResponse,
 } from '../functions/_shared/pure/api/moderation.ts';
+import type { PushFetchResponse } from '../functions/_shared/pure/api/push.ts';
 import type { VenueFeedPageResponse } from '../functions/_shared/pure/api/venueFeed.ts';
 import { deleteFixtureVenues, insertFixtureVenues } from './fixtures/venues.ts';
 import { checkInAt, errorBody, onboarded, PHONES, setTestPhoto } from './helpers.ts';
 import { type Client, deleteUserByPhone, invoke, sql, userIdOf } from './local.ts';
+import { waitUntil } from './refusal.ts';
 
 let venue: Record<string, string> = {};
 const V = 'at-anchor';
@@ -29,6 +31,7 @@ afterEach(async () => {
   await sql`truncate public.banned_phones`;
   await sql`truncate public.reports`;
   await sql`delete from public.moderation_actions`;
+  await sql`delete from public.push_marks where group_key like 'report:%'`;
 });
 
 afterAll(async () => {
@@ -291,5 +294,109 @@ describe('moderation: acting on an account', () => {
     expect(await moderation(mod, { action: 'ban', reportId: report })).toEqual(FORBIDDEN);
     expect(await sql`select 1 from auth.users where id = ${await userIdOf(mod)}`).toHaveLength(1);
     expect(await sql`select 1 from public.moderation_actions`).toHaveLength(0);
+  });
+});
+
+// A new report's notification (docs/SPEC_V4.md §4.AF, §4.AB): to every moderator with a format-2
+// phone but the reporter, once per report, carrying only how many reports are open.
+describe('moderation: a new report notifies the moderators', () => {
+  async function registerPush(client: Client, n: number): Promise<string> {
+    const res = await invoke(client, 'account', {
+      action: 'register-push',
+      token: `ExponentPushToken[moderation-${n}]`,
+      format: 2,
+    });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    return (res.body as { deviceKey: string }).deviceKey;
+  }
+
+  async function outboxOf(client: Client) {
+    return sql<{ kind: string; group_key: string; content: Record<string, unknown> }[]>`
+      select kind, group_key, content from public.push_outbox
+      where user_id = ${await userIdOf(client)} order by created_at`;
+  }
+
+  // Nothing came: a notification goes right after the response, well within this.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 1500));
+
+  async function waitForOutbox(client: Client): Promise<void> {
+    const came = await waitUntil(async () => (await outboxOf(client)).length > 0, 10_000, 100);
+    expect(came, 'push_outbox row').toBe(true);
+  }
+
+  const report = (client: Client, postId: string) =>
+    invoke(client, 'venue-feed', { action: 'report', postId, reason: 'spam' });
+
+  it('tells a moderator how many reports are open, and nothing else', async () => {
+    const { mod, b, c } = await people();
+    const key = await registerPush(mod, 0);
+    await registerPush(c, 2);
+    const postId = await post(b, 'Satılık hesap, DM at');
+    expect(await report(c, postId)).toEqual(OK);
+    await waitForOutbox(mod);
+    const [row] = await outboxOf(mod);
+    expect(row?.kind).toBe('sikayet');
+    expect(row?.group_key).toBe('moderation');
+    expect(row?.content).toMatchObject({
+      title: 'Yeni şikayet',
+      body: 'Kuyrukta 1 açık şikayet var',
+      person: null,
+      ref: null,
+      open: 'moderation',
+    });
+    const text = JSON.stringify(row?.content);
+    for (const id of [await userIdOf(b), await userIdOf(c), postId]) {
+      expect(text).not.toContain(id);
+    }
+    expect(text).not.toContain('Satılık');
+    expect(text).not.toContain('Burak');
+    // Not to the reporter, who is no moderator.
+    expect(await outboxOf(c)).toEqual([]);
+
+    const res = await invoke(mod, 'push', { action: 'fetch', deviceKey: key });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const items = (res.body as PushFetchResponse).items;
+    expect(items.map((i) => i.kind)).toEqual(['sikayet']);
+    expect(items[0]?.channel).toBe('moderation');
+  });
+
+  it('tells once per report: the same report again tells nobody', async () => {
+    const { mod, b, c } = await people();
+    await registerPush(mod, 0);
+    const postId = await post(b, 'Bir gönderi');
+    expect(await report(c, postId)).toEqual(OK);
+    await waitForOutbox(mod);
+    await sql`delete from public.push_outbox`;
+    expect(await report(c, postId)).toEqual(OK);
+    await settle();
+    expect(await outboxOf(mod)).toEqual([]);
+  });
+
+  it('does not tell a moderator about the own report', async () => {
+    const { mod, b } = await people();
+    await registerPush(mod, 0);
+    const postId = await post(b, 'Bir gönderi');
+    expect(await report(mod, postId)).toEqual(OK);
+    await settle();
+    expect(await outboxOf(mod)).toEqual([]);
+  });
+
+  it('drops the waiting card when the queue is read, and gives none to a former moderator', async () => {
+    const { mod, b, c } = await people();
+    const key = await registerPush(mod, 0);
+    const first = await post(b, 'Bir gönderi');
+    expect(await report(c, first)).toEqual(OK);
+    await waitForOutbox(mod);
+    await queue(mod);
+    const dropped = await waitUntil(async () => (await outboxOf(mod)).length === 0, 10_000, 100);
+    expect(dropped, 'outbox emptied').toBe(true);
+
+    const second = await post(b, 'Bir gönderi daha');
+    expect(await report(c, second)).toEqual(OK);
+    await waitForOutbox(mod);
+    await sql`delete from public.moderators where user_id = ${await userIdOf(mod)}`;
+    const res = await invoke(mod, 'push', { action: 'fetch', deviceKey: key });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect((res.body as PushFetchResponse).items).toEqual([]);
   });
 });

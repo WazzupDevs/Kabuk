@@ -9,6 +9,7 @@ import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
 import { lobbyChanged } from '../_shared/lobby.ts';
+import { notifyModerators } from '../_shared/moderationPush.ts';
 import { photoCopyHex } from '../_shared/photos.ts';
 import { broadcastVenueChat } from '../_shared/venueChatBroadcast.ts';
 import type { SafetyRequest, SafetyResponse } from '../_shared/pure/api/chat.ts';
@@ -226,6 +227,7 @@ Deno.serve(
         });
         if (error) throw dbError('safety_report', error);
       }
+      notifyModerators(db, user.id);
       return { ok: true };
     }
 
@@ -246,6 +248,7 @@ Deno.serve(
         report_reason: body.report,
       });
       if (error) throw dbError('safety_block_friend', error);
+      if (body.report) notifyModerators(db, user.id);
       return { ok: true };
     }
 
@@ -269,6 +272,7 @@ Deno.serve(
       if (venueId) {
         inBackground(broadcastVenueChat(db, venueId, VENUE_CHAT_REMOVED_BROADCAST));
       }
+      if (body.report) notifyModerators(db, user.id);
       return { ok: true };
     }
 
@@ -297,6 +301,7 @@ Deno.serve(
         target_request_id: body.friendRequestId,
       });
       if (error) throw dbError('safety_block_friend_request', error);
+      if (body.report) notifyModerators(db, user.id);
       return { ok: true };
     }
 
@@ -308,6 +313,7 @@ Deno.serve(
         ...(body.report ? await historyPhoto(user.id, body.historyId) : {}),
       });
       if (error) throw dbError('safety_block_history', error);
+      if (body.report) notifyModerators(db, user.id);
       return { ok: true };
     }
 

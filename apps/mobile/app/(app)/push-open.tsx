@@ -8,7 +8,8 @@ import { useDmInbox } from '@/features/friends/queries';
 // Where a tapped phone notification lands (modules/skall-push → masa:///push-open?open=…;
 // docs/SPEC_V4.md §4.AB). The notification carries only the conversation or the post: the screen's
 // own params are read here (a DM's friend from the inbox, a post's feed from the live check-in) and
-// this route is replaced by that screen. Nothing found: Mesajlar, Mekan or the bell.
+// this route is replaced by that screen. Nothing found: Mesajlar, Mekan or the bell. A new report
+// opens the moderators' queue (docs/SPEC_V4.md §4.AF).
 export default function PushOpenScreen() {
   const { open, ref, post } = useLocalSearchParams<{
     open?: string;
@@ -48,6 +49,8 @@ export default function PushOpenScreen() {
       router.replace('/venue');
     } else if (open === 'messages') {
       router.replace('/messages');
+    } else if (open === 'moderation') {
+      router.replace('/moderation');
     } else {
       router.replace('/notifications');
     }

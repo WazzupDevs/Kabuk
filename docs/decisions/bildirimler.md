@@ -13,7 +13,7 @@
 - **Kalkar:** masa daveti 2 dakika sonra perdeden kalkar; cevaplanan katılma isteği kalkar; uygulamada görülen bildirim perdeden silinir.
 - **Kilit ekranı:** içerik ve ad görünmez, yalnız ne olduğu ve sayısı ("Yeni mesaj · 2 sohbette 4 mesaj").
 - **İçerik bizim sunucumuzdan:** mesaj metni ve adlar Expo ve Google'ın push sunucularından geçmez; push yalnız "yeni bir şey var" der, telefon içeriği sunucudan alıp bildirimi kendisi çizer (Telegram Android'in yolu).
-- **Kanallar:** telefonun ayarlarında Mesajlar, Arkadaşlık, Masa, Akış, Semt; uygulamanın bildirim ayarlarına "Akış" (yanıt, alıntı, ifade) eklenir.
+- **Kanallar:** telefonun ayarlarında Mesajlar, Arkadaşlık, Masa, Akış, Semt (13 Aralık'tan beri Moderasyon da: yalnız moderatöre yeni şikayet, `moderasyon.md`); uygulamanın bildirim ayarlarına "Akış" (yanıt, alıntı, ifade) eklenir.
 
 Paket planı ve sıra: `docs/PROGRESS.md`.
 

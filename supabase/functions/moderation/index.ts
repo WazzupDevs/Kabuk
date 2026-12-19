@@ -11,6 +11,7 @@ import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
 import { removeProfilePhotos } from '../_shared/photos.ts';
+import { dropFromOutbox } from '../_shared/push.ts';
 import { announceFeed } from '../_shared/venueFeedPost.ts';
 import { broadcastVenueChat } from '../_shared/venueChatBroadcast.ts';
 import type {
@@ -226,6 +227,8 @@ Deno.serve(
 
       switch (body.action) {
         case 'queue':
+          // The queue was read: a new report's card that still waits is not drawn (§4.AB).
+          if (!body.before) inBackground(dropFromOutbox(db, user.id, 'moderation'));
           return await queue(body.before);
         case 'show':
           return await show(body.reportId);

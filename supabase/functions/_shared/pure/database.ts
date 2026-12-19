@@ -4324,6 +4324,13 @@ export type Database = {
         };
         Returns: boolean;
       };
+      push_moderation_targets: {
+        Args: { target_reporter: string };
+        Returns: {
+          open_count: number;
+          recipient_id: string;
+        }[];
+      };
       reaction_rate_hit: {
         Args: {
           target_user_id: string;
