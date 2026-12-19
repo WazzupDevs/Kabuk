@@ -64,10 +64,21 @@ appId: app.kabuk.mobile
       text: Bot İki burada
     timeout: 20000
 - takeScreenshot: 37-venue-chat-profiled
-# The name is a button (its bubble's testID and "-name"); iOS reads it by its label alone ("Bot
-# İki, profili aç"), and a tap by that label opened the keyboard instead (#838's iOS runs).
-- tapOn:
-    id: venue-chat-theirs-name
+# The name and the photo beside it are buttons; iOS reads the photo by its label alone ("Bot İki,
+# profili aç") and hides the name inside the bubble. With the keyboard still up from the message
+# above, a tap there first only closes it (#838's iOS runs, 19 Aralık): up to three taps.
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: venue-chat-see-profile
+    commands:
+      - tapOn: 'Bot İki(, profili aç)?'
+      - extendedWaitUntil:
+          visible:
+            id: venue-chat-see-profile
+          timeout: 3000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: venue-chat-see-profile
