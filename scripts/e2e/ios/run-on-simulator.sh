@@ -55,6 +55,12 @@ find "$flowdir" -name '*.yaml' -exec perl -i -pe \
   's/^(\s*)- hideKeyboard\s*$/$1- runFlow:\n$1    when:\n$1      platform: Android\n$1    commands:\n$1      - hideKeyboard\n/' {} +
 find "$flowdir" -name '*.yaml' -exec perl -i -pe \
   's/^(\s*)- (back|pressKey: back)\s*$/$1- runFlow:\n$1    when:\n$1      visible: Geri\n$1    commands:\n$1      - tapOn: Geri\n$1- runFlow:\n$1    when:\n$1      notVisible: Geri\n$1    commands:\n$1      - swipe:\n$1          start: 1%, 50%\n$1          end: 80%, 50%\n$1          duration: 400\n/' {} +
+# A tap on the tab bar is sometimes lost on iOS (#838's runs, 19 Aralık: Profil and Mekan stayed
+# shut; a shrunk bar takes the first tap to open): tapped again, up to twice, while the tab is not
+# the selected one (the buttons say so, accessibilityState).
+find "$flowdir" -name '*.yaml' -exec perl -0777 -i -pe \
+  's/^([ \t]*)- tapOn:\n\1    id: (tab-[a-z]+)\n/$1- tapOn:\n$1    id: $2\n$1- repeat:\n$1    times: 2\n$1    while:\n$1      notVisible:\n$1        id: $2\n$1        selected: true\n$1    commands:\n$1      - waitForAnimationToEnd\n$1      - tapOn:\n$1          id: $2\n/mg' {} +
+echo "tab taps made retrying: $(grep -rc 'selected: true' "$flowdir" | awk -F: '{ s += $2 } END { print s }')"
 echo "back steps made edge swipes: $(grep -rc 'start: 1%, 50%' "$flowdir" | awk -F: '{ s += $2 } END { print s }')"
 echo "hideKeyboard steps made Android-only: $(grep -rc 'platform: Android' "$flowdir" | awk -F: '{ s += $2 } END { print s }')"
 
