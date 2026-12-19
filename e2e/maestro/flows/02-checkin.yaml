@@ -142,16 +142,10 @@ appId: app.kabuk.mobile
     timeout: 30000
 - tapOn:
     id: explore-view-list
-# Centred: at 320 dp the venue's row came into view under the floating tab bar and the tap landed
-# on the bar's Mesajlar tab (the nightly's failure since 8 Kasım; seen in the run's own picture).
-- scrollUntilVisible:
-    element:
-      id: explore-venue-E2E Kafe
-    centerElement: true
-    timeout: 30000
-# Already on screen, scrollUntilVisible does not centre it: at 320 dp the row stayed at the bar's
-# edge and the tap landed on the Keşfet tab, which scrolls the list back to the top (#838's runs,
-# 19 Aralık; a swipe first did not help). Only campuses: the venue is then the first row.
+# At 320 dp the venue's row sits at the floating tab bar's edge, and whether scrollUntilVisible
+# centres it depends on the run: the tap landed on the bar (Mesajlar since 8 Kasım; Keşfet, which
+# scrolls the list back to the top, in #838's runs of 19 Aralık). Only campuses, chosen at the
+# list's top where the chips are: the venue is then the first row, far above the bar.
 - tapOn:
     id: explore-kind-campus
 - extendedWaitUntil:
