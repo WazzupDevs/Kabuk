@@ -1,13 +1,3 @@
-import { getApps } from '@react-native-firebase/app';
-import {
-  getAuth,
-  getIdToken,
-  PhoneAuthProvider,
-  signInWithCredential,
-  setLanguageCode,
-  signOut,
-  verifyPhoneNumber,
-} from '@react-native-firebase/auth';
 import type { LoginMode } from '@shared/firebaseToken.ts';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
@@ -21,10 +11,44 @@ import { supabase } from '@/lib/supabase';
 // number. A build without Firebase's files (google-services.json, on iOS GoogleService-Info.plist
 // too; app.config.ts) has no Firebase app and signs in with the Supabase code as before.
 
-export function firebaseReady(): boolean {
-  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return false;
+type Firebase = {
+  app: typeof import('@react-native-firebase/app');
+  auth: typeof import('@react-native-firebase/auth');
+};
+
+// React Native Firebase is read here, not at the top: an iOS build without the plist does not
+// link it (react-native.config.js), and the module then throws as it loads, which took the phone
+// screen down with it. null: no Firebase in this build.
+let loaded: Firebase | null | undefined;
+
+function firebase(): Firebase | null {
+  if (loaded !== undefined) return loaded;
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return (loaded = null);
   try {
-    return getApps().length > 0;
+    loaded = {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      app: require('@react-native-firebase/app') as Firebase['app'],
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      auth: require('@react-native-firebase/auth') as Firebase['auth'],
+    };
+  } catch {
+    loaded = null;
+  }
+  return loaded;
+}
+
+// The Firebase of a build that has it; the calls below run only after firebaseReady().
+function auth(): Firebase['auth'] {
+  const found = firebase();
+  if (!found) throw new FirebaseLoginError('internal');
+  return found.auth;
+}
+
+export function firebaseReady(): boolean {
+  const found = firebase();
+  if (!found) return false;
+  try {
+    return found.app.getApps().length > 0;
   } catch {
     return false;
   }
@@ -79,6 +103,7 @@ export async function sendFirebaseCode(phone: string, resend = false): Promise<v
   lastSend = { phone, at: now, reusable: true };
   useFirebaseVerification.setState({ verificationId: null, code: null, instant: false });
   // The SMS is written in Turkish (Firebase's text; without it the device's or English).
+  const { getAuth, setLanguageCode, verifyPhoneNumber } = auth();
   await setLanguageCode(getAuth(), 'tr').catch(() => undefined);
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -133,16 +158,19 @@ async function signInOnce(code: string | null): Promise<void> {
   const { verificationId } = useFirebaseVerification.getState();
   // A code tried is a code Firebase may have spent: sending again asks for a new SMS.
   if (lastSend) lastSend.reusable = false;
-  const auth = getAuth();
+  const { getAuth, getIdToken, PhoneAuthProvider, signInWithCredential, signOut } = auth();
+  const firebaseAuth = getAuth();
   // The native side takes the credential it holds when both are missing (instant verification).
   const credential =
     code === null
       ? PhoneAuthProvider.credential(null as unknown as string, null as unknown as string)
       : PhoneAuthProvider.credential(verificationId ?? '', code);
   try {
-    const { user } = await signInWithCredential(auth, credential).catch((error: unknown) => {
-      throw firebaseError(errorCode(error));
-    });
+    const { user } = await signInWithCredential(firebaseAuth, credential).catch(
+      (error: unknown) => {
+        throw firebaseError(errorCode(error));
+      },
+    );
     const idToken = await getIdToken(user);
     const { session } = await callLoginFirebase(idToken);
     const { error } = await supabase.auth.setSession({
@@ -154,7 +182,7 @@ async function signInOnce(code: string | null): Promise<void> {
     lastSend = null;
     useFirebaseVerification.setState({ verificationId: null, code: null, instant: false });
   } finally {
-    await signOut(auth).catch(() => undefined);
+    await signOut(firebaseAuth).catch(() => undefined);
   }
 }
 
