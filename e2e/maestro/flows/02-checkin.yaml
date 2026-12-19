@@ -160,6 +160,7 @@ appId: app.kabuk.mobile
     id: explore-sort
 - tapOn:
     id: explore-venue-E2E Kafe
+- takeScreenshot: 05i-venue-tapped
 - extendedWaitUntil:
     visible: Buraya giriş yap
     timeout: 10000
@@ -186,6 +187,7 @@ appId: app.kabuk.mobile
 - takeScreenshot: 06b-explore-single
 - tapOn:
     id: explore-venue-E2E Kafe
+- takeScreenshot: 05i-venue-tapped
 - extendedWaitUntil:
     visible: Buraya giriş yap
     timeout: 10000

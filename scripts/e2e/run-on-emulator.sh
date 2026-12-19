@@ -74,6 +74,15 @@ if [ "$status" -ne 0 ]; then
   fi
   echo "--- crash buffer"
   tail -n 40 "$OUT/logcat-crash.txt" 2>/dev/null || true
+  # The app's JS log before the failure (a red box or a navigation error shows here).
+  echo "--- ReactNativeJS (last 40)"
+  adb logcat -d -s ReactNativeJS:V 2>/dev/null | tail -n 40 || true
   echo "::endgroup::"
+  # The last screenshots the flow took, for a cloud session that cannot download the artifact:
+  # one line each, "SHOT <name> <base64 png>".
+  find "$OUT/screenshots" "$OUT/maestro" -name '*.png' -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 3 \
+    | cut -d' ' -f2- | while read -r f; do
+      echo "SHOT $(basename "$f" .png) $(base64 -w0 "$f")"
+    done || true
 fi
 exit "$status"
