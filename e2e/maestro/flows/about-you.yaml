@@ -5,6 +5,13 @@
 # small screen it can be under the fold (the steps are a scrolling page, not a timed screen).
 appId: app.kabuk.mobile
 ---
+# On the 320x640 emulator the field lies under the step's fold (the scene is tall): scrolled into
+# view first (the nightly runs since Kasım: "Tap on id: signup-name FAILED", its bounds clipped).
+- scrollUntilVisible:
+    element:
+      id: signup-name
+    centerElement: true
+    timeout: 10000
 - tapOn:
     id: signup-name
 - eraseText
@@ -35,6 +42,11 @@ appId: app.kabuk.mobile
 - extendedWaitUntil:
     visible:
       id: signup-birth-step
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: birth-day
+    centerElement: true
     timeout: 10000
 - tapOn:
     id: birth-day

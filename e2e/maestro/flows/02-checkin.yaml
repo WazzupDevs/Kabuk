@@ -5,7 +5,7 @@ appId: app.kabuk.mobile
 ---
 - scrollUntilVisible:
     element:
-      text: E2E Kafe
+      id: explore-venue-E2E Kafe
     timeout: 30000
 - takeScreenshot: 05-explore-list
 # The tab bar at each step (shard 4 lost it before tab-activities below, only after 01d's
@@ -19,9 +19,11 @@ appId: app.kabuk.mobile
 - tapOn:
     id: explore-kind-campus
 - extendedWaitUntil:
-    visible: E2E Kafe
+    visible:
+      id: explore-venue-E2E Kafe
     timeout: 10000
-- assertNotVisible: E2E Kafe İki
+- assertNotVisible:
+    id: explore-venue-E2E Kafe İki
 - takeScreenshot: 05d-explore-kind
 - tapOn:
     id: explore-kind-all
@@ -33,9 +35,10 @@ appId: app.kabuk.mobile
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: E2E Kafe İki
+      id: explore-venue-E2E Kafe İki
     timeout: 10000
-- assertNotVisible: E2E Kafe
+- assertNotVisible:
+    id: explore-venue-E2E Kafe
 - takeScreenshot: 05e-explore-search
 - tapOn:
     id: explore-search
@@ -62,10 +65,12 @@ appId: app.kabuk.mobile
 - tapOn:
     id: place-show
 - extendedWaitUntil:
-    visible: Sakarya Üniversitesi Esentepe Kampüsü
+    visible:
+      id: explore-venue-Sakarya Üniversitesi Esentepe Kampüsü
     timeout: 10000
 - assertVisible: 'Sakarya · Tüm semtler'
-- assertNotVisible: E2E Kafe
+- assertNotVisible:
+    id: explore-venue-E2E Kafe
 - takeScreenshot: 05g-explore-sakarya
 # Back to every city, the default, for the rest of the flow (the choice stays on the phone).
 - scrollUntilVisible:
@@ -87,7 +92,8 @@ appId: app.kabuk.mobile
 # The map: GL layers under the header (the header and the switch stay on top), opening on the
 # venues. Pins are GL, not views, so the screenshot is the check; it waits until the map has drawn
 # its style, glyphs and venue layers (`explore-map-ready`).
-- tapOn: Harita
+- tapOn:
+    id: explore-view-map
 - extendedWaitUntil:
     visible:
       id: explore-map-ready
@@ -95,7 +101,8 @@ appId: app.kabuk.mobile
 # The head (its question changes with the time of day) and the switch over the map.
 - assertVisible:
     id: explore-head
-- assertVisible: Liste
+- assertVisible:
+    id: explore-view-list
 - takeScreenshot: 05b-explore-map
 - extendedWaitUntil:
     visible:
@@ -133,7 +140,8 @@ appId: app.kabuk.mobile
     visible:
       id: explore-map-ready
     timeout: 30000
-- tapOn: Liste
+- tapOn:
+    id: explore-view-list
 # Centred: at 320 dp the venue's row came into view under the floating tab bar and the tap landed
 # on the bar's Mesajlar tab (the nightly's failure since 8 Kasım; seen in the run's own picture).
 - scrollUntilVisible:
@@ -163,9 +171,11 @@ appId: app.kabuk.mobile
       id: launch-curtain
     timeout: 15000
 - extendedWaitUntil:
-    visible: E2E Kafe
+    visible:
+      id: explore-venue-E2E Kafe
     timeout: 30000
-- assertVisible: Liste
+- assertVisible:
+    id: explore-view-map
 - takeScreenshot: 06b-explore-single
 - tapOn:
     id: explore-venue-E2E Kafe

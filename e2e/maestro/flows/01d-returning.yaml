@@ -28,7 +28,8 @@ appId: app.kabuk.mobile
 - runFlow:
     file: login-code.yaml
 - extendedWaitUntil:
-    visible: Liste
+    visible:
+      id: explore-view-map
     timeout: 20000
 # New texts: the next launch asks again.
 - runScript:
@@ -57,7 +58,8 @@ appId: app.kabuk.mobile
 - tapOn:
     id: consents-accept
 - extendedWaitUntil:
-    visible: Liste
+    visible:
+      id: explore-view-map
     timeout: 20000
 # The app after the consents has its tab bar (shard 4 lost it on the map in #397's runs).
 - assertVisible:
