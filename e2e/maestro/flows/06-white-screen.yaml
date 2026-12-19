@@ -29,7 +29,8 @@ appId: app.kabuk.mobile
 - tapOn:
     id: join-.*
 - extendedWaitUntil:
-    visible: 'İsteğin gönderildi. Yanıt bekleniyor \(\d+ sn\)\.'
+    # The row's notice (the owner's pick B, 5 Aralık): "Yanıt bekleniyor, N saniye" as its label.
+    visible: 'Yanıt bekleniyor, \d+ saniye'
     timeout: 15000
 - takeScreenshot: 14b-lobby-waiting
 - runScript:
