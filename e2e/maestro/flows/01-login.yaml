@@ -71,6 +71,10 @@ appId: app.kabuk.mobile
     timeout: 20000
 - takeScreenshot: 03c-photo
 # "Fotoğraf ekle" opens the library or camera sheet (v45: one button under the empty circle).
+- scrollUntilVisible:
+    element:
+      id: signup-photo-add
+    timeout: 10000
 - tapOn:
     id: signup-photo-add
 - extendedWaitUntil:
@@ -102,6 +106,7 @@ appId: app.kabuk.mobile
 - tapOn:
     id: signup-finish
 - extendedWaitUntil:
-    visible: Liste
+    visible:
+      id: explore-view-map
     timeout: 20000
 - takeScreenshot: 04-explore

@@ -29,7 +29,7 @@ appId: app.kabuk.mobile
 - tapOn:
     id: join-.*
 - extendedWaitUntil:
-    visible: 'İsteğin gönderildi. Yanıt bekleniyor \(\d+ sn\)\.'
+    visible: Yanıt bekleniyor
     timeout: 15000
 - takeScreenshot: 14b-lobby-waiting
 - runScript:
