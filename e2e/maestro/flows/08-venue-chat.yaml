@@ -64,7 +64,8 @@ appId: app.kabuk.mobile
       text: Bot İki burada
     timeout: 20000
 - takeScreenshot: 37-venue-chat-profiled
-- tapOn: Bot İki
+# The name is a button; iOS reads it by its label alone ("Bot İki, profili aç", #838's iOS run).
+- tapOn: 'Bot İki(, profili aç)?'
 - extendedWaitUntil:
     visible:
       id: venue-chat-see-profile
@@ -105,6 +106,7 @@ appId: app.kabuk.mobile
 - tapOn:
     id: tab-messages
 - extendedWaitUntil:
-    visible: Bot İki
+    visible:
+      id: inbox-Bot İki
     timeout: 20000
 - takeScreenshot: 40-venue-chat-friend
