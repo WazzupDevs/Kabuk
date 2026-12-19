@@ -150,12 +150,16 @@ appId: app.kabuk.mobile
     centerElement: true
     timeout: 30000
 # Already on screen, scrollUntilVisible does not centre it: at 320 dp the row stayed at the bar's
-# edge and the tap landed on the Keşfet tab (#838's run, 19 Aralık). The list is pulled up first.
-- swipe:
-    start: 50%, 75%
-    end: 50%, 45%
-    duration: 800
-- waitForAnimationToEnd
+# edge and the tap landed on the Keşfet tab, which scrolls the list back to the top (#838's runs,
+# 19 Aralık; a swipe first did not help). Only campuses: the venue is then the first row.
+- tapOn:
+    id: explore-kind-campus
+- extendedWaitUntil:
+    visible:
+      id: explore-venue-E2E Kafe
+    timeout: 10000
+- assertNotVisible:
+    id: explore-venue-Skall Üniversitesi
 # By the row's own id: the text also matched something at the tab bar's Mesajlar tab (the run of
 # 12 Kasım, 788e260: the screen after the tap was Mesajlar, centred or not).
 - tapOn:
