@@ -42,7 +42,8 @@ appId: app.kabuk.mobile
     visible:
       id: table-end-message-.*
     timeout: 20000
-- assertVisible: Arkadaş oldunuz
+# The row's line says so ("Arkadaşsınız"; it read "Arkadaş oldunuz" before 19 Aralık).
+- assertVisible: Arkadaşsınız
 - takeScreenshot: 23-table-end-friends
 - runFlow:
     file: table-end-close.yaml

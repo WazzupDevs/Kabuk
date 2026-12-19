@@ -5,10 +5,42 @@
 # small screen it can be under the fold (the steps are a scrolling page, not a timed screen).
 appId: app.kabuk.mobile
 ---
+# On the 320x640 emulator the field lies under the step's fold (the scene is tall): scrolled into
+# view first (the nightly runs since Kasım: "Tap on id: signup-name FAILED", its bounds clipped).
+# Android only: iOS finds the field without it, and its scroll never counts the field as whole
+# (#838's iOS run, 19 Aralık).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: signup-name
+          centerElement: true
+          timeout: 10000
 - tapOn:
     id: signup-name
+- waitForAnimationToEnd
 - eraseText
 - inputText: ${NAME}
+# On iOS the text sometimes goes nowhere while the keyboard is still coming up (#838's iOS run,
+# 19 Aralık: the field empty, "Devam" off): typed again, up to three times, each after a second
+# for the keyboard.
+- repeat:
+    times: 3
+    while:
+      notVisible: ${NAME}
+    commands:
+      - tapOn:
+          id: signup-name
+          waitToSettleTimeoutMs: 1000
+      - extendedWaitUntil:
+          visible:
+            id: gorsel-bekle
+          timeout: 1000
+          optional: true
+      - eraseText
+      - inputText: ${NAME}
 - hideKeyboard
 - scrollUntilVisible:
     element:
@@ -36,6 +68,17 @@ appId: app.kabuk.mobile
     visible:
       id: signup-birth-step
     timeout: 10000
+# Android only: iOS finds the field without it, and its scroll never counts the field as whole
+# (#838's iOS run, 19 Aralık).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: birth-day
+          centerElement: true
+          timeout: 10000
 - tapOn:
     id: birth-day
 - inputText: ${DAY}

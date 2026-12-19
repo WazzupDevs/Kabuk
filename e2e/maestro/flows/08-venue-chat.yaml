@@ -92,11 +92,10 @@ appId: app.kabuk.mobile
     file: ../scripts/bot.js
     env:
       ACTION: accept-friend
-- scrollUntilVisible:
-    element:
-      text: Geri dön
-    timeout: 10000
-- tapOn: Geri dön
+# Out of the profile by its top bar's back (the footer's "Geri dön" was not on the screen once the
+# request was accepted: #838's run, 19 Aralık).
+- tapOn:
+    id: profile-back
 - scrollUntilVisible:
     element:
       text: Geri

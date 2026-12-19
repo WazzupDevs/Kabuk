@@ -1,4 +1,6 @@
-# F7: block the bot table from the play history; the friendship ends with it.
+# F7: block the bot table from the play history. The bot sat anonymous (everyone sits with the
+# check-in's identity, Y-02): a block on an anonymous identity keeps an existing friendship and its
+# DM (CLAUDE.md rule 5, C+, the owner's call of 5 Aralık), so the conversation stays.
 appId: app.kabuk.mobile
 ---
 # Aktiviteler → Geçmiş (docs/SPEC_V4.md K-15): the record with the bot table, under its day; it
@@ -30,13 +32,13 @@ appId: app.kabuk.mobile
 - tapOn:
     id: menu-block
 - extendedWaitUntil:
-    visible: Bu kişiyi engellemek istiyor musun\?
+    visible: Bu kişi engellensin mi\?
     timeout: 10000
 - takeScreenshot: 32-block-confirm
 - tapOn:
     id: confirm-action
 - extendedWaitUntil:
-    notVisible: Bu kişiyi engellemek istiyor musun\?
+    notVisible: Bu kişi engellensin mi\?
     timeout: 10000
 # Back from the game's page (a page since 6 Aralık, no longer a sheet).
 - runFlow:
@@ -50,9 +52,7 @@ appId: app.kabuk.mobile
 - tapOn:
     id: tab-messages
 - extendedWaitUntil:
-    visible: Henüz mesajın yok.
+    visible:
+      id: inbox-Bot Masa
     timeout: 15000
-# K14: Sohbetler's empty state has its riso picture.
-- assertVisible:
-    id: empty-riso-chats
 - takeScreenshot: 33-messages-after-block

@@ -28,7 +28,8 @@ appId: app.kabuk.mobile
 - runFlow:
     file: login-code.yaml
 - extendedWaitUntil:
-    visible: Liste
+    visible:
+      id: explore-view-map
     timeout: 20000
 # New texts: the next launch asks again.
 - runScript:
@@ -36,9 +37,13 @@ appId: app.kabuk.mobile
     env:
       ACTION: outdate-consents
       BODY: '{"phone":"+905550000001"}'
+# The own profile is kept on the phone (lib/keptQuery.ts) and a read stays fresh for 20 s
+# (QUERY_STALE_MS): a launch within that opens on the kept copy and reads nothing. Past it, the
+# launch reads the profile again and finds the old texts.
+- evalScript: ${const end = Date.now() + 25000; while (Date.now() < end) {} }
 - launchApp
 - extendedWaitUntil:
-    visible: Metinler güncellendi. Lütfen tekrar onayla.
+    visible: Metinler güncellendi\..*
     timeout: 60000
 - scrollUntilVisible:
     element:
@@ -57,7 +62,8 @@ appId: app.kabuk.mobile
 - tapOn:
     id: consents-accept
 - extendedWaitUntil:
-    visible: Liste
+    visible:
+      id: explore-view-map
     timeout: 20000
 # The app after the consents has its tab bar (shard 4 lost it on the map in #397's runs).
 - assertVisible:

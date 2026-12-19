@@ -5,7 +5,7 @@ appId: app.kabuk.mobile
 ---
 - scrollUntilVisible:
     element:
-      text: E2E Kafe
+      id: explore-venue-E2E Kafe
     timeout: 30000
 - takeScreenshot: 05-explore-list
 # The tab bar at each step (shard 4 lost it before tab-activities below, only after 01d's
@@ -19,9 +19,11 @@ appId: app.kabuk.mobile
 - tapOn:
     id: explore-kind-campus
 - extendedWaitUntil:
-    visible: E2E Kafe
+    visible:
+      id: explore-venue-E2E Kafe
     timeout: 10000
-- assertNotVisible: E2E Kafe İki
+- assertNotVisible:
+    id: explore-venue-E2E Kafe İki
 - takeScreenshot: 05d-explore-kind
 - tapOn:
     id: explore-kind-all
@@ -33,9 +35,10 @@ appId: app.kabuk.mobile
 - hideKeyboard
 - scrollUntilVisible:
     element:
-      text: E2E Kafe İki
+      id: explore-venue-E2E Kafe İki
     timeout: 10000
-- assertNotVisible: E2E Kafe
+- assertNotVisible:
+    id: explore-venue-E2E Kafe
 - takeScreenshot: 05e-explore-search
 - tapOn:
     id: explore-search
@@ -62,10 +65,24 @@ appId: app.kabuk.mobile
 - tapOn:
     id: place-show
 - extendedWaitUntil:
-    visible: Sakarya Üniversitesi Esentepe Kampüsü
+    visible:
+      id: explore-venue-Sakarya Üniversitesi Esentepe Kampüsü
     timeout: 10000
-- assertVisible: 'Sakarya · Tüm semtler'
-- assertNotVisible: E2E Kafe
+# iOS reads the place button as one element, by its label ("Şehir ve semt: Sakarya, tüm semtler").
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: 'Sakarya · Tüm semtler'
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: explore-place
+          text: 'Şehir ve semt: Sakarya, tüm semtler'
+- assertNotVisible:
+    id: explore-venue-E2E Kafe
 - takeScreenshot: 05g-explore-sakarya
 # Back to every city, the default, for the rest of the flow (the choice stays on the phone).
 - scrollUntilVisible:
@@ -87,7 +104,8 @@ appId: app.kabuk.mobile
 # The map: GL layers under the header (the header and the switch stay on top), opening on the
 # venues. Pins are GL, not views, so the screenshot is the check; it waits until the map has drawn
 # its style, glyphs and venue layers (`explore-map-ready`).
-- tapOn: Harita
+- tapOn:
+    id: explore-view-map
 - extendedWaitUntil:
     visible:
       id: explore-map-ready
@@ -95,7 +113,8 @@ appId: app.kabuk.mobile
 # The head (its question changes with the time of day) and the switch over the map.
 - assertVisible:
     id: explore-head
-- assertVisible: Liste
+- assertVisible:
+    id: explore-view-list
 - takeScreenshot: 05b-explore-map
 - extendedWaitUntil:
     visible:
@@ -133,16 +152,29 @@ appId: app.kabuk.mobile
     visible:
       id: explore-map-ready
     timeout: 30000
-- tapOn: Liste
-# Centred: at 320 dp the venue's row came into view under the floating tab bar and the tap landed
-# on the bar's Mesajlar tab (the nightly's failure since 8 Kasım; seen in the run's own picture).
-- scrollUntilVisible:
-    element:
-      id: explore-venue-E2E Kafe
-    centerElement: true
-    timeout: 30000
-# By the row's own id: the text also matched something at the tab bar's Mesajlar tab (the run of
-# 12 Kasım, 788e260: the screen after the tap was Mesajlar, centred or not).
+- tapOn:
+    id: explore-view-list
+# At 320x640 E2E Kafe is the second row (Skall Üniversitesi stays pinned first) and lies at the
+# floating tab bar (row 530-606, bar from about 545): a tap there, by id or by the name's text,
+# lands on the Keşfet tab, which resets the list (#838's runs, 19 Aralık). With every venue shown
+# the list is long enough to pull up (a campus filter left it too short); pulled from above the bar.
+# Android only (the 320x640 emulator; the iPhone's list has the row well above its bar and too
+# little below it to pull up).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 25%
+          duration: 800
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 25%
+          duration: 800
+      - waitForAnimationToEnd
+      - assertNotVisible:
+          id: explore-sort
 - tapOn:
     id: explore-venue-E2E Kafe
 - extendedWaitUntil:
@@ -163,12 +195,44 @@ appId: app.kabuk.mobile
       id: launch-curtain
     timeout: 15000
 - extendedWaitUntil:
-    visible: E2E Kafe
+    visible:
+      id: explore-venue-E2E Kafe
     timeout: 30000
-- assertVisible: Liste
+- assertVisible:
+    id: explore-view-map
 - takeScreenshot: 06b-explore-single
-- tapOn:
-    id: explore-venue-E2E Kafe
+# The row lies at the tab bar again (the list opens at its top): pulled up as above.
+# Android only (the 320x640 emulator; the iPhone's list has the row well above its bar and too
+# little below it to pull up).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 25%
+          duration: 800
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 25%
+          duration: 800
+      - waitForAnimationToEnd
+      - assertNotVisible:
+          id: explore-sort
+# A tap while the list still glides only stops it (#838's runs, 19 Aralık: one and even two taps
+# went nowhere): up to three, each given a moment.
+- repeat:
+    times: 3
+    while:
+      notVisible: Buraya giriş yap
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: explore-venue-E2E Kafe
+      - extendedWaitUntil:
+          visible: Buraya giriş yap
+          timeout: 5000
+          optional: true
 - extendedWaitUntil:
     visible: Buraya giriş yap
     timeout: 10000
@@ -207,9 +271,10 @@ appId: app.kabuk.mobile
       id: table-create-open
     timeout: 15000
 # The spot is the chip at the top right (U19: its name alone, "Noktan:" is gone).
+# On iOS the chip is one element read as "Kantin, Değiştir" (its label; #838's iOS run, 19 Aralık).
 - assertVisible:
     id: change-spot
-- assertVisible: Kantin
+    text: 'Kantin.*'
 - takeScreenshot: 11-venue
 # The top row (v45: .top): the own photo opens Profil, Mekan's tab brings it back; "Mekandan ayrıl"
 # asks first and "Vazgeç" keeps the check-in (Android may write the dialog's buttons in capitals).
