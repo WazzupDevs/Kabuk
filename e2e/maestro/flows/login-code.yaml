@@ -33,8 +33,19 @@ appId: app.kabuk.mobile
 - takeScreenshot: 01b-phone
 - tapOn:
     id: phone-input
+- waitForAnimationToEnd
 - eraseText
 - inputText: '5550000001'
+# On iOS the digits sometimes go nowhere while the keypad is still coming up (#838's iOS run,
+# 19 Aralık: the field empty): typed once more.
+- runFlow:
+    when:
+      notVisible: '.*555.*'
+    commands:
+      - tapOn:
+          id: phone-input
+      - waitForAnimationToEnd
+      - inputText: '5550000001'
 - hideKeyboard
 - tapOn: Kod gönder
 - extendedWaitUntil:
