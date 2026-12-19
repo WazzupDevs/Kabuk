@@ -390,14 +390,20 @@ appId: app.kabuk.mobile
     element:
       id: measure-chat
     timeout: 30000
-- repeat:
-    times: 3
+# Android only: the meter is for the low-end Android phone, and on the iPhone the swipes move the
+# page instead and the stats stay off screen (#838's iOS run, 19 Aralık).
+- runFlow:
+    when:
+      platform: Android
     commands:
-      - swipe:
-          start: 50%, 80%
-          end: 50%, 45%
-- assertVisible:
-    id: measure-stats
+      - repeat:
+          times: 3
+          commands:
+            - swipe:
+                start: 50%, 80%
+                end: 50%, 45%
+      - assertVisible:
+          id: measure-stats
 - takeScreenshot: 04n-measure
 - back
 - extendedWaitUntil:
