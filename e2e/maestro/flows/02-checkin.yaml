@@ -271,9 +271,10 @@ appId: app.kabuk.mobile
       id: table-create-open
     timeout: 15000
 # The spot is the chip at the top right (U19: its name alone, "Noktan:" is gone).
+# On iOS the chip is one element read as "Kantin, Değiştir" (its label; #838's iOS run, 19 Aralık).
 - assertVisible:
     id: change-spot
-- assertVisible: Kantin
+    text: 'Kantin.*'
 - takeScreenshot: 11-venue
 # The top row (v45: .top): the own photo opens Profil, Mekan's tab brings it back; "Mekandan ayrıl"
 # asks first and "Vazgeç" keeps the check-in (Android may write the dialog's buttons in capitals).
