@@ -68,8 +68,19 @@ appId: app.kabuk.mobile
     visible:
       id: explore-venue-Sakarya Üniversitesi Esentepe Kampüsü
     timeout: 10000
-# iOS reads the place button as one label around these words: matched inside it.
-- assertVisible: '.*Sakarya · Tüm semtler.*'
+# iOS reads the place button as one element, by its label ("Şehir ve semt: Sakarya, tüm semtler").
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: 'Sakarya · Tüm semtler'
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: explore-place
+          text: 'Şehir ve semt: Sakarya, tüm semtler'
 - assertNotVisible:
     id: explore-venue-E2E Kafe
 - takeScreenshot: 05g-explore-sakarya
