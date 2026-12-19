@@ -30,13 +30,13 @@ appId: app.kabuk.mobile
 - tapOn:
     id: menu-block
 - extendedWaitUntil:
-    visible: Bu kişiyi engellemek istiyor musun\?
+    visible: Bu kişi engellensin mi\?
     timeout: 10000
 - takeScreenshot: 32-block-confirm
 - tapOn:
     id: confirm-action
 - extendedWaitUntil:
-    notVisible: Bu kişiyi engellemek istiyor musun\?
+    notVisible: Bu kişi engellensin mi\?
     timeout: 10000
 # Back from the game's page (a page since 6 Aralık, no longer a sheet).
 - runFlow:
