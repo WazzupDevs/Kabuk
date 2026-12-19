@@ -152,12 +152,22 @@ appId: app.kabuk.mobile
     visible:
       id: explore-venue-E2E Kafe
     timeout: 10000
-- assertNotVisible:
-    id: explore-venue-Skall Üniversitesi
-# By the row's own id: the text also matched something at the tab bar's Mesajlar tab (the run of
-# 12 Kasım, 788e260: the screen after the tap was Mesajlar, centred or not).
-- tapOn:
-    id: explore-venue-E2E Kafe
+# Skall Üniversitesi stays pinned at the top whatever the filter, so E2E Kafe is the second row and
+# at 320x640 its lower half lies under the floating tab bar (row 530-606, tab 573-623 on the run of
+# 19 Aralık, 967683c). On Android the row's name sits in its upper half, above the bar; iOS folds the
+# row into one element (no separate text), and its screen is tall enough for the row's centre.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: E2E Kafe
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: explore-venue-E2E Kafe
 - extendedWaitUntil:
     visible: Buraya giriş yap
     timeout: 10000
