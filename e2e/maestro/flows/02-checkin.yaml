@@ -208,20 +208,20 @@ appId: app.kabuk.mobile
 - waitForAnimationToEnd
 - assertNotVisible:
     id: explore-sort
-- tapOn:
-    id: explore-venue-E2E Kafe
-# A tap while the list still glides only stops it (#838's run, 19 Aralık, 54c5a03): once more if
-# the venue's page has not opened.
-- extendedWaitUntil:
-    visible: Buraya giriş yap
-    timeout: 5000
-    optional: true
-- runFlow:
-    when:
+# A tap while the list still glides only stops it (#838's runs, 19 Aralık: one and even two taps
+# went nowhere): up to three, each given a moment.
+- repeat:
+    times: 3
+    while:
       notVisible: Buraya giriş yap
     commands:
+      - waitForAnimationToEnd
       - tapOn:
           id: explore-venue-E2E Kafe
+      - extendedWaitUntil:
+          visible: Buraya giriş yap
+          timeout: 5000
+          optional: true
 - extendedWaitUntil:
     visible: Buraya giriş yap
     timeout: 10000
