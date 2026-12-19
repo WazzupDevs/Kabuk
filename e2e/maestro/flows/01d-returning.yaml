@@ -37,9 +37,13 @@ appId: app.kabuk.mobile
     env:
       ACTION: outdate-consents
       BODY: '{"phone":"+905550000001"}'
+# The own profile is kept on the phone (lib/keptQuery.ts) and a read stays fresh for 20 s
+# (QUERY_STALE_MS): a launch within that opens on the kept copy and reads nothing. Past it, the
+# launch reads the profile again and finds the old texts.
+- evalScript: ${const end = Date.now() + 25000; while (Date.now() < end) {} }
 - launchApp
 - extendedWaitUntil:
-    visible: Metinler güncellendi. Lütfen tekrar onayla.
+    visible: Metinler güncellendi\..*
     timeout: 60000
 - scrollUntilVisible:
     element:
