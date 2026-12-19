@@ -155,6 +155,9 @@ appId: app.kabuk.mobile
     end: 50%, 25%
     duration: 800
 - waitForAnimationToEnd
+# The list has moved: the sort row above the venues is gone from the screen.
+- assertNotVisible:
+    id: explore-sort
 - tapOn:
     id: explore-venue-E2E Kafe
 - extendedWaitUntil:
