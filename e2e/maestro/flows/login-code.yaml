@@ -101,3 +101,18 @@ appId: app.kabuk.mobile
     id: otp-input
 # Six digits verify on their own.
 - inputText: '123456'
+# Through the iOS run's tunnel the check sometimes fails once ("Bir şeyler ters gitti", #838's iOS
+# run, 19 Aralık): "Doğrula" once more. Not on a real error: the code is the fixed test code.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: Bir şeyler ters gitti.*
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible: Bir şeyler ters gitti.*
+          commands:
+            - tapOn: Doğrula
