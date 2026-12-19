@@ -250,10 +250,18 @@ appId: app.kabuk.mobile
     longitude: ${OUTSIDE_LNG}
 - tapOn: Konumumu kullan
 # The warning comes under the spots; on a short phone or at the largest text it is below the sheet's
-# fold, so the flow brings it into view.
-- scrollUntilVisible:
-    element: Kampüsün içinde görünmüyorsun. Kampüse girince tekrar dene.
-    direction: DOWN
+# fold, so the flow brings it into view. Android only: on the iPhone it is in view, and the scroll's
+# swipe once closed the sheet (#838's iOS run, 19 Aralık).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element: Kampüsün içinde görünmüyorsun. Kampüse girince tekrar dene.
+          direction: DOWN
+          timeout: 30000
+- extendedWaitUntil:
+    visible: Kampüsün içinde görünmüyorsun. Kampüse girince tekrar dene.
     timeout: 30000
 - takeScreenshot: 08-too-far
 - setLocation:
