@@ -28,6 +28,8 @@ appId: app.kabuk.mobile
 - takeScreenshot: 14-lobby
 - tapOn:
     id: join-.*
+- runFlow:
+    file: ios-allow-notifications.yaml
 - extendedWaitUntil:
     # The row's notice (the owner's pick B, 5 Aralık): "Yanıt bekleniyor, N saniye" as its label.
     visible: 'Yanıt bekleniyor, \d+ saniye'

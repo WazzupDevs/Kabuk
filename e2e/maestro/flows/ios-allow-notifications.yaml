@@ -1,0 +1,18 @@
+# iOS asks for notifications at the first meaningful moment (a table opened, a request sent;
+# features/push/push.ts), over the screen; the launch's "all: allow" cannot grant them on the
+# simulator (#838's iOS run, 19 Aralık). Allowed when asked; nothing on Android.
+appId: app.kabuk.mobile
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: Allow
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible: Allow
+          commands:
+            - tapOn: Allow
