@@ -473,6 +473,9 @@ export const actions: Record<string, (args: Json) => Promise<Json>> = {
   // dark ground is black itself (Aura v71 `.dark.pA`, #000000), so a strip cannot be told from it.
   async 'bottom-strip'(args) {
     if (args.scheme === 'dark') return { rows: 0, skipped: 'dark' };
+    // The iOS run (.github/workflows/e2e-ios.yml): the bot runs on another machine than the
+    // simulator, and the strip is an Android window bug; nothing to read.
+    if (process.env.BOT_NO_ADB === '1') return { rows: 0, skipped: 'ios' };
     const sdk = process.env.ANDROID_HOME;
     const adb = sdk ? join(sdk, 'platform-tools', 'adb') : 'adb';
     const png = execFileSync(adb, ['exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20 });

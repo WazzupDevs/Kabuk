@@ -1,8 +1,18 @@
 # Pick light or dark in Ayarlar → Görünüm (K-54) before the P0 path. Env: SCHEME (light|dark).
 appId: app.kabuk.mobile
 ---
+- waitForAnimationToEnd
 - tapOn:
     id: tab-profile
+# On iOS the first tap on the bar right after sign-up is sometimes lost (#838's iOS runs, 19 Aralık):
+# once more if Profil has not opened.
+- runFlow:
+    when:
+      notVisible: Ayarlar
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: tab-profile
 - tapOn: Ayarlar
 - extendedWaitUntil:
     visible:
@@ -20,5 +30,6 @@ appId: app.kabuk.mobile
 - tapOn:
     id: tab-explore
 - extendedWaitUntil:
-    visible: Liste
+    visible:
+      id: explore-view-map
     timeout: 10000

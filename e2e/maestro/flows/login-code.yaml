@@ -4,6 +4,26 @@ appId: app.kabuk.mobile
 ---
 - tapOn:
     id: welcome-start
+# On iOS the tap is sometimes lost, the scene still settling (#838's iOS run, 19 Aralık: the first
+# screen still up three minutes later): up to twice more.
+- repeat:
+    times: 2
+    while:
+      notVisible:
+        id: signup-consents
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: signup-consents
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: welcome-start
+          commands:
+            - tapOn:
+                id: welcome-start
 - extendedWaitUntil:
     visible:
       id: signup-consents
@@ -33,8 +53,44 @@ appId: app.kabuk.mobile
 - takeScreenshot: 01b-phone
 - tapOn:
     id: phone-input
+- waitForAnimationToEnd
 - eraseText
 - inputText: '5550000001'
+# On iOS the typed digits sometimes go nowhere, or only some of them (#838's iOS runs, 19 Aralık:
+# the field empty, once "50000001"): typed again, up to three times, each after a second for the
+# keyboard; then the keypad's own keys are pressed.
+- repeat:
+    times: 3
+    while:
+      notVisible: '5550000001'
+    commands:
+      - tapOn:
+          id: phone-input
+      - extendedWaitUntil:
+          visible:
+            id: gorsel-bekle
+          timeout: 1000
+          optional: true
+      - eraseText
+      - inputText: '5550000001'
+- runFlow:
+    when:
+      notVisible: '5550000001'
+    commands:
+      - tapOn:
+          id: phone-input
+      - waitForAnimationToEnd
+      - eraseText
+      - tapOn: '5'
+      - tapOn: '5'
+      - tapOn: '5'
+      - tapOn: '0'
+      - tapOn: '0'
+      - tapOn: '0'
+      - tapOn: '0'
+      - tapOn: '0'
+      - tapOn: '0'
+      - tapOn: '1'
 - hideKeyboard
 - tapOn: Kod gönder
 - extendedWaitUntil:
@@ -45,3 +101,18 @@ appId: app.kabuk.mobile
     id: otp-input
 # Six digits verify on their own.
 - inputText: '123456'
+# Through the iOS run's tunnel the check sometimes fails once ("Bir şeyler ters gitti", #838's iOS
+# run, 19 Aralık): "Doğrula" once more. Not on a real error: the code is the fixed test code.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: Bir şeyler ters gitti.*
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible: Bir şeyler ters gitti.*
+          commands:
+            - tapOn: Doğrula

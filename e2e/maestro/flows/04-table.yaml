@@ -49,6 +49,8 @@ appId: app.kabuk.mobile
     timeout: 10000
 - tapOn:
     id: table-create
+- runFlow:
+    file: ios-allow-notifications.yaml
 # The table opens at once: alone at it, the owner's bar, the games.
 - extendedWaitUntil:
     visible:
@@ -59,8 +61,8 @@ appId: app.kabuk.mobile
 - assertVisible:
     id: table-lobby
 # The games are under the table's card: on a short phone below the fold. A game card reads as
-# one label (its name, line, people and tag), so the tag is matched inside it; found by its testID
-# (Signum has no step yet: "Yakında").
+# one label (its name, line, people and tag); found by its testID. Signum plays now (its tag is the
+# head count, no longer "Yakında").
 # The swipe starts low: the head (the scene with the people) lies over the list's top half on the
 # 640 dp emulator, and a swipe from the middle lands on it and scrolls nothing.
 - repeat:
@@ -75,7 +77,6 @@ appId: app.kabuk.mobile
           duration: 600
 - assertVisible:
     id: poster-signum
-    text: '.*Yakında.*'
 - takeScreenshot: 13-table
 # Masadakiler from the bar (its round is called "Masadakiler" too, so the sheet is found by its
 # list): this phone and the owner's tag (the table is called by its icon, K-76: no other name to
@@ -100,7 +101,19 @@ appId: app.kabuk.mobile
       id: invite-sheet
     timeout: 10000
 - takeScreenshot: 13c-invite
-- back
+# Android's back closes the sheet; on iOS a tap above it does (every sheet closes on a tap outside):
+# the "Geri" behind it would leave the table (#838's iOS run, 19 Aralık).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: 50%, 15%
 - extendedWaitUntil:
     notVisible:
       id: invite-sheet

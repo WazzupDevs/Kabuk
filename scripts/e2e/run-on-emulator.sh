@@ -74,6 +74,22 @@ if [ "$status" -ne 0 ]; then
   fi
   echo "--- crash buffer"
   tail -n 40 "$OUT/logcat-crash.txt" 2>/dev/null || true
+  # The app's JS log before the failure (a red box or a navigation error shows here).
+  echo "--- ReactNativeJS (last 40)"
+  adb logcat -d -s ReactNativeJS:V 2>/dev/null | tail -n 40 || true
+  # Why the app's process ended, and the errors around it (a kill by the low memory killer or a
+  # native abort leaves nothing in the crash buffer).
+  echo "--- exit-info (head)"
+  head -n 40 "$OUT/exit-info.txt" 2>/dev/null || true
+  echo "--- logcat errors (last 60)"
+  adb logcat -d '*:E' 2>/dev/null | grep -vE 'ColorBuffer|bind to texture|goldfish|EGL_emulation' \
+    | tail -n 60 || true
   echo "::endgroup::"
+  # The last screenshots the flow took, for a cloud session that cannot download the artifact:
+  # one line each, "SHOT <name> <base64 png>".
+  find "$OUT/screenshots" "$OUT/maestro" -name '*.png' -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 3 \
+    | cut -d' ' -f2- | while read -r f; do
+      echo "SHOT $(basename "$f" .png) $(base64 -w0 "$f")"
+    done || true
 fi
 exit "$status"

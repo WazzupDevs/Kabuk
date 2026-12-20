@@ -64,7 +64,21 @@ appId: app.kabuk.mobile
       text: Bot İki burada
     timeout: 20000
 - takeScreenshot: 37-venue-chat-profiled
-- tapOn: Bot İki
+# The name and the photo beside it are buttons; iOS reads the photo by its label alone ("Bot İki,
+# profili aç") and hides the name inside the bubble. With the keyboard still up from the message
+# above, a tap there first only closes it (#838's iOS runs, 19 Aralık): up to three taps.
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: venue-chat-see-profile
+    commands:
+      - tapOn: 'Bot İki(, profili aç)?'
+      - extendedWaitUntil:
+          visible:
+            id: venue-chat-see-profile
+          timeout: 3000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: venue-chat-see-profile
@@ -92,11 +106,10 @@ appId: app.kabuk.mobile
     file: ../scripts/bot.js
     env:
       ACTION: accept-friend
-- scrollUntilVisible:
-    element:
-      text: Geri dön
-    timeout: 10000
-- tapOn: Geri dön
+# Out of the profile by its top bar's back (the footer's "Geri dön" was not on the screen once the
+# request was accepted: #838's run, 19 Aralık).
+- tapOn:
+    id: profile-back
 - scrollUntilVisible:
     element:
       text: Geri
@@ -106,6 +119,7 @@ appId: app.kabuk.mobile
 - tapOn:
     id: tab-messages
 - extendedWaitUntil:
-    visible: Bot İki
+    visible:
+      id: inbox-Bot İki
     timeout: 20000
 - takeScreenshot: 40-venue-chat-friend

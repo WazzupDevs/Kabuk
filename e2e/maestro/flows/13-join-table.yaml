@@ -47,6 +47,8 @@ appId: app.kabuk.mobile
     timeout: 10000
 - tapOn:
     id: table-create
+- runFlow:
+    file: ios-allow-notifications.yaml
 - extendedWaitUntil:
     visible:
       id: table-withdraw
