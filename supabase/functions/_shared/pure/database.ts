@@ -6451,6 +6451,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      venue_buddy_lively: {
+        Args: { target_venue_id: string };
+        Returns: boolean;
+      };
       venue_capsule_answer: {
         Args: {
           keep_days: number;
