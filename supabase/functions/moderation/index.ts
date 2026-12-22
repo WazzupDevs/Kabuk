@@ -71,6 +71,8 @@ type ReportRow = {
   venue_post_id: string | null;
   venue_chat_message_id: string | null;
   district_chat_message_id: string | null;
+  venue_capsule_id: string | null;
+  venue_capsule_answer_id: string | null;
   reported_user_id: string | null;
 };
 
@@ -101,7 +103,7 @@ async function queue(before?: string): Promise<ModerationQueueResponse> {
   let query = db
     .from('reports')
     .select(
-      'id, created_at, reason, target_type, messages_snapshot, profile_snapshot, context, venue_post_id, venue_chat_message_id, district_chat_message_id, reported_user_id',
+      'id, created_at, reason, target_type, messages_snapshot, profile_snapshot, context, venue_post_id, venue_chat_message_id, district_chat_message_id, venue_capsule_id, venue_capsule_answer_id, reported_user_id',
     )
     .eq('status', 'open')
     .order('created_at', { ascending: true })
@@ -130,7 +132,7 @@ async function show(reportId: string): Promise<ModerationShowResponse> {
   const { data, error } = await db
     .from('reports')
     .select(
-      'id, created_at, reason, target_type, messages_snapshot, profile_snapshot, context, venue_post_id, venue_chat_message_id, district_chat_message_id, reported_user_id, photo_copy, cover_copy',
+      'id, created_at, reason, target_type, messages_snapshot, profile_snapshot, context, venue_post_id, venue_chat_message_id, district_chat_message_id, venue_capsule_id, venue_capsule_answer_id, reported_user_id, photo_copy, cover_copy',
     )
     .eq('id', reportId)
     .maybeSingle();
@@ -147,7 +149,10 @@ function announceHidden(type: ModerationHideTarget, place: string): void {
   if (type === 'venue_post') announceFeed(db, place);
   else if (type === 'venue_chat') {
     inBackground(broadcastVenueChat(db, place, VENUE_CHAT_REMOVED_EVENTS));
-  } else inBackground(broadcast(districtChatChannel(place), DISTRICT_CHAT_BROADCAST));
+  } else if (type === 'district_chat') {
+    inBackground(broadcast(districtChatChannel(place), DISTRICT_CHAT_BROADCAST));
+  }
+  // A capsule has no channel: it is read again when it is next asked for.
 }
 
 async function hide(
@@ -177,7 +182,9 @@ async function hideReport(
 ): Promise<ModerationOkResponse> {
   const { data, error } = await db
     .from('reports')
-    .select('venue_post_id, venue_chat_message_id, district_chat_message_id')
+    .select(
+      'target_type, venue_post_id, venue_chat_message_id, district_chat_message_id, venue_capsule_id, venue_capsule_answer_id',
+    )
     .eq('id', reportId)
     .maybeSingle();
   if (error) throw dbError('reports', error);

@@ -677,6 +677,8 @@ describe('cleanup jobs', () => {
       // Phone notifications that ran out (push.test.ts checks what fetch gives).
       ['delete-old-push-outbox', '*/10 * * * *'],
       ['delete-old-reports', '0 * * * *'],
+      // Time capsules after 30 days (venueCapsule.test.ts checks what it deletes).
+      ['delete-old-venue-capsules', '31 * * * *'],
       // The venue chat's own job (venueChat.test.ts checks its command).
       ['delete-old-venue-chat', '17 * * * *'],
       ['delete-old-venue-feed', '19 * * * *'],
