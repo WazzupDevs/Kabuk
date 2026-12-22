@@ -7,6 +7,17 @@ paths:
   - 'supabase/functions/kibrit/**'
   - 'supabase/functions/kaupholl/**'
   - 'supabase/functions/signum/**'
+  - 'supabase/functions/_shared/pure/tabu.ts'
+  - 'supabase/functions/_shared/pure/tabuGame.ts'
+  - 'supabase/functions/_shared/pure/vampir.ts'
+  - 'supabase/functions/_shared/pure/sahtekar.ts'
+  - 'supabase/functions/_shared/pure/sahtekarGame.ts'
+  - 'supabase/functions/_shared/pure/sprengja.ts'
+  - 'supabase/functions/_shared/pure/kibrit.ts'
+  - 'supabase/functions/_shared/pure/kaupholl.ts'
+  - 'supabase/functions/_shared/pure/signum.ts'
+  - 'supabase/functions/_shared/pure/ibre.ts'
+  - 'supabase/migrations/**'
   - 'apps/mobile/src/features/games/**'
 ---
 

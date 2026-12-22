@@ -3,6 +3,8 @@ paths:
   - 'supabase/functions/**'
   - 'supabase/migrations/**'
   - 'supabase/tests/**'
+  - 'apps/mobile/app/**'
+  - 'apps/mobile/src/**'
 ---
 
 # Gizlilik: değişmez kurallar 4, 5, 6, 11 ve 12 (tam metin)
