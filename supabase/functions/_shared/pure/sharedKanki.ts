@@ -51,13 +51,7 @@ export type SharedKankiRow = {
 
 export function toSharedKanki(row: SharedKankiRow): SharedKanki {
   const { own_film_kind: of, own_song_kind: os, friend_film_kind: ff, friend_song_kind: fs } = row;
-  if (
-    !row.born ||
-    !isFilmKind(of) ||
-    !isSongKind(os) ||
-    !isFilmKind(ff) ||
-    !isSongKind(fs)
-  ) {
+  if (!row.born || !isFilmKind(of) || !isSongKind(os) || !isFilmKind(ff) || !isSongKind(fs)) {
     return { state: 'egg', ownReady: row.viewer_ready, friendReady: row.friend_ready };
   }
   const ownFilm = row.viewers_film === true;

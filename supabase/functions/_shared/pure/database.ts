@@ -5496,7 +5496,6 @@ export type Database = {
         Args: { target_thread_id: string; viewer: string };
         Returns: {
           born: boolean;
-          born_at: string;
           friend_film_kind: string;
           friend_ready: boolean;
           friend_song_kind: string;
