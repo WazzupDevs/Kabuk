@@ -12,6 +12,7 @@ export const FEATURES = [
   'capsule_marks',
   'remote_table',
   'draw_buddy',
+  'shared_kanki',
   'venue_buddy',
   'phone_to_phone',
 ] as const;

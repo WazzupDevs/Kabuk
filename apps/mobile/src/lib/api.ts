@@ -65,6 +65,7 @@ import type {
 import type {
   DmEditResponse,
   DmInboxResponse,
+  DmKankiResponse,
   DmOkResponse,
   DmSendResponse,
   FriendsIncomingResponse,
@@ -702,6 +703,8 @@ export const dmApi = {
   // The caller's own message, within 15 minutes of sending (pure/dmManage.ts → canEditDm).
   edit: (messageId: string, body: string) =>
     invoke<DmEditResponse>('dm', { action: 'edit', messageId, body }),
+  // Ortak kanki (deneme özelliği `shared_kanki`): the pair's kanki, or its egg.
+  kanki: (threadId: string) => invoke<DmKankiResponse>('dm', { action: 'kanki', threadId }),
   // The caller's own message, at any time; it reads "Mesaj silindi" for both members.
   delete: (messageId: string) => invoke<DmOkResponse>('dm', { action: 'delete', messageId }),
 };

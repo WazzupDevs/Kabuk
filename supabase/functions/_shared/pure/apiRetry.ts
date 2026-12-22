@@ -72,6 +72,9 @@ export const IDEMPOTENT_CALLS = [
   // friends.test "DM replies and reactions (docs/SPEC_V3.md §21)": "keeps one reaction per
   // account: set, change, take back, and the same twice"
   'dm/react',
+  // sharedKanki.test "dm/kanki": "is born once, the same for both, and the same twice changes
+  // nothing"
+  'dm/kanki',
   // dmManage.test "dm/pin and dm/archive (§4.X)": "pins at most five, the last pinned on top;
   // the same twice changes nothing"
   'dm/pin',
