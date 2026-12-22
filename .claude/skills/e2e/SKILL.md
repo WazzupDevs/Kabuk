@@ -5,7 +5,7 @@ description: skall uçtan uca testleri (Maestro, e2e.yml), görsel kapı, E2E bo
 
 # Uçtan uca, görsel kapı ve botlar
 
-E2E, görsel kapı ve büyük yazı birleşme şartı değildir; gece, elle ve PR'da `e2e` etiketiyle koşar (görsel kapı tek başına `gorsel` etiketiyle) (`CLAUDE.md` → Çalışma şekli). Birleşme şartı olan görsel kanıt adımıdır (aşağıda "Kapsam kaydı ve kanıt"). Düşen koşuyu okuma sırası: `.claude/skills/pr-akisi` → "Koşu beklemek". Bölüm atıfları (ör. "Test APK'sı", "Neyi ne zaman yayınlamalı") `CLAUDE.md` → "Nerede ne var" tablosuyla bulunur.
+E2E, görsel kapı ve büyük yazı birleşme şartı değildir; gece, elle ve PR'da `e2e` etiketiyle koşar (görsel kapı tek başına `gorsel` etiketiyle) (`CLAUDE.md` → Çalışma şekli). Düşen koşuyu okuma sırası: `.claude/skills/pr-akisi` → "Koşu beklemek". Bölüm atıfları (ör. "Test APK'sı", "Neyi ne zaman yayınlamalı") `CLAUDE.md` → "Nerede ne var" tablosuyla bulunur.
 
 ## Uçtan uca (E2E)
 
@@ -22,14 +22,15 @@ E2E, görsel kapı ve büyük yazı birleşme şartı değildir; gece, elle ve P
 - Artifact bu ortamda (bulut oturumu) inmiyor: artifact deposunun adresi ağ kuralıyla kapalı, `gh run download` ve zip bağlantısı düşer. Görüntüler işin logundan alınır: log (`get_job_logs`, `visual` işi) bir dosyaya yazılır, sonra `PLAYWRIGHT_CHROMIUM=<chromium> pnpm visual:yerel -- --log <log dosyası> --out <klasör> [--pano <klasör>]` (`scripts/visual/yerel.ts`): logdaki `ADAY` satırlarından `aday/`, `pano-goruntuleri` dalından (`--pano` yoksa `git show origin/pano-goruntuleri:<ad>`; önce `git fetch --depth 1 origin pano-goruntuleri`) `pano/`, CI'ın koduyla (`gate-report.ts` → `writeBoardSides`) `yanyana/<id>-<tema>.png` ve `ozet.md` (durum, tema, benzerlik). Logda boş basılan aday (`ADAY <ad>` ve ardı boş) özette adıyla yazılır.
 - Bazın kabulü artifact'sız: (1) koşunun özetinde kapının neden düştüğü okunur (eski boy, okunamayan, sayfa sayısı); (2) `pnpm visual:yerel` ile adaylara ve yan yana resimlere bakılır, CTO onaylar; (3) `pnpm visual:accept -- --log <log dosyası> --deneme [id …]` neyi alacağını ve boyları yazar, hiçbir şey yazmaz; (4) PR'a `gorsel-baz` etiketi, sonra aynı komut `--deneme`'siz (boş ya da bozuk aday asla baz olmaz), commit ve push. Sayfa sayısı değişen durumun artık listede olmayan sayfasının bazı (ör. `-3.png`) elle silinir.
 
-## Kapsam kaydı ve kanıt
+## Kapsam kaydı
 
-- Karar ve plan: `docs/decisions/gorsel-dogrulama.md`. Kayıt `e2e/visual/kapsam.json`: ESLEME'deki her pano (`docs/design/yeni-arayuz/ESLEME.md`) için tema başına (`acik`, `koyu`) bir satır; `kod` denetimin "Kod:" satırından (`docs/design/yeni-arayuz/denetim/grup-NN.md`) depoda tek eşleşmesi olan yollar, `acilis` kullanıcının ekrana yolu, `durum` `states.json` kimliği, `hal` (`eski`, `yazildi`, `goruntuyle-dogrulandi`, `telefonda-dogrulandi`, `cizilmeyecek`), `sebep`, `kanit` (PR no), `muaf: [{ pr, sebep }]`.
+Birleşme şartı değildir (22 Aralık, `docs/decisions/calisma-sekli-ozgur.md`); panoyla karşılaştırılan ekranı kaydetmek isteyince kullanılır.
+
+- Karar ve plan: `docs/decisions/gorsel-dogrulama.md`. Kayıt `e2e/visual/kapsam.json`: ESLEME'deki her pano (`docs/design/yeni-arayuz/ESLEME.md`) için tema başına (`acik`, `koyu`) bir satır; `kod` denetimin "Kod:" satırından (`docs/design/yeni-arayuz/denetim/grup-NN.md`) depoda tek eşleşmesi olan yollar, `acilis` kullanıcının ekrana yolu, `durum` `states.json` kimliği, `hal` (`eski`, `yazildi`, `goruntuyle-dogrulandi`, `telefonda-dogrulandi`, `cizilmeyecek`), `sebep`, `kanit` (PR no); `muaf` eski kanıt adımından kalan kayıttır, yenisi yazılmaz.
 - `pnpm visual:kapsam` kaydı ESLEME ve denetimden yeniden yazar; satırın `hal`, `sebep`, `kanit`, `muaf`, `acilis` ve `durum` alanları korunur, yeni pano `eski` gelir. Bu alanlar elle düzenlenir, sonra betik çalıştırılır (alan sırası; `kapsam.test.ts` betiğin çıktısıyla aynı olduğunu denetler). Çözülemeyen kısa yolları betik sayar.
 - Paket başında: dokunulacak panoların satırları belirlenir (`kod`'una bakılır; çekim senaryosu yazılmamış alt ekran ve menü de kapsamdadır), eksik `acilis` ve `durum` yazılır.
-- PR'da: görsel kapının adayı panoyla karşılaştırılır (ilk kez kabul edilen ya da riskli görünümde `gorsel-denetci`), uyan satır `goruntuyle-dogrulandi` ve `kanit: <PR no>` alır; bazı `e2e/visual/baz/<durum>-<light|dark>-1.png` aynı PR'da `gorsel-baz` etiketiyle gelir (`kapsam.test.ts` ister). Doğrulanmayan ama dokunulan satıra `muaf` sebebiyle yazılır.
-- `pnpm visual:kanit [--pr N] [--base ref] [--head ref] [--files liste]`: `ci` → `checks`'te `KANIT_PR` ve `KANIT_BASE` ile koşar; yerelde başka dalı `--base origin/main --head origin/<dal> --pr <no>` ile sınar. 12'den çok panonun `kod`unda geçen dosya ortaktır, tek başına kanıt istemez; ortak dosyaları betik listeler.
-- `pnpm visual:rapor <sürüm kimliği> [önceki ref]`: OTA'dan sonra proje sahibine giden kısa rapor (değişen, doğrulanan, yazılıp bakılmayan, eski, telefonda bakılacak). Sürüm kimliği Ayarlar → Test sürümü'ndeki "Sürüm kimliği" satırındadır.
+- PR'da: görsel kapının adayı panoyla karşılaştırılır (ilk kez kabul edilen ya da riskli görünümde `gorsel-denetci`), uyan satır `goruntuyle-dogrulandi` ve `kanit: <PR no>` alır; bazı `e2e/visual/baz/<durum>-<light|dark>-1.png` aynı PR'da `gorsel-baz` etiketiyle gelir (`kapsam.test.ts` ister).
+- `pnpm visual:rapor <sürüm kimliği> [önceki ref]`: istenince proje sahibine giden kısa rapor (değişen, doğrulanan, yazılıp bakılmayan, eski, telefonda bakılacak). Sürüm kimliği Ayarlar → Test sürümü'ndeki "Sürüm kimliği" satırındadır.
 
 ## Karşı masa (tek telefonla, dev projesi)
 

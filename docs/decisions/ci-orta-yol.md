@@ -1,5 +1,7 @@
 # CI orta yol (18 Kasım 2026, proje sahibinin kararı)
 
+> 22 Aralık 2026: `ci`'daki kanıt adımı (`pnpm visual:kanit`) kaldırıldı; gerekçe `calisma-sekli-ozgur.md`.
+
 Görsel doğrulama pilotunda bir aile yaklaşık 2,5 saat sürdü; çoğu koşu beklemekti. Ekran paketleri sunucuya dokunmadığı hâlde her push'ta 12 ile 15 dakikalık entegrasyon koşusunu bekliyordu. Proje sahibi orta yolu seçti (`docs/decisions/gorsel-dogrulama.md` → 18 Kasım öğle, karar 5).
 
 ## Karar

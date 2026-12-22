@@ -20,6 +20,6 @@ Okuma kuralları:
 
 - Yalnızca sana verilen yolları ve onların doğrudan bağımlılıklarını oku.
 - `docs/SPEC_*.md` ve `docs/arsiv/` altındaki büyük belgeleri bütün okuma; Grep ile ilgili bölümü bul, yalnızca onu oku.
-- Kurallar `CLAUDE.md`'de; çalıştırma ayrıntısı `docs/OPS.md` ve `.claude/skills/` altında.
+- Kuralların özeti `CLAUDE.md`'de, tam metni `.claude/rules/` altında; çalıştırma ayrıntısı `docs/OPS.md` ve `.claude/skills/` altında.
 
 Dönüşün yalnızca plandır; giriş, özet ya da tekrar yazma.
