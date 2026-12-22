@@ -1,11 +1,11 @@
 ---
 name: tuval-aktarim
-description: Onaylı bir tasarım (aktarım) raporunu koda aktarırken izlenecek zorunlu yordam. Rapor (`docs/design/aura/aktarim-*.md` ya da sohbette gelen rapor) her geldiğinde, her onaylı tasarım aktarımında kullan.
+description: Onaylı bir tasarım (aktarım) raporunu koda aktarma yordamı. Çok ekranlı ya da çok maddeli tuval aktarımında kullan; tek parçalık görünüş değişikliğinde gerekmez.
 ---
 
 # Tuval aktarımı
 
-Proje sahibinin kararı (1 Kasım): her onaylı tasarım aktarımı bu yordamla yapılır (CLAUDE.md → Çalışma şekli → "Tuval aktarımı"). Amaç aktarımın doğruluğudur: raporun her maddesi uygulanır, var olan zorunlu davranış kaybolmaz, hiçbir değer tahmin edilmez.
+Büyük tuval aktarımının yordamı (22 Aralık'tan beri zorunlu değil, `docs/decisions/calisma-sekli-ozgur.md`). Amaç aktarımın doğruluğudur: raporun her maddesi uygulanır, var olan zorunlu davranış kaybolmaz, hiçbir değer tahmin edilmez.
 
 ## 0. Tuval mi, uygulama mı (8 Kasım)
 
@@ -21,8 +21,8 @@ Proje sahibinin kararı (1 Kasım): her onaylı tasarım aktarımı bu yordamla 
 
 ## 1b. Kapsam satırları (paket başında)
 
-- Paketin dokunacağı panoların satırları `e2e/visual/kapsam.json`'da belirlenir (`kod` alanı; panoda çizilen alt ekran ve menü dahil). Eksik `acilis` ve `durum` yazılır (`.claude/skills/e2e` → Kapsam kaydı ve kanıt).
-- PR'da her satır görüntüyle doğrulanır (`hal: goruntuyle-dogrulandi`, `kanit: <PR no>`) ya da sebepli muafiyet alır; `pnpm visual:kanit` geçmeden PR birleşmez.
+- Paketin dokunacağı panoların satırları `e2e/visual/kapsam.json`'da belirlenir (`kod` alanı; panoda çizilen alt ekran ve menü dahil). Eksik `acilis` ve `durum` yazılır (`.claude/skills/e2e` → Kapsam kaydı).
+- PR'da her satır görüntüyle doğrulanır (`hal: goruntuyle-dogrulandi`, `kanit: <PR no>`); doğrulanamayan ekran proje sahibine açıkça söylenir.
 
 ## 2. Gereksinim tablosu (yalnızca oturum içinde)
 
@@ -33,13 +33,13 @@ Proje sahibinin kararı (1 Kasım): her onaylı tasarım aktarımı bu yordamla 
 
 ## 3. Hangi kaynak neye karar verir
 
-| Konu                                                   | Kaynak                                                                                                                                                          |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ürün mantığı, gizlilik, var olan zorunlu davranış      | CLAUDE.md (değişmez kurallar, ekran davranışı), ürün belgesi (`docs/SPEC_V4.md`, değiştirmediği yerde `SPEC_V3.md`), onaylı kararlar (`docs/decisions/`)        |
-| Görünüş                                                | yeni ekran ve raporun istediği parça: onaylı rapor ve panoları; var olan ekranın geri kalanı: uygulamanın bugünkü hâli                                          |
-| Görsel değerler (renk, font, boşluk, köşe, gölge, cam) | tema token'ları (`apps/mobile/src/theme/`; gradyan `theme/gradient.ts` → `gradientStyle`) ve aura kit (`src/aura/`, `src/aura/kit.tsx`, `src/theme/auraKit.ts`) |
-| Hareket                                                | `docs/design/aura/project/hareket.json` ve raporun hareket tablosu; kodda `src/theme/aura.ts` → `MOTION` (`aura.test.ts` eşitliği denetler)                     |
-| Titreşim                                               | var olan sistem: `src/lib/haptics.ts` → `haptic(an)`, anlar `hapticMoments.ts`                                                                                  |
+| Konu                                                   | Kaynak                                                                                                                                                                       |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ürün mantığı, gizlilik, var olan zorunlu davranış      | CLAUDE.md ve `.claude/rules/` (değişmez kurallar, ekran davranışı), ürün belgesi (`docs/SPEC_V4.md`, değiştirmediği yerde `SPEC_V3.md`), onaylı kararlar (`docs/decisions/`) |
+| Görünüş                                                | yeni ekran ve raporun istediği parça: onaylı rapor ve panoları; var olan ekranın geri kalanı: uygulamanın bugünkü hâli                                                       |
+| Görsel değerler (renk, font, boşluk, köşe, gölge, cam) | tema token'ları (`apps/mobile/src/theme/`; gradyan `theme/gradient.ts` → `gradientStyle`) ve aura kit (`src/aura/`, `src/aura/kit.tsx`, `src/theme/auraKit.ts`)              |
+| Hareket                                                | `docs/design/aura/project/hareket.json` ve raporun hareket tablosu; kodda `src/theme/aura.ts` → `MOTION` (`aura.test.ts` eşitliği denetler)                                  |
+| Titreşim                                               | var olan sistem: `src/lib/haptics.ts` → `haptic(an)`, anlar `hapticMoments.ts`                                                                                               |
 
 Rapor ile ürün mantığı ya da bir değişmez kural çelişirse ürün mantığı ve kural geçerlidir; çelişki açık soru olur.
 
@@ -66,7 +66,7 @@ Rapor ile ürün mantığı ya da bir değişmez kural çelişirse ürün mantı
 - Tablodaki her kimlik koda karşı tek tek geçilir; her biri **tamamlandı**, **engelli** (sebebiyle) ya da **kapsam dışı** (sebebiyle) diye açıklanabilmelidir. Korunacaklar da geçilir.
 - Uygulanabilir ama eksik madde PR'dan önce tamamlanır.
 - Son düzenlemeden sonra `pnpm check`.
-- Bu denetim kod üzerinden yapılır; görsel birebirliği kanıtlamaz. Görsel kanıt kapsam satırlarındadır (adım 1b): aday görüntü panoyla karşılaştırılır, `pnpm visual:kanit` geçer.
+- Bu denetim kod üzerinden yapılır; görsel birebirliği kanıtlamaz. Görsel kanıt kapsam satırlarındadır (adım 1b): aday görüntü panoyla karşılaştırılır.
 
 ## 8. PR ve sonuç
 

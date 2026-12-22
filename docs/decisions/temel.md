@@ -65,7 +65,7 @@ Kalanlar:
 
 1. Eski yazı sistemi (`theme/tokens.ts`, `theme/theme.ts`; karşılama ve oyunlar) ve oyunların kendi yazı dosyaları (`signum.ts`, `kinshiPlay.ts`, `vampirTable.ts`) hiç değişmedi.
 2. Çipin `lg`, `md`, `tall` seçenekleri (hepsi 32 yüksek; yalnız iç boşluk ve bir yazı boyu ayrışıyor) ve Aktiviteler'in boş hâli (kaydırılan içerikte kendi en az yüksekliğiyle ortalanıyor) henüz tek hâle inmedi.
-3. Kapsam kaydında dokunulan satırların kanıtı ya da muafiyeti (PR açılınca, `pnpm visual:kanit`).
+3. Kapsam kaydında dokunulan satırların kanıtı (22 Aralık'tan beri isteğe bağlı).
 4. Görülmeyenler: mekân, masa ve oyun ekranları, kayıt ekranları, uzun basma menüsü, onay penceresinin ikonlu ve tehlikeli hâli, koyu temanın büyük kısmı, 320 dp ve en büyük yazı.
 5. Açık küçükler: "Şehir" ve "Set balonu" başlıkları mürekkep renginde (ötekiler gri); yazma alanının kenar boşluğu DM'de dar; "kartta" alan çerçeveli; DM'de gönder düğmesinin hep görünmesi proje sahibine soruldu, yanıt gelmedi (öneriyle gidildi); DM'nin ad hapı 44, yanındaki yuvarlaklar 40.
 

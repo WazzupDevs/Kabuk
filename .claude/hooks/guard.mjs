@@ -34,7 +34,7 @@ const RULES = [
 export function blockReason(command, { dirty = false } = {}) {
   for (const rule of RULES) if (rule.test(command)) return rule.why;
   if (dirty && /\bgit\s+(reset\s+--hard|checkout\s+--\s+\.|clean\s+-[a-z]*f)/.test(command)) {
-    return 'Commit edilmemiş değişiklik var; önce commit ya da stash (CLAUDE.md → Oturum ve dal düzeni).';
+    return 'Commit edilmemiş değişiklik var; önce commit ya da stash (CLAUDE.md → Çalışma şekli).';
   }
   return null;
 }
