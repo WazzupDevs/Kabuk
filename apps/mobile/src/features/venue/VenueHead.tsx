@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Chip, Round, T, useKit } from '@/aura/kit';
@@ -21,6 +21,7 @@ import { TOP_BAR } from '@/motion/TopBar';
 import { KIT, KIT_TYPE } from '@/theme/auraKit';
 import { SPACING } from '@/theme/tokens';
 import { VENUE } from '@/theme/venue';
+import { VENUE_BUDDY } from '@/theme/venueBuddy';
 
 // Mekan's head (yeni arayüz tuvali: MekanMasa, MekanKaydir; docs/design/iskelet.md → 5.11): the
 // skall wordmark at the left, and once the venue's name has scrolled under the bar the name small
@@ -269,11 +270,15 @@ export function VenueNameRow({
   spot,
   onSpot,
   compact,
+  buddy,
 }: {
   name: string;
   spot: string | null;
   onSpot?: () => void;
   compact?: boolean;
+  // The venue's buddy at the row's right (VenueBuddyPeek, deneme özelliği `venue_buddy`): the name
+  // keeps clear of it.
+  buddy?: ReactNode;
 }) {
   const { scheme } = useKit();
   const here = VENUE[scheme].here;
@@ -311,7 +316,7 @@ export function VenueNameRow({
       </View>
     );
   }
-  return (
+  const words = (
     <View style={{ gap: VENUE.titleGap, paddingHorizontal: VENUE.titleIn }}>
       <T v="venueName" accessibilityRole="header" testID="venue-name" lines={2} fit>
         {name}
@@ -319,6 +324,17 @@ export function VenueNameRow({
       {/* "Mekandasın" over the table card went (the owner's call, 6 Aralık); the spot's chip
           stays, a press changes it while there is no table (U19). */}
       {spotChip ? <View style={{ flexDirection: 'row' }}>{spotChip}</View> : null}
+    </View>
+  );
+  return buddy ? <BuddyRow buddy={buddy}>{words}</BuddyRow> : words;
+}
+
+function BuddyRow({ buddy, children }: { buddy: ReactNode; children: ReactNode }) {
+  const P = VENUE_BUDDY.peek;
+  return (
+    <View style={{ minHeight: P.rowMin, paddingRight: P.width }}>
+      {children}
+      {buddy}
     </View>
   );
 }
