@@ -161,6 +161,8 @@ async function stillFriends(userId: string, people: string[]): Promise<Set<strin
     db
       .from('blocks')
       .select('blocker_id, blocked_id')
+      // A block on a nameless or an anonymous identity leaves a friendship as it is (rule 5).
+      .in('scope', ['account', 'profiled'])
       .or(
         `and(blocker_id.eq.${userId},blocked_id.in.(${list})),and(blocked_id.eq.${userId},blocker_id.in.(${list}))`,
       ),

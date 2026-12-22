@@ -16,6 +16,7 @@ export const FEATURES = [
   'venue_buddy',
   'phone_to_phone',
   'site_kanki',
+  'time_capsule',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];

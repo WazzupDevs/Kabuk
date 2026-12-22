@@ -3,7 +3,13 @@
 // reaches any phone, a moderator's included; a photo goes only as the report's own copy.
 
 // The rows a moderator hides one by one (hidden_at, as enough reports would).
-export const MODERATION_HIDE_TARGETS = ['venue_post', 'venue_chat', 'district_chat'] as const;
+export const MODERATION_HIDE_TARGETS = [
+  'venue_post',
+  'venue_chat',
+  'district_chat',
+  'venue_capsule',
+  'venue_capsule_answer',
+] as const;
 export type ModerationHideTarget = (typeof MODERATION_HIDE_TARGETS)[number];
 
 // The open reports one queue page shows, oldest first.
@@ -36,9 +42,12 @@ export function moderationEvidence(value: unknown): unknown {
 
 // Which row of a report a moderator can hide, if any.
 export function hideTargetOf(report: {
+  target_type: string;
   venue_post_id: string | null;
   venue_chat_message_id: string | null;
   district_chat_message_id: string | null;
+  venue_capsule_id: string | null;
+  venue_capsule_answer_id: string | null;
 }): { type: ModerationHideTarget; id: string } | null {
   if (report.venue_post_id) return { type: 'venue_post', id: report.venue_post_id };
   if (report.venue_chat_message_id) {
@@ -46,6 +55,14 @@ export function hideTargetOf(report: {
   }
   if (report.district_chat_message_id) {
     return { type: 'district_chat', id: report.district_chat_message_id };
+  }
+  // An answer's report names its capsule too: the answer is what was reported. If the answer is gone,
+  // nothing is left to hide (target_type says it was not the capsule).
+  if (report.venue_capsule_answer_id) {
+    return { type: 'venue_capsule_answer', id: report.venue_capsule_answer_id };
+  }
+  if (report.venue_capsule_id && report.target_type === 'venue_capsule') {
+    return { type: 'venue_capsule', id: report.venue_capsule_id };
   }
   return null;
 }
