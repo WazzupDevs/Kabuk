@@ -3840,6 +3840,37 @@ export type Database = {
         Args: { target_history_id: string; target_user_id: string };
         Returns: string;
       };
+      kankiciz_commit: {
+        Args: {
+          clock: string;
+          new_secret: Json;
+          new_state: Json;
+          read_rev: number;
+          read_session_id: string;
+          read_state: Json;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: Json;
+      };
+      kankiciz_pregame_read: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: Json;
+      };
+      kankiciz_read: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: Json;
+      };
+      kankiciz_start: {
+        Args: {
+          new_secret: Json;
+          new_state: Json;
+          read_pregame: Json;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: Json;
+      };
       kaupholl_commit: {
         Args: {
           clock: string;
