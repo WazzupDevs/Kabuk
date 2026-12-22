@@ -1,3 +1,4 @@
+import type { SharedKanki } from '../sharedKanki.ts';
 import type { CapsuleMark, CapsuleMarkTotal } from '../capsuleMarks.ts';
 import type { ReportReason } from '../chat.ts';
 import type { InviteState } from '../notifications.ts';
@@ -168,9 +169,13 @@ export type DmRequest =
   // The caller's own message, at any time, for both members (17 Kasım, §4.X): the row stays as a
   // trace without its text ("Mesaj silindi"), its reactions go. The same twice answers the same.
   // Shares the edit's budget (rate_limited).
-  | { action: 'delete'; messageId: string };
+  | { action: 'delete'; messageId: string }
+  // Ortak kanki (deneme özelliği `shared_kanki`): the two members' kanki, born on the first look
+  // once both have a kimya.
+  | { action: 'kanki'; threadId: string };
 
 export type DmOkResponse = { ok: true };
+export type DmKankiResponse = { kanki: SharedKanki };
 // The message as written (adım 9.1): the app puts it into its page at once, with status 'sent'.
 export type DmSendResponse = { ok: true; messageId: string; createdAt: string };
 // The message as edited: the text kept (trimmed) and when it was edited (null when it never was:

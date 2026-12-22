@@ -11,6 +11,7 @@ export const FEATURES = [
   'venue_week',
   'capsule_marks',
   'remote_table',
+  'shared_kanki',
   'venue_buddy',
   'phone_to_phone',
 ] as const;

@@ -12,6 +12,7 @@ import { inBackground } from '../_shared/background.ts';
 import { broadcast } from '../_shared/broadcast.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
+import { requireFeature } from '../_shared/features.ts';
 import { handle } from '../_shared/http.ts';
 import { checkedDmText, readDm, sendDm } from '../_shared/dmSend.ts';
 import { notifyInbox } from '../_shared/inbox.ts';
@@ -19,6 +20,7 @@ import { signPhotos } from '../_shared/photos.ts';
 import type {
   DmEditResponse,
   DmInboxResponse,
+  DmKankiResponse,
   DmOkResponse,
   DmRequest,
   DmSendResponse,
@@ -33,6 +35,7 @@ import {
 } from '../_shared/pure/dmManage.ts';
 import { REACTION_RATE, toReaction } from '../_shared/pure/reactions.ts';
 import { BROADCAST, dmChannel } from '../_shared/pure/rooms.ts';
+import { toSharedKanki } from '../_shared/pure/sharedKanki.ts';
 
 // A reaction: one of the six faces, or an emoji of the app before them (reactions.ts); null takes
 // the caller's back.
@@ -63,6 +66,7 @@ const Body: z.ZodType<DmRequest> = z.discriminatedUnion('action', [
   z.object({ action: z.literal('clear'), threadId: z.uuid(), upTo: z.uuid().nullable() }),
   z.object({ action: z.literal('edit'), messageId: z.uuid(), body: z.string().max(2000) }),
   z.strictObject({ action: z.literal('delete'), messageId: z.uuid() }),
+  z.strictObject({ action: z.literal('kanki'), threadId: z.uuid() }),
 ]);
 
 const db = serviceClient();
@@ -99,7 +103,12 @@ async function inbox(userId: string): Promise<DmInboxResponse> {
 
 Deno.serve(
   handle(
-    async (req, raw): Promise<DmOkResponse | DmSendResponse | DmEditResponse | DmInboxResponse> => {
+    async (
+      req,
+      raw,
+    ): Promise<
+      DmOkResponse | DmSendResponse | DmEditResponse | DmInboxResponse | DmKankiResponse
+    > => {
       const body = Body.parse(raw);
       const user = await requireUser(req, db);
 
@@ -188,6 +197,20 @@ Deno.serve(
             if (row.is_last) notifyInbox([row.other_user_id], BROADCAST.dm);
           }
           return { ok: true, body: text, editedAt: (row.edited_at as string | null) ?? null };
+        }
+
+        // Ortak kanki (deneme özelliği `shared_kanki`): the pair's kanki or its egg; nothing is
+        // announced, the other phone reads its own when it opens the conversation.
+        case 'kanki': {
+          requireFeature('shared_kanki');
+          const { data, error } = await db.rpc('shared_kanki_meet', {
+            viewer: user.id,
+            target_thread_id: body.threadId,
+          });
+          if (error) throw dbError('shared_kanki_meet', error);
+          const row = data[0];
+          if (!row) throw new Error('shared_kanki_meet returned no row');
+          return { kanki: toSharedKanki(row) };
         }
 
         // 17 Kasım (§4.X): the sender's own message, for both members. Announced like an edit
