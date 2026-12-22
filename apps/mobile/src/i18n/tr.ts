@@ -2689,7 +2689,7 @@ export const tr = {
     madeBy: (name: string) => `${name}, yaptığı kanki`,
     exact: 'Birebir!',
     right: (n: number) => (n === 0 ? 'Doğru yok' : `${n} doğru`),
-    gain: (n: number) => `+${n}`,
+    gain: (n: number) => (n === 0 ? '0' : `+${n}`),
     toldWell: (name: string) => `${name} iyi anlattı.`,
     toldWellYou: 'İyi anlattın.',
     toldNote: 'En iyi yapanın doğrusu kadar puan aldı.',

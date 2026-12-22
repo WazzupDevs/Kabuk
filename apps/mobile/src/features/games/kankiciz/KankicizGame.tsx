@@ -62,11 +62,11 @@ import {
   EMPTY_BUILD,
   type KankicizTable,
   kankicizMode,
-  kankiXml,
   podiumOf,
   readKankicizResult,
   readKankicizState,
   scoreRows,
+  standingXml,
 } from './kankicizView';
 
 type Room = {
@@ -731,7 +731,7 @@ function Podium({ result }: { result: KankicizTable }) {
             }}
           >
             <CachedSvg
-              xml={kankiXml(result.best[row.sid]?.build ?? EMPTY_BUILD)}
+              xml={standingXml(result.best[row.sid]?.build ?? EMPTY_BUILD)}
               width="100%"
               height="100%"
             />

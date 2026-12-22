@@ -124,7 +124,12 @@ export function Studio({
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
           style={{ flexGrow: 0, flexShrink: 1 }}
-          contentContainerStyle={{ paddingHorizontal: U.side, gap: U.gap }}
+          contentContainerStyle={{
+            paddingHorizontal: U.side,
+            // Room for the ready ticks, which reach under their faces.
+            paddingBottom: U.ready.out + U.ready.ring,
+            gap: U.gap,
+          }}
         >
           {children}
         </ScrollView>

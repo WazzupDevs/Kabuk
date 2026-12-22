@@ -66,6 +66,10 @@ export function kankiXml(build: KankicizBuild, view: KankicizSlot | 'full' = 'fu
   return lookStand(look).replace(/viewBox="[^"]*"/, `viewBox="${U.view[view]}"`);
 }
 
+// On the podium: its feet on the step, whatever the room over it.
+export const standingXml = (build: KankicizBuild): string =>
+  kankiXml(build).replace('<svg ', '<svg preserveAspectRatio="xMidYMax meet" ');
+
 // A tile: the person's own kanki with this part on, near the part. A colour fills its tile.
 export const tileXml = (build: KankicizBuild, slot: KankicizSlot, id: string): string =>
   slot === 'c'
