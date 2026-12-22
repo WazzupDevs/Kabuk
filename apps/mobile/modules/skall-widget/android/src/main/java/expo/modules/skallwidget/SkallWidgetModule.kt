@@ -43,10 +43,12 @@ class SkallWidgetModule : Module() {
 
     // Another account, or none: the last one's capsule leaves the phone.
     Function("clear") {
-      val c = context() ?: return@Function
-      if (KankiStore.key(c) == null) return@Function
-      KankiStore.clear(c)
-      KankiWidget.refresh(c)
+      context()?.let { c ->
+        if (KankiStore.key(c) != null) {
+          KankiStore.clear(c)
+          KankiWidget.refresh(c)
+        }
+      }
     }
 
     Function("canPin") {
