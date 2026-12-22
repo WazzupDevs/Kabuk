@@ -27,6 +27,7 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 | `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar        | toplu sayı           |
 | `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri) | yeni tablo           |
 | `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)       | iki tablo, `remote`  |
+| `draw_buddy`     | Kankimi Çiz: gizli kankiyi anlat, aynısını yap          | `kankiciz`           |
 
 ## Uzak Masa (`remote_table`, 14 Aralık)
 

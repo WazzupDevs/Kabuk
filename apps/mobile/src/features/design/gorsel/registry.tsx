@@ -34,6 +34,7 @@ import {
   SettingsFixture,
 } from './settingsFixture';
 import { KauphollFixture } from './kauphollFixture';
+import { KankicizFixture } from './kankicizFixture';
 import { KrotFixture } from './krotFixture';
 import { SignumFixture } from './signumFixture';
 import { VampirFixture } from './vampirFixture';
@@ -157,6 +158,13 @@ export const GATE_STATES: Record<string, GateEntry> = {
   'oyun/signum/rakip': { full: true, render: () => <SignumFixture phase="rakip" /> },
   'oyun/signum/kara': { full: true, render: () => <SignumFixture phase="kara" /> },
   'oyun/signum/son': { full: true, render: () => <SignumFixture phase="son" /> },
+  'oyun/kankiciz/lobi': { full: true, render: () => <KankicizFixture phase="lobi" /> },
+  'oyun/kankiciz/yap': { full: true, render: () => <KankicizFixture phase="yap" /> },
+  'oyun/kankiciz/hazir': { full: true, render: () => <KankicizFixture phase="hazir" /> },
+  'oyun/kankiciz/anlat': { full: true, render: () => <KankicizFixture phase="anlat" /> },
+  'oyun/kankiciz/sonuc': { full: true, render: () => <KankicizFixture phase="sonuc" /> },
+  'oyun/kankiciz/kalabalik': { full: true, render: () => <KankicizFixture phase="kalabalik" /> },
+  'oyun/kankiciz/son': { full: true, render: () => <KankicizFixture phase="son" /> },
   'oyun/krot/lobi': { full: true, render: () => <KrotFixture phase="lobi" /> },
   'oyun/krot/rol': { full: true, render: () => <KrotFixture phase="rol" /> },
   'oyun/krot/ipucu': { full: true, render: () => <KrotFixture phase="ipucu" /> },

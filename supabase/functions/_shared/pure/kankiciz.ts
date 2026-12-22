@@ -106,6 +106,9 @@ export type KankicizState = {
   // This round's points, from its reveal.
   points: Record<string, number>;
   scores: Record<string, number>;
+  // For the end: each player's best kanki so far, and how many they got all right.
+  best: Record<string, { build: KankicizBuild; hits: number }>;
+  fulls: Record<string, number>;
   ready: string[];
   winners: string[] | null;
 };
@@ -243,6 +246,8 @@ export function startGame(input: {
       reveal: null,
       points: {},
       scores: Object.fromEntries(seats.map((s) => [s, 0])),
+      best: {},
+      fulls: {},
       ready: [],
       winners: null,
     },
@@ -296,6 +301,14 @@ function openReveal({ state, secret }: Halves, now: Date): Halves {
   points[tellerOf(state)] = Math.max(0, ...Object.values(hits));
   const scores = { ...state.scores };
   for (const [s, p] of Object.entries(points)) scores[s] = (scores[s] ?? 0) + p;
+  const best = { ...state.best };
+  const fulls = { ...state.fulls };
+  for (const s of makers) {
+    const n = hits[s] ?? 0;
+    if (n > 0 && n >= (best[s]?.hits ?? 0))
+      best[s] = { build: builds[s] as KankicizBuild, hits: n };
+    if (n === KANKICIZ_SLOTS.length) fulls[s] = (fulls[s] ?? 0) + 1;
+  }
   return {
     state: {
       ...state,
@@ -305,6 +318,8 @@ function openReveal({ state, secret }: Halves, now: Date): Halves {
       reveal: { target, builds, hits },
       points,
       scores,
+      best,
+      fulls,
       ready: [],
     },
     secret,
@@ -422,6 +437,8 @@ export function publicState(state: KankicizState): KankicizState {
     reveal: shown ? state.reveal : null,
     points: shown ? state.points : {},
     scores: state.scores,
+    best: state.best,
+    fulls: state.fulls,
     ready: state.ready,
     winners: state.phase === 'over' ? state.winners : null,
   };

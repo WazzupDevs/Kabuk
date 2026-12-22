@@ -1,3 +1,4 @@
+import { GAME_FEATURES } from '@shared/features.ts';
 import { Children, type ReactNode } from 'react';
 import { Image, type ImageSourcePropType, Pressable, View } from 'react-native';
 
@@ -5,6 +6,7 @@ import { FrostIn } from '@/aura/FrostIn';
 import { Tag, useKit } from '@/aura/kit';
 import { usePressScale } from '@/components/motion';
 import { tr } from '@/i18n/tr';
+import { FEATURE_BUILD, useFeaturesOff } from '@/lib/features';
 import { useNarrow } from '@/lib/useNarrow';
 import { KIT } from '@/theme/auraKit';
 import { ROOM } from '@/theme/room';
@@ -33,6 +35,12 @@ export const GAME_CARDS = [
   },
   // Kibrit: the new board's logo (`.gc img`, the same picture in every `gl` place; 462 × 334).
   { id: 'kibrit', category: 'multi', art: require('../../../assets/riso/logo-kibrit.webp') },
+  // Kankimi Çiz: the approved draft's poster (docs/decisions/kankimi-ciz.md); a trial (GAME_FEATURES).
+  {
+    id: 'kankiciz',
+    category: 'multi',
+    art: require('../../../assets/game-poster/g-kankiciz.webp'),
+  },
 ] as const satisfies readonly {
   id: keyof typeof tr.table.gameCards;
   category?: keyof typeof tr.table.gameCategories;
@@ -40,6 +48,15 @@ export const GAME_CARDS = [
 }[];
 
 export type GameCardId = (typeof GAME_CARDS)[number]['id'];
+
+// The posters this phone shows: a trial game's only with its flag on (Deneme özellikleri).
+export function useGameCards(): readonly (typeof GAME_CARDS)[number][] {
+  const off = useFeaturesOff();
+  return GAME_CARDS.filter((card) => {
+    const feature = GAME_FEATURES[conceptOf(card.id)];
+    return !feature || (FEATURE_BUILD && !off.includes(feature));
+  });
+}
 
 // A poster's game on the server (content/games.json): Kinshi is Kapsül Anlat's `tabu`, Krot is
 // `sahtekar`; the others carry their own id.

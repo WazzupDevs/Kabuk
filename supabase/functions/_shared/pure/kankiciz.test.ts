@@ -231,6 +231,15 @@ describe('the end', () => {
     expect(g.state.winners).toEqual(['s1', 's2', 's3']);
   });
 
+  it('keeps each player’s best kanki and how many were all right', () => {
+    let g = start(4);
+    const first = build(g, 0);
+    for (let n = 0; n < 4; n += 1) g = advance(playRound(g, n === 0 ? 0 : 3));
+    expect(g.state.best.s1).toEqual({ build: first, hits: 5 });
+    expect(g.state.best.s0?.hits).toBe(2);
+    expect(g.state.fulls).toEqual({ s1: 1, s2: 1, s3: 1 });
+  });
+
   it('has no winner when nobody got anything', () => {
     let g = start(4);
     while (g.state.phase !== 'over') g = advance(g);

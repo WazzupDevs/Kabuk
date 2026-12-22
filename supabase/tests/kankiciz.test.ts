@@ -206,7 +206,19 @@ describe('kankiciz: leaks (rules 3 and 4)', { timeout: SLOW }, () => {
     expect(open.reveal).toBeNull();
     expect(Object.keys(open).sort()).toEqual(
       [
-        ...['closesAt', 'done', 'endsAt', 'gameNo', 'gone', 'options', 'phase', 'points', 'ready'],
+        ...[
+          'best',
+          'closesAt',
+          'done',
+          'endsAt',
+          'fulls',
+          'gameNo',
+          'gone',
+          'options',
+          'phase',
+          'points',
+          'ready',
+        ],
         ...['reveal', 'round', 'rounds', 'scores', 'seats', 'step', 'tellers', 'winners'],
       ].sort(),
     );

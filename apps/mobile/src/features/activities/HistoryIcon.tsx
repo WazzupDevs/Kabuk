@@ -199,6 +199,22 @@ const SYMBOLS: Record<HistoryConcept, Symbol> = {
       </>
     ),
   },
+  // An easel with a kanki on its paper.
+  kankiciz: {
+    draw: (f, a) => (
+      <>
+        <Path
+          d="M40 74L32 90M72 74l8 16M56 74v12"
+          stroke={pick(a, 0, f)}
+          strokeWidth={6}
+          strokeLinecap="round"
+        />
+        <Rect x={28} y={24} width={56} height={52} rx={6} fill={f} />
+        <Rect x={45} y={33} width={22} height={43} rx={11} fill={pick(a, 1, f)} />
+        <Rect x={48} y={41} width={16} height={9} rx={4.5} fill={f} />
+      </>
+    ),
+  },
   // Two speech bubbles.
   chat: {
     draw: (f, a) => (
