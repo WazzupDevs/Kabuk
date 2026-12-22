@@ -14,7 +14,12 @@ import { springConfig } from './motion';
 
 // The figure's box with room for hats and antennas above it (the canvas drew them so).
 const FIG_BOX = 'viewBox="-8 -16 64 84"';
-const FIG_RATIO = 64 / 84;
+export const FIG_RATIO = 64 / 84;
+
+// A look's figure in that box.
+export function figXml(look: string): string {
+  return lookSvg(look, 'fig').replace(/viewBox="[^"]*"/, FIG_BOX);
+}
 
 function between([lo, hi]: readonly [number, number]): number {
   return lo + Math.random() * (hi - lo);
@@ -46,7 +51,7 @@ export function Buddy({
   // screen under another (or with the app away) kept the phone drawing frames for nothing.
   const active = useLoopActive();
   const width = height * FIG_RATIO;
-  const base = useMemo(() => lookSvg(look, 'fig').replace(/viewBox="[^"]*"/, FIG_BOX), [look]);
+  const base = useMemo(() => figXml(look), [look]);
   // The blink swaps two pictures on the native driver (LayeredLook): the drawing is not drawn
   // again.
   const [blink] = useState(() => new Animated.Value(0));

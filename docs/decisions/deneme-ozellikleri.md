@@ -27,6 +27,7 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 | `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar        | toplu sayı           |
 | `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri) | yeni tablo           |
 | `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)       | iki tablo, `remote`  |
+| `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                | tek evet/hayır okuma |
 
 ## Uzak Masa (`remote_table`, 14 Aralık)
 
@@ -53,3 +54,16 @@ Güvenlik denetiminden sonra (14 Aralık):
 - Okuma (kural 4): misafirin Signum okuması yalnız eşleşmenin oyunu sürerken ya da yeni bitmişken
   (oyun öncesi sayfası açılmadan) geçer; ev sahibinin oyun öncesi sayfası misafire açılmaz.
 - Yayın: `match:{id}` yalnız eşleşmenin oyunu başlayınca, değişince ve bitince yayınlanır.
+
+## Mekanın kankisi (`venue_buddy`, 22 Aralık)
+
+Proje sahibi fikri (öneri belgesi F2) ve oynanabilir taslağı onayladı. Kararlar:
+
+- Uyku ve uyanıklık telefonda, kişinin lobide zaten gördüğü masalardan çıkar; yeni bilgi gitmez.
+- "Coştu" sunucudan tek evet ya da hayırdır. Eşik iki oyundur (mekanın haftasındaki gibi, tek masanın
+  tek oyunu söylenmez) ve saat son dolu on dakikada biter: cevabın değiştiği an bir masanın oyununun
+  bittiği anı söylemez. Check-in'i olmayan her zaman "hayır" alır.
+- Saklambaç masa oyunu değildir: skoru, ödülü ve rakibi yoktur, bu yüzden tur telefonda kurulur
+  (kural 3 masanın oyunları içindir).
+- Kankinin adı `tr.ts`'teki listenin uzunluğuna bağlıdır; liste değişirse mekanların kankilerinin adı
+  değişir.
