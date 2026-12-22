@@ -36,8 +36,6 @@ create table public.venue_capsules (
   -- The app's own id for this capsule: sent again, it is the same capsule.
   client_id uuid not null,
   created_at timestamptz not null default now(),
-  -- When its writer last read the answers.
-  seen_at timestamptz not null default now(),
   hidden_at timestamptz,
   unique (author_user_id, client_id)
 );
@@ -69,6 +67,8 @@ create table public.venue_capsule_answers (
   author_user_id uuid not null references auth.users (id) on delete cascade,
   body text not null check (char_length(body) between 1 and 200),
   created_at timestamptz not null default now(),
+  -- The capsule's writer has read it.
+  seen boolean not null default false,
   -- Taken back: gone for everyone, its writer does not answer the same capsule again.
   deleted_at timestamptz,
   hidden_at timestamptz,
@@ -552,7 +552,7 @@ as $$
   join public.table_sessions s on s.id = c.session_id
   cross join lateral (
     select count(*)::integer as total,
-      (count(*) filter (where a.created_at > c.seen_at))::integer as fresh
+      (count(*) filter (where not a.seen))::integer as fresh
     from public.venue_capsule_answers a
     where a.capsule_id = c.id and a.deleted_at is null and a.hidden_at is null
       and not private.capsule_block_hides(target_user_id, a.author_user_id)
@@ -566,15 +566,26 @@ as $$
   order by c.created_at desc, c.id;
 $$;
 
--- The writer looked at the answers.
-create function public.venue_capsule_seen(target_user_id uuid, target_capsule_id uuid)
+-- The writer read these answers; one that arrived while they were being read stays new.
+create function public.venue_capsule_seen(
+  target_user_id uuid,
+  target_capsule_id uuid,
+  answer_ids uuid[]
+)
 returns void
 language sql
 security definer
 set search_path = ''
 as $$
-  update public.venue_capsules c set seen_at = now()
-  where c.id = target_capsule_id and c.author_user_id = target_user_id;
+  update public.venue_capsule_answers a set seen = true
+  where a.id in (
+    select x.id from public.venue_capsule_answers x
+    join public.venue_capsules c on c.id = x.capsule_id
+    where c.id = target_capsule_id and c.author_user_id = target_user_id
+      and x.id = any (answer_ids) and not x.seen
+    order by x.id
+    for no key update of x
+  );
 $$;
 
 -- 6. Take back, report, block (service role) ------------------------------------------------------
@@ -887,7 +898,7 @@ begin
     'public.venue_capsule_answer(uuid, uuid, text, integer, integer, integer)',
     'public.venue_capsule_answers_for(uuid, uuid, integer)',
     'public.venue_capsules_mine(uuid, integer)',
-    'public.venue_capsule_seen(uuid, uuid)',
+    'public.venue_capsule_seen(uuid, uuid, uuid[])',
     'public.venue_capsule_delete(uuid, uuid)',
     'public.venue_capsule_answer_delete(uuid, uuid)',
     'public.safety_report_venue_capsule(uuid, uuid, text, integer, integer, uuid)',

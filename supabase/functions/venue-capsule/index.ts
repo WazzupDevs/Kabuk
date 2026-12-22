@@ -173,6 +173,7 @@ Deno.serve(
         const { error } = await db.rpc('venue_capsule_seen', {
           ...me,
           target_capsule_id: body.capsuleId,
+          answer_ids: list.answers.map((a) => a.id),
         });
         if (error) throw dbError('venue_capsule_seen', error);
         return list;

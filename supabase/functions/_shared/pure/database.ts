@@ -2777,6 +2777,7 @@ export type Database = {
           deleted_at: string | null;
           hidden_at: string | null;
           id: string;
+          seen: boolean;
         };
         Insert: {
           author_user_id: string;
@@ -2786,6 +2787,7 @@ export type Database = {
           deleted_at?: string | null;
           hidden_at?: string | null;
           id?: string;
+          seen?: boolean;
         };
         Update: {
           author_user_id?: string;
@@ -2795,6 +2797,7 @@ export type Database = {
           deleted_at?: string | null;
           hidden_at?: string | null;
           id?: string;
+          seen?: boolean;
         };
         Relationships: [
           {
@@ -2901,7 +2904,6 @@ export type Database = {
           hidden_at: string | null;
           id: string;
           kind: string;
-          seen_at: string;
           session_id: string;
           venue_id: string;
         };
@@ -2913,7 +2915,6 @@ export type Database = {
           hidden_at?: string | null;
           id?: string;
           kind: string;
-          seen_at?: string;
           session_id: string;
           venue_id: string;
         };
@@ -2925,7 +2926,6 @@ export type Database = {
           hidden_at?: string | null;
           id?: string;
           kind?: string;
-          seen_at?: string;
           session_id?: string;
           venue_id?: string;
         };
@@ -6511,7 +6511,11 @@ export type Database = {
         }[];
       };
       venue_capsule_seen: {
-        Args: { target_capsule_id: string; target_user_id: string };
+        Args: {
+          answer_ids: string[];
+          target_capsule_id: string;
+          target_user_id: string;
+        };
         Returns: undefined;
       };
       venue_capsule_waiting: {

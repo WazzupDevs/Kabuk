@@ -279,6 +279,25 @@ describe('time capsules: leaving and opening', () => {
     expect(await call(b, { action: 'open', capsuleId: id })).toEqual(NOT_FOUND);
   });
 
+  it('keeps an answer new that arrived while the others were being read', async () => {
+    const { a, b, c } = await people();
+    await checkInAt(a, venue, V);
+    const id = await leaveCapsule(a, 'Bir');
+    await leaveVenue(a);
+    await checkInAt(b, venue, V);
+    await good(b, { action: 'open', capsuleId: id });
+    await good(b, { action: 'answer', capsuleId: id, body: 'Önce' });
+    const [read] = await sql`select id from public.venue_capsule_answers where capsule_id = ${id}`;
+    await checkInAt(c, venue, V);
+    await good(c, { action: 'open', capsuleId: id });
+    await good(c, { action: 'answer', capsuleId: id, body: 'Sonra' });
+    await sql`select public.venue_capsule_seen(${await userIdOf(a)}, ${id}, ${[read?.id as string]}::uuid[])`;
+    expect(await mine(a)).toEqual([expect.objectContaining({ answers: 2, fresh: 1 })]);
+    // Only the capsule's writer marks them.
+    await answersOf(b, id);
+    expect(await mine(a)).toEqual([expect.objectContaining({ answers: 2, fresh: 1 })]);
+  });
+
   it('gives no new right for one taken back', async () => {
     const { a } = await people();
     await checkInAt(a, venue, V);
