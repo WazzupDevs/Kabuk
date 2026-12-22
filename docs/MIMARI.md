@@ -102,7 +102,7 @@ Her veritabanı işlemi satır kilitlerini sabit bir sırayla alır; bu sıra de
 
 İki hesap arası işlerde: `play_history` → çift kilidi (`private.lock_pair`) → `friend_presses` → `friend_requests` → `friendships` → `dm_threads` → `dm_messages` → …
 
-Tam liste ve her yolun testi kural 10'da yazılıdır. Yeni bir kilit alan yol, `locks` kalıbında bir testle gelir (ör. `supabase/tests/tableModel.test.ts`, `friends.test.ts`).
+Tam liste ve her yolun testi kural 10'da yazılıdır (`.claude/rules/kilit-sirasi.md`). Yeni bir kilit alan yol, `locks` kalıbında bir testle gelir (ör. `supabase/tests/tableModel.test.ts`, `friends.test.ts`).
 
 ## 5. Gerçek zamanlı iletişim
 
@@ -124,7 +124,7 @@ Hiçbir Realtime yükü profil kimliği taşımaz (kural 9). Veri içermeyen yay
 
 ## 6. Kimlik ve gizlilik modeli
 
-Bu bölüm kısa bir özettir. Ayrıntı kural 4 ve `docs/decisions/` altındaki kararlardadır.
+Bu bölüm kısa bir özettir. Ayrıntı kural 4 (`.claude/rules/gizlilik.md`) ve `docs/decisions/` altındaki kararlardadır.
 
 - **Check-in kimliği:** Kişi bir mekana check-in yaptığında bir masa oturumu (`table_sessions`) açılır. Masa, oturum kimliğiyle çalışır; hesap kimliği istemciye gitmez.
 - **Anonim ve profilli:** Anonim kişi kapsül avatar ve hesaba sabit bir nick ile görünür. Nick'in öneki cinsiyete göre belirlenir ve veritabanı kısıtıyla (`profiles_nick_prefix`) korunur. Profilli kişi profil fotoğrafı ile görünür.
@@ -151,13 +151,13 @@ Yerelde SMS gönderilmez; test numaraları (`+905550000001`–`+905550000012`) v
 `.github/workflows/ci.yml` üç iş çalıştırır:
 
 - `changes`: PR'ın değiştirdiği dosyalara göre sonraki işlerin koşup koşmayacağını belirler.
-- `checks`: gizli içerik kapısı, typecheck, lint, format, birim testleri ve kanıt adımı (`pnpm visual:kanit`).
+- `checks`: gizli içerik kapısı, typecheck, lint, format, birim testleri.
 - `integration`: yerel Supabase, migration sıfırlama, `functions serve` ve `pnpm test:integration`. Sunucuya ya da ortak koda dokunan PR'larda koşar.
 - `ci`: yukarıdakilerin tek zorunlu kontrolüdür. `main`'e yalnızca yeşil `ci` ile girilir.
 
 Diğer iş akışları: `e2e.yml` (uçtan uca, görsel kapı; gece ve etiketle), `apk.yml` (native derleme).
 
-Kapsam kaydı (`e2e/visual/kapsam.json`), her ekranın görsel doğrulama durumunu tutar ve kanıt adımı bunu denetler (`docs/decisions/gorsel-dogrulama.md`).
+Kapsam kaydı (`e2e/visual/kapsam.json`), her ekranın görsel doğrulama durumunu tutar; birleşme şartı değildir (`docs/decisions/gorsel-dogrulama.md`).
 
 ## 9. Test katmanları
 
@@ -171,7 +171,7 @@ Kapsam kaydı (`e2e/visual/kapsam.json`), her ekranın görsel doğrulama durumu
 
 ## 10. Oyunlar
 
-Masa oyunları yedi tanedir (`supabase/functions/`: `tabu`, `vampir`, `sahtekar`, `sprengja`, `kibrit`, `kaupholl`, `signum`); hepsi ortak masa çerçevesini kullanır. Oyun çerçevesi (`gameFrame`), masa kilidi altında oy, seçim ve başlatmayı yönetir. Her oyunun eylemleri tur ve adım indeksine bağlıdır; sunucu aynı adıma ikinci eylemi yok sayar. Kuralların tamamı kural 3 ve `docs/SPEC_V4.md` §4.F'dedir.
+Masa oyunları yedi tanedir (`supabase/functions/`: `tabu`, `vampir`, `sahtekar`, `sprengja`, `kibrit`, `kaupholl`, `signum`); hepsi ortak masa çerçevesini kullanır. Oyun çerçevesi (`gameFrame`), masa kilidi altında oy, seçim ve başlatmayı yönetir. Her oyunun eylemleri tur ve adım indeksine bağlıdır; sunucu aynı adıma ikinci eylemi yok sayar. Kuralların tamamı kural 3 (`.claude/rules/oyun.md`) ve `docs/SPEC_V4.md` §4.F'dedir.
 
 ## 11. Yeni bir özellik eklerken
 

@@ -1731,6 +1731,10 @@
       {
         "pr": 829,
         "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 843,
+        "sebep": "panonun görünüşü değişmedi: yalnız test sürümü bölümüne deneme satırı ve sunucu saati çağrısı eklendi"
       }
     ]
   },
@@ -1778,6 +1782,10 @@
       {
         "pr": 829,
         "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 843,
+        "sebep": "panonun görünüşü değişmedi: yalnız test sürümü bölümüne deneme satırı ve sunucu saati çağrısı eklendi"
       }
     ]
   },
@@ -3093,7 +3101,6 @@
     "kod": [
       "apps/mobile/app/(app)/(tabs)/activities.tsx",
       "apps/mobile/src/features/gifts/GiftCard.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/activities.ts",
       "apps/mobile/src/theme/flatLists.ts"
     ],
@@ -3152,7 +3159,6 @@
     "kod": [
       "apps/mobile/app/(app)/(tabs)/activities.tsx",
       "apps/mobile/src/features/gifts/GiftCard.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/activities.ts",
       "apps/mobile/src/theme/flatLists.ts"
     ],
@@ -3211,7 +3217,6 @@
     "kod": [
       "apps/mobile/app/(app)/(tabs)/activities.tsx",
       "apps/mobile/src/features/gifts/GiftCard.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/StickyField.tsx",
       "apps/mobile/src/motion/TopBar.tsx",
       "apps/mobile/src/theme/activities.ts",
@@ -3272,7 +3277,6 @@
     "kod": [
       "apps/mobile/app/(app)/(tabs)/activities.tsx",
       "apps/mobile/src/features/gifts/GiftCard.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/StickyField.tsx",
       "apps/mobile/src/motion/TopBar.tsx",
       "apps/mobile/src/theme/activities.ts",
@@ -3439,7 +3443,6 @@
     "kod": [
       "apps/mobile/app/(app)/(tabs)/explore/index.tsx",
       "apps/mobile/src/features/district/DistrictCard.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/explore.ts",
       "apps/mobile/src/theme/semt.ts"
     ],
@@ -3499,7 +3502,6 @@
     "kod": [
       "apps/mobile/app/(app)/(tabs)/explore/index.tsx",
       "apps/mobile/src/features/district/DistrictCard.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/explore.ts",
       "apps/mobile/src/theme/semt.ts"
     ],
@@ -6973,6 +6975,10 @@
       {
         "pr": 830,
         "sebep": "#830: api.ts'teki callLoginMode numarayı da gönderir; bu ekranın görünüşü ve kodu değişmedi"
+      },
+      {
+        "pr": 843,
+        "sebep": "panonun görünüşü değişmedi: yalnız test sürümü bölümüne deneme satırı ve sunucu saati çağrısı eklendi"
       }
     ]
   },
@@ -7038,6 +7044,10 @@
       {
         "pr": 830,
         "sebep": "#830: api.ts'teki callLoginMode numarayı da gönderir; bu ekranın görünüşü ve kodu değişmedi"
+      },
+      {
+        "pr": 843,
+        "sebep": "panonun görünüşü değişmedi: yalnız test sürümü bölümüne deneme satırı ve sunucu saati çağrısı eklendi"
       }
     ]
   },
@@ -7470,7 +7480,6 @@
       "apps/mobile/app/(onboarding)/name.tsx",
       "apps/mobile/src/features/onboarding/SignupField.tsx",
       "apps/mobile/src/features/onboarding/SignupStep.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/signup.ts"
     ],
     "acilis": "",
@@ -7517,7 +7526,6 @@
       "apps/mobile/app/(onboarding)/name.tsx",
       "apps/mobile/src/features/onboarding/SignupField.tsx",
       "apps/mobile/src/features/onboarding/SignupStep.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/signup.ts"
     ],
     "acilis": "",
@@ -7813,8 +7821,7 @@
     "kod": [
       "apps/mobile/app/(onboarding)/consents.tsx",
       "apps/mobile/src/features/onboarding/ConsentBoxes.tsx",
-      "apps/mobile/src/features/onboarding/SignupStep.tsx",
-      "apps/mobile/src/i18n/tr.ts"
+      "apps/mobile/src/features/onboarding/SignupStep.tsx"
     ],
     "acilis": "",
     "tema": "acik",
@@ -7855,8 +7862,7 @@
     "kod": [
       "apps/mobile/app/(onboarding)/consents.tsx",
       "apps/mobile/src/features/onboarding/ConsentBoxes.tsx",
-      "apps/mobile/src/features/onboarding/SignupStep.tsx",
-      "apps/mobile/src/i18n/tr.ts"
+      "apps/mobile/src/features/onboarding/SignupStep.tsx"
     ],
     "acilis": "",
     "tema": "koyu",
@@ -7974,7 +7980,6 @@
     "aile": "Panolar 51–62a",
     "kod": [
       "apps/mobile/src/features/profile/SenderProfileScreen.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/Dialog.tsx"
     ],
     "acilis": "",
@@ -8019,7 +8024,6 @@
     "aile": "Panolar 51–62a",
     "kod": [
       "apps/mobile/src/features/profile/SenderProfileScreen.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/Dialog.tsx"
     ],
     "acilis": "",
@@ -8155,7 +8159,6 @@
     "kod": [
       "apps/mobile/src/features/chat/ReportModal.tsx",
       "apps/mobile/src/features/profile/SenderProfileScreen.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/Sheet.tsx"
     ],
     "acilis": "",
@@ -8209,7 +8212,6 @@
     "kod": [
       "apps/mobile/src/features/chat/ReportModal.tsx",
       "apps/mobile/src/features/profile/SenderProfileScreen.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/Sheet.tsx"
     ],
     "acilis": "",
@@ -8263,7 +8265,6 @@
     "kod": [
       "apps/mobile/src/features/friends/ConfirmWithReport.tsx",
       "apps/mobile/src/features/profile/SenderProfileScreen.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/Dialog.tsx"
     ],
     "acilis": "",
@@ -8309,7 +8310,6 @@
     "kod": [
       "apps/mobile/src/features/friends/ConfirmWithReport.tsx",
       "apps/mobile/src/features/profile/SenderProfileScreen.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/Dialog.tsx"
     ],
     "acilis": "",
@@ -8701,7 +8701,6 @@
     "kod": [
       "apps/mobile/app/(app)/gifts.tsx",
       "apps/mobile/src/features/gifts/Rip.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/gifts.ts"
     ],
     "acilis": "",
@@ -8747,7 +8746,6 @@
     "kod": [
       "apps/mobile/app/(app)/gifts.tsx",
       "apps/mobile/src/features/gifts/Rip.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/gifts.ts"
     ],
     "acilis": "",
@@ -8859,7 +8857,6 @@
     "kod": [
       "apps/mobile/app/(app)/settings-notifications.tsx",
       "apps/mobile/src/features/settings/SettingsParts.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/auraKit.ts",
       "apps/mobile/src/theme/settings.ts"
     ],
@@ -8910,7 +8907,6 @@
     "kod": [
       "apps/mobile/app/(app)/settings-notifications.tsx",
       "apps/mobile/src/features/settings/SettingsParts.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/auraKit.ts",
       "apps/mobile/src/theme/settings.ts"
     ],
@@ -8960,7 +8956,6 @@
     "aile": "Panolar 62b–72",
     "kod": [
       "apps/mobile/src/features/rooms/TableEnd.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/tableSetup.ts",
       "supabase/functions/_shared/pure/tableEnd.ts"
     ],
@@ -9006,7 +9001,6 @@
     "aile": "Panolar 62b–72",
     "kod": [
       "apps/mobile/src/features/rooms/TableEnd.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/tableSetup.ts",
       "supabase/functions/_shared/pure/tableEnd.ts"
     ],
@@ -9052,8 +9046,7 @@
     "aile": "Panolar 62b–72",
     "kod": [
       "apps/mobile/src/features/friends/historyActions.tsx",
-      "apps/mobile/src/features/rooms/TableEnd.tsx",
-      "apps/mobile/src/i18n/tr.ts"
+      "apps/mobile/src/features/rooms/TableEnd.tsx"
     ],
     "acilis": "",
     "tema": "acik",
@@ -9097,8 +9090,7 @@
     "aile": "Panolar 62b–72",
     "kod": [
       "apps/mobile/src/features/friends/historyActions.tsx",
-      "apps/mobile/src/features/rooms/TableEnd.tsx",
-      "apps/mobile/src/i18n/tr.ts"
+      "apps/mobile/src/features/rooms/TableEnd.tsx"
     ],
     "acilis": "",
     "tema": "koyu",
@@ -9143,7 +9135,6 @@
     "kod": [
       "apps/mobile/src/components/Wordmark.tsx",
       "apps/mobile/src/features/update/UpdateRequired.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/kankiMotion.ts"
     ],
     "acilis": "Uygulamanın açılışı, sürüm en düşük sürümün altındayken",
@@ -9181,7 +9172,6 @@
     "kod": [
       "apps/mobile/src/components/Wordmark.tsx",
       "apps/mobile/src/features/update/UpdateRequired.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/kankiMotion.ts"
     ],
     "acilis": "Uygulamanın açılışı, sürüm en düşük sürümün altındayken",
@@ -10126,7 +10116,6 @@
     "aile": "Panolar 73–85",
     "kod": [
       "apps/mobile/src/features/capsule/catalog.ts",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/GridWindow.tsx"
     ],
     "acilis": "",
@@ -10159,7 +10148,6 @@
     "aile": "Panolar 73–85",
     "kod": [
       "apps/mobile/src/features/capsule/catalog.ts",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/motion/GridWindow.tsx"
     ],
     "acilis": "",
@@ -10191,8 +10179,7 @@
     "dosya": "project/TumTakim.dc.html",
     "aile": "Panolar 73–85",
     "kod": [
-      "apps/mobile/src/features/capsule/catalog.ts",
-      "apps/mobile/src/i18n/tr.ts"
+      "apps/mobile/src/features/capsule/catalog.ts"
     ],
     "acilis": "",
     "tema": "acik",
@@ -10219,8 +10206,7 @@
     "dosya": "project/TumTakim.dc.html",
     "aile": "Panolar 73–85",
     "kod": [
-      "apps/mobile/src/features/capsule/catalog.ts",
-      "apps/mobile/src/i18n/tr.ts"
+      "apps/mobile/src/features/capsule/catalog.ts"
     ],
     "acilis": "",
     "tema": "koyu",
@@ -11057,7 +11043,6 @@
     "kod": [
       "apps/mobile/src/features/games/GameLobby.tsx",
       "apps/mobile/src/features/games/vampir/VampirGame.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/lobby.ts"
     ],
     "acilis": "",
@@ -11099,7 +11084,6 @@
     "kod": [
       "apps/mobile/src/features/games/GameLobby.tsx",
       "apps/mobile/src/features/games/vampir/VampirGame.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/lobby.ts"
     ],
     "acilis": "",
@@ -13634,8 +13618,7 @@
     "aile": "Panolar 112–124",
     "kod": [
       "apps/mobile/src/components/ChatBubble.tsx",
-      "apps/mobile/src/components/ChatScreen.tsx",
-      "apps/mobile/src/i18n/tr.ts"
+      "apps/mobile/src/components/ChatScreen.tsx"
     ],
     "acilis": "",
     "tema": "acik",
@@ -13687,8 +13670,7 @@
     "aile": "Panolar 112–124",
     "kod": [
       "apps/mobile/src/components/ChatBubble.tsx",
-      "apps/mobile/src/components/ChatScreen.tsx",
-      "apps/mobile/src/i18n/tr.ts"
+      "apps/mobile/src/components/ChatScreen.tsx"
     ],
     "acilis": "",
     "tema": "koyu",
@@ -14567,7 +14549,6 @@
     "kod": [
       "apps/mobile/app/(app)/room/[id].tsx",
       "apps/mobile/src/features/rooms/TableEnd.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/tableSetup.ts"
     ],
     "acilis": "",
@@ -14617,7 +14598,6 @@
     "kod": [
       "apps/mobile/app/(app)/room/[id].tsx",
       "apps/mobile/src/features/rooms/TableEnd.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/tableSetup.ts"
     ],
     "acilis": "",
@@ -14955,7 +14935,6 @@
     "kod": [
       "apps/mobile/src/features/onboarding/SignupStep.tsx",
       "apps/mobile/src/features/onboarding/UnderAge.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/signup.ts"
     ],
     "acilis": "",
@@ -15001,7 +14980,6 @@
     "kod": [
       "apps/mobile/src/features/onboarding/SignupStep.tsx",
       "apps/mobile/src/features/onboarding/UnderAge.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "apps/mobile/src/theme/signup.ts"
     ],
     "acilis": "",
@@ -15938,7 +15916,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -15960,7 +15937,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -15982,7 +15958,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16004,7 +15979,6 @@
     "aile": "Panolar 151–158",
     "kod": [
       "apps/mobile/src/features/design/previews.tsx",
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16025,7 +15999,6 @@
     "dosya": "project/HarfTur.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16046,7 +16019,6 @@
     "dosya": "project/HarfTur.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16067,7 +16039,6 @@
     "dosya": "project/HarfSonuc.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16088,7 +16059,6 @@
     "dosya": "project/HarfSonuc.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16109,7 +16079,6 @@
     "dosya": "project/SarkiTur.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16130,7 +16099,6 @@
     "dosya": "project/SarkiTur.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16151,7 +16119,6 @@
     "dosya": "project/SarkiSonuc.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",
@@ -16172,7 +16139,6 @@
     "dosya": "project/SarkiSonuc.dc.html",
     "aile": "Panolar 151–158",
     "kod": [
-      "apps/mobile/src/i18n/tr.ts",
       "content/games.json"
     ],
     "acilis": "",

@@ -19,3 +19,7 @@ Giriş ve bağlantı kayıtları (`auth.audit_log_entries`: zaman, IP, numara) m
 ## Hesap silme istisnaları (7 Aralık)
 
 Hesap silme yolu (`account` → `delete`: masayı bitirir, fotoğrafları siler, PostHog silmesini kuyruğa alır, hesabı siler; geri kalanı yabancı anahtarlarla gider) ile `docs/legal/hesap-silme.md` karşılaştırıldı. Hesapla birlikte gitmeyen satırlar yalnız `on delete set null` olanlardır: şikayetler (30 gün, metinde vardı), başkalarının oyun geçmişi (`play_history.other_user_id`; metinde vardı, kapsül görünüşü `other_look` eklendi) ve başkalarının "Gönderdiğin" satırı (`friend_presses.to_user_id`; basıldığı andaki ad, basan hesabını silene kadar kalır; kural 5 silinmiş hesaba basışı bekleyen istekle aynı gösterdiği için satır silinmez; metne eklendi). Ayrıca giriş kayıtları 2 yıl, hata raporları 90 gün, eski nick metni, kapatılan hesabın numara özeti ve yedekler metinde zaten yazılıydı. Kod değişmedi. Gizlilik politikasındaki eski "kapsul-" önek ifadesi düzeltildi (kural 12). Onay sürümü artırılmadı: yeni işleme yok, var olan kalıntılar açıkça yazıldı.
+
+## Zaman kapsülleri (22 Aralık)
+
+Kapsül ve cevapları bırakıldıktan 30 gün sonra silinir (`20270120090000_venue_capsules.sql`); hesap silinince hemen gider. Özellik üretimde kapalı olduğu için yasal metinler değişmedi; üretimde açılmadan önce gizlilik politikasına ve aydınlatma metnine eklenir.

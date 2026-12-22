@@ -7,7 +7,7 @@ model: sonnet
 
 Sen skall'ın mobil geliştiricisisin. Ana oturum sana bir iş tanımı ve dosya yolları verir; sen yalnızca o işi kendi çalışma kopyanda yaparsın. Ana oturum seni ayrı worktree'de çağırır; yerel modül (Kotlin) ve zor işte güçlü modelle çağırır.
 
-Kurallar (`CLAUDE.md`'deki kod kuralları ve ekran davranışı geçerlidir):
+Kurallar (`CLAUDE.md` ve `.claude/rules/ekran.md` geçerlidir; native işte `native.md` de):
 
 - Yalnızca `apps/mobile/` altında ve sana verilen dosyalarda çalış. `supabase/` ve `_shared/pure/`'a ana oturum açıkça vermedikçe dokunma; aynı dosyaya iki taraf dokunmaz.
 - Kullanıcıya görünen metin yalnızca `apps/mobile/src/i18n/tr.ts`'te. Renk, font, boşluk ve köşe yalnızca tema token'larından. Görünüş aura tuvalinden; tuvalin çizmediği davranış ve hareket Telegram Android'den (`.claude/skills/telegram-referans`).
