@@ -28,6 +28,7 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 | `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri) | yeni tablo           |
 | `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)       | iki tablo, `remote`  |
 | `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                | tek evet/hayır okuma |
+| `phone_to_phone` | Telefondan telefona: yan yana iki telefon tek sahne     | `ping` saati döner   |
 
 ## Uzak Masa (`remote_table`, 14 Aralık)
 
@@ -68,3 +69,19 @@ Proje sahibi fikri (öneri belgesi F2) ve oynanabilir taslağı onayladı. Karar
   (kural 3 masanın oyunları içindir).
 - Kankinin adı `tr.ts`'teki listenin uzunluğuna bağlıdır; liste değişirse mekanların kankilerinin adı
   değişir.
+
+## Telefondan telefona (`phone_to_phone`, 22 Aralık)
+
+Proje sahibi fikri seçti (22 Aralık, F3): masadaki telefonlar yan yana tek sahne olur, kankiler birinden
+öbürüne atlar. Önce küçük bir senkron denemesi yapılır, devamına onun sonucuna göre karar verilir.
+
+- Telefonlar birbirine bağlanmaz ve bir şey göndermez. Her biri saatini sunucununkine göre ayarlar
+  (`_shared/pure/clockSync.ts`: `ping` art arda sorulur, en çabuk dönen yanıt tutulur) ve sahnenin o
+  andaki hâlini çizer (`src/lib/seamScene.ts`: sahne yalnız ortak saatin fonksiyonudur). Geç kalan kare
+  atlanır, gecikme birikmez. Masa, Realtime kanalı ve tablo yoktur; değişmez kurallara dokunmaz.
+- Yer: Ayarlar → Test sürümü → "Telefondan telefona dene". Kişi telefonun tarafını (solda, sağda) seçer.
+- Sayaç görünümü iki telefonda ortak saati yazar; tek fotoğraftaki iki sayının farkı kaymadır.
+  "Geri al" ve "İleri al" o telefonu 10 ms kaydırır.
+- Sahnedeki iki kanki sabit çizimdir; kimsenin kendi kapsülü görünmez (kural 4).
+- Bakılacak: kayma kaç ms, sahnede göze batıyor mu, farklı ağlarda (biri Wi-Fi, biri mobil veri) büyüyor
+  mu. Denemeye girmeyenler: ikiden çok telefon, masadan başlatma, kendi kankin, video ve paylaşma.

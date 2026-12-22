@@ -32,8 +32,14 @@ async function call(build: string | null, method = 'POST', fn = 'account', platf
 
 describe.runIf(gateMin === 0)('update gate, open (MIN_APP_BUILD unset)', () => {
   it('answers the launch and foreground ping without a user', async () => {
-    expect(await call(null, 'POST', 'ping')).toEqual({ status: 200, body: { ok: true } });
-    expect(await call('3', 'POST', 'ping')).toEqual({ status: 200, body: { ok: true } });
+    expect(await call(null, 'POST', 'ping')).toEqual({
+      status: 200,
+      body: { ok: true, now: expect.any(Number) },
+    });
+    expect(await call('3', 'POST', 'ping')).toEqual({
+      status: 200,
+      body: { ok: true, now: expect.any(Number) },
+    });
   });
 
   it('lets every build through, with or without the header', async () => {
@@ -64,7 +70,7 @@ describe.runIf(gateMin > 0)('update gate, closed (MIN_APP_BUILD set)', () => {
     }
     expect(await call(String(gateMin), 'POST', 'ping')).toEqual({
       status: 200,
-      body: { ok: true },
+      body: { ok: true, now: expect.any(Number) },
     });
   });
 
@@ -72,7 +78,7 @@ describe.runIf(gateMin > 0)('update gate, closed (MIN_APP_BUILD set)', () => {
     for (const build of ['1', String(gateMin - 1)]) {
       expect(await call(build, 'POST', 'ping', 'ios'), build).toEqual({
         status: 200,
-        body: { ok: true },
+        body: { ok: true, now: expect.any(Number) },
       });
     }
     // Android named explicitly is gated like a call without the header.

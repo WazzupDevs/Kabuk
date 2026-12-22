@@ -13,7 +13,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { springConfig } from './motion';
 
 // The figure's box with room for hats and antennas above it (the canvas drew them so).
-const FIG_BOX = 'viewBox="-8 -16 64 84"';
+export const FIG_BOX = 'viewBox="-8 -16 64 84"';
 export const FIG_RATIO = 64 / 84;
 
 // A look's figure in that box.
