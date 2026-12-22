@@ -30,6 +30,9 @@ const FRAME_LOOPS: Record<string, string> = {
   // and its clock moves the canvas's own drawing, no view's props. Behind CAPSULE_SKIA (Süsle) and
   // the lab's switch; held only while the drawing moves (FxSvg → useLoopActive, reduce motion).
   'src/components/FxSkia.tsx': 'Skia drawing, behind its switch',
+  // Telefondan telefona's scene (deneme özelliği): two phones draw the same moment, so every frame is
+  // read from the shared clock; only while its stage is open, in test builds.
+  'src/motion/SeamStage.tsx': 'two-phone scene only, from the shared clock',
   // The pull to refresh's mark (PULL_MARK): its line runs round the capsules, an SVG stroke the
   // native driver cannot move. Only while a list refreshes, held by useLoopActive, none with reduce
   // motion (owner's pick, 14 Aralık).

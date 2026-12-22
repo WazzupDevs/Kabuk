@@ -3,4 +3,6 @@
 // data; handle() answers update_required before this runs when the build is too old.
 import { handle } from '../_shared/http.ts';
 
-Deno.serve(handle(() => Promise.resolve({ ok: true })));
+// `now` is the server's time: phones that draw one moving scene side by side set their clocks by it
+// (pure/clockSync.ts, deneme özelliği phone_to_phone).
+Deno.serve(handle(() => Promise.resolve({ ok: true, now: Date.now() })));

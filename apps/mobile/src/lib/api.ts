@@ -119,6 +119,7 @@ import type {
 } from '@shared/api/moderation.ts';
 import type { ModerationHideTarget } from '@shared/moderation.ts';
 import type { Concept, Intent } from '@shared/rooms.ts';
+import { type ClockSample, readServerTime } from '@shared/clockSync.ts';
 import { callName, RETRY_DELAY_MS, retriesAfter } from '@shared/apiRetry.ts';
 import { type ErrorCode, isApiErrorBody } from '@shared/errors.ts';
 
@@ -221,6 +222,16 @@ export function probeConnection(): Promise<boolean> {
     () => true,
     (err: unknown) => !isNetworkError(err),
   );
+}
+
+// The server's time with the phone's clock on both sides of the question (@shared/clockSync.ts).
+// Null from a server that does not send it yet.
+export async function askServerClock(): Promise<ClockSample | null> {
+  const sentAt = Date.now();
+  const answer = await invoke<unknown>('ping', {});
+  const receivedAt = Date.now();
+  const serverAt = readServerTime(answer);
+  return serverAt === null ? null : { sentAt, serverAt, receivedAt };
 }
 
 export function callAccount(body: AccountRequest): Promise<AccountResponse> {
