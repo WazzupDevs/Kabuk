@@ -10,6 +10,7 @@ import { SignupStep } from '@/features/onboarding/SignupStep';
 import { resetOnboarding } from '@/features/onboarding/store';
 import { PhotoSheet } from '@/features/profile/PhotoSheet';
 import { useProfileView } from '@/features/profile/queries';
+import { SiteKankiEntry } from '@/features/profile/SiteKankiSheet';
 import { tr } from '@/i18n/tr';
 import { track } from '@/lib/analytics';
 import { haptic } from '@/lib/haptics';
@@ -124,6 +125,7 @@ export default function PhotoStep() {
           </View>
         ) : null}
         <InfoRows items={[{ icon: 'user', text: tr.signup.photoLater }]} />
+        <SiteKankiEntry start />
         <PhotoSheet
           visible={sheet}
           onClose={() => setSheet(false)}

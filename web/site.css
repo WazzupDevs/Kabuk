@@ -484,6 +484,12 @@
 .kt-sec[aria-pressed="true"] .th{box-shadow:inset 0 0 0 2.5px var(--ana),0 0 0 3px rgba(14,135,69,.18);background:var(--zemin-2)}
 .kt-sec[aria-pressed="true"] .ad{color:var(--vurgu)}
 .kt-sec:focus-visible,.kt-sekme:focus-visible{outline:3px solid var(--odak);outline-offset:2px}
+.kt-tasi{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:24px;background:var(--yuzey);box-shadow:inset 0 0 0 1.5px var(--cizgi)}
+.kt-tasi[hidden]{display:none}
+.kt-tasi-ust{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.kt-tasi-ust>div{flex:1 1 220px}
+.kt-tasi-b{margin:0 0 4px;font:800 18px/1.25 var(--f)}
+.kt-kod{padding:10px 16px 10px 20px;border-radius:16px;background:var(--zemin-2);box-shadow:inset 0 0 0 2px var(--ana),4px 4px 0 var(--golge);font:800 28px/1.1 var(--f);letter-spacing:.14em;user-select:all}
 .kt-yuruyen{width:44px}
 @media (min-width:960px){
   .tasarla-ic{display:grid;grid-template-columns:minmax(0,1fr);gap:48px}

@@ -22,6 +22,7 @@ import { OwnPosts } from '@/features/venueFeed/OwnPosts';
 import { ProfileCoverArt } from '@/features/profile/ProfileCover';
 import { ProfileFace } from '@/features/profile/ProfileFace';
 import { useProfileView } from '@/features/profile/queries';
+import { SiteKankiEntry } from '@/features/profile/SiteKankiSheet';
 import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { useLabOff } from '@/lib/drawLab';
@@ -363,6 +364,7 @@ function ProfilePage({ y }: { y: ReturnType<typeof useScrollOffset> }) {
                     />
                   )
                 ) : null}
+                <SiteKankiEntry />
                 <OwnMarks gap={B.gap} />
                 {data.photoHidden ? (
                   <Glass pad="pad" style={{ marginTop: B.gap }}>
