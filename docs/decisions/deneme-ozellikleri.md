@@ -21,15 +21,33 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 
 ## Özellikler
 
-| Anahtar          | Ne                                                      | Sunucu                 |
-| ---------------- | ------------------------------------------------------- | ---------------------- |
-| `daily_question` | Mekan sohbetinin yazma alanının üstünde günün sorusu    | yok (Sohbet destesi)   |
-| `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar        | toplu sayı             |
-| `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri) | yeni tablo             |
-| `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)       | iki tablo, `remote`    |
-| `home_widget`    | Ana ekranda kanki: kapsül telefonun ana ekranında       | yok (yeni build ister) |
-| `phone_to_phone` | Telefondan telefona: yan yana iki telefon tek sahne     | `ping` saati döner     |
-| `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                | tek evet/hayır okuma   |
+| Anahtar          | Ne                                                                          | Sunucu               |
+| ---------------- | --------------------------------------------------------------------------- | -------------------- |
+| `home_widget`    | Ana ekranda kanki: kapsül telefonun ana ekranında                           | yok (yeni build)     |
+| `daily_question` | Mekan sohbetinin yazma alanının üstünde günün sorusu                        | yok (Sohbet destesi) |
+| `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar                            | toplu sayı           |
+| `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri)                     | yeni tablo           |
+| `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)                           | iki tablo, `remote`  |
+| `shared_kanki`   | Ortak kanki: DM'de iki arkadaşın kimyasından doğan kanki (`ortak-kanki.md`) | yeni tablo, `dm`     |
+| `phone_to_phone` | Telefondan telefona: yan yana iki telefon tek sahne                         | `ping` saati döner   |
+| `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                                    | tek evet/hayır okuma |
+
+## Ana ekranda kanki (`home_widget`, 22 Aralık)
+
+- Widget çizmez: dört pozun resmini uygulama Skia ile bir kez yapar (`features/capsule/homePoses.ts`,
+  `homeWidget.ts`), yerel modül `skall-widget` saatine göre birini gösterir. Böylece kapsülün çizimi
+  tek yerde kalır ve arka planda uygulama uyanmaz.
+- Saat değişimi kesin olmayan ve telefonu uyandırmayan alarmladır; ekran kapalıyken geçen saat,
+  telefon açılınca birkaç dakika gecikebilir. Alarmı silen telefonlar için dört saatte bir yenilenir.
+- Bayrak kapalıyken bileşen de kapalıdır (`setEnabled`): widget telefonun listesinde görünmez,
+  eklenmiş olanı Android kaldırır. Üretimde bu yüzden hiç görünmez.
+- `version` artmaz: modülün hepsi `modules/` altındadır, uygulama onu isteğe bağlı okur; modülü
+  olmayan build'e giden OTA'da özellik görünmez.
+- Uyarı ("ana ekranını gören anonim kapsülü tanıyabilir") Ayarlar'da onaydır; telefonun widget
+  listesinden ekleyene yalnız widget'ın açıklamasında yazar (Android 12 ve üstü). Daha eski
+  telefonda o yoldan ekleyen görmez: kabul edilen risk.
+- iOS ayrı iştir (WidgetKit uzantısı, App Group, yeni imza profili; `expo-widgets` yalnız iOS'u
+  destekler) ve denenecek iPhone gelince ele alınır.
 
 ## Uzak Masa (`remote_table`, 14 Aralık)
 
@@ -56,23 +74,6 @@ Güvenlik denetiminden sonra (14 Aralık):
 - Okuma (kural 4): misafirin Signum okuması yalnız eşleşmenin oyunu sürerken ya da yeni bitmişken
   (oyun öncesi sayfası açılmadan) geçer; ev sahibinin oyun öncesi sayfası misafire açılmaz.
 - Yayın: `match:{id}` yalnız eşleşmenin oyunu başlayınca, değişince ve bitince yayınlanır.
-
-## Ana ekranda kanki (`home_widget`, 22 Aralık)
-
-- Widget çizmez: dört pozun resmini uygulama Skia ile bir kez yapar (`features/capsule/homePoses.ts`,
-  `homeWidget.ts`), yerel modül `skall-widget` saatine göre birini gösterir. Böylece kapsülün çizimi
-  tek yerde kalır ve arka planda uygulama uyanmaz.
-- Saat değişimi kesin olmayan ve telefonu uyandırmayan alarmladır; ekran kapalıyken geçen saat,
-  telefon açılınca birkaç dakika gecikebilir. Alarmı silen telefonlar için dört saatte bir yenilenir.
-- Bayrak kapalıyken bileşen de kapalıdır (`setEnabled`): widget telefonun listesinde görünmez,
-  eklenmiş olanı Android kaldırır. Üretimde bu yüzden hiç görünmez.
-- `version` artmaz: modülün hepsi `modules/` altındadır, uygulama onu isteğe bağlı okur; modülü
-  olmayan build'e giden OTA'da özellik görünmez.
-- Uyarı ("ana ekranını gören anonim kapsülü tanıyabilir") Ayarlar'da onaydır; telefonun widget
-  listesinden ekleyene yalnız widget'ın açıklamasında yazar (Android 12 ve üstü). Daha eski
-  telefonda o yoldan ekleyen görmez: kabul edilen risk.
-- iOS ayrı iştir (WidgetKit uzantısı, App Group, yeni imza profili; `expo-widgets` yalnız iOS'u
-  destekler) ve denenecek iPhone gelince ele alınır.
 
 ## Mekanın kankisi (`venue_buddy`, 22 Aralık)
 

@@ -864,6 +864,25 @@ export const tr = {
   dm: {
     // Yeni arayüz tuvali (DmSohbet `.ph`).
     placeholder: 'Mesaj yaz',
+    // Ortak kanki (deneme özelliği `shared_kanki`).
+    kanki: {
+      open: (kanki: string) => `Ortak kankiniz ${kanki}, kartını aç`,
+      openEgg: 'Kankinizin yumurtası, kartını aç',
+      stages: { chick: 'Yavru', little: 'Ufaklık', pal: 'Kafadar', legend: 'Efsane' },
+      ownFilm: (name: string) => `Filmi sen seçtin, şarkısını ${name}.`,
+      friendFilm: (name: string) => `Filmi ${name} seçti, şarkısını sen.`,
+      growing: (nights: number, next: number, stage: string) =>
+        nights === 0
+          ? `Birlikte ${next} akşam oynayınca ${stage} olur.`
+          : `Birlikte ${nights} akşam. ${next} olunca ${stage} olur.`,
+      grown: (nights: number) => `Birlikte ${nights} akşam.`,
+      rule: 'Yalnız ikinizin de profilli oturduğu akşamlar sayılır.',
+      eggTitle: 'Kankiniz yumurtada',
+      eggFriend: (name: string) => `Sen hazırsın. ${name} filmini ve şarkısını seçince doğacak.`,
+      eggOwn: (name: string) => `${name} hazır. Sen de filmini ve şarkını seçince doğacak.`,
+      eggBoth: 'İkiniz de en sevdiğiniz filmi ve şarkıyı seçince doğacak.',
+      make: 'Kimyanı yarat',
+    },
     send: 'Gönder',
     report: 'Konuşmayı şikayet et',
     delivery: {
@@ -3377,6 +3396,10 @@ export const tr = {
       title: 'Deneme özellikleri',
       note: 'Yalnızca bu telefonda. Kapattığın özellik bu telefonda görünmez.',
       items: {
+        home_widget: {
+          label: 'Ana ekranda kanki',
+          hint: 'Kankin telefonunun ana ekranında yaşar.',
+        },
         daily_question: {
           label: 'Günün sorusu',
           hint: 'Mekan sohbetinin üstünde her gün yeni bir soru.',
@@ -3393,9 +3416,9 @@ export const tr = {
           label: 'Uzak Masa',
           hint: 'Masan başka bir mekandaki masayla Signum oynar.',
         },
-        home_widget: {
-          label: 'Ana ekranda kanki',
-          hint: 'Kankin telefonunun ana ekranında yaşar.',
+        shared_kanki: {
+          label: 'Ortak kanki',
+          hint: 'Arkadaşınla kimyanızdan doğan kanki sohbetinizde yaşar.',
         },
         venue_buddy: {
           label: 'Mekanın kankisi',

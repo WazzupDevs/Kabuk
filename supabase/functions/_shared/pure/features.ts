@@ -7,11 +7,12 @@ import { isDevProjectUrl, isLocalUrl } from './devProject.ts';
 // the pilot. Keeping a feature is removing its flag (the code then runs everywhere); dropping it is
 // removing its entry here and the code that reads it.
 export const FEATURES = [
+  'home_widget',
   'daily_question',
   'venue_week',
   'capsule_marks',
   'remote_table',
-  'home_widget',
+  'shared_kanki',
   'venue_buddy',
   'phone_to_phone',
 ] as const;
