@@ -28,11 +28,17 @@ export function CachedSvg({
   xml,
   width,
   height,
+  own,
 }: {
   xml: string;
   width: number | `${number}%`;
   height: number | `${number}%`;
+  // A picture not shown again (the kanki being made in Kankimi Çiz): it goes with its view instead
+  // of staying among the shared ones.
+  own?: boolean;
 }) {
   const { tree, key } = ast(xml);
-  return <SvgAst ast={tree} override={{ width, height, nativeID: key }} />;
+  return (
+    <SvgAst ast={tree} override={own ? { width, height } : { width, height, nativeID: key }} />
+  );
 }

@@ -9,6 +9,7 @@ import type { CheckinRequest } from './api/checkin.ts';
 import type { DmRequest, FriendsRequest } from './api/friends.ts';
 import type { GiftsRequest } from './api/gifts.ts';
 import type {
+  KankicizRequest,
   KauphollRequest,
   KibritRequest,
   SahtekarRequest,
@@ -19,6 +20,7 @@ import type {
 } from './api/games.ts';
 import type { ProfileRequest } from './api/profile.ts';
 import type { PushRequest } from './api/push.ts';
+import type { VenueCapsuleRequest } from './api/venueCapsule.ts';
 import type { VenueChatRequest } from './api/venueChat.ts';
 import type { VenueFeedRequest } from './api/venueFeed.ts';
 
@@ -31,11 +33,13 @@ type CallName =
   | `friends/${FriendsRequest['action']}`
   | `dm/${DmRequest['action']}`
   | `venue-chat/${VenueChatRequest['action']}`
+  | `venue-capsule/${VenueCapsuleRequest['action']}`
   | `venue-feed/${VenueFeedRequest['action']}`
   | `account/${AccountRequest['action']}`
   | `vampir/${VampirRequest['action']}`
   | `kibrit/${KibritRequest['action']}`
   | `kaupholl/${KauphollRequest['action']}`
+  | `kankiciz/${KankicizRequest['action']}`
   | `tabu/${TabuRequest['action']}`
   | `sahtekar/${SahtekarRequest['action']}`
   | `signum/${SignumRequest['action']}`
@@ -109,6 +113,24 @@ export const IDEMPOTENT_CALLS = [
   // venueFeed.test "venue feed: likes": "counts a like once per person, never names it, the same
   // when sent twice"
   'venue-feed/unlike',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/waiting',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/leave',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/open',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/answer',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/mine',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/answers',
   // invites.test "the bell (§4.G, K-70)": "lists requests, accepted requests, matches and invites,
   // new until the list is opened"
   'friends/notifications',
@@ -174,6 +196,18 @@ export const IDEMPOTENT_CALLS = [
   // kaupholl.test "kaupholl: few questions": "never gives a table a question twice; the pool says
   // how many are left, to the owner only"
   'kaupholl/pool',
+  // kankiciz.test "kankiciz: the clock (IDEMPOTENT_CALLS)": "changes nothing with an early advance,
+  // and the same call twice gives the same state"
+  'kankiciz/view',
+  // kankiciz.test "kankiciz: the clock (IDEMPOTENT_CALLS)": "changes nothing with an early advance,
+  // and the same call twice gives the same state"
+  'kankiciz/submit',
+  // kankiciz.test "kankiciz: the clock (IDEMPOTENT_CALLS)": "changes nothing with an early advance,
+  // and the same call twice gives the same state"
+  'kankiciz/ready',
+  // kankiciz.test "kankiciz: the clock (IDEMPOTENT_CALLS)": "changes nothing with an early advance,
+  // and the same call twice gives the same state"
+  'kankiciz/advance',
   // tabu.test "the turns (§4.F)": "moves through Tur sonu by the owner or the clock, and changes
   // nothing with an early advance"
   'tabu/advance',

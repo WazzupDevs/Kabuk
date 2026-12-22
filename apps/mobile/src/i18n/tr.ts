@@ -97,6 +97,7 @@ export type HistoryConcept =
   | 'sprengja'
   | 'kibrit'
   | 'kaupholl'
+  | 'kankiciz'
   | 'chat';
 const HISTORY_CONCEPTS: Record<HistoryConcept, string> = {
   ...GAME_NAMES,
@@ -105,6 +106,7 @@ const HISTORY_CONCEPTS: Record<HistoryConcept, string> = {
   sprengja: 'Sprengja',
   kibrit: 'Kibrit',
   kaupholl: 'Kaupholl',
+  kankiciz: 'Kankimi Çiz',
   chat: 'Sohbet',
 };
 
@@ -126,6 +128,7 @@ const PLAYED_WITH: Record<HistoryConcept, string> = {
   sprengja: 'Sprengja oynadığınız',
   kibrit: 'Kibrit oynadığınız',
   kaupholl: 'Kaupholl oynadığınız',
+  kankiciz: 'Kankimi Çiz oynadığınız',
   chat: 'sohbet ettiğiniz',
 };
 
@@ -1271,6 +1274,71 @@ export const tr = {
     newLine: 'Okunmamış mesajlar',
     openProfile: (name: string) => `${name}, profili aç`,
   },
+  // Zaman kapsülü (docs/SPEC_V4.md §4.AK): nameless capsules left at a venue. Only whole days.
+  timeCapsule: {
+    title: 'Zaman kapsülü',
+    cardWaiting: 'Senden önce biri burada bir kapsül bırakmış.',
+    cardEmpty: 'Senden sonra gelenlere bir kapsül bırak.',
+    open: 'Aç',
+    leave: 'Kapsül bırak',
+    kindLabel: 'Kapsülün türü',
+    kinds: { confession: 'İtiraf', question: 'Soru', prediction: 'Tahmin' },
+    sealedTitle: {
+      confession: 'Bir itiraf seni bekliyor',
+      question: 'Bir soru seni bekliyor',
+      prediction: 'Bir tahmin seni bekliyor',
+    },
+    day: (days: number) => (days <= 0 ? 'Bugün' : days === 1 ? 'Dün' : `${days} gün önce`),
+    daysAgo: (days: number) =>
+      days <= 0 ? 'Bugün bırakıldı' : days === 1 ? 'Dün bırakıldı' : `${days} gün önce bırakıldı`,
+    breakSeal: 'Mührü kır',
+    breaking: 'Açılıyor',
+    notNow: 'Şimdi değil',
+    gone: 'Bu kapsül artık burada değil.',
+    options: 'Kapsül seçenekleri',
+    answerOptions: 'Cevap seçenekleri',
+    answerPlaceholder: 'Cevabını yaz…',
+    sendAnswer: 'Cevabı gönder',
+    nameless: 'Adın ve takma adın görünmez.',
+    answers: (count: number) => `${count} cevap`,
+    freshAnswers: (count: number) => `${count} yeni cevap`,
+    ownAnswer: 'Senin cevabın',
+    another: 'Başka kapsül aç',
+    leaveToo: 'Ben de bırakayım',
+    noMore: 'Şimdilik başka kapsül yok.',
+    leaveNote: 'Senden sonra gelenler açıp cevap yazsın.',
+    textLabel: 'Kapsülün içi',
+    count: (length: number, max: number) => `${length}/${max}`,
+    placeholders: {
+      confession: 'Kimseye söylemediğin bir şey…',
+      question: 'Merak ettiğin bir şey…',
+      prediction: 'Bunu açan kişi hakkında bir tahmin…',
+    },
+    leaveInfo: (days: number) =>
+      `Adın ve takma adın görünmez. Kapsül, sen mekandan ayrılınca açılmaya başlar ve ${days} gün durur.`,
+    seal: 'Mühürle ve bırak',
+    left: 'Kapsülün mühürlendi.',
+    leaveLimit: (daily: number, live: number) =>
+      `Günde en çok ${daily} kapsül bırakabilirsin; aynı anda en çok ${live} kapsülün durur.`,
+    mineTitle: 'Kapsüllerin',
+    mineEmpty: 'Henüz kapsülün yok',
+    mineEmptyNote: 'Bir mekandayken bıraktığın kapsüller ve cevapları burada durur.',
+    mineRow: 'Zaman kapsüllerin',
+    mineRowNote: (count: number) => `${count} kapsül bıraktın`,
+    ownWhere: (venue: string, days: number) =>
+      `${venue} · ${days <= 0 ? 'bugün' : days === 1 ? 'dün' : `${days} gün önce`}`,
+    stillSealed: 'Mühürlü, sen ayrılınca açılır',
+    noAnswers: 'Henüz cevap yok',
+    delete: 'Sil',
+    deleteTitle: 'Kapsül silinsin mi?',
+    deleteBody: 'Kapsül ve cevapları herkes için silinir. Geri alınamaz.',
+    deleteAnswerTitle: 'Cevabın silinsin mi?',
+    deleteAnswerBody: 'Cevabın herkes için silinir. Geri alınamaz.',
+    blockTitle: 'Bu kişi engellensin mi?',
+    blockBody:
+      'Bu kişinin zaman kapsüllerini ve cevaplarını artık görmezsin. Masa, davet ve arkadaşlık isteğiyle de birbirinize ulaşamazsınız. Var olan arkadaşlığınız ve mesajlarınız sürer.',
+    blocked: 'Engellendi.',
+  },
   // Mekan akışı (docs/SPEC_V4.md §4.Y; yeni arayüz tuvali: MekanAkis, MekanAkisKaydir, AkisYaz,
   // AkisYazBos).
   venueFeed: {
@@ -1656,6 +1724,8 @@ export const tr = {
       profile: 'Profil',
       history: 'Oyun geçmişi',
       kibrit_paper: 'Kibrit kâğıdı',
+      venue_capsule: 'Zaman kapsülü',
+      venue_capsule_answer: 'Zaman kapsülü cevabı',
     } as Record<string, string>,
     targetOther: 'Diğer',
     hideReport: 'Kaldır',
@@ -2675,6 +2745,87 @@ export const tr = {
     running: 'Kaupholl sürüyor',
     runningPage: 'Kaupholl açık',
   },
+  kankiciz: {
+    // Kankimi Çiz (docs/SPEC_V4.md §4.F "Adım 4.6.11"; the owner's approved draft, 22 Aralık,
+    // docs/decisions/kankimi-ciz.md). Deneme özelliği draw_buddy.
+    name: 'Kankimi Çiz',
+    // The pre-game page.
+    rounds: (n: number) => `${n} tur`,
+    buildTime: (s: number) => `Tur ${s} sn`,
+    parts: (n: number) => `${n} parça`,
+    players: 'Oyuncular',
+    count: (players: number, rounds: number) => `${players} kişi · ${rounds} tur`,
+    watchersNote: 'Gizli kankiyi görür, puan almaz.',
+    how: 'Sırayla biriniz gizli bir kanki görür ve sözle anlatır. Parçaların adını söylemek yasak. Ötekiler aynısını yapmaya çalışır. En çok benzeten kazanır.',
+    needs: (n: number) => `En az ${n} oyuncu gerekir.`,
+    tooMany: (n: number) => `En çok ${n} kişi oynar; fazlası gözlemci olsun.`,
+    start: 'Oyunu başlat',
+    // The bar's line.
+    line: (round: number, total: number, teller: string | null) =>
+      `Tur ${round}/${total} · ${teller === null ? 'Sen anlatıyorsun' : `${teller} anlatıyor`}`,
+    lineDone: (round: number, total: number) => `Tur ${round}/${total} bitti`,
+    lineRound: (round: number, total: number) => `Tur ${round}/${total}`,
+    // Building.
+    slots: { c: 'Renk', e: 'Göz', h: 'Baş', m: 'Ağız', n: 'Boyun' },
+    slotLabel: (name: string, chosen: boolean) => (chosen ? `${name}, seçildi` : name),
+    mine: 'Yaptığın kanki',
+    done: (n: number, total: number) =>
+      n === total ? 'Bitirdim' : `Bitirdim (${n}/${total} parça)`,
+    sentTitle: 'Kankin hazır',
+    sentNote: 'Ötekiler bitirince gizli kanki açılır.',
+    readyCount: (ready: number, all: number) =>
+      ready >= all
+        ? 'Herkes hazır'
+        : ready === 0
+          ? 'Henüz kimse hazır değil'
+          : `${all} kişiden ${ready}’${['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i'][ready] ?? ''} hazır`,
+    personReady: (name: string, ready: boolean) => (ready ? `${name}, hazır` : `${name}, yapıyor`),
+    // Telling, and watching the teller.
+    secret: 'Gizli kanki',
+    tellTitle: 'Bu kankiyi anlat',
+    tellNote: 'Telefonunu gösterme. Şu sözler yasak:',
+    watchTitle: 'Gizli kankiyi görüyorsun',
+    watchNote: 'Kimseye söyleme. Anlatana şu sözler yasak:',
+    outTitle: 'Oyundan çıktın',
+    outNote: 'Tur bitince gizli kankiyi sen de görürsün.',
+    // The round's end.
+    secretWas: 'Gizli kanki buydu',
+    madeBy: (name: string) => `${name}, yaptığı kanki`,
+    exact: 'Birebir!',
+    right: (n: number) => (n === 0 ? 'Doğru yok' : `${n} doğru`),
+    gain: (n: number) => (n === 0 ? '0' : `+${n}`),
+    toldWell: (name: string) => `${name} iyi anlattı.`,
+    toldWellYou: 'İyi anlattın.',
+    toldNote: 'En iyi yapanın doğrusu kadar puan aldı.',
+    toldNoteYou: 'En iyi yapanın doğrusu kadar puan aldın.',
+    toldNone: 'Bu tur kimse doğru parça bulamadı.',
+    ready: 'Hazırım',
+    // The end.
+    wonYou: 'Sen kazandın!',
+    wonOne: (name: string) => `${name} kazandı!`,
+    wonTwo: (a: string, b: string) => `${a} ve ${b} kazandı!`,
+    wonTwoYou: (name: string) => `${name} ve sen kazandınız!`,
+    wonMany: (n: number) => `${n} kişi birlikte kazandı!`,
+    nobody: 'Kazanan yok',
+    total: (points: number, fulls: number) =>
+      `Toplam ${points} puan${fulls === 0 ? '' : fulls === 1 ? ', bir kez birebir' : `, ${fulls} kez birebir`}`,
+    points: (n: number) => `${n} puan`,
+    place: (n: number, name: string) => `${n}. ${name}`,
+    backToTable: 'Masaya dön',
+    again: 'Yeniden oyna',
+    // Leaving.
+    exit: 'Oyundan çık',
+    endGame: 'Oyunu bitir',
+    endTitle: 'Oyunu bitir?',
+    endBody: 'Oyun herkes için biter, masaya dönülür.',
+    leaveTitle: 'Oyundan çık?',
+    leaveBody: 'Masaya dönersin. Oyun diğerleri için sürer.',
+    watchExitTitle: 'Masaya dön?',
+    watchExitBody: 'Oyun sürer; masadan yeniden izleyebilirsin.',
+    // On the table while a game runs that the person does not see.
+    running: 'Kankimi Çiz sürüyor',
+    runningPage: 'Kankimi Çiz açık',
+  },
   identity: {
     // Mekan's anonymous switch and its sheets (skall tuvali: MekanAnonimGecis,
     // MekanProfilGecis, …Fotosuz, MekanGecisKullanildi; docs/SPEC_V4.md §4.D).
@@ -2841,6 +2992,7 @@ export const tr = {
       sprengja: { name: 'Sprengja', sub: 'Bombayı çabuk at', people: '3+' },
       kaupholl: { name: 'Kaupholl', sub: 'Geçmeden en yakına yatır', people: '3+' },
       kibrit: { name: 'Kibrit', sub: 'Bu kime uyuyor?', people: '3+' },
+      kankiciz: { name: 'Kankimi Çiz', sub: 'Dinle, aynısını yap', people: '3-8' },
     },
     gameCardLabel: (
       name: string,
@@ -3416,6 +3568,10 @@ export const tr = {
           label: 'Uzak Masa',
           hint: 'Masan başka bir mekandaki masayla Signum oynar.',
         },
+        draw_buddy: {
+          label: 'Kankimi Çiz',
+          hint: 'Masada yeni oyun: biri gizli kankiyi anlatır, ötekiler aynısını yapar.',
+        },
         shared_kanki: {
           label: 'Ortak kanki',
           hint: 'Arkadaşınla kimyanızdan doğan kanki sohbetinizde yaşar.',
@@ -3427,6 +3583,10 @@ export const tr = {
         phone_to_phone: {
           label: 'Telefondan telefona',
           hint: 'Yan yana iki telefon tek sahne olur.',
+        },
+        time_capsule: {
+          label: 'Zaman kapsülü',
+          hint: 'Mekana isimsiz bir kapsül bırak, sonra gelen cevaplasın.',
         },
       },
     },

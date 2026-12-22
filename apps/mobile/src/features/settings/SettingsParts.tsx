@@ -218,6 +218,7 @@ export function SettingsPage({
   list,
   footer,
   scrollRef,
+  trailing,
   children,
 }: {
   title: string;
@@ -228,6 +229,8 @@ export function SettingsPage({
   // list's scroll for a page that moves it.
   footer?: ReactNode;
   scrollRef?: RefObject<ScrollView | null>;
+  // At the bar's right.
+  trailing?: ReactNode;
   children: ReactNode;
 }) {
   const P = SETTINGS.page;
@@ -245,6 +248,7 @@ export function SettingsPage({
         <PageTop
           title={title}
           sub={sub}
+          trailing={trailing}
           inline={{ row: P.barRow, back: KIT.size.round, gap: P.barGap }}
         />
       }

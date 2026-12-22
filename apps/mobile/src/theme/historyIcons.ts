@@ -31,6 +31,12 @@ export const HISTORY_ICONS: Record<HistoryConcept, HistoryIconLook> = {
   sahtekar: { ground: '#3A3340', dark: '#221E26', light: '#4E4656', accent: ['#E8455A'] },
   sprengja: { ground: '#F5B400', dark: '#C98F00', light: '#FFCB3D', accent: ['#FF4F3D'] },
   kaupholl: { ground: '#0E4A36', dark: '#072C20', light: '#18624A', accent: ['#E8C25A'] },
+  kankiciz: {
+    ground: '#F2B53A',
+    dark: '#C08A17',
+    light: '#FFD06A',
+    accent: ['#A8662A', '#8C6CFF'],
+  },
   chat: { ground: '#1FB59A', dark: '#14876F', light: '#3FCCB2', accent: ['#FFE7A3'] },
   ibre: { ground: '#4152D8', dark: '#2C3AAE', light: '#5A6AE8', accent: ['#FF5C93', '#FFD23F'] },
   harf: { ground: '#E39A1B', dark: '#B67709', light: '#F2B53A', accent: [] },

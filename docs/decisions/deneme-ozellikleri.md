@@ -21,16 +21,18 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 
 ## Özellikler
 
-| Anahtar          | Ne                                                                          | Sunucu               |
-| ---------------- | --------------------------------------------------------------------------- | -------------------- |
-| `home_widget`    | Ana ekranda kanki: kapsül telefonun ana ekranında                           | yok (yeni build)     |
-| `daily_question` | Mekan sohbetinin yazma alanının üstünde günün sorusu                        | yok (Sohbet destesi) |
-| `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar                            | toplu sayı           |
-| `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri)                     | yeni tablo           |
-| `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)                           | iki tablo, `remote`  |
-| `shared_kanki`   | Ortak kanki: DM'de iki arkadaşın kimyasından doğan kanki (`ortak-kanki.md`) | yeni tablo, `dm`     |
-| `phone_to_phone` | Telefondan telefona: yan yana iki telefon tek sahne                         | `ping` saati döner   |
-| `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                                    | tek evet/hayır okuma |
+| Anahtar          | Ne                                                                                | Sunucu                     |
+| ---------------- | --------------------------------------------------------------------------------- | -------------------------- |
+| `home_widget`    | Ana ekranda kanki: kapsül telefonun ana ekranında                                 | yok (yeni build)           |
+| `daily_question` | Mekan sohbetinin yazma alanının üstünde günün sorusu                              | yok (Sohbet destesi)       |
+| `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar                                  | toplu sayı                 |
+| `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri)                           | yeni tablo                 |
+| `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)                                 | iki tablo, `remote`        |
+| `draw_buddy`     | Kankimi Çiz: gizli kankiyi anlat, aynısını yap                                    | `kankiciz`                 |
+| `shared_kanki`   | Ortak kanki: DM'de iki arkadaşın kimyasından doğan kanki (`ortak-kanki.md`)       | yeni tablo, `dm`           |
+| `phone_to_phone` | Telefondan telefona: yan yana iki telefon tek sahne                               | `ping` saati döner         |
+| `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                                          | tek evet/hayır okuma       |
+| `time_capsule`   | Zaman kapsülü: mekana bırakılan isimsiz itiraf, soru, tahmin (`zaman-kapsulu.md`) | beş tablo, `venue-capsule` |
 
 ## Ana ekranda kanki (`home_widget`, 22 Aralık)
 

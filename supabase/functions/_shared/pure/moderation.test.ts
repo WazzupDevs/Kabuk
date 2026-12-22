@@ -63,7 +63,14 @@ describe('moderationEvidence', () => {
 });
 
 describe('hideTargetOf', () => {
-  const none = { venue_post_id: null, venue_chat_message_id: null, district_chat_message_id: null };
+  const none = {
+    target_type: 'profile',
+    venue_post_id: null,
+    venue_chat_message_id: null,
+    district_chat_message_id: null,
+    venue_capsule_id: null,
+    venue_capsule_answer_id: null,
+  };
 
   it('names the post or message a report points at', () => {
     expect(hideTargetOf({ ...none, venue_post_id: 'a' })).toEqual({ type: 'venue_post', id: 'a' });
@@ -75,6 +82,17 @@ describe('hideTargetOf', () => {
       type: 'district_chat',
       id: 'c',
     });
+  });
+
+  it('names the capsule or the answer, never the capsule of an answer that is gone', () => {
+    const capsule = { ...none, target_type: 'venue_capsule', venue_capsule_id: 'd' };
+    expect(hideTargetOf(capsule)).toEqual({ type: 'venue_capsule', id: 'd' });
+    const answer = { ...capsule, target_type: 'venue_capsule_answer' };
+    expect(hideTargetOf({ ...answer, venue_capsule_answer_id: 'e' })).toEqual({
+      type: 'venue_capsule_answer',
+      id: 'e',
+    });
+    expect(hideTargetOf(answer)).toBeNull();
   });
 
   it('is null for a report about a profile, a table or a DM', () => {

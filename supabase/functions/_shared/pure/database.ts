@@ -2102,6 +2102,8 @@ export type Database = {
           room_message_id: string | null;
           status: string;
           target_type: string;
+          venue_capsule_answer_id: string | null;
+          venue_capsule_id: string | null;
           venue_chat_message_id: string | null;
           venue_post_id: string | null;
         };
@@ -2123,6 +2125,8 @@ export type Database = {
           room_message_id?: string | null;
           status?: string;
           target_type?: string;
+          venue_capsule_answer_id?: string | null;
+          venue_capsule_id?: string | null;
           venue_chat_message_id?: string | null;
           venue_post_id?: string | null;
         };
@@ -2144,6 +2148,8 @@ export type Database = {
           room_message_id?: string | null;
           status?: string;
           target_type?: string;
+          venue_capsule_answer_id?: string | null;
+          venue_capsule_id?: string | null;
           venue_chat_message_id?: string | null;
           venue_post_id?: string | null;
         };
@@ -2167,6 +2173,20 @@ export type Database = {
             columns: ['room_message_id'];
             isOneToOne: false;
             referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_venue_capsule_answer_id_fkey';
+            columns: ['venue_capsule_answer_id'];
+            isOneToOne: false;
+            referencedRelation: 'venue_capsule_answers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_venue_capsule_id_fkey';
+            columns: ['venue_capsule_id'];
+            isOneToOne: false;
+            referencedRelation: 'venue_capsules';
             referencedColumns: ['id'];
           },
           {
@@ -2784,6 +2804,184 @@ export type Database = {
             foreignKeyName: 'venue_activity_venue_id_fkey';
             columns: ['venue_id'];
             isOneToOne: true;
+            referencedRelation: 'venues';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      venue_capsule_answers: {
+        Row: {
+          author_user_id: string;
+          body: string;
+          capsule_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          hidden_at: string | null;
+          id: string;
+          seen: boolean;
+        };
+        Insert: {
+          author_user_id: string;
+          body: string;
+          capsule_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          hidden_at?: string | null;
+          id?: string;
+          seen?: boolean;
+        };
+        Update: {
+          author_user_id?: string;
+          body?: string;
+          capsule_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          hidden_at?: string | null;
+          id?: string;
+          seen?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'venue_capsule_answers_capsule_id_fkey';
+            columns: ['capsule_id'];
+            isOneToOne: false;
+            referencedRelation: 'venue_capsules';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      venue_capsule_opens: {
+        Row: {
+          capsule_id: string;
+          opened_at: string | null;
+          user_id: string;
+        };
+        Insert: {
+          capsule_id: string;
+          opened_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          capsule_id?: string;
+          opened_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'venue_capsule_opens_capsule_id_fkey';
+            columns: ['capsule_id'];
+            isOneToOne: false;
+            referencedRelation: 'venue_capsules';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      venue_capsule_rate: {
+        Row: {
+          answers: number;
+          capsules: number;
+          user_id: string;
+          window_started_at: string;
+        };
+        Insert: {
+          answers?: number;
+          capsules?: number;
+          user_id: string;
+          window_started_at?: string;
+        };
+        Update: {
+          answers?: number;
+          capsules?: number;
+          user_id?: string;
+          window_started_at?: string;
+        };
+        Relationships: [];
+      };
+      venue_capsule_reports: {
+        Row: {
+          answer_id: string | null;
+          capsule_id: string;
+          created_at: string;
+          id: string;
+          reporter_user_id: string;
+        };
+        Insert: {
+          answer_id?: string | null;
+          capsule_id: string;
+          created_at?: string;
+          id?: string;
+          reporter_user_id: string;
+        };
+        Update: {
+          answer_id?: string | null;
+          capsule_id?: string;
+          created_at?: string;
+          id?: string;
+          reporter_user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'venue_capsule_reports_answer_id_fkey';
+            columns: ['answer_id'];
+            isOneToOne: false;
+            referencedRelation: 'venue_capsule_answers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'venue_capsule_reports_capsule_id_fkey';
+            columns: ['capsule_id'];
+            isOneToOne: false;
+            referencedRelation: 'venue_capsules';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      venue_capsules: {
+        Row: {
+          author_user_id: string;
+          body: string;
+          client_id: string;
+          created_at: string;
+          hidden_at: string | null;
+          id: string;
+          kind: string;
+          session_id: string;
+          venue_id: string;
+        };
+        Insert: {
+          author_user_id: string;
+          body: string;
+          client_id: string;
+          created_at?: string;
+          hidden_at?: string | null;
+          id?: string;
+          kind: string;
+          session_id: string;
+          venue_id: string;
+        };
+        Update: {
+          author_user_id?: string;
+          body?: string;
+          client_id?: string;
+          created_at?: string;
+          hidden_at?: string | null;
+          id?: string;
+          kind?: string;
+          session_id?: string;
+          venue_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'venue_capsules_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'table_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'venue_capsules_venue_id_fkey';
+            columns: ['venue_id'];
+            isOneToOne: false;
             referencedRelation: 'venues';
             referencedColumns: ['id'];
           },
@@ -3880,6 +4078,37 @@ export type Database = {
       history_report_photo: {
         Args: { target_history_id: string; target_user_id: string };
         Returns: string;
+      };
+      kankiciz_commit: {
+        Args: {
+          clock: string;
+          new_secret: Json;
+          new_state: Json;
+          read_rev: number;
+          read_session_id: string;
+          read_state: Json;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: Json;
+      };
+      kankiciz_pregame_read: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: Json;
+      };
+      kankiciz_read: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: Json;
+      };
+      kankiciz_start: {
+        Args: {
+          new_secret: Json;
+          new_state: Json;
+          read_pregame: Json;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: Json;
       };
       kaupholl_commit: {
         Args: {
@@ -5143,6 +5372,16 @@ export type Database = {
         };
         Returns: boolean;
       };
+      safety_block_venue_capsule: {
+        Args: {
+          keep_days: number;
+          label: string;
+          target_answer_id?: string;
+          target_capsule_id: string;
+          target_user_id: string;
+        };
+        Returns: undefined;
+      };
       safety_block_venue_chat: {
         Args: { target_message_id: string; target_user_id: string };
         Returns: boolean;
@@ -5222,6 +5461,17 @@ export type Database = {
           target_user_id: string;
         };
         Returns: boolean;
+      };
+      safety_report_venue_capsule: {
+        Args: {
+          hide_after: number;
+          keep_days: number;
+          new_reason: string;
+          target_answer_id?: string;
+          target_capsule_id: string;
+          target_user_id: string;
+        };
+        Returns: undefined;
       };
       safety_report_venue_chat: {
         Args: {
@@ -6291,6 +6541,99 @@ export type Database = {
       venue_buddy_lively: {
         Args: { target_venue_id: string };
         Returns: boolean;
+      };
+      venue_capsule_answer: {
+        Args: {
+          keep_days: number;
+          max_answers: number;
+          max_daily: number;
+          new_body: string;
+          target_capsule_id: string;
+          target_user_id: string;
+        };
+        Returns: undefined;
+      };
+      venue_capsule_answer_delete: {
+        Args: { target_answer_id: string; target_user_id: string };
+        Returns: undefined;
+      };
+      venue_capsule_answers_for: {
+        Args: {
+          keep_days: number;
+          target_capsule_id: string;
+          target_user_id: string;
+        };
+        Returns: {
+          body: string;
+          days_ago: number;
+          from_me: boolean;
+          id: string;
+        }[];
+      };
+      venue_capsule_delete: {
+        Args: { target_capsule_id: string; target_user_id: string };
+        Returns: undefined;
+      };
+      venue_capsule_leave: {
+        Args: {
+          keep_days: number;
+          max_daily: number;
+          max_live: number;
+          new_body: string;
+          new_client_id: string;
+          new_kind: string;
+          target_user_id: string;
+          target_venue_id: string;
+        };
+        Returns: string;
+      };
+      venue_capsule_open: {
+        Args: {
+          keep_days: number;
+          max_answers: number;
+          target_capsule_id: string;
+          target_user_id: string;
+        };
+        Returns: {
+          body: string;
+          days_ago: number;
+          id: string;
+          kind: string;
+        }[];
+      };
+      venue_capsule_seen: {
+        Args: {
+          answer_ids: string[];
+          target_capsule_id: string;
+          target_user_id: string;
+        };
+        Returns: undefined;
+      };
+      venue_capsule_waiting: {
+        Args: {
+          keep_days: number;
+          max_answers: number;
+          target_user_id: string;
+          target_venue_id: string;
+        };
+        Returns: {
+          days_ago: number;
+          id: string;
+          kind: string;
+        }[];
+      };
+      venue_capsules_mine: {
+        Args: { keep_days: number; target_user_id: string };
+        Returns: {
+          answers: number;
+          body: string;
+          days_ago: number;
+          fresh: number;
+          id: string;
+          kind: string;
+          sealed: boolean;
+          venue_name: string;
+        }[];
       };
       venue_chat_calls_for: {
         Args: { target_user_id: string; target_venue_id: string };

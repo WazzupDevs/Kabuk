@@ -26,12 +26,15 @@ import type {
 import type { Reaction } from '@shared/reactions.ts';
 import type {
   GameOkResponse,
+  KankicizRequest,
+  KankicizStartAnswer,
   KauphollPool,
   KauphollRequest,
   KauphollStartAnswer,
   SignumPageAnswer,
   TabuTurnCardsResponse,
 } from '@shared/api/games.ts';
+import type { KankicizAnswer, KankicizBuild } from '@shared/kankiciz.ts';
 import type {
   KauphollAnswer,
   KauphollCoins,
@@ -105,6 +108,14 @@ import type {
   DistrictLocateResponse,
   DistrictState,
 } from '@shared/api/district.ts';
+import type { CapsuleKind } from '@shared/timeCapsule.ts';
+import type {
+  VenueCapsuleAnswersResponse,
+  VenueCapsuleLeaveResponse,
+  VenueCapsuleMineResponse,
+  VenueCapsuleOpenResponse,
+  VenueCapsuleWaitingResponse,
+} from '@shared/api/venueCapsule.ts';
 import type { VampirView } from '@shared/vampir.ts';
 import { readSahtekarView, type SahtekarView } from '@shared/sahtekarGame.ts';
 import { readKibritView, type KibritView } from '@shared/kibrit.ts';
@@ -617,6 +628,46 @@ export const venueFeedApi = {
   mute: (postId: string) => invoke<VenueFeedMuteResponse>('venue-feed', { action: 'mute', postId }),
 };
 
+// Zaman kapsülü (deneme özelliği `time_capsule`; docs/SPEC_V4.md §4.AK). Nothing here names anyone.
+export const venueCapsuleApi = {
+  waiting: (venueId: string) =>
+    invoke<VenueCapsuleWaitingResponse>('venue-capsule', { action: 'waiting', venueId }),
+  // clientId: the same press again is the same capsule.
+  leave: (venueId: string, kind: CapsuleKind, body: string, clientId: string) =>
+    invoke<VenueCapsuleLeaveResponse>('venue-capsule', {
+      action: 'leave',
+      venueId,
+      kind,
+      body,
+      clientId,
+    }),
+  open: (capsuleId: string) =>
+    invoke<VenueCapsuleOpenResponse>('venue-capsule', { action: 'open', capsuleId }),
+  // The person's one answer; everyone's answers come back.
+  answer: (capsuleId: string, body: string) =>
+    invoke<VenueCapsuleAnswersResponse>('venue-capsule', { action: 'answer', capsuleId, body }),
+  mine: () => invoke<VenueCapsuleMineResponse>('venue-capsule', { action: 'mine' }),
+  answers: (capsuleId: string) =>
+    invoke<VenueCapsuleAnswersResponse>('venue-capsule', { action: 'answers', capsuleId }),
+  remove: (capsuleId: string) =>
+    invoke<{ ok: true }>('venue-capsule', { action: 'delete', capsuleId }),
+  removeAnswer: (answerId: string) =>
+    invoke<{ ok: true }>('venue-capsule', { action: 'delete-answer', answerId }),
+  report: (capsuleId: string, reason: ReportReason, answerId?: string) =>
+    invoke<{ ok: true }>('venue-capsule', {
+      action: 'report',
+      capsuleId,
+      reason,
+      ...(answerId ? { answerId } : {}),
+    }),
+  block: (capsuleId: string, answerId?: string) =>
+    invoke<{ ok: true }>('venue-capsule', {
+      action: 'block',
+      capsuleId,
+      ...(answerId ? { answerId } : {}),
+    }),
+};
+
 // Semte Git and Geçit (docs/SPEC_V4.md §4.V, K-90). The coordinate goes in this one call and the
 // app keeps it nowhere (rule 6); the answers carry the person's own state only.
 export const districtApi = {
@@ -838,6 +889,20 @@ export const sprengjaApi = {
   ready: (roomId: string, step: number) =>
     invoke<GameOkResponse>('sprengja', { action: 'ready', roomId, step }),
   advance: (roomId: string) => invoke<GameOkResponse>('sprengja', { action: 'advance', roomId }),
+};
+
+// Kankimi Çiz (docs/SPEC_V4.md §4.F "Adım 4.6.11", deneme özelliği draw_buddy). Every play answer is
+// the open state and the caller's own view; `applied: false` (a stale step) is not an error.
+const kankiciz = <T>(body: KankicizRequest) => invoke<T>('kankiciz', body);
+export const kankicizApi = {
+  start: (roomId: string) => kankiciz<KankicizStartAnswer>({ action: 'start', roomId }),
+  view: (roomId: string) => kankiciz<KankicizAnswer>({ action: 'view', roomId }),
+  submit: (roomId: string, step: number, build: KankicizBuild) =>
+    kankiciz<KankicizAnswer>({ action: 'submit', roomId, step, build }),
+  ready: (roomId: string, step: number) =>
+    kankiciz<KankicizAnswer>({ action: 'ready', roomId, step }),
+  advance: (roomId: string, step: number) =>
+    kankiciz<KankicizAnswer>({ action: 'advance', roomId, step }),
 };
 
 // Kaupholl (docs/SPEC_V4.md §4.F "Adım 4.6.10", K-87). Every play answer is a KauphollAnswer:
