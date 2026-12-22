@@ -17,20 +17,20 @@ Ana oturum yöneticidir (orkestra): talebi alır, departmanı belirler, ajanın 
 | Talep                                                       | Departman          | Yordam                                                            |
 | ----------------------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
 | "Şu ekran kötü görünüyor", ekran incelemesi, tutarlılık     | UI/UX Studio       | `.claude/skills/ui-screen-audit`                                  |
-| Yeni ekran ya da var olan ekranda görünüş değişikliği       | UI/UX Studio       | `.claude/skills/ui-workshop-workflow`, sonra `tuval-aktarim`      |
+| Yeni ekran ya da bir ekranın baştan tasarımı                | UI/UX Studio       | `.claude/skills/ui-workshop-workflow`, sonra `tuval-aktarim`      |
 | Yeni aksesuar, kıyafet, kapsül parçası, set                 | Capsule Art Studio | `.claude/skills/capsule-accessory-design`, `svg-asset-validation` |
 | Hata, çökme, yavaşlık, sunucu, veri, test                   | Engineering Studio | ana oturum; ekran işi `mobil`, büyük iş önce `mimar`              |
 | `supabase/`, Realtime, gizlilik, değişmez kural             | Engineering Studio | birleşmeden önce `guvenlik`                                       |
 | Birden çok departman (ör. yeni aksesuar yeni hareket ister) | Yönetici           | sırayla: tasarım departmanı, teslim belgesi, Engineering          |
 
-Belirsiz talepte yönetici tek soru sorar (`CLAUDE.md` → "Proje sahibine ne zaman sorulur").
+Belirsiz talepte yönetici tek soru sorar (`CLAUDE.md` → Çalışma şekli).
 
 ## Hafıza: hangi bilgi nerede
 
 | Bilgi                                                   | Kaynak (tek yer)                                                                                            |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Ürün: içerik ve davranış                                | `docs/SPEC_V4.md`; değiştirmediği konuda `docs/SPEC_V3.md`                                                  |
-| Değişmez kurallar, kod ve ekran kuralları, stack        | `CLAUDE.md`                                                                                                 |
+| Değişmez kurallar, kod ve ekran kuralları, stack        | `CLAUDE.md` (özet), `.claude/rules/` (tam metin)                                                            |
 | Kararlar ve gerekçeleri                                 | `docs/decisions/` (konu başına dosya); 30 Ekim'e kadarkiler `docs/arsiv/DECISIONS.md`                       |
 | Açık iş ve devir notu                                   | `docs/PROGRESS.md`'nin başı                                                                                 |
 | Denetim bulguları (M1–M15, açık kararlar, yol haritası) | `docs/denetim/uctan-uca-2026-11.md`; performans `docs/denetim/performans-2026-11.md`                        |
@@ -52,14 +52,14 @@ Kurulum isteğindeki `PRODUCT_BIBLE`, `TECHNICAL_ARCHITECTURE`, `DESIGN_SYSTEM`,
 3. Reddedilen tasarım silinmez: Atölye'de durumu "Reddedildi" olur ve nedeni departman notuna (aksesuarsa görsel kaydın "Reddedilen" bölümüne) yazılır.
 4. Görülen, ölçülen ve çıkarılan ayrı yazılır: "telefonda görüldü", "ölçüldü", "koddan", "belgeye göre", "çıkarım". Doğrulanmamış şey doğrulanmış gibi yazılmaz.
 5. Açık sorun `docs/PROGRESS.md` ya da denetim belgesinde açık kalır; çözüldüğü, PR numarası ve nasıl doğrulandığı yazılmadan kapatılmaz.
-6. Bir oturuma ya da ajana yalnız ilgili dosyalar verilir; büyük belgeler bütün okunmaz (`CLAUDE.md` → Token kuralları).
+6. Bir oturuma ya da ajana yalnız ilgili dosyalar verilir; büyük belgeler bütün okunmaz.
 
 ## Tasarım akışı
 
-Talep → UI/UX Studio incelemesi → Atölye'de prototip (telefonda, preview build) → proje sahibinin incelemesi → proje sahibinin onayı → teslim belgesi → Engineering uygulaması (`tuval-aktarim`) → bağımsız denetim. Onay gelmeden tasarım gerçek ekrana girmez. Var olan parçalarla yapılan küçük ekleme (menü satırı, onay sayfası) bu akışa girmez (`CLAUDE.md` → Kod kuralları).
+Talep → UI/UX Studio incelemesi → Atölye'de prototip (telefonda, preview build) → proje sahibinin incelemesi → proje sahibinin onayı → teslim belgesi → Engineering uygulaması (`tuval-aktarim`) → bağımsız denetim. Onay gelmeden tasarım gerçek ekrana girmez. Küçük görünüş değişikliği ve var olan parçalarla yapılan ekleme bu akışa girmez (`CLAUDE.md` → Çalışma şekli).
 
 Atölye: Ayarlar → Tasarım (test) → Bileşen önizlemesini aç → "Atölye". Kaydı `apps/mobile/src/features/design/workshop/registry.tsx`. Yalnız geliştirme ve preview build'de görünür.
 
 ## Onay
 
-Onay gerektirenler ve kimin birleştirdiği `CLAUDE.md` → Çalışma şekli'ndedir ("Kim birleştirir", "Proje sahibine ne zaman sorulur"). Bu kurulum onları değiştirmedi; tasarım için bir kapı ekledi: Atölye'deki taslak "Onaylandı" olmadan uygulanmaz.
+Onay gerektirenler ve kimin birleştirdiği `CLAUDE.md` → Çalışma şekli'ndedir. Atölye'deki taslak "Onaylandı" olmadan uygulanmaz.
