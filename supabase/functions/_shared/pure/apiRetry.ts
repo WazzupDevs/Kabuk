@@ -19,6 +19,7 @@ import type {
 } from './api/games.ts';
 import type { ProfileRequest } from './api/profile.ts';
 import type { PushRequest } from './api/push.ts';
+import type { VenueCapsuleRequest } from './api/venueCapsule.ts';
 import type { VenueChatRequest } from './api/venueChat.ts';
 import type { VenueFeedRequest } from './api/venueFeed.ts';
 
@@ -31,6 +32,7 @@ type CallName =
   | `friends/${FriendsRequest['action']}`
   | `dm/${DmRequest['action']}`
   | `venue-chat/${VenueChatRequest['action']}`
+  | `venue-capsule/${VenueCapsuleRequest['action']}`
   | `venue-feed/${VenueFeedRequest['action']}`
   | `account/${AccountRequest['action']}`
   | `vampir/${VampirRequest['action']}`
@@ -106,6 +108,24 @@ export const IDEMPOTENT_CALLS = [
   // venueFeed.test "venue feed: likes": "counts a like once per person, never names it, the same
   // when sent twice"
   'venue-feed/unlike',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/waiting',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/leave',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/open',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/answer',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/mine',
+  // venueCapsule.test "time capsules: leaving and opening": "waits for those who come after its
+  // writer left; every step the same when sent twice"
+  'venue-capsule/answers',
   // invites.test "the bell (§4.G, K-70)": "lists requests, accepted requests, matches and invites,
   // new until the list is opened"
   'friends/notifications',

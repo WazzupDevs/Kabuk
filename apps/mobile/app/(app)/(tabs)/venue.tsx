@@ -21,6 +21,7 @@ import { OpenLobbySheet } from '@/features/rooms/OpenLobbySheet';
 import { useCurrentRoom, useRoom, useVenueTables } from '@/features/rooms/queries';
 import { TableCard } from '@/features/rooms/TableCard';
 import { VenueHead, VenueNameRow } from '@/features/venue/VenueHead';
+import { CapsuleCard } from '@/features/timeCapsule/CapsuleCard';
 import { VenueChatCard } from '@/features/venueChat/VenueChatCard';
 import { FeedPill } from '@/features/venueFeed/FeedPill';
 import { useScrollOffset } from '@/motion/ScrollScreen';
@@ -409,6 +410,9 @@ export default function VenueScreen() {
                     identity={checkIn.data.identity.mode}
                     at={0}
                   />
+                  {/* Measured with the chat card: the strips and the lobby's heading come in
+                      after both. */}
+                  <CapsuleCard venueId={checkIn.data.venue_id} sessionId={checkIn.data.id} />
                 </View>
               </View>
             </PinLayer>

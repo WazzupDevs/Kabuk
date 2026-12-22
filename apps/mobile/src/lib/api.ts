@@ -104,6 +104,14 @@ import type {
   DistrictLocateResponse,
   DistrictState,
 } from '@shared/api/district.ts';
+import type { CapsuleKind } from '@shared/timeCapsule.ts';
+import type {
+  VenueCapsuleAnswersResponse,
+  VenueCapsuleLeaveResponse,
+  VenueCapsuleMineResponse,
+  VenueCapsuleOpenResponse,
+  VenueCapsuleWaitingResponse,
+} from '@shared/api/venueCapsule.ts';
 import type { VampirView } from '@shared/vampir.ts';
 import { readSahtekarView, type SahtekarView } from '@shared/sahtekarGame.ts';
 import { readKibritView, type KibritView } from '@shared/kibrit.ts';
@@ -603,6 +611,46 @@ export const venueFeedApi = {
   report: (postId: string, reason: ReportReason) =>
     invoke<{ ok: true }>('venue-feed', { action: 'report', postId, reason }),
   mute: (postId: string) => invoke<VenueFeedMuteResponse>('venue-feed', { action: 'mute', postId }),
+};
+
+// Zaman kapsülü (deneme özelliği `time_capsule`; docs/SPEC_V4.md §4.AK). Nothing here names anyone.
+export const venueCapsuleApi = {
+  waiting: (venueId: string) =>
+    invoke<VenueCapsuleWaitingResponse>('venue-capsule', { action: 'waiting', venueId }),
+  // clientId: the same press again is the same capsule.
+  leave: (venueId: string, kind: CapsuleKind, body: string, clientId: string) =>
+    invoke<VenueCapsuleLeaveResponse>('venue-capsule', {
+      action: 'leave',
+      venueId,
+      kind,
+      body,
+      clientId,
+    }),
+  open: (capsuleId: string) =>
+    invoke<VenueCapsuleOpenResponse>('venue-capsule', { action: 'open', capsuleId }),
+  // The person's one answer; everyone's answers come back.
+  answer: (capsuleId: string, body: string) =>
+    invoke<VenueCapsuleAnswersResponse>('venue-capsule', { action: 'answer', capsuleId, body }),
+  mine: () => invoke<VenueCapsuleMineResponse>('venue-capsule', { action: 'mine' }),
+  answers: (capsuleId: string) =>
+    invoke<VenueCapsuleAnswersResponse>('venue-capsule', { action: 'answers', capsuleId }),
+  remove: (capsuleId: string) =>
+    invoke<{ ok: true }>('venue-capsule', { action: 'delete', capsuleId }),
+  removeAnswer: (answerId: string) =>
+    invoke<{ ok: true }>('venue-capsule', { action: 'delete-answer', answerId }),
+  report: (capsuleId: string, reason: ReportReason, answerId?: string) =>
+    invoke<{ ok: true }>('venue-capsule', {
+      action: 'report',
+      capsuleId,
+      reason,
+      ...(answerId ? { answerId } : {}),
+    }),
+  block: (capsuleId: string, answerId?: string) =>
+    invoke<{ ok: true }>('venue-capsule', {
+      action: 'block',
+      capsuleId,
+      ...(answerId ? { answerId } : {}),
+    }),
 };
 
 // Semte Git and Geçit (docs/SPEC_V4.md §4.V, K-90). The coordinate goes in this one call and the
