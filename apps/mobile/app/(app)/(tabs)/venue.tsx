@@ -20,6 +20,7 @@ import { Lobby, LobbyHead } from '@/features/rooms/Lobby';
 import { OpenLobbySheet } from '@/features/rooms/OpenLobbySheet';
 import { useCurrentRoom, useRoom, useVenueTables } from '@/features/rooms/queries';
 import { TableCard } from '@/features/rooms/TableCard';
+import { VenueBuddyPeek } from '@/features/venue/VenueBuddyPeek';
 import { VenueHead, VenueNameRow } from '@/features/venue/VenueHead';
 import { VenueChatCard } from '@/features/venueChat/VenueChatCard';
 import { FeedPill } from '@/features/venueFeed/FeedPill';
@@ -29,6 +30,7 @@ import { errorMessage } from '@/i18n/errors';
 import { tr } from '@/i18n/tr';
 import { trackOnce } from '@/lib/analytics';
 import { callLeave } from '@/lib/api';
+import { useFeature } from '@/lib/features';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { confirm } from '@/lib/overlayStore';
 import { useNow } from '@/lib/useNow';
@@ -103,6 +105,7 @@ export default function VenueScreen() {
   const [tableH, setTableH] = useState(0);
   const [chatH, setChatH] = useState(0);
   const reduceMotion = useReduceMotion();
+  const buddyOn = useFeature('venue_buddy');
 
   const leave = useMutation({
     meta: FEEL_ERROR,
@@ -299,6 +302,15 @@ export default function VenueScreen() {
           name={venueName}
           spot={spotName}
           onSpot={state === 'none' ? () => router.push('/spot') : undefined}
+          buddy={
+            buddyOn && page === 'tables' ? (
+              <VenueBuddyPeek
+                venueId={feedVenueId}
+                hasTable={!!room || lobbyListed}
+                ready={!tables.isPending}
+              />
+            ) : undefined
+          }
         />
       </View>
       {leave.isError ? (

@@ -29,6 +29,7 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 | `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)       | iki tablo, `remote`    |
 | `home_widget`    | Ana ekranda kanki: kapsül telefonun ana ekranında       | yok (yeni build ister) |
 | `phone_to_phone` | Telefondan telefona: yan yana iki telefon tek sahne     | `ping` saati döner     |
+| `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                | tek evet/hayır okuma   |
 
 ## Uzak Masa (`remote_table`, 14 Aralık)
 
@@ -72,6 +73,20 @@ Güvenlik denetiminden sonra (14 Aralık):
   telefonda o yoldan ekleyen görmez: kabul edilen risk.
 - iOS ayrı iştir (WidgetKit uzantısı, App Group, yeni imza profili; `expo-widgets` yalnız iOS'u
   destekler) ve denenecek iPhone gelince ele alınır.
+
+## Mekanın kankisi (`venue_buddy`, 22 Aralık)
+
+Proje sahibi fikri (öneri belgesi F2) ve oynanabilir taslağı onayladı. Kararlar:
+
+- Uyku ve uyanıklık telefonda, kişinin lobide zaten gördüğü masalardan çıkar; yeni bilgi gitmez.
+- "Coştu" sunucudan tek evet ya da hayırdır. Eşik iki oyundur (mekanın haftasındaki gibi, tek masanın
+  tek oyunu söylenmez) ve saat son dolu on dakikada biter: cevabın değiştiği an bir masanın oyununun
+  bittiği anı söylemez. Check-in'i olmayan her zaman "hayır" alır. Lobisi boş görünen kişide kanki
+  hep uyur ve çıkarıldığı masanın oyunları sayılmaz: ondan gizlenen masayı kanki ele vermez (kural 5).
+- Saklambaç masa oyunu değildir: skoru, ödülü ve rakibi yoktur, bu yüzden tur telefonda kurulur
+  (kural 3 masanın oyunları içindir).
+- Kankinin adı `tr.ts`'teki listenin uzunluğuna bağlıdır; liste değişirse mekanların kankilerinin adı
+  değişir.
 
 ## Telefondan telefona (`phone_to_phone`, 22 Aralık)
 
