@@ -34,20 +34,21 @@ class SkallWidgetModule : Module() {
     // What the kept pictures were made from; null with none.
     Function("key") { context()?.let { KankiStore.key(it) } }
 
+    // Read before the drawing starts and given back to `save` (KankiStore.generation).
+    Function("generation") { KankiStore.generation }
+
     // `pictures`: a PNG (base64) for each pose.
-    AsyncFunction("save") { key: String, pictures: Map<String, String>, hours: String, labels: Map<String, String> ->
+    AsyncFunction("save") { drawnIn: Int, key: String, pictures: Map<String, String>, hours: String, labels: Map<String, String> ->
       val c = context() ?: return@AsyncFunction
-      KankiStore.save(c, key, pictures.mapValues { Base64.decode(it.value, Base64.DEFAULT) }, hours, labels)
-      KankiWidget.refresh(c)
+      val decoded = pictures.mapValues { Base64.decode(it.value, Base64.DEFAULT) }
+      if (KankiStore.save(c, drawnIn, key, decoded, hours, labels)) KankiWidget.refresh(c)
     }
 
     // Another account, or none: the last one's capsule leaves the phone.
     Function("clear") {
       context()?.let { c ->
-        if (KankiStore.key(c) != null) {
-          KankiStore.clear(c)
-          KankiWidget.refresh(c)
-        }
+        KankiStore.clear(c)
+        KankiWidget.refresh(c)
       }
     }
 

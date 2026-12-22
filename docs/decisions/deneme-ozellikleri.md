@@ -66,5 +66,8 @@ Güvenlik denetiminden sonra (14 Aralık):
   eklenmiş olanı Android kaldırır. Üretimde bu yüzden hiç görünmez.
 - `version` artmaz: modülün hepsi `modules/` altındadır, uygulama onu isteğe bağlı okur; modülü
   olmayan build'e giden OTA'da özellik görünmez.
+- Uyarı ("ana ekranını gören anonim kapsülü tanıyabilir") Ayarlar'da onaydır; telefonun widget
+  listesinden ekleyene yalnız widget'ın açıklamasında yazar (Android 12 ve üstü). Daha eski
+  telefonda o yoldan ekleyen görmez: kabul edilen risk.
 - iOS ayrı iştir (WidgetKit uzantısı, App Group, yeni imza profili; `expo-widgets` yalnız iOS'u
   destekler) ve denenecek iPhone gelince ele alınır.

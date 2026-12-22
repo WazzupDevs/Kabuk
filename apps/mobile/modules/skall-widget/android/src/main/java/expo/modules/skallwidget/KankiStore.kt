@@ -21,25 +21,43 @@ object KankiStore {
 
   private fun dir(context: Context) = File(context.filesDir, "skall-widget")
 
+  // Raised by each clear: a save drawn for the account before it (still in the module's queue, or
+  // waiting for the lock) writes nothing.
+  @Volatile
+  var generation = 0
+    private set
+
   fun key(context: Context): String? = prefs(context).getString(KEY, null)
 
-  // The key is written last: pictures cut short by a crash are made again.
+  // The key is written last: pictures cut short by a crash are made again. False when the account
+  // they were drawn for is gone.
+  @Synchronized
   fun save(
     context: Context,
+    drawnIn: Int,
     key: String,
     pictures: Map<String, ByteArray>,
     hours: String,
     labels: Map<String, String>,
-  ) {
-    clear(context)
+  ): Boolean {
+    if (drawnIn != generation) return false
+    wipe(context)
     val dir = dir(context).apply { mkdirs() }
     pictures.forEach { (pose, png) -> File(dir, "$pose.png").writeBytes(png) }
     val edit = prefs(context).edit().putString(HOURS, hours).putString(KEY, key)
     labels.forEach { (pose, label) -> edit.putString(LABEL + pose, label) }
     edit.commit()
+    return true
   }
 
+  // Whatever is there goes, pictures without a key too.
+  @Synchronized
   fun clear(context: Context) {
+    generation++
+    wipe(context)
+  }
+
+  private fun wipe(context: Context) {
     prefs(context).edit().clear().commit()
     dir(context).deleteRecursively()
   }

@@ -201,7 +201,7 @@ export const tr = {
   // `name` and `about` also stand in the module's res/values (homePoses.test.ts keeps them equal).
   homeWidget: {
     name: 'Kankin',
-    about: 'Gündüz uyur, akşam hazırlanır.',
+    about: 'Gündüz uyur, akşam hazırlanır. Ana ekranını gören, anonim kapsülünü tanıyabilir.',
     add: 'Kankini ana ekrana ekle',
     askTitle: 'Kankin ana ekranda yaşasın mı?',
     askNote:

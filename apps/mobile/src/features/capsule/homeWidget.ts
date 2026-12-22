@@ -2,6 +2,7 @@ import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
 import { tr } from '@/i18n/tr';
+import { reportError } from '@/lib/errorReporting';
 
 import { hoursText, posesKey, poseSvg, WIDGET_POSES } from './homePoses';
 
@@ -10,7 +11,9 @@ import { hoursText, posesKey, poseSvg, WIDGET_POSES } from './homePoses';
 type SkallWidget = {
   setEnabled(on: boolean): void;
   key(): string | null;
+  generation(): number;
   save(
+    drawnIn: number,
     key: string,
     pictures: Record<string, string>,
     hours: string,
@@ -38,19 +41,25 @@ export function pinKanki(): boolean {
   return native?.pin() ?? false;
 }
 
+// Called while an account change is cleared up (auth/session.ts): a failure here stops nothing there.
 export function forgetHomeKanki(): void {
-  native?.clear();
+  try {
+    native?.clear();
+  } catch (error) {
+    reportError(error);
+  }
 }
 
 // The picture's side: a 2 × 2 card on a dense screen.
 const SIDE = 480;
 
 // The look's four pictures, made once and given to the widget; nothing when it has them already.
-// Skia is read only here (as components/skiaInside.ts does). `live`: false once the account or the
-// look changed meanwhile.
+// Skia is read only here (as components/skiaInside.ts does). `live`: false once the look
+// changed meanwhile; the account's change is the widget's own `generation`.
 export async function drawHomeKanki(look: string, live: () => boolean): Promise<void> {
   const key = posesKey(look);
   if (!native || native.key() === key) return;
+  const drawnIn = native.generation();
   const { Skia } = await import('@shopify/react-native-skia');
   const pictures: Record<string, string> = {};
   for (const pose of WIDGET_POSES) {
@@ -65,5 +74,5 @@ export async function drawHomeKanki(look: string, live: () => boolean): Promise<
     surface.dispose();
     svg.dispose();
   }
-  if (live()) await native.save(key, pictures, hoursText(), tr.homeWidget.poses);
+  if (live()) await native.save(drawnIn, key, pictures, hoursText(), tr.homeWidget.poses);
 }
