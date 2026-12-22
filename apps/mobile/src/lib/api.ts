@@ -26,12 +26,15 @@ import type {
 import type { Reaction } from '@shared/reactions.ts';
 import type {
   GameOkResponse,
+  KankicizRequest,
+  KankicizStartAnswer,
   KauphollPool,
   KauphollRequest,
   KauphollStartAnswer,
   SignumPageAnswer,
   TabuTurnCardsResponse,
 } from '@shared/api/games.ts';
+import type { KankicizAnswer, KankicizBuild } from '@shared/kankiciz.ts';
 import type {
   KauphollAnswer,
   KauphollCoins,
@@ -838,6 +841,20 @@ export const sprengjaApi = {
   ready: (roomId: string, step: number) =>
     invoke<GameOkResponse>('sprengja', { action: 'ready', roomId, step }),
   advance: (roomId: string) => invoke<GameOkResponse>('sprengja', { action: 'advance', roomId }),
+};
+
+// Kankimi Çiz (docs/SPEC_V4.md §4.F "Adım 4.6.11", deneme özelliği draw_buddy). Every play answer is
+// the open state and the caller's own view; `applied: false` (a stale step) is not an error.
+const kankiciz = <T>(body: KankicizRequest) => invoke<T>('kankiciz', body);
+export const kankicizApi = {
+  start: (roomId: string) => kankiciz<KankicizStartAnswer>({ action: 'start', roomId }),
+  view: (roomId: string) => kankiciz<KankicizAnswer>({ action: 'view', roomId }),
+  submit: (roomId: string, step: number, build: KankicizBuild) =>
+    kankiciz<KankicizAnswer>({ action: 'submit', roomId, step, build }),
+  ready: (roomId: string, step: number) =>
+    kankiciz<KankicizAnswer>({ action: 'ready', roomId, step }),
+  advance: (roomId: string, step: number) =>
+    kankiciz<KankicizAnswer>({ action: 'advance', roomId, step }),
 };
 
 // Kaupholl (docs/SPEC_V4.md §4.F "Adım 4.6.10", K-87). Every play answer is a KauphollAnswer:

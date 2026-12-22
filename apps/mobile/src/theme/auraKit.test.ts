@@ -59,6 +59,7 @@ describe('the corner scale', () => {
     'sprengja.ts',
     'signum.ts',
     'kauphollStage.ts',
+    'kankiciz.ts',
     'kibrit.ts',
     'krot.ts',
     'krotStage.ts',

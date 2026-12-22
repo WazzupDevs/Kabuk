@@ -9,6 +9,7 @@ import type { CheckinRequest } from './api/checkin.ts';
 import type { DmRequest, FriendsRequest } from './api/friends.ts';
 import type { GiftsRequest } from './api/gifts.ts';
 import type {
+  KankicizRequest,
   KauphollRequest,
   KibritRequest,
   SahtekarRequest,
@@ -36,6 +37,7 @@ type CallName =
   | `vampir/${VampirRequest['action']}`
   | `kibrit/${KibritRequest['action']}`
   | `kaupholl/${KauphollRequest['action']}`
+  | `kankiciz/${KankicizRequest['action']}`
   | `tabu/${TabuRequest['action']}`
   | `sahtekar/${SahtekarRequest['action']}`
   | `signum/${SignumRequest['action']}`
@@ -174,6 +176,18 @@ export const IDEMPOTENT_CALLS = [
   // kaupholl.test "kaupholl: few questions": "never gives a table a question twice; the pool says
   // how many are left, to the owner only"
   'kaupholl/pool',
+  // kankiciz.test "kankiciz: the clock (IDEMPOTENT_CALLS)": "changes nothing with an early advance,
+  // and the same call twice gives the same state"
+  'kankiciz/view',
+  // kankiciz.test "kankiciz: the clock (IDEMPOTENT_CALLS)": "changes nothing with an early advance,
+  // and the same call twice gives the same state"
+  'kankiciz/submit',
+  // kankiciz.test "kankiciz: the clock (IDEMPOTENT_CALLS)": "changes nothing with an early advance,
+  // and the same call twice gives the same state"
+  'kankiciz/ready',
+  // kankiciz.test "kankiciz: the clock (IDEMPOTENT_CALLS)": "changes nothing with an early advance,
+  // and the same call twice gives the same state"
+  'kankiciz/advance',
   // tabu.test "the turns (§4.F)": "moves through Tur sonu by the owner or the clock, and changes
   // nothing with an early advance"
   'tabu/advance',

@@ -14,6 +14,8 @@ import { unreadCount, useRoomChatSeen } from '@/features/chat/roomChatSeen';
 import { useMessages } from '@/features/chat/useMessages';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import { KinshiGame, kinshiMode } from '@/features/games/kinshi/KinshiGame';
+import { KankicizGame } from '@/features/games/kankiciz/KankicizGame';
+import { kankicizMode } from '@/features/games/kankiciz/kankicizView';
 import { KauphollGame, kauphollMode } from '@/features/games/kaupholl/KauphollGame';
 import { AbandonedNotice } from '@/features/games/kaupholl/KauphollNotice';
 import { kauphollAbandoned } from '@/features/games/kaupholl/kauphollView';
@@ -25,7 +27,13 @@ import { SprengjaGame, sprengjaMode } from '@/features/games/sprengja/SprengjaGa
 import { gameNoOf, VampirGame, vampirMode } from '@/features/games/vampir/VampirGame';
 import { useVampirHidden } from '@/features/games/vampir/vampirHidden';
 import { useGameAwake } from '@/lib/gameAwake';
-import { conceptOf, GAME_CARDS, GameCard, PosterGrid } from '@/features/rooms/PosterCard';
+import {
+  conceptOf,
+  GAME_CARDS,
+  GameCard,
+  useGameCards,
+  PosterGrid,
+} from '@/features/rooms/PosterCard';
 import { useRoomMemberProfiles } from '@/features/profile/queries';
 import { IncomingRequest, useMarkTableScreen } from '@/features/rooms/IncomingRequest';
 import { TableScene } from '@/features/rooms/TableScene';
@@ -78,7 +86,8 @@ function gameModeOf(r: Row) {
     signumMode(r) ??
     kibritMode(r) ??
     sprengjaMode(r) ??
-    kauphollMode(r)
+    kauphollMode(r) ??
+    kankicizMode(r)
   );
 }
 const gameKeyOf = (r: Row) => `${gameModeOf(r)}:${gameNoOf(r.game_state)}`;
@@ -126,6 +135,7 @@ function TableScreenBody() {
   const hideGame = useVampirHidden((s) => s.hide);
   // Uzak Masa (deneme özelliği remote_table, docs/SPEC_V4.md §4.AJ).
   const remoteOn = useFeature('remote_table');
+  const gameCards = useGameCards();
   const match = useRemoteMatch(id, remoteOn && open, room.data?.last_activity_at);
   const remoteActions = useRemoteActions(id);
   const showGame = useVampirHidden((s) => s.show);
@@ -209,7 +219,8 @@ function TableScreenBody() {
         signumMode(r) ??
         kibritMode(r) ??
         sprengjaMode(r) ??
-        kauphollMode(r)) === 'play',
+        kauphollMode(r) ??
+        kankicizMode(r)) === 'play',
   );
   // A Kaupholl game this screen saw running and that was left half way: "Oyun yarıda kaldı" over
   // the table, once (KaupholYarida; no end screen).
@@ -312,6 +323,7 @@ function TableScreenBody() {
   const signum = signumMode(r);
   const kibrit = kibritMode(r);
   const sprengja = sprengjaMode(r);
+  const kankiciz = kankicizMode(r);
   const gameMode = gameModeOf(r);
   const gameKey = gameKeyOf(r);
   // Uzak Masa: the guest plays in the host table's game (its open state from remote_match_for);
@@ -367,7 +379,9 @@ function TableScreenBody() {
               ? KibritGame
               : sprengja
                 ? SprengjaGame
-                : KauphollGame;
+                : kankiciz
+                  ? KankicizGame
+                  : KauphollGame;
     return (
       <Game
         room={r}
@@ -390,7 +404,9 @@ function TableScreenBody() {
             ? tr.kibrit
             : sprengja
               ? tr.sprengja
-              : tr.kaupholl;
+              : kankiciz
+                ? tr.kankiciz
+                : tr.kaupholl;
   // "Masayı bitir" is the owner's for everyone (cannot be undone: danger); "Masadan ayrıl" can be
   // joined again. Both are centred dialogs (lib/overlayStore → confirm), a failed try stays open.
   const openEnd = () => {
@@ -746,11 +762,11 @@ function TableScreenBody() {
               {tr.table.games}
             </T>
             <T v="roomCount" color={colors.muted}>
-              {tr.table.gamesCount(GAME_CARDS.length)}
+              {tr.table.gamesCount(gameCards.length)}
             </T>
           </View>
           <PosterGrid>
-            {GAME_CARDS.map((g) => (
+            {gameCards.map((g) => (
               <GameCard
                 key={g.id}
                 id={g.id}

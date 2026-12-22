@@ -27,6 +27,7 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 | `venue_week`     | Mekan sayfasında bu hafta en çok oynanan oyunlar                            | toplu sayı           |
 | `capsule_marks`  | Masa sonunda birlikte oynanana olumlu iz (Kanki izleri)                     | yeni tablo           |
 | `remote_table`   | Uzak Masa: başka mekandaki masayla Signum (Faz 1)                           | iki tablo, `remote`  |
+| `draw_buddy`     | Kankimi Çiz: gizli kankiyi anlat, aynısını yap                              | `kankiciz`           |
 | `shared_kanki`   | Ortak kanki: DM'de iki arkadaşın kimyasından doğan kanki (`ortak-kanki.md`) | yeni tablo, `dm`     |
 | `phone_to_phone` | Telefondan telefona: yan yana iki telefon tek sahne                         | `ping` saati döner   |
 | `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                                    | tek evet/hayır okuma |

@@ -119,6 +119,17 @@ export const TABLE_GAMES = [
     available: true,
   },
   {
+    id: 'kankiciz',
+    name: 'Kankimi Çiz',
+    minPlayers: 3,
+    maxPlayers: 8,
+    teams: false,
+    pregame: true,
+    categories: ['multi'],
+    poster: 'kankiciz',
+    available: true,
+  },
+  {
     id: 'sohbet',
     name: 'Sohbet kartları',
     minPlayers: 1,

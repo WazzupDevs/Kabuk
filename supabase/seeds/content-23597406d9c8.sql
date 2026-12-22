@@ -390,12 +390,13 @@ insert into public.games (id, name, min_players, max_players, teams, pregame, is
   ('sarki', 'Şarkıda Geçsin', 2, 12, false, true, false, 7),
   ('sprengja', 'Sprengja', 3, 8, false, true, true, 8),
   ('kaupholl', 'Kaupholl', 3, 6, false, true, true, 9),
-  ('sohbet', 'Sohbet kartları', 1, 12, false, false, false, 10)
+  ('kankiciz', 'Kankimi Çiz', 3, 8, false, true, true, 10),
+  ('sohbet', 'Sohbet kartları', 1, 12, false, false, false, 11)
 on conflict (id) do update set
   name = excluded.name, min_players = excluded.min_players, max_players = excluded.max_players,
   teams = excluded.teams, pregame = excluded.pregame, is_available = excluded.is_available,
   sort_order = excluded.sort_order;
-update public.games set is_available = false where is_available and id <> all (array['vampir', 'kibrit', 'tabu', 'signum', 'ibre', 'sahtekar', 'harf', 'sarki', 'sprengja', 'kaupholl', 'sohbet']::text[]);
+update public.games set is_available = false where is_available and id <> all (array['vampir', 'kibrit', 'tabu', 'signum', 'ibre', 'sahtekar', 'harf', 'sarki', 'sprengja', 'kaupholl', 'kankiciz', 'sohbet']::text[]);
 
 -- content/gift-packs.json
 insert into public.gift_accessories (id, tier, weight, in_packs, slots, pack) values
