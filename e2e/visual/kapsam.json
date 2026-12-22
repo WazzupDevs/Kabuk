@@ -1731,6 +1731,10 @@
       {
         "pr": 829,
         "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 843,
+        "sebep": "panonun görünüşü değişmedi: yalnız test sürümü bölümüne deneme satırı ve sunucu saati çağrısı eklendi"
       }
     ]
   },
@@ -1778,6 +1782,10 @@
       {
         "pr": 829,
         "sebep": "Toplu revize 0.17.0 (#829): alt sayfa, döngüler, boş hâller, gardırop, fotoğraf yakınlaştırma; proje sahibi test APK'larında baktı, görsel kapı görüntüsüyle doğrulanmadı"
+      },
+      {
+        "pr": 843,
+        "sebep": "panonun görünüşü değişmedi: yalnız test sürümü bölümüne deneme satırı ve sunucu saati çağrısı eklendi"
       }
     ]
   },
@@ -6973,6 +6981,10 @@
       {
         "pr": 830,
         "sebep": "#830: api.ts'teki callLoginMode numarayı da gönderir; bu ekranın görünüşü ve kodu değişmedi"
+      },
+      {
+        "pr": 843,
+        "sebep": "panonun görünüşü değişmedi: yalnız test sürümü bölümüne deneme satırı ve sunucu saati çağrısı eklendi"
       }
     ]
   },
@@ -7038,6 +7050,10 @@
       {
         "pr": 830,
         "sebep": "#830: api.ts'teki callLoginMode numarayı da gönderir; bu ekranın görünüşü ve kodu değişmedi"
+      },
+      {
+        "pr": 843,
+        "sebep": "panonun görünüşü değişmedi: yalnız test sürümü bölümüne deneme satırı ve sunucu saati çağrısı eklendi"
       }
     ]
   },
