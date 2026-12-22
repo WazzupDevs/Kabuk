@@ -1,5 +1,7 @@
 # Görsel doğrulama düzeni (18 Kasım 2026, proje sahibinin kararı)
 
+> 22 Aralık 2026: `ci`'daki kanıt adımı (`pnpm visual:kanit`) kaldırıldı; gerekçe `calisma-sekli-ozgur.md`.
+
 Proje sahibi telefonda sürekli panoya uymayan ekran bulup tek tek bildirmek zorunda kaldı: oturum hiçbir ekranı görmüyor, yalnız pano kaynağını kodla karşılaştırıyordu. Karar bütün tuval için geçerlidir ve 27 Ekim "hızlı yol"un iki maddesinin yerini alır ("oturum kendi görsel kontrolünü yapmaz", "görsel kapı birleşme şartı değildir"); CLAUDE.md "Çalışma şekli" düzenin kurulduğu PR'da (PR-1) güncellenir.
 
 ## Karar

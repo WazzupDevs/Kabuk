@@ -1,11 +1,11 @@
 ---
 name: telegram-referans
-description: Çizim, hız, cam ve bulanıklık, liste, sohbet, klavye ya da hareketle ilgili bir işin nasıl yapılacağına karar vermeden önce Telegram Android'in, React Native tarafında da Bluesky social-app'in ve Mattermost Mobile'ın aynı işi nasıl yaptığına bakmak için kullan.
+description: Çizim, hız, cam ve bulanıklık, liste, sohbet, klavye ya da hareketle ilgili bir işte doğru yol belli değilse Telegram Android'in, React Native tarafında da Bluesky social-app'in ve Mattermost Mobile'ın aynı işi nasıl yaptığına bakmak için kullan.
 ---
 
 # Teknik referanslar: Telegram Android, Bluesky social-app, Mattermost Mobile
 
-Proje sahibinin kararı (29 Ekim): bir işin nasıl yapılacağına karar vermeden önce Telegram Android'in aynı işi nasıl yaptığına bakılır ve uygun olan yol alınır. Görünüşün kaynağı aura tuvali olarak kalır; Telegram tekniği ve tuvalin çizmediği davranışı ve hareketi verir.
+Çizim, hız, liste, sohbet ya da hareket işinde doğru yol belli değilse Telegram Android'in aynı işi nasıl yaptığına bakılır ve uygun olan yol alınır (29 Ekim; 22 Aralık'tan beri her işte zorunlu değil). Görünüşün kaynağı aura tuvali olarak kalır; Telegram tekniği ve tuvalin çizmediği davranışı ve hareketi verir.
 
 ## Nasıl bakılır
 

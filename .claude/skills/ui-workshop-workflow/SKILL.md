@@ -1,15 +1,15 @@
 ---
 name: ui-workshop-workflow
-description: Bir tasarım talebini Atölye'de (UI Workshop; Bileşen önizleme → Atölye) gerçek bileşenlerle taslağa ve alternatiflere çevirme, proje sahibinin onayını alma ve onaylı taslağı Engineering'e teslim etme yordamı. Yeni ekran, var olan ekranda görünüş değişikliği ve "şunun iki hâlini yan yana göreyim" isteklerinde kullan.
+description: Bir tasarım talebini Atölye'de (UI Workshop; Bileşen önizleme → Atölye) gerçek bileşenlerle taslağa ve alternatiflere çevirme, proje sahibinin onayını alma ve onaylı taslağı Engineering'e teslim etme yordamı. Yeni ekranda, bir ekranın baştan tasarımında ve "şunun iki hâlini yan yana göreyim" isteklerinde kullan.
 ---
 
 # Atölye yordamı
 
-Akış: talep → inceleme → Atölye taslağı → proje sahibinin incelemesi → onay → teslim → uygulama (`tuval-aktarim`) → bağımsız denetim. **Onay gelmeden hiçbir üretim ekranı değişmez.**
+Akış: talep → inceleme → Atölye taslağı → proje sahibinin incelemesi → onay → teslim → uygulama (`tuval-aktarim`) → bağımsız denetim. **Atölye'ye giren iş onay gelmeden üretim ekranına girmez.**
 
 Atölye nedir: `apps/mobile/src/features/design/workshop/`. Taslaklar `registry.tsx` → `WORKSHOP_DRAFTS` içinde durur; her taslağın anahtarı, başlığı, durumu (`draft`, `approved`, `rejected`) ve varyantları vardır. Telefonda Ayarlar → Tasarım (test) → Bileşen önizlemesini aç → Atölye'de açılır; yalnız geliştirme ve preview build'de görünür (`designPickerEnabled`), üretimde yoktur. Figma ya da ücretli araç kullanılmaz.
 
-Atölye'ye girmeyen iş: var olan parçalarla yapılan küçük ekleme (menü satırı, onay sayfası), metin düzeltmesi, hata düzeltmesi (`CLAUDE.md` → Kod kuralları). Onlar doğrudan yapılır.
+Atölye'ye girmeyen iş: küçük görünüş değişikliği, var olan parçalarla yapılan ekleme (menü satırı, onay sayfası), metin düzeltmesi, hata düzeltmesi (`CLAUDE.md` → Çalışma şekli). Onlar doğrudan yapılır.
 
 ## 1. İncele
 
