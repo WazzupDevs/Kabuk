@@ -498,6 +498,9 @@ verify_jwt = false
 [functions.kaupholl]
 verify_jwt = false
 
+[functions.kankiciz]
+verify_jwt = false
+
 [functions.gifts]
 verify_jwt = false
 

@@ -11,6 +11,7 @@ export const FEATURES = [
   'venue_week',
   'capsule_marks',
   'remote_table',
+  'draw_buddy',
   'shared_kanki',
   'venue_buddy',
   'phone_to_phone',
@@ -18,6 +19,10 @@ export const FEATURES = [
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
+
+// A table game that is still being tried: without its flag the app shows no poster of it and the
+// server neither takes a vote for it nor opens its page (rooms/vote, rooms/open-game).
+export const GAME_FEATURES: Readonly<Record<string, Feature>> = { kankiciz: 'draw_buddy' };
 
 export function isFeature(value: string): value is Feature {
   return (FEATURES as readonly string[]).includes(value);

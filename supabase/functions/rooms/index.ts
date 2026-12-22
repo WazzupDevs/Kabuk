@@ -14,6 +14,7 @@ import { broadcast } from '../_shared/broadcast.ts';
 import { reachablePhotoUrl } from '../_shared/photos.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
+import { requireGameFeature } from '../_shared/features.ts';
 import { handle } from '../_shared/http.ts';
 import { notifyInbox } from '../_shared/inbox.ts';
 import { AppError } from '../_shared/pure/errors.ts';
@@ -376,6 +377,7 @@ Deno.serve(
 
         // The frame of the games (§4.F). A vote is a suggestion; only the owner opens a game.
         case 'vote': {
+          requireGameFeature(body.concept);
           const { error } = await db.rpc('rooms_vote', {
             target_user_id: user.id,
             target_room_id: body.roomId,
@@ -386,6 +388,7 @@ Deno.serve(
         }
 
         case 'open-game': {
+          requireGameFeature(body.concept);
           const { error } = await db.rpc('rooms_open_game', {
             target_user_id: user.id,
             target_room_id: body.roomId,

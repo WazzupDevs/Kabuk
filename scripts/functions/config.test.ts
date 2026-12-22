@@ -38,10 +38,10 @@ describe('functionNames', () => {
 
   // Step 23.4 (docs/SPEC_V3.md §23.J): the `reveal` function left the repo, 18 → 17; step 4.6.6
   // (docs/SPEC_V4.md) brought `vampir`, 17 → 18; step 4.6.7 `signum`, 18 → 19; step 4.6.8 `sprengja`,
-  // 19 → 20; step 4.6.9 `kibrit`, 20 → 21; step 4.6.10 `kaupholl`, 21 → 22; §4.U `gifts`, 22 → 23; §4.V `district` and `district-chat`, 23 → 25; §4.Y `venue-feed`, 25 → 26; §4.AB `push`, 26 → 27; K-15 (Y-02) removes `ibre`, `harf`, `sarki` and `sohbet`, 27 → 23; §4.AF `moderation`, 23 → 24; §4.AJ `remote`, 24 → 25; Firebase sign-in (docs/decisions/firebase-sms.md) `login`, 25 → 26; §4.AK `venue-capsule`, 26 → 27. docs/PILOT_RELEASE.md gives the same count; a new function changes both.
-  it('lists 27 functions, without reveal or the old games', () => {
+  // 19 → 20; step 4.6.9 `kibrit`, 20 → 21; step 4.6.10 `kaupholl`, 21 → 22; §4.U `gifts`, 22 → 23; §4.V `district` and `district-chat`, 23 → 25; §4.Y `venue-feed`, 25 → 26; §4.AB `push`, 26 → 27; K-15 (Y-02) removes `ibre`, `harf`, `sarki` and `sohbet`, 27 → 23; §4.AF `moderation`, 23 → 24; §4.AJ `remote`, 24 → 25; Firebase sign-in (docs/decisions/firebase-sms.md) `login`, 25 → 26; step 4.6.11 `kankiciz`, 26 → 27; §4.AK `venue-capsule`, 27 → 28. docs/PILOT_RELEASE.md gives the same count; a new function changes both.
+  it('lists 28 functions, without reveal or the old games', () => {
     const names = functionNames(readFileSync(resolve(root, 'supabase/config.toml'), 'utf8'));
-    expect(names).toHaveLength(27);
+    expect(names).toHaveLength(28);
     for (const gone of ['reveal', 'ibre', 'harf', 'sarki', 'sohbet'])
       expect(names).not.toContain(gone);
   });

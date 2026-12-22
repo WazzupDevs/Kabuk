@@ -1,3 +1,4 @@
+import type { KankicizBuild } from '../kankiciz.ts';
 import type { TabuCard } from '../tabu.ts';
 import type { TabuMark } from '../tabuGame.ts';
 
@@ -141,6 +142,24 @@ export type KauphollPool = { unused: number };
 
 // The start's answer: applied, or `busy` (the table changed at the same moment three times).
 export type KauphollStartAnswer = { applied: true } | { applied: false; reason: 'busy' };
+
+// `kankiciz` (docs/SPEC_V4.md §4.F "Adım 4.6.11"), a trial feature: feature_off on the pilot. `step`
+// is the phase's number in rooms.game_state; a stale one changes nothing. Every play answer is a
+// KankicizAnswer (pure/kankiciz.ts): the open state and the caller's own view.
+export type KankicizRequest =
+  // The owner, from the pre-game page.
+  | { action: 'start'; roomId: string }
+  // The open state and what the caller's role may see; idempotent.
+  | { action: 'view'; roomId: string }
+  // A maker's build, once in a round ("Bitirdim", or what is there when the time runs out).
+  | { action: 'submit'; roomId: string; step: number; build: KankicizBuild }
+  // Hazırım on the reveal.
+  | { action: 'ready'; roomId: string; step: number }
+  // Anyone at the table once the phase closed; idempotent.
+  | { action: 'advance'; roomId: string; step: number };
+
+// `applied: false`: the table changed at the same moment every time; press again.
+export type KankicizStartAnswer = { applied: boolean };
 
 // `kibrit` (docs/SPEC_V4.md §4.F "Adım 4.6.9", K-86). Targets are table session ids (rule 4);
 // `step` is the phase's number in rooms.game_state, so a press from a phase already over changes
