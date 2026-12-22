@@ -49,11 +49,12 @@ create index venue_capsules_created_idx on public.venue_capsules (created_at);
 alter table public.venue_capsules enable row level security;
 revoke all on table public.venue_capsules from anon, authenticated;
 
--- Who broke which seal: only its reader may answer, and an unopened one comes first.
+-- Who was shown which capsule, and who broke its seal: only its reader may answer, an unopened one
+-- comes first, and one once shown goes on waiting whatever its writer does.
 create table public.venue_capsule_opens (
   capsule_id uuid not null references public.venue_capsules (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
-  created_at timestamptz not null default now(),
+  opened_at timestamptz,
   primary key (capsule_id, user_id)
 );
 
@@ -203,8 +204,8 @@ revoke all on function private.readable_capsule(uuid, uuid, integer)
 
 -- The capsules waiting for this check-in, the next one first: never opened by this person, then the
 -- least answered, then the oldest. Its writer's check-in ended before this one began. One this person
--- already opened goes on waiting whatever its writer does (its vanishing would say they are back);
--- any other waits only if
+-- was already shown goes on waiting whatever its writer does (its vanishing would say they are
+-- back); any other waits only if
 -- - the two were never at the venue together on the writer's visit (their check-ins there within a
 --   day of the capsule, renewed ones too), and
 -- - its writer was not there again as this check-in began.
@@ -222,11 +223,10 @@ as $$
   select c.* from public.venue_capsules c
   join public.table_sessions w on w.id = c.session_id
   cross join lateral (
-    select exists (
-      select 1 from public.venue_capsule_opens o
-      where o.capsule_id = c.id and o.user_id = ts.user_id
-    ) as before
-  ) opened
+    select count(*) > 0 as shown, count(o.opened_at) > 0 as opened
+    from public.venue_capsule_opens o
+    where o.capsule_id = c.id and o.user_id = ts.user_id
+  ) known
   cross join lateral (
     select count(*) as total,
       coalesce(bool_or(a.author_user_id = ts.user_id), false) as mine
@@ -238,11 +238,12 @@ as $$
     and least(coalesce(w.ended_at, w.expires_at), w.expires_at) <= ts.created_at
     and not answers.mine
     and answers.total < max_answers
-    and (opened.before or not exists (
+    and (known.shown or not exists (
       select 1 from public.table_sessions theirs
       where theirs.user_id = c.author_user_id
         and theirs.venue_id in (select private.venue_chat_venues(ts.venue_id))
-        and least(coalesce(theirs.ended_at, theirs.expires_at), theirs.expires_at) > c.created_at
+        and least(coalesce(theirs.ended_at, theirs.expires_at), theirs.expires_at)
+          > c.created_at - interval '1 day'
         and (
           (
             theirs.created_at <= ts.created_at
@@ -264,7 +265,7 @@ as $$
         )
     ))
   order by
-    opened.before,
+    known.opened,
     answers.total, c.created_at, c.id;
 $$;
 
@@ -351,6 +352,7 @@ $$;
 
 -- The next capsule waiting at the venue: its id, kind and age, not its words. No row without a live
 -- check-in there or with nothing waiting.
+-- What it shows it writes down (waiting_capsules); the same call again shows the same.
 create function public.venue_capsule_waiting(
   target_user_id uuid,
   target_venue_id uuid,
@@ -358,17 +360,37 @@ create function public.venue_capsule_waiting(
   max_answers integer
 )
 returns table (id uuid, kind text, days_ago integer)
-language sql
-stable
+language plpgsql
 security definer
 set search_path = ''
 as $$
-  select c.id, c.kind, private.days_ago(c.created_at)
+declare
+  c public.venue_capsules;
+begin
+  select w.* into c
   from public.table_sessions s
-  cross join lateral private.waiting_capsules(s, keep_days, max_answers) c
+  cross join lateral private.waiting_capsules(s, keep_days, max_answers) w
   where s.user_id = target_user_id and s.venue_id = target_venue_id
     and s.status = 'active' and s.expires_at > now()
   limit 1;
+  if c.id is null then
+    return;
+  end if;
+  if not exists (
+    select 1 from public.venue_capsule_opens o
+    where o.capsule_id = c.id and o.user_id = target_user_id
+  ) then
+    -- Taken back in this very moment: nothing to show.
+    perform 1 from public.venue_capsules x where x.id = c.id for key share;
+    if not found then
+      return;
+    end if;
+    insert into public.venue_capsule_opens (capsule_id, user_id)
+    values (c.id, target_user_id)
+    on conflict do nothing;
+  end if;
+  return query select c.id, c.kind, private.days_ago(c.created_at);
+end;
 $$;
 
 -- Breaks the seal: the words of one waiting capsule. The same call again reads the same.
@@ -400,9 +422,9 @@ begin
   if c.id is null then
     raise exception using errcode = 'P0001', message = 'not_found';
   end if;
-  insert into public.venue_capsule_opens (capsule_id, user_id)
-  values (c.id, target_user_id)
-  on conflict do nothing;
+  insert into public.venue_capsule_opens as o (capsule_id, user_id, opened_at)
+  values (c.id, target_user_id, now())
+  on conflict (capsule_id, user_id) do update set opened_at = coalesce(o.opened_at, now());
   return query select c.id, c.kind, c.body, private.days_ago(c.created_at);
 end;
 $$;
@@ -451,7 +473,7 @@ begin
   where w.id = target_capsule_id;
   if c.id is null or not exists (
     select 1 from public.venue_capsule_opens o
-    where o.capsule_id = c.id and o.user_id = target_user_id
+    where o.capsule_id = c.id and o.user_id = target_user_id and o.opened_at is not null
   ) then
     raise exception using errcode = 'P0001', message = 'not_found';
   end if;
@@ -607,7 +629,7 @@ as $$
       from private.readable_capsule(target_user_id, target_capsule_id, keep_days) c
       where exists (
         select 1 from public.venue_capsule_opens o
-        where o.capsule_id = c.id and o.user_id = target_user_id
+        where o.capsule_id = c.id and o.user_id = target_user_id and o.opened_at is not null
       )
     )
     else (

@@ -247,6 +247,38 @@ describe('time capsules: leaving and opening', () => {
     expect(await waiting(c)).toBeNull();
   });
 
+  // Seen on the card but not opened: its vanishing would tell the reader that its writer is back.
+  it('keeps one waiting once shown, whether its writer comes back during or before a visit', async () => {
+    const { a, b } = await people();
+    await checkInAt(a, venue, V);
+    const id = await leaveCapsule(a, 'Bir');
+    await leaveVenue(a);
+    await checkInAt(b, venue, V);
+    expect((await waiting(b))?.id).toBe(id);
+    // Shown is not opened.
+    expect(await call(b, { action: 'answer', capsuleId: id, body: 'x' })).toEqual(NOT_FOUND);
+    await checkInAt(a, venue, V);
+    expect((await waiting(b))?.id).toBe(id);
+    await leaveVenue(b);
+    await checkInAt(b, venue, V);
+    expect((await waiting(b))?.id).toBe(id);
+    await good(b, { action: 'open', capsuleId: id });
+  });
+
+  it('never opens to someone who was there with its writer before a renewal', async () => {
+    const { a, b } = await people();
+    await checkInAt(a, venue, V);
+    await checkInAt(b, venue, V);
+    await leaveVenue(b);
+    await leaveVenue(a);
+    await checkInAt(a, venue, V);
+    const id = await leaveCapsule(a, 'Bir');
+    await leaveVenue(a);
+    await checkInAt(b, venue, V);
+    expect(await waiting(b)).toBeNull();
+    expect(await call(b, { action: 'open', capsuleId: id })).toEqual(NOT_FOUND);
+  });
+
   it('gives no new right for one taken back', async () => {
     const { a } = await people();
     await checkInAt(a, venue, V);

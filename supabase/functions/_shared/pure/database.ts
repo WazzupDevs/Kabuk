@@ -2809,17 +2809,17 @@ export type Database = {
       venue_capsule_opens: {
         Row: {
           capsule_id: string;
-          created_at: string;
+          opened_at: string | null;
           user_id: string;
         };
         Insert: {
           capsule_id: string;
-          created_at?: string;
+          opened_at?: string | null;
           user_id: string;
         };
         Update: {
           capsule_id?: string;
-          created_at?: string;
+          opened_at?: string | null;
           user_id?: string;
         };
         Relationships: [
