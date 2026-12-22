@@ -5,6 +5,7 @@ import { create } from 'zustand';
 
 import { accountChange, forgetAccountMemory } from '@/features/auth/accountMemory';
 import { clearDmCache } from '@/features/friends/dmCache';
+import { forgetHomeKanki } from '@/features/capsule/homeWidget';
 import { resetOnboarding } from '@/features/onboarding/store';
 import { forgetPushAccount } from '@/features/push/skallPush';
 import { identify, resetAnalytics } from '@/lib/analytics';
@@ -35,6 +36,7 @@ function noteUser(user: string | null): void {
   if (change.conversations) {
     void clearDmCache();
     forgetPushAccount();
+    forgetHomeKanki();
   }
   // The reads kept on the phone (lib/queryPersist.ts): another account's or none go; the signed-in
   // account's come into memory as it signs in or the app starts, and are kept from then on.

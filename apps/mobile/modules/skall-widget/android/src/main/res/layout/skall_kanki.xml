@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card (A of the draft): the ground of the hour, the capsule rising from the card's lower
+     edge. The picture keeps its square and stands on the edge in a tall card, in the middle of a
+     wide one. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/skall_kanki_day"
+  android:clipToOutline="true"
+  tools:targetApi="s">
+
+  <ImageView
+    android:id="@+id/skall_kanki_picture"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:adjustViewBounds="true"
+    android:contentDescription="@string/skall_kanki_name"
+    android:scaleType="fitCenter"
+    android:src="@drawable/skall_kanki_default" />
+</FrameLayout>
