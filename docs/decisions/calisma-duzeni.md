@@ -1,5 +1,7 @@
 # Çalışma düzeni: gören oturum, tuvalden koda değişiklik akışı (18 Kasım 2026 gece, proje sahibinin kararı)
 
+> 22 Aralık 2026: bugünkü çalışma şekli `CLAUDE.md` → Çalışma şekli ve `calisma-sekli-ozgur.md`'dedir; bu dosya tarih içindir.
+
 Dalga 8'in ilk gününde iki aile (profil, Keşfet) ajanlarca görülmeden yazıldı; her bakış GitHub'da yaklaşık 25 dakikalık bir çekim turuydu ve Keşfet beş tura gitti. Gün sonunda dört altyapı PR'ı birleşti, ekran PR'ı birleşmedi. Proje sahibi "yazan görmeli, ben de görüp anında müdahale edebilmeliyim" dedi ve aşağıdaki düzeni onayladı ("onaylıyorum", sohbette).
 
 ## Neden

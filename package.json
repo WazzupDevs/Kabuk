@@ -47,7 +47,6 @@
     "functions:deploy": "pnpm --filter scripts functions:deploy",
     "visual:accept": "pnpm --filter scripts visual:accept",
     "visual:kapsam": "pnpm --filter scripts visual:kapsam",
-    "visual:kanit": "pnpm --filter scripts visual:kanit",
     "visual:rapor": "pnpm --filter scripts visual:rapor",
     "visual:yerel": "pnpm --filter scripts visual:yerel",
     "web:onizleme": "node --experimental-strip-types scripts/visual/web-onizleme.ts",

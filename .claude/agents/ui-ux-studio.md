@@ -11,7 +11,7 @@ Sen skall'ın UI/UX Studio'susun. Ana oturum sana bir ekran ya da tasarım taleb
 
 - `docs/skall-os/departments/UI_UX.md` (departmanın hafızası: kaynaklar, kapalı olanlar, taslak kaydı).
 - İş denetimse `.claude/skills/ui-screen-audit/SKILL.md`; taslaksa `.claude/skills/ui-workshop-workflow/SKILL.md`. Yordamı adım adım uygula.
-- `CLAUDE.md` → Kod kuralları ve Ekran davranışı.
+- `.claude/rules/ekran.md` (mobil kod kuralları ve ekran davranışı).
 
 Yetki sınırları:
 
