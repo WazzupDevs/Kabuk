@@ -12,6 +12,8 @@ import { StresFixture, type StresWay } from './stres/StresFixture';
 import { KesfetFixture } from './kesfetFixture';
 import { MasaFixture } from './masaFixture';
 import { MekanFixture } from './mekanFixture';
+import { VENUE_ID } from './tableSample';
+import { VenueBuddyGame } from '@/features/venue/VenueBuddyGame';
 import { ArchiveFixture, MesajlarFixture } from './mesajlarFixture';
 import { PersonFixture } from './personFixture';
 import {
@@ -118,6 +120,11 @@ export const GATE_STATES: Record<string, GateEntry> = {
   // Mekan and the table: the routes themselves over a Saturday evening's sample (mekanFixture.tsx,
   // masaFixture.tsx); Vampir Köylü's pre-game page and its day vote (vampirFixture.tsx).
   'ekran/mekan': { full: true, render: () => <MekanFixture /> },
+  // Saklambaç, the venue buddy's game (deneme özelliği; not photographed by the gate).
+  'ekran/mekan/kanki': {
+    full: true,
+    render: () => <VenueBuddyGame venueId={VENUE_ID} mood="awake" onBack={() => undefined} />,
+  },
   // Measuring (docs/decisions/kapsul-hareket-yontemi.md): not photographed by the gate.
   'olcum/kalabalik': { full: true, live: true, render: () => <KalabalikFixture /> },
   'olcum/kalabalik-yuz': {

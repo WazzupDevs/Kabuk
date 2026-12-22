@@ -6263,6 +6263,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      venue_buddy_lively: {
+        Args: { target_venue_id: string };
+        Returns: boolean;
+      };
       venue_chat_calls_for: {
         Args: { target_user_id: string; target_venue_id: string };
         Returns: {
