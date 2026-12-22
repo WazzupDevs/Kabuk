@@ -54,10 +54,14 @@ describe('venue_buddy_lively', () => {
     // Just ended: not said before the ten minutes are full.
     await sql`
       insert into public.game_results (user_id, room_id, concept, mode, completed_at)
-      values (${userId}, ${roomId}, 'signum', 'signum', now() + interval '1 second')`;
+      values (${userId}, ${roomId}, 'signum', 'signum', now() + interval '5 minutes')`;
     expect(await lively(a)).toBe(false);
     await played(30);
     expect(await lively(a)).toBe(true);
     expect(await lively(outsider)).toBe(false);
+    // Removed from that table: its games are not told either.
+    await sql`update public.room_members set left_at = now(), removed_at = now()
+      where room_id = ${roomId}`;
+    expect(await lively(a)).toBe(false);
   });
 });

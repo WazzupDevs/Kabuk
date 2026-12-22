@@ -74,10 +74,11 @@ export function buddyLook(buddy: VenueBuddy, face: BuddyFace): string {
 }
 
 // `hasTable`: a table in the lobby the person already reads, or their own. `lively`: the server's
-// yes or no (venue_buddy_lively).
+// yes or no (venue_buddy_lively). With no table in sight it sleeps whatever the server says: a party
+// over an empty lobby would tell of a table hidden from this person (rule 5).
 export function buddyMood({ hasTable, lively }: { hasTable: boolean; lively: boolean }): BuddyMood {
-  if (lively) return 'party';
-  return hasTable ? 'awake' : 'asleep';
+  if (!hasTable) return 'asleep';
+  return lively ? 'party' : 'awake';
 }
 
 export function isBuddyMood(value: unknown): value is BuddyMood {

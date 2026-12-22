@@ -62,7 +62,8 @@ Proje sahibi fikri (öneri belgesi F2) ve oynanabilir taslağı onayladı. Karar
 - Uyku ve uyanıklık telefonda, kişinin lobide zaten gördüğü masalardan çıkar; yeni bilgi gitmez.
 - "Coştu" sunucudan tek evet ya da hayırdır. Eşik iki oyundur (mekanın haftasındaki gibi, tek masanın
   tek oyunu söylenmez) ve saat son dolu on dakikada biter: cevabın değiştiği an bir masanın oyununun
-  bittiği anı söylemez. Check-in'i olmayan her zaman "hayır" alır.
+  bittiği anı söylemez. Check-in'i olmayan her zaman "hayır" alır. Lobisi boş görünen kişide kanki
+  hep uyur ve çıkarıldığı masanın oyunları sayılmaz: ondan gizlenen masayı kanki ele vermez (kural 5).
 - Saklambaç masa oyunu değildir: skoru, ödülü ve rakibi yoktur, bu yüzden tur telefonda kurulur
   (kural 3 masanın oyunları içindir).
 - Kankinin adı `tr.ts`'teki listenin uzunluğuna bağlıdır; liste değişirse mekanların kankilerinin adı

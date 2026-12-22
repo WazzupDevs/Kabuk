@@ -50,6 +50,9 @@ describe('buddyMood', () => {
     expect(buddyMood({ hasTable: true, lively: false })).toBe('awake');
     expect(buddyMood({ hasTable: true, lively: true })).toBe('party');
   });
+  it('never parties over an empty lobby: it would tell of a table hidden from the person', () => {
+    expect(buddyMood({ hasTable: false, lively: true })).toBe('asleep');
+  });
   it('reads a mood from a route', () => {
     expect(isBuddyMood('party')).toBe(true);
     expect(isBuddyMood('surprised')).toBe(false);
