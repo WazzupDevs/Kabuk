@@ -27,7 +27,7 @@ import { tr } from '@/i18n/tr';
 import { profileApi } from '@/lib/api';
 import { appBuild } from '@/lib/appBuild';
 import { openDrawLab, toggleLabJank, toggleLabJankWho } from '@/lib/drawLab';
-import { FEATURE_BUILD, FEATURES, setFeature, useFeaturesOff } from '@/lib/features';
+import { FEATURE_BUILD, FEATURES, setFeature, useFeature, useFeaturesOff } from '@/lib/features';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { KIT } from '@/theme/auraKit';
 import { capsuleSkiaOn } from '@/theme/capsuleSkia';
@@ -179,6 +179,7 @@ function Body() {
 // same filter as a crash: the user id only, errorReporting.ts).
 function TestRows() {
   const { c } = useKit();
+  const seam = useFeature('phone_to_phone');
   const log = useMutation({
     meta: FEEL_ERROR,
     mutationFn: async () => {
@@ -213,6 +214,14 @@ function TestRows() {
           label={tr.design.drawLab.jankWhoOpen}
           onPress={toggleLabJankWho}
         />
+        {seam ? (
+          <SettingsPageRow
+            testID="seam-open"
+            icon="eye"
+            label={tr.settings.seam.open}
+            onPress={() => router.push('/phone-to-phone')}
+          />
+        ) : null}
         {errorReportingOn ? (
           <SettingsPageRow
             testID="send-error-log"

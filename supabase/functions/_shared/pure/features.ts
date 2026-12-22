@@ -12,6 +12,7 @@ export const FEATURES = [
   'capsule_marks',
   'remote_table',
   'home_widget',
+  'phone_to_phone',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
