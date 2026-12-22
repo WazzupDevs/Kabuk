@@ -19,6 +19,7 @@ describe('IDEMPOTENT_CALLS', () => {
         'dm/delivered',
         'dm/edit',
         'dm/inbox',
+        'dm/kanki',
         'dm/pin',
         'dm/react',
         'dm/read',

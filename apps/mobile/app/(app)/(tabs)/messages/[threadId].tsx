@@ -8,7 +8,16 @@ import { parseDmReactions, parseQuote } from '@shared/messageExtras.ts';
 import { BROADCAST, dmChannel } from '@shared/rooms.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  memo,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { AppState, BackHandler, View } from 'react-native';
 
 import { Av, Btn, Round } from '@/aura/kit';
@@ -42,6 +51,7 @@ import {
   useDeleteDm,
   useEditDm,
 } from '@/features/dm/edit';
+import { SharedKankiRow } from '@/features/dm/SharedKanki';
 import { useDmTyping } from '@/features/friends/useDmTyping';
 import { useBroadcast } from '@/features/rooms/useBroadcast';
 import { errorMessage } from '@/i18n/errors';
@@ -539,6 +549,21 @@ export function DmThread({
       void messages.fetchNextPage();
     }
   };
+  // Ortak kanki (deneme özelliği): beside the typing dots, over the message bar.
+  const kankiRow = (dots: ReactNode) => (
+    <SharedKankiRow
+      threadId={threadId}
+      name={name}
+      visible={visible}
+      lastMessageAt={newest?.at ?? null}
+      onMakeKimya={() => {
+        // The surface lies over the tabs: it goes first.
+        surface?.onClose();
+        router.push('/profile/edit');
+      }}
+      typing={dots}
+    />
+  );
   return (
     <ChatScreen
       startAtEnd
@@ -552,7 +577,9 @@ export function DmThread({
         openAt: freshId,
         timeOf: (row) => row.at,
         onReachOld: loadOlder,
-        latest: typing ? <TypingBubble testID="dm-typing" label={tr.dm.typingNamed(name)} /> : null,
+        latest: kankiRow(
+          typing ? <TypingBubble testID="dm-typing" label={tr.dm.typingNamed(name)} /> : null,
+        ),
         older: messages.isFetchingNextPage ? (
           <View className="items-center" style={{ paddingVertical: SPACING[2] }}>
             <Loader size={SPACING[8]} />
@@ -607,6 +634,12 @@ export function DmThread({
                 title={tr.dm.emptyTitle}
                 body={tr.dm.emptyHint}
               />
+            </View>
+            <View
+              style={{ position: 'absolute', left: DM.side, right: DM.side, bottom: 0 }}
+              pointerEvents="box-none"
+            >
+              {kankiRow(null)}
             </View>
           </View>
         ),

@@ -1,6 +1,6 @@
 // Zaman kapsülü (deneme özelliği `time_capsule`; docs/SPEC_V4.md §4.AK): nameless capsules left at a
 // venue and the answers of those who come later. Length, contact details and profanity are checked
-// here; who may open what, the limits and the writes in SQL (20270120090000_venue_capsules). No name,
+// here; who may open what, the limits and the writes in SQL (20270125090000_venue_capsules). No name,
 // nick, look, account id or time of day goes to anyone (rules 4 and 5), and nothing is broadcast.
 import { requireUser, serviceClient } from '../_shared/auth.ts';
 import { dbError } from '../_shared/db.ts';

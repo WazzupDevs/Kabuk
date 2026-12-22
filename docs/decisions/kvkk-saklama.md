@@ -22,4 +22,4 @@ Hesap silme yolu (`account` → `delete`: masayı bitirir, fotoğrafları siler,
 
 ## Zaman kapsülleri (22 Aralık)
 
-Kapsül ve cevapları bırakıldıktan 30 gün sonra silinir (`20270120090000_venue_capsules.sql`); hesap silinince hemen gider. Özellik üretimde kapalı olduğu için yasal metinler değişmedi; üretimde açılmadan önce gizlilik politikasına ve aydınlatma metnine eklenir.
+Kapsül ve cevapları bırakıldıktan 30 gün sonra silinir (`20270125090000_venue_capsules.sql`); hesap silinince hemen gider. Özellik üretimde kapalı olduğu için yasal metinler değişmedi; üretimde açılmadan önce gizlilik politikasına ve aydınlatma metnine eklenir.

@@ -7,7 +7,7 @@ export const TIME_CAPSULE = {
   // A capsule and an answer alike.
   maxLength: 200,
   // A capsule and its answers are deleted this many days after it was left. The clean-up job
-  // (20270120090000_venue_capsules.sql) has the same number.
+  // (20270125090000_venue_capsules.sql) has the same number.
   keepDays: 30,
   // One person: at most this many capsules at a time, this many a day, this many answers a day.
   maxLive: 5,

@@ -2406,6 +2406,47 @@ export type Database = {
           },
         ];
       };
+      shared_kankis: {
+        Row: {
+          born_at: string;
+          film_from_a: boolean;
+          film_kind_a: string;
+          film_kind_b: string;
+          song_kind_a: string;
+          song_kind_b: string;
+          user_a: string;
+          user_b: string;
+        };
+        Insert: {
+          born_at?: string;
+          film_from_a: boolean;
+          film_kind_a: string;
+          film_kind_b: string;
+          song_kind_a: string;
+          song_kind_b: string;
+          user_a: string;
+          user_b: string;
+        };
+        Update: {
+          born_at?: string;
+          film_from_a?: boolean;
+          film_kind_a?: string;
+          film_kind_b?: string;
+          song_kind_a?: string;
+          song_kind_b?: string;
+          user_a?: string;
+          user_b?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'shared_kankis_user_a_user_b_fkey';
+            columns: ['user_a', 'user_b'];
+            isOneToOne: true;
+            referencedRelation: 'friendships';
+            referencedColumns: ['user_a', 'user_b'];
+          },
+        ];
+      };
       table_icons: {
         Row: {
           id: string;
@@ -5669,6 +5710,21 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      shared_kanki_meet: {
+        Args: { target_thread_id: string; viewer: string };
+        Returns: {
+          born: boolean;
+          friend_film_kind: string;
+          friend_ready: boolean;
+          friend_song_kind: string;
+          nights: number;
+          own_film_kind: string;
+          own_song_kind: string;
+          tonight: boolean;
+          viewer_ready: boolean;
+          viewers_film: boolean;
+        }[];
       };
       signum_commit: {
         Args: {
