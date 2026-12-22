@@ -92,6 +92,7 @@ export function Studio({
 }) {
   const c = useTones();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   return (
     <View testID={testID} style={{ flex: 1, backgroundColor: c.bg }}>
       <View
@@ -99,7 +100,8 @@ export function Studio({
           flexGrow: 1,
           flexShrink: 1,
           flexBasis: 0,
-          minHeight: insets.top + U.round * 4,
+          // However much the lower part holds, the kanki stays readable: that part scrolls.
+          minHeight: height * U.stageShare,
           backgroundColor: c.stage,
           paddingTop: insets.top + RISO.barTop,
           paddingHorizontal: U.stageSide,
@@ -254,7 +256,7 @@ export function Easel({
         />
         {kanki ? (
           <View style={{ flex: 1, alignSelf: 'stretch' }}>
-            <CachedSvg xml={kankiXml(kanki)} width="100%" height="100%" />
+            <CachedSvg xml={kankiXml(kanki)} width="100%" height="100%" own />
           </View>
         ) : null}
       </View>

@@ -171,6 +171,34 @@ describe('kankiciz: a game (§4.6.11)', { timeout: SLOW }, () => {
     }
   });
 
+  it('is the game of the pairs’ history: who leaves while it runs, who stays to the end', async () => {
+    const g = await game(4);
+    await sql`
+      update public.room_members set joined_at = joined_at - interval '4 minutes'
+      where room_id = ${g.roomId}
+    `;
+    const concepts = async () =>
+      (await sql`select concept from public.play_history where room_id = ${g.roomId}`).map(
+        (row) => row.concept as string,
+      );
+    const leaver = g.people[3] as Person;
+    expect(await rooms(leaver, { action: 'leave', roomId: g.roomId })).toMatchObject({
+      status: 200,
+    });
+    const during = await concepts();
+    expect(during.length).toBeGreaterThan(0);
+    expect(new Set(during)).toEqual(new Set(['kankiciz']));
+    // The game runs to its end, then the owner ends the table.
+    for (let n = 0; n < 12 && (await roomRow(g.roomId)).concept; n += 1) await runOut(g);
+    expect((await state(g)).lastGame).toMatchObject({ concept: 'kankiciz', abandoned: false });
+    expect(await rooms(g.owner, { action: 'end' })).toMatchObject({
+      status: 200,
+    });
+    const after = await concepts();
+    expect(after.length).toBeGreaterThan(during.length);
+    expect(new Set(after)).toEqual(new Set(['kankiciz']));
+  });
+
   it('has a table of three tell twice, and starts neither with two nor for a guest', async () => {
     const g = await table(3, [2]);
     expect(await call(g.owner, { action: 'start', roomId: g.roomId })).toMatchObject({

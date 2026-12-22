@@ -111,6 +111,8 @@ export const KANKICIZ_UI = {
   line: 1,
   // A phone lower than this takes the small sizes (320 × 640 in the draft).
   smallHeight: 720,
+  // The studio is never less than this much of the screen.
+  stageShare: 0.44,
   easel: {
     width: 300,
     paper: { wide: 264, small: 210 },

@@ -49,6 +49,16 @@ alter table public.game_results
       'sprengja', 'kaupholl', 'kankiciz'
     )
   );
+-- A table's pair history names the game played there (private.write_pair_history).
+alter table public.play_history drop constraint play_history_concept_check;
+alter table public.play_history
+  add constraint play_history_concept_check
+  check (
+    concept in (
+      'tabu', 'sohbet', 'sahtekar', 'harf', 'sarki', 'ibre', 'vampir', 'signum', 'sprengja',
+      'kibrit', 'kaupholl', 'kankiciz', 'chat'
+    )
+  );
 
 -- 2. Reading a running game -----------------------------------------------------------------------
 -- The caller's check-in at the table, without a lock; no_active_table, not_in_room.
