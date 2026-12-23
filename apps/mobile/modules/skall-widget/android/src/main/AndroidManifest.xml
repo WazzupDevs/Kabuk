@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Off until the app turns it on (SkallWidget → setEnabled; the flag `home_widget`): while it
+         is off the phone's widget list does not show it. -->
+    <receiver
+      android:name="expo.modules.skallwidget.KankiWidget"
+      android:enabled="false"
+      android:exported="false"
+      android:label="@string/skall_kanki_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/skall_kanki" />
+    </receiver>
+  </application>
+</manifest>

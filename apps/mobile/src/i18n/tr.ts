@@ -200,6 +200,24 @@ export const tr = {
     capsule: { short: 'Süsle', long: 'Kapsülünü süsle' },
     activities: { short: 'Aktiviteler', long: 'Aktiviteler' },
   },
+  // The capsule on the phone's home screen (modules/skall-widget; deneme özelliği `home_widget`).
+  // `name` and `about` also stand in the module's res/values (homePoses.test.ts keeps them equal).
+  homeWidget: {
+    name: 'Kankin',
+    about: 'Gündüz uyur, akşam hazırlanır. Ana ekranını gören, anonim kapsülünü tanıyabilir.',
+    add: 'Kankini ana ekrana ekle',
+    askTitle: 'Kankin ana ekranda yaşasın mı?',
+    askNote:
+      'Gündüz uyur, akşam hazırlanır. Ana ekranını gören biri, anonim kapsülünün sana ait olduğunu anlayabilir.',
+    confirm: 'Ekle',
+    // What a screen reader says of the widget.
+    poses: {
+      sleep: 'Kankin uyuyor',
+      wake: 'Kankin yeni uyandı',
+      dressing: 'Kankin hazırlanıyor',
+      ready: 'Kankin hazır',
+    },
+  },
   // The phone's notification code draws with these (modules/skall-push; docs/SPEC_V4.md §4.AB):
   // its channels in the phone's settings, the shade's buttons, a post's gathered replies.
   pushNative: {
@@ -3530,6 +3548,10 @@ export const tr = {
       title: 'Deneme özellikleri',
       note: 'Yalnızca bu telefonda. Kapattığın özellik bu telefonda görünmez.',
       items: {
+        home_widget: {
+          label: 'Ana ekranda kanki',
+          hint: 'Kankin telefonunun ana ekranında yaşar.',
+        },
         daily_question: {
           label: 'Günün sorusu',
           hint: 'Mekan sohbetinin üstünde her gün yeni bir soru.',

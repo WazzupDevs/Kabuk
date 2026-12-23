@@ -18,6 +18,7 @@
   "include": [
     "app.config.ts",
     "src/i18n/shortcuts.test.ts",
+    "src/features/capsule/homePoses.test.ts",
     "src/theme/kabul.test.ts",
     "src/theme/kinshiDeck.test.ts",
     "src/theme/krot.test.ts",

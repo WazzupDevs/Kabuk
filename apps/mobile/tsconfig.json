@@ -16,7 +16,8 @@
     "app.config.ts",
     "src/theme/**/*.test.ts",
     "src/i18n/words.test.ts",
-    "src/i18n/shortcuts.test.ts"
+    "src/i18n/shortcuts.test.ts",
+    "src/features/capsule/homePoses.test.ts"
   ],
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"]
 }
