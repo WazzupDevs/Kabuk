@@ -18,6 +18,8 @@
 
 **Güvenlik (denetim, 17 Aralık):** bir Firebase girişi (uid ve `auth_time`) tek oturum açar (`login_used_signins`); köprü satırları numarayı `LOGIN_BRIDGE_KEY` sırrıyla HMAC'li anahtarla adlandırır; `LOGIN_MODE=firebase` iken kanca köprü dışındaki kod isteğine SMS göndermez; yerel test anahtarı ve kodu yalnız `FIREBASE_PROJECT_ID` tanımsız yerel yığında geçer.
 
+**Yasak ve açık uç (23 Aralık):** yasaklı numara `login`'de, Firebase numarayı doğruladıktan sonra reddedilir; kod isteği sunucu anahtarıyla gider ve kodda kalan numaralar kodu `login { action: 'code' }` ile ister (`docs/decisions/giris-guvenligi.md`).
+
 **Kabul edilen sınırlar:**
 
 - Aynı numaraya 60 sn içinde ikinci giriş `rate_limited` alır (Supabase'in tekrar gönderim aralığı).

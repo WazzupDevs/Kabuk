@@ -447,9 +447,14 @@ async function prepare(users: number, password: string) {
   for (let i = 1; i <= users; i += 1) {
     const phone = loadPhone(i);
     const id = existing.get(phone.slice(1));
-    const res = id
-      ? await admin.auth.admin.updateUserById(id, { password })
-      : await admin.auth.admin.createUser({ phone, password, phone_confirm: true });
+    let account = id;
+    if (!account) {
+      const made = await admin.auth.admin.createUser({ phone, phone_confirm: true });
+      if (made.error) throw new Error(`${phone}: ${made.error.message}`);
+      account = made.data.user.id;
+    }
+    // Set after the number is confirmed: confirming drops any password (private.guard_auth_user).
+    const res = await admin.auth.admin.updateUserById(account, { password });
     if (res.error) throw new Error(`${phone}: ${res.error.message}`);
   }
 }

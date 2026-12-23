@@ -127,6 +127,18 @@ Sunucu hazır, varsayılan kapalı (`LOGIN_MODE` yokken uygulama bugünkü kod g
 4. **Test numaraları:** Supabase panelinin test numaraları Firebase açıkken de kod girişinde kalır: numaralar `OTP_TEST_PHONES` sırrına virgülle yazılır (`pnpm supabase secrets set OTP_TEST_PHONES="+905…,+905…"`; kodlar yalnız panelde), `REVIEW_PHONE` kendiliğinden kod girişindedir. Uygulama numarayı `login { mode, phone }`'a sorar; listedeki numara SMS'siz panelin koduyla, diğerleri Firebase'den gerçek SMS'le girer. Listeye yazılmayan panel numarası Firebase açıkken giremez (kanca çağrılmaz; `login` günlüğünde `login: no bridge code`, uygulamada önce genel hata, aynı kodla yeniden denenince "Kod hatalı"): Firebase'le girecek gerçek bir numara panelin test listesinde durmaz. Kod hiçbir dosyaya yazılmaz. Mod sorusu oturumsuzdur ve bir numaranın listede olduğunu söyler: üretimde `OTP_TEST_PHONES` boş kalır, inceleme numarası `+90555000…` gibi sıralı bir diziden değil tahmin edilemez bir numaradan seçilir (sıralı numara birkaç bin denemeyle bulunur, sonra sabit kodu denenir).
 5. **Yayın:** önce Firebase girişli build (0.17.0 ve sonrası; `google-services.json` EAS'ta olmalı, yoksa build kod girişinde kalır) kurulur. Sonra `pnpm supabase functions deploy login sms` ve `pnpm supabase secrets set LOGIN_MODE=firebase`. Eski build'ler (0.16.x) ve Firebase dosyası olmadan alınmış build'ler kod girişini kullandığı için açıkken giremez: üretimde `MIN_APP_BUILD` yeni build'e çekilir. Bu açıkken SMS kancası köprü dışındaki kod isteklerine SMS göndermez (açık anahtarla kod isteyip birinin numarasına tekrar gönderim sınırı koymak ya da SMS ücreti yazdırmak olmaz). Geri dönüş: `pnpm supabase secrets unset LOGIN_MODE`; uygulama build atmadan kod girişine döner.
 
+### Auth'un açık ucunu kapatmak (captcha)
+
+Yalnız `LOGIN_MODE=firebase` iken ve telefonlardaki sürüm `login { action: 'code' }`'u bildikten sonra (OTA yeter). Gerekçe: `docs/decisions/giris-guvenligi.md`.
+
+1. Cloudflare paneli → Turnstile → Add widget: ad `skall-auth`, hostname `skall.world`, mod Managed. Uygulamada görünmez; yalnız gizli anahtarı kullanılır.
+2. Supabase paneli → Authentication → Attack Protection → **Enable Captcha protection** → Turnstile, gizli anahtar. Anahtar hiçbir dosyaya yazılmaz.
+3. Denetim: açık anahtarla `/auth/v1/otp` isteği `captcha_failed` döner; uygulamadan Firebase ile ve inceleme numarasıyla giriş çalışır.
+
+Kod girişine dönmeden (`LOGIN_MODE` kaldırılmadan) önce captcha kapatılır, yoksa kimse kod isteyemez.
+
+Panelde ayrıca **Phone → Enable phone confirmations** açık durur (iki projede de): kapalıyken Auth numarayı kod sormadan onaylar ve herkes her numarayla hesap açabilir.
+
 ## Başlangıç profili (`apps/mobile/assets/baseline-prof.txt`, 0.16.0)
 
 Açılışta ve ilk ekranlarda çalışan Java ve Kotlin kodunun listesi (React Native'in ve modüllerin kodu; JS'i etkilemez): build araçları APK'nın profiline çevirir, Play'den inmeyen kurulumda `profileinstaller` kurar (`app.config.ts` → `withBaselineProfile`). Elle düzenlenmez; native bağımlılıklar çok değişince yeniden alınır:

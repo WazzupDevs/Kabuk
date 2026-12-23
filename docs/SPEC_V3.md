@@ -28,7 +28,7 @@ Bu belge, Sakarya Üniversitesi pilotuna çıkacak **Kabuk v1**'in ürün kararl
 3. **Red sessizdir** (kural 5). Katılma isteği, tanışma ve arkadaşlık isteğindeki bütün sızıntı korumaları aynen kalır.
 4. **Konum yalnızca check-in anında alınır, koordinat saklanmaz** (kural 6). Kampüs sınırı kontrolü de sunucuda, koordinat saklanmadan yapılır.
 5. **Kişi ya da masa sayısı gösterilmez** (Keşfet kovası). Mekan sohbetinde de kaç kişinin okuduğu gösterilmez.
-6. **Ban** telefon hash'iyle çalışır, değişmez (`banned_phones`, `before_user_created`).
+6. **Ban** telefon hash'iyle çalışır, değişmez (`banned_phones`, `private.guard_auth_user`).
 
 **Değişenler (bu belgede):**
 
@@ -71,9 +71,9 @@ Bu belge, Sakarya Üniversitesi pilotuna çıkacak **Kabuk v1**'in ürün kararl
   - Yeni sağlayıcı = yeni saf bağdaştırıcı + `SMS_PROVIDER` değeri.
 - **Gizlilik:**
   - Telefon numarası ve kod hiçbir yere loglanmaz, saklanmaz ve Sentry'ye gitmez. `errorReporting.ts` zaten gövde göndermez; `sms` fonksiyonu 5xx'te yalnızca sağlayıcı adını ve durum kodunu etiketler.
-  - Hook, `user` nesnesinden yalnızca `phone`'u okur.
+  - Hook, `user` nesnesinden `phone`'u okur; `new_phone` doluysa (numara değişikliği) kod göndermez (`docs/decisions/giris-guvenligi.md`).
 - **Test numaraları:** Test numaralarında (`[auth.sms.test_otp]`, paneldeki test numaraları) Auth, SMS göndermeden kodu kabul eder. Hook açıkken de bunun sürdüğü yerel entegrasyon testiyle doğrulanır (§13). Doğrulanamazsa uygulama durur ve sorulur.
-- **Ban:** Değişmez. `before_user_created` hook'u ayrı bir hook'tur; Send SMS ile birlikte çalışır.
+- **Ban:** Yasaklı numara kod isteğinde değil, kod numarayı kanıtlayınca reddedilir (`private.guard_auth_user`, `docs/decisions/giris-guvenligi.md`). `before_user_created` hook'u yalnız Türk cep numarasını denetler.
 - **Hız sınırları:** Supabase Auth'un SMS sınırları (saatlik 100, aynı numaraya 60 sn) hook açıkken de geçerlidir.
   - Kod uzunluğu (6) ve süresi artık Supabase panelinden gelir (Authentication → Providers → Phone): "SMS OTP Expiry" ve "SMS OTP Length".
 - **Yerel stack:** `config.toml` → `[auth.hook.send_sms]` `enabled = false` olarak eklenir, yani CI'da hook kapalıdır.

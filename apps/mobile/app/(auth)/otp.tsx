@@ -8,6 +8,7 @@ import {
   finishFirebaseSignIn,
   firebaseLoginReason,
   sendFirebaseCode,
+  sendServerCode,
   useFirebaseVerification,
 } from '@/features/auth/firebaseLogin';
 import { useSmsCode } from '@/features/auth/smsCode';
@@ -88,9 +89,9 @@ export default function OtpStep() {
     setError(null);
     setSecondsLeft(RESEND_SECONDS);
     setSends((n) => n + 1);
-    if (firebase) {
-      await sendFirebaseCode(phone, true).catch((sendError: unknown) =>
-        setError(firebaseLoginMessage(firebaseLoginReason(sendError))),
+    if (firebase || via === 'server') {
+      await (firebase ? sendFirebaseCode(phone, true) : sendServerCode(phone)).catch(
+        (sendError: unknown) => setError(firebaseLoginMessage(firebaseLoginReason(sendError))),
       );
       return;
     }

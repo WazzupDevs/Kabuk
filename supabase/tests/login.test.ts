@@ -141,6 +141,28 @@ describe('login', () => {
     expect(users).toEqual({ n: 0 });
   });
 
+  it('refuses a banned number after Firebase has verified it', async () => {
+    await sql`insert into public.banned_phones (phone_hash) values (private.phone_hash(${PHONE.slice(1)}))`;
+    try {
+      expect(await login(token())).toEqual({ status: 403, body: errorBody('signup_not_allowed') });
+      const [users] =
+        await sql`select count(*)::int as n from auth.users where phone = ${PHONE.slice(1)}`;
+      expect(users).toEqual({ n: 0 });
+    } finally {
+      await sql`truncate public.banned_phones`;
+    }
+  });
+
+  // The numbers that keep the code are named in Firebase mode only (pure/firebaseToken.test.ts).
+  it('asks for no code itself while the project signs in with codes', async () => {
+    for (const phone of [PHONE, '+15551112233', 'x']) {
+      expect(await invoke(anon, 'login', { action: 'code', phone })).toEqual({
+        status: 403,
+        body: errorBody('forbidden'),
+      });
+    }
+  });
+
   it('refuses numbers that may not sign up', async () => {
     for (const phone of ['+15551112233', '+902121112233']) {
       expect(await login(token({ phone_number: phone }))).toEqual({

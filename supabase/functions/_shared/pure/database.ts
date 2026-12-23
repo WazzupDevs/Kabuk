@@ -4509,6 +4509,7 @@ export type Database = {
           venue_name: string;
         }[];
       };
+      phone_is_banned: { Args: { target_phone: string }; Returns: boolean };
       profile_save_look: {
         Args: {
           new_look: string;
