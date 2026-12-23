@@ -47,7 +47,14 @@ const OK = { status: 200, body: { ok: true } };
 const at = (n: number, key?: string) => person(venue, n, key ? { key } : {});
 
 async function befriend(a: Person, b: Person): Promise<void> {
-  await sql`select private.make_friends(${a.userId}, ${b.userId}, 'request')`;
+  // As an accept does: the pair's waiting request, if any, is the one answered.
+  await sql`
+    select private.make_friends(${a.userId}, ${b.userId}, 'request', (
+      select id from public.friend_requests
+      where status = 'pending' and from_user_id in (${a.userId}, ${b.userId})
+        and to_user_id in (${a.userId}, ${b.userId})
+      limit 1
+    ))`;
 }
 
 async function publicIdOf(p: Person): Promise<string> {
@@ -342,6 +349,22 @@ describe('answering an invite (§4.G)', () => {
       status: 409,
       body: errorBody('invite_unavailable'),
     });
+  });
+
+  // Rule 5: lifting the block and trying again must not tell it from a table that closed.
+  it('ends an invite in the call that finds a block at the table', async () => {
+    const { owner, friend, roomId, inviteId } = await invited();
+    const member = await at(2);
+    await sit(member, owner, roomId);
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${member.userId}, ${friend.userId}, 'x')
+    `;
+    const gone = { status: 409, body: errorBody('invite_unavailable') };
+    expect(await answer(friend, inviteId, true)).toEqual(gone);
+    await sql`delete from public.blocks`;
+    expect(await answer(friend, inviteId, true)).toEqual(gone);
+    expect((await invitesTo(friend)).map((i) => i.status)).toEqual(['expired']);
   });
 
   // WazzupDevs/Kabuk#195: the invite is the owner's consent while they are friends and the owner is
@@ -705,13 +728,13 @@ describe('locks (§4.K)', () => {
             .catch((err: unknown) => err);
         await waitUntilBlocked('rooms_answer_invite');
       });
-      const result = await joined;
-      expect(String((result as { message?: string }).message ?? result)).toContain(
-        'invite_unavailable',
-      );
+      // The invite ends in the same call (rooms/answer-invite says invite_unavailable).
+      expect(await joined).toEqual([{ left_room_id: null }]);
     } finally {
       await Promise.all([ending.end(), joining.end()]);
     }
+    expect((await invitesTo(friend)).map((i) => i.status)).toEqual(['expired']);
+    expect(await seated(roomId)).toEqual([]);
     expect((await roomRow(roomId)).status).toBe('closed');
   });
 

@@ -97,6 +97,9 @@ export function Lobby({
       void registerForPush();
       setAsked({ roomId: table.roomId, name: table.name });
       void queryClient.invalidateQueries({ queryKey: roomKeys.myRequest });
+      // The check-in's id may have changed with its identity (engelleme.md); the answer comes on
+      // its channel.
+      void queryClient.invalidateQueries({ queryKey: ['activeTable'] });
     },
     onError: (err) => {
       // The table filled, closed or moved meanwhile: the lobby is read again.

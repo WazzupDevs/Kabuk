@@ -183,6 +183,29 @@ async function userOfSession(sessionId: string): Promise<string> {
   return session.data.user_id;
 }
 
+// A new request reaches the table's owner: the card on its check-in's channel, then the push.
+async function tellOwner(request: {
+  id: string;
+  room_id: string;
+  requester_phones: number;
+  expires_at: string;
+}): Promise<void> {
+  const room = await db.from('rooms').select('owner_session_id').eq('id', request.room_id).single();
+  if (room.error) throw dbError('rooms', room.error);
+  const ownerSessionId = room.data.owner_session_id;
+  await Promise.all([
+    broadcast(sessionChannel(ownerSessionId), BROADCAST.joinRequest),
+    userOfSession(ownerSessionId).then((owner) =>
+      notify(db, owner, {
+        preference: null,
+        legacy: joinRequestPush(request.requester_phones),
+        content: () => joinRequestNotice(db, request.id),
+        expiresAt: request.expires_at,
+      }),
+    ),
+  ]);
+}
+
 Deno.serve(
   handle(
     async (
@@ -303,25 +326,10 @@ Deno.serve(
             as_member: body.asMember === true,
           });
           if (error) throw dbError('rooms_request_join', error);
-
-          const room = await db
-            .from('rooms')
-            .select('owner_session_id')
-            .eq('id', data.room_id)
-            .single();
-          if (room.error) throw dbError('rooms', room.error);
-          const ownerSessionId = room.data.owner_session_id;
-          inBackground(broadcast(sessionChannel(ownerSessionId), BROADCAST.joinRequest));
-          inBackground(
-            userOfSession(ownerSessionId).then((owner) =>
-              notify(db, owner, {
-                preference: null,
-                legacy: joinRequestPush(data.requester_phones),
-                content: () => joinRequestNotice(db, data.id),
-                expiresAt: data.expires_at,
-              }),
-            ),
-          );
+          // Refused across a block or after a removal: the asker sees an ordinary request, the
+          // owner hears nothing (rule 5).
+          // The owner hears of the others after the answer, which so takes as long either way.
+          if (data.status === 'pending') inBackground(tellOwner(data));
           return { requestId: data.id, expiresAt: data.expires_at };
         }
 
@@ -334,6 +342,12 @@ Deno.serve(
           if (error) throw dbError('rooms_respond', error);
           // Answered: the request leaves the owner's waiting notifications.
           inBackground(dropFromOutbox(db, user.id, `join:${body.requestId}`));
+
+          // The accept could not seat the requester (gone, cannot sit, a block): one answer for all,
+          // and the request is over (rule 5).
+          if (body.accept && data.status !== 'accepted') {
+            throw new AppError('request_expired', 'The request is over.');
+          }
 
           // A decline sends nothing anywhere (rule 5): the requester learns at expires_at.
           if (data.status === 'accepted') {
@@ -509,6 +523,9 @@ Deno.serve(
           if (error) throw dbError('rooms_answer_invite', error);
           inBackground(dropFromOutbox(db, user.id, `invite:${body.inviteId}`));
           const answered = data[0]?.invite;
+          if (body.accept && answered?.status !== 'accepted') {
+            throw new AppError('invite_unavailable', 'The invite is over.');
+          }
           if (body.accept && answered) {
             const room = await db
               .from('rooms')
