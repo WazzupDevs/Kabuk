@@ -18,11 +18,7 @@ import {
   type ReportReason,
 } from '../_shared/pure/chat.ts';
 import { AppError } from '../_shared/pure/errors.ts';
-import {
-  VENUE_CHAT,
-  VENUE_CHAT_REMOVED_BROADCAST,
-  VENUE_CHAT_REMOVED_EVENTS,
-} from '../_shared/pure/venueChat.ts';
+import { VENUE_CHAT, VENUE_CHAT_REMOVED_EVENTS } from '../_shared/pure/venueChat.ts';
 
 const reason = z.enum(REPORT_REASONS);
 // A person met in the game flow (a phone in the room, a history row) can also be reported for a
@@ -258,17 +254,8 @@ Deno.serve(
         target_message_id: body.venueChatMessageId,
       });
       if (error) throw dbError('safety_block_venue_chat', error);
-      // The blocked person's phone drops the blocker's messages it shows (D5: a new message no
-      // longer reads the whole page). Data-free, to the whole venue, whatever the block found.
-      const msg = await db
-        .from('venue_chat_messages')
-        .select('venue_id')
-        .eq('id', body.venueChatMessageId);
-      if (msg.error) throw dbError('venue_chat_messages', msg.error);
-      const venueId = msg.data[0]?.venue_id;
-      if (venueId) {
-        inBackground(broadcastVenueChat(db, venueId, VENUE_CHAT_REMOVED_BROADCAST));
-      }
+      // Nothing is broadcast: a block changes only the blocker's own page, which the app reads
+      // again, and an event would tell the venue that somebody was just blocked (rule 5).
       return { ok: true };
     }
 

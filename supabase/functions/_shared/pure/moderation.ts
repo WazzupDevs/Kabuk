@@ -21,18 +21,21 @@ export const MODERATION_NOTE_MAX = 500;
 // Keys dropped from a report's snapshots before they leave the server: every id of any kind (snake
 // or camel case; the moderator needs none, and a new one cannot slip through), storage paths (the
 // photo goes as the report's copy), the venue (rule 4: a venue never goes to anyone) and the
-// reporter's own name at the table (own_alias): the moderator judges what was reported, not who
-// reported it.
+// reporter's own name at the table (own_alias, and the name on a message from: 'reporter'): the
+// moderator judges what was reported, not who reported it.
 const DROPPED_KEY =
   /(^id$|_id$|[a-z]Id$|_ids$|[a-z]Ids$|_path$|[a-z]Path$|^venue|^own_|^own[A-Z]|reporter)/;
+
+const NAME_KEY = /^(alias|sender_alias|senderAlias|display_name|displayName|nick)$/;
 
 // The snapshot with those keys taken out, at any depth; everything else as stored.
 export function moderationEvidence(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(moderationEvidence);
   if (value !== null && typeof value === 'object') {
     const out: Record<string, unknown> = {};
+    const byReporter = 'from' in value && value.from === 'reporter';
     for (const [key, inner] of Object.entries(value)) {
-      if (DROPPED_KEY.test(key)) continue;
+      if (DROPPED_KEY.test(key) || (byReporter && NAME_KEY.test(key))) continue;
       out[key] = moderationEvidence(inner);
     }
     return out;
@@ -68,9 +71,15 @@ export function hideTargetOf(report: {
 }
 
 // A report's kept messages or posts as the moderator's screen shows them: who (the name shown then,
-// if any), what they wrote, and whether it is the reported one. Snapshots differ by where the report
+// if any), what they wrote, whether it is the reported one, and, where the snapshot says it, whose
+// it is: a reporter's own words must not read as the reported person's. Snapshots differ by where the report
 // came from (body or text; display_name, alias or nick); anything else in them is left out.
-export type EvidenceMessage = { who: string | null; text: string; reported: boolean };
+export type EvidenceMessage = {
+  who: string | null;
+  text: string;
+  reported: boolean;
+  from: 'reporter' | 'reported' | 'other' | null;
+};
 
 function str(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value : null;
@@ -88,9 +97,19 @@ export function evidenceMessages(messages: unknown): EvidenceMessage[] {
       who: str(r.display_name) ?? str(r.alias) ?? str(r.nick),
       text,
       reported: r.reported === true,
+      from: r.from === 'reporter' || r.from === 'reported' || r.from === 'other' ? r.from : null,
     });
   }
   return out;
+}
+
+// The kept messages say who wrote them, and none is the reported person's: nothing here speaks
+// against that person.
+export function reportedWroteNothing(messages: readonly EvidenceMessage[]): boolean {
+  return (
+    messages.length > 0 &&
+    messages.every((m) => m.from !== null && m.from !== 'reported' && !m.reported)
+  );
 }
 
 // A report's kept profile: the name and the bio, if it kept them.

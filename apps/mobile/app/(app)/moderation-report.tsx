@@ -16,7 +16,7 @@ import { useNow } from '@/lib/useNow';
 import { RADIUS_SCALE } from '@/theme/auraKit';
 import { SPACING } from '@/theme/tokens';
 import type { ModerationShowResponse } from '@shared/api/moderation.ts';
-import { evidenceMessages, evidenceProfile } from '@shared/moderation.ts';
+import { evidenceMessages, evidenceProfile, reportedWroteNothing } from '@shared/moderation.ts';
 
 type Report = ModerationShowResponse['report'];
 type Action = 'hide-report' | 'remove-photo' | 'ban' | 'dismiss';
@@ -90,14 +90,25 @@ function Detail({ report }: { report: Report }) {
           {messages.map((m, i) => (
             <View key={i} style={{ gap: SPACING[1] }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACING[2] }}>
-                <T v="fine" color={c.muted}>
-                  {m.who ?? M.anonymous}
-                </T>
-                {m.reported ? <Tag label={M.reportedMark} tone="pink" fit /> : null}
+                {m.from === 'reporter' ? null : (
+                  <T v="fine" color={c.muted}>
+                    {m.who ?? M.anonymous}
+                  </T>
+                )}
+                {m.reported || m.from === 'reported' ? (
+                  <Tag label={M.reportedMark} tone="pink" fit />
+                ) : m.from === 'reporter' ? (
+                  <Tag label={M.reporterMark} fit />
+                ) : null}
               </View>
               <T v="body">{m.text}</T>
             </View>
           ))}
+          {reportedWroteNothing(messages) ? (
+            <T v="fine" color={c.onDangerSoft}>
+              {M.reportedSilent}
+            </T>
+          ) : null}
           {profile ? (
             <View style={{ gap: SPACING[1] }}>
               <T v="fine" color={c.muted}>

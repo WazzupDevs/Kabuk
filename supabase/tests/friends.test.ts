@@ -1350,7 +1350,10 @@ describe('history safety actions', () => {
       context: expect.objectContaining({ concept: 'chat', other_profiled: true }),
     });
     expect(report?.photo_copy).not.toBeNull();
-    expect(report?.messages_snapshot).toEqual([expect.objectContaining({ body: 'iyi oyunlar' })]);
+    // The reporter's own words say so.
+    expect(report?.messages_snapshot).toEqual([
+      expect.objectContaining({ body: 'iyi oyunlar', from: 'reporter' }),
+    ]);
   });
 
   it('keeps only the game context for a table that joined anonymously', async () => {

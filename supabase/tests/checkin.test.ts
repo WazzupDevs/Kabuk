@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import postgres from 'postgres';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { CheckInRequest } from '../functions/_shared/pure/api/checkin.ts';
@@ -8,8 +9,15 @@ import {
   CURRENT_LOCATION_CONSENT_VERSION,
   CURRENT_TERMS_VERSION,
 } from '../functions/_shared/pure/consent.ts';
-import { ANCHOR, deleteFixtureVenues, insertFixtureVenues, offset } from './fixtures/venues.ts';
-import { type Client, deleteUserByPhone, invoke, signIn, sql, userIdOf } from './local.ts';
+import {
+  ANCHOR,
+  deleteFixtureVenues,
+  FIXTURE_SOURCE,
+  insertFixtureVenues,
+  offset,
+} from './fixtures/venues.ts';
+import { waitUntilBlocked } from './helpers.ts';
+import { type Client, dbUrl, deleteUserByPhone, invoke, signIn, sql, userIdOf } from './local.ts';
 
 const PHONE_A = '+905550000001';
 const PHONE_B = '+905550000002';
@@ -378,5 +386,69 @@ describe('privacy', () => {
     expect(start.error?.code).toBe('42501');
     const end = await client.rpc('end_table_session', { target_user_id: id });
     expect(end.error?.code).toBe('42501');
+  });
+});
+
+// The position is the phone's claim: its pace is bounded (docs/decisions/konum-hizi.md).
+describe('the pace of check-ins', () => {
+  it('refuses a venue the person cannot have reached since the last check-in', async () => {
+    const client = await onboarded(PHONE_A);
+    expect((await checkIn(client)).status).toBe(200);
+    const ankara = { lat: 39.92, lng: 32.85 };
+    const [far] = await sql`
+      insert into public.venues (name, city, district, location, source, source_ref, is_active)
+      values ('Test Kafe Ankara', 'Ankara', 'Çankaya',
+        extensions.st_setsrid(extensions.st_makepoint(${ankara.lng}, ${ankara.lat}), 4326)::extensions.geography,
+        ${FIXTURE_SOURCE}, 'pace-far', true)
+      returning id`;
+    const there = () => checkIn(client, { venueId: far?.id as string, ...ankara });
+    expect(await there()).toEqual({ status: 403, body: errorBody('too_far') });
+    // Two hours are enough for the way.
+    await sql`
+      update public.table_sessions set created_at = now() - interval '2 hours'
+      where user_id = ${await userIdOf(client)}`;
+    const arrived = await there();
+    expect(arrived.status, JSON.stringify(arrived.body)).toBe(200);
+  });
+
+  it('bounds check-ins an hour and other venues a day', async () => {
+    const client = await onboarded(PHONE_A);
+    const id = await userIdOf(client);
+    expect((await checkIn(client)).status).toBe(200);
+    const pace = (key: string, hourly: number, daily: number) =>
+      sql`select private.check_checkin_pace(${id}, ${venueId(key)}, ${hourly}, ${daily}, 300)`;
+    await expect(pace('near', 1, 8)).rejects.toThrow('rate_limited');
+    await expect(pace('near', 10, 1)).rejects.toThrow('rate_limited');
+    // The same venue is not another one, and a near one is reached at once.
+    await expect(pace('at-anchor', 10, 1)).resolves.toBeDefined();
+    await expect(pace('near', 10, 8)).resolves.toBeDefined();
+  });
+
+  // Rule 10: the profile first, so the second of two check-ins sent at once counts the first; the
+  // same one sent again gets the check-in it made, though the hour is full.
+  it('counts check-ins sent at once one after another, and answers a repeat (locks)', async () => {
+    const id = await userIdOf(await onboarded(PHONE_A));
+    const key = randomUUID();
+    const first = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const second = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const start = (db: postgres.Sql | postgres.TransactionSql, at: string, k: string) => db`
+      select id from public.start_paced_table_session(
+        ${id}, ${venueId(at)}, ${CURRENT_LOCATION_CONSENT_VERSION}, 1, 8, 300,
+        new_checkin_key => ${k})`;
+    try {
+      let waiting: Promise<unknown> = Promise.resolve();
+      let made: unknown;
+      await first.begin(async (tx) => {
+        [made] = await start(tx, 'at-anchor', key);
+        waiting = start(second, 'near', randomUUID())
+          .execute()
+          .catch((err: unknown) => err);
+        await waitUntilBlocked('start_paced_table_session');
+      });
+      expect(String(await waiting)).toContain('rate_limited');
+      expect(await start(second, 'at-anchor', key)).toEqual([made]);
+    } finally {
+      await Promise.all([first.end(), second.end()]);
+    }
   });
 });
