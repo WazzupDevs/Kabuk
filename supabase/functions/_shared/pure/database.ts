@@ -6153,6 +6153,8 @@ export type Database = {
           identity_mode: string;
           identity_switches: number;
           participation: string;
+          renewal_due: boolean;
+          renewed: boolean;
           spot_id: string | null;
           status: string;
           user_id: string;
