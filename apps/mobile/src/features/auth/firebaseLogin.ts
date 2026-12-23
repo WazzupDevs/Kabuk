@@ -2,7 +2,7 @@ import type { LoginMode } from '@shared/firebaseToken.ts';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 
-import { ApiError, callLoginFirebase, callLoginMode } from '@/lib/api';
+import { ApiError, callLoginCode, callLoginFirebase, callLoginMode } from '@/lib/api';
 import { reportFirebaseLoginFailure } from '@/lib/errorReporting';
 import { supabase } from '@/lib/supabase';
 
@@ -57,13 +57,21 @@ export function firebaseReady(): boolean {
 // Which sign-in this number gets. The server decides (LOGIN_MODE; the project's test numbers and
 // the review account keep the code), so a Firebase outage is answered without a new build; a phone
 // without Firebase, or no answer, keeps the way it can.
-export async function loginMode(phone: string): Promise<LoginMode> {
+// 'server' is the code too, asked for through the `login` function (sendServerCode).
+export type SignInWay = LoginMode | 'server';
+
+export async function signInWay(phone: string): Promise<SignInWay> {
   if (!firebaseReady()) return 'otp';
   try {
-    return (await callLoginMode(phone)).mode;
+    const answer = await callLoginMode(phone);
+    return answer.codeViaLogin ? 'server' : answer.mode;
   } catch {
     return 'firebase';
   }
+}
+
+export async function sendServerCode(phone: string): Promise<void> {
+  await callLoginCode(phone);
 }
 
 // The verification under way on the code screen. Android may read the SMS itself (`code`) or

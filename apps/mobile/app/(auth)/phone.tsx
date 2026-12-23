@@ -5,7 +5,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { authErrorMessage, firebaseLoginMessage } from '@/features/auth/authErrors';
-import { firebaseLoginReason, loginMode, sendFirebaseCode } from '@/features/auth/firebaseLogin';
+import {
+  firebaseLoginReason,
+  sendFirebaseCode,
+  sendServerCode,
+  signInWay,
+} from '@/features/auth/firebaseLogin';
 import { InfoRows } from '@/features/onboarding/InfoRows';
 import { SignupField } from '@/features/onboarding/SignupField';
 import { SignupStep } from '@/features/onboarding/SignupStep';
@@ -47,16 +52,17 @@ export default function PhoneStep() {
     setSending(true);
     // Firebase sends the code where the server says so and the phone has Firebase; otherwise the
     // Supabase code (docs/decisions/firebase-sms.md).
-    if ((await loginMode(phone)) === 'firebase') {
+    const via = await signInWay(phone);
+    if (via !== 'otp') {
       try {
-        await sendFirebaseCode(phone);
+        await (via === 'firebase' ? sendFirebaseCode(phone) : sendServerCode(phone));
       } catch (sendError) {
         setSending(false);
         setError(firebaseLoginMessage(firebaseLoginReason(sendError)));
         return;
       }
       setSending(false);
-      router.push({ pathname: '/otp', params: { phone, via: 'firebase' } });
+      router.push({ pathname: '/otp', params: { phone, via } });
       return;
     }
     const { error: otpError } = await supabase.auth.signInWithOtp({ phone });

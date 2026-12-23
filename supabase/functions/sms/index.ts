@@ -119,7 +119,13 @@ Deno.serve(async (req) => {
   } catch {
     return hookError(400, 'Invalid payload.');
   }
-  const { user, sms } = (payload ?? {}) as { user?: { phone?: unknown }; sms?: { otp?: unknown } };
+  const { user, sms } = (payload ?? {}) as {
+    user?: { phone?: unknown; new_phone?: unknown };
+    sms?: { otp?: unknown };
+  };
+  // A number change: Auth names the old number in `phone`, so the code would go to the wrong one.
+  // Accounts keep their number (private.guard_auth_user).
+  if (user?.new_phone) return hookError(400, 'The number of an account does not change.');
   const recipient = hookRecipient(user?.phone);
   const otp = sms?.otp;
   if (!recipient || !isOtp(otp)) return hookError(400, 'Only Turkish mobile numbers.');

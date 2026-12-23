@@ -4,10 +4,16 @@ import type { FirebaseLoginReason } from '@/features/auth/firebaseLogin';
 
 import { tr } from '@/i18n/tr';
 
+// What Auth answers when the database refuses the number the code has just proved: a banned one
+// (private.guard_auth_user). The reason never leaves the server.
+const NUMBER_REFUSED = 'Error confirming user';
+
 // Messages from the before_user_created hook and Supabase Auth.
 export function authErrorMessage(error: AuthError): string {
-  // The sign-up hook rejects unsupported and banned numbers alike; the reason is never shown.
-  if (error.message === 'signup_not_allowed') return tr.auth.errors.signupNotAllowed;
+  // Unsupported (the sign-up hook) and banned numbers read alike; the reason is never shown.
+  if (error.message === 'signup_not_allowed' || error.message === NUMBER_REFUSED) {
+    return tr.auth.errors.signupNotAllowed;
+  }
   if (error.status === 429 || error.code === 'over_sms_send_rate_limit') {
     return tr.auth.errors.tooManyRequests;
   }

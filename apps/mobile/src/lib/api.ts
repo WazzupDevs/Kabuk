@@ -1,7 +1,11 @@
 import { FunctionRegion, FunctionsHttpError, isAuthApiError } from '@supabase/supabase-js';
 
 import type { AccountRequest, AccountResponse } from '@shared/api/account.ts';
-import type { LoginFirebaseResponse, LoginModeResponse } from '@shared/api/login.ts';
+import type {
+  LoginCodeResponse,
+  LoginFirebaseResponse,
+  LoginModeResponse,
+} from '@shared/api/login.ts';
 import type {
   RemoteCancelAnswer,
   RemoteSearchAnswer,
@@ -250,6 +254,11 @@ export function callAccount(body: AccountRequest): Promise<AccountResponse> {
 // Sign-in through Firebase (features/auth/firebaseLogin.ts); called without a session.
 export function callLoginMode(phone: string): Promise<LoginModeResponse> {
   return invoke<LoginModeResponse>('login', { action: 'mode', phone });
+}
+
+// The Supabase code of a number the mode answer marks `codeViaLogin`.
+export function callLoginCode(phone: string): Promise<LoginCodeResponse> {
+  return invoke<LoginCodeResponse>('login', { action: 'code', phone });
 }
 
 export function callLoginFirebase(idToken: string): Promise<LoginFirebaseResponse> {

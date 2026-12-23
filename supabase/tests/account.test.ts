@@ -1,4 +1,6 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
+
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import type { AccountRequest } from '../functions/_shared/pure/api/account.ts';
@@ -7,7 +9,16 @@ import { CURRENT_KVKK_VERSION, CURRENT_TERMS_VERSION } from '../functions/_share
 import type { Database } from '../functions/_shared/pure/database.ts';
 import { deleteAccount } from '../../scripts/admin/account.ts';
 import { banUser } from '../../scripts/admin/ban.ts';
-import { admin, anonKey, apiUrl, deleteUserByPhone, invoke, signIn, sql } from './local.ts';
+import {
+  admin,
+  anonKey,
+  apiUrl,
+  deleteUserByPhone,
+  invoke,
+  signIn,
+  sql,
+  TEST_OTP,
+} from './local.ts';
 
 const PHONE_A = '+905550000001';
 const PHONE_B = '+905550000002';
@@ -25,6 +36,11 @@ const onboarding: AccountRequest = {
 
 // 17 on any day of the year: 1 January, 17 years ago.
 const UNDER_AGE_BIRTH_DATE = `${istanbulToday(new Date()).year - 17}-01-01`;
+
+const freshClient = () =>
+  createClient<Database>(apiUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
 const call = (client: Client, body: Record<string, unknown>) => invoke(client, 'account', body);
 
@@ -252,17 +268,44 @@ describe('ban', () => {
     });
   });
 
-  it('rejects signing up again with a banned number', async () => {
+  // The request for a code answers like any other number's: anyone may send it, so a refusal there
+  // would say who is banned. The code, which only the number's holder has, brings the refusal.
+  it('rejects a banned number once the code proves it, not before', async () => {
     const client = await signIn(PHONE_A);
     await banUser(admin, await userId(client));
 
-    await expect(signIn(PHONE_A)).rejects.toMatchObject({
-      status: 403,
-      message: 'signup_not_allowed',
+    const stranger = freshClient();
+    const asked = await stranger.auth.signInWithOtp({ phone: PHONE_A });
+    expect(asked.error).toBeNull();
+    const other = await stranger.auth.signInWithOtp({ phone: PHONE_B });
+    expect(asked).toEqual(other);
+
+    const verified = await stranger.auth.verifyOtp({
+      phone: PHONE_A,
+      token: TEST_OTP,
+      type: 'sms',
     });
+    // The app shows "Bu numarayla devam edilemiyor." for this message (authErrors.ts).
+    expect(verified.error).toMatchObject({ status: 500, message: 'Error confirming user' });
+    expect(verified.data.session).toBeNull();
+    expect(
+      await sql`
+        select 1 from auth.users
+        where phone = ${PHONE_A.slice(1)} and phone_confirmed_at is not null
+      `,
+    ).toHaveLength(0);
   });
 
-  it('rejects non-Turkish-mobile numbers with the same response as banned ones', async () => {
+  it('does not let clients ask whether a number is banned', async () => {
+    const { error } = await (
+      await signIn(PHONE_A)
+    ).rpc('phone_is_banned', {
+      target_phone: PHONE_B,
+    });
+    expect(error?.code).toBe('42501');
+  });
+
+  it('rejects non-Turkish-mobile numbers', async () => {
     await expect(signIn('+14152127777')).rejects.toMatchObject({
       status: 403,
       message: 'signup_not_allowed',
@@ -276,6 +319,40 @@ describe('ban', () => {
     });
     expect(error?.code).toBe('42501');
     expect(await sql`select 1 from public.banned_phones`).toHaveLength(0);
+  });
+});
+
+// docs/decisions/giris-guvenligi.md
+describe('sign-in belongs to whoever holds the number', () => {
+  it('drops a password set before the number was confirmed', async () => {
+    const password = `early-${randomUUID()}`;
+    const early = await freshClient().auth.signUp({ phone: PHONE_A, password });
+    expect(early.error).toBeNull();
+    expect(early.data.session).toBeNull();
+    // Without this the test would pass on an Auth that never kept the password.
+    expect(
+      await sql`
+        select 1 from auth.users
+        where phone = ${PHONE_A.slice(1)} and encrypted_password <> ''
+      `,
+    ).toHaveLength(1);
+
+    const owner = await signIn(PHONE_A);
+    expect((await call(owner, onboarding)).status).toBe(200);
+
+    const intruder = await freshClient().auth.signInWithPassword({ phone: PHONE_A, password });
+    expect(intruder.data.session).toBeNull();
+    expect(intruder.error?.code).toBe('invalid_credentials');
+  });
+
+  it("keeps an account's number", async () => {
+    const client = await signIn(PHONE_A);
+    const id = await userId(client);
+    const changed = await client.auth.updateUser({ phone: PHONE_B });
+    expect(changed.error).not.toBeNull();
+    expect(await sql`select phone, phone_change from auth.users where id = ${id}`).toEqual([
+      { phone: PHONE_A.slice(1), phone_change: '' },
+    ]);
   });
 });
 

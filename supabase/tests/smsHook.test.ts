@@ -63,6 +63,13 @@ describe('sms hook', () => {
     });
   });
 
+  // Auth names the account's old number while it changes to a new one: the code would let the holder
+  // of the old one claim the new.
+  it('sends no code for a number change', async () => {
+    const change = signed({ ...payload, user: { ...payload.user, new_phone: '905551112234' } });
+    expect((await post(change.body, change.headers)).status).toBe(400);
+  });
+
   it('answers 200 for a signed delivery to a Turkish number', async () => {
     const ok = signed(payload);
     expect(await post(ok.body, ok.headers)).toEqual({ status: 200, body: {} });
