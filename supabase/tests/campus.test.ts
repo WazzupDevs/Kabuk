@@ -236,7 +236,8 @@ describe('spots in the lobby', () => {
     expect((await invoke(guest, 'rooms', { action: 'request-join', roomId })).status).toBe(200);
   });
 
-  it('answers a blocked or closed room as unavailable, never as another spot', async () => {
+  // Rule 5: the block must not change the answer; a closed table comes before the spot.
+  it('answers a blocked person at another spot as anyone there, a closed room as unavailable', async () => {
     const owner = await atSpot(PHONES[0], 'kantin');
     const guest = await atSpot(PHONES[1], 'kutuphane');
     const roomId = await createRoom(owner);
@@ -244,6 +245,11 @@ describe('spots in the lobby', () => {
       insert into public.blocks (blocker_id, blocked_id, blocked_alias)
       values (${await userIdOf(owner)}, ${await userIdOf(guest)}, 'Test Alias')
     `;
+    expect(await invoke(guest, 'rooms', { action: 'request-join', roomId })).toEqual({
+      status: 409,
+      body: errorBody('different_spot'),
+    });
+    expect((await invoke(owner, 'rooms', { action: 'end' })).status).toBe(200);
     expect(await invoke(guest, 'rooms', { action: 'request-join', roomId })).toEqual({
       status: 409,
       body: errorBody('room_not_available'),

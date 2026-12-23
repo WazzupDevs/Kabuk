@@ -475,9 +475,55 @@ describe('friend requests', () => {
     await friends(b, { action: 'request', historyId: historyB });
     expect(await friends(a, { action: 'request', historyId: historyA })).toEqual(OK);
     expect((await friendList(a)).map((f) => f.publicId)).toEqual([await publicIdOf(b)]);
-    expect(await sent(b)).toEqual([expect.objectContaining({ status: 'accepted' })]);
+    // Both sat anonymously: the row of b goes on as waiting, it names nobody as a friend (rule 4).
+    expect(await sent(b)).toEqual([expect.objectContaining({ status: 'pending' })]);
     // b sat anonymously: asking again is told apart from nothing (K-75, below).
     expect(await friends(a, { action: 'request', historyId: historyA })).toEqual(OK);
+  });
+
+  // Rule 4: an answer given to another identity would tie a nick to a name.
+  it('leaves a request waiting when the press is on another identity of the same person', async () => {
+    const { a, b, historyA } = await metOnce({ modes: ['anonymous', 'anonymous'] });
+    const [idA, idB] = await Promise.all([userIdOf(a), userIdOf(b)]);
+    // b asked from the venue chat, with its profile; a's row is about the anonymous b.
+    await sql`
+      insert into public.friend_requests (from_user_id, to_user_id, source, venue_chat_context)
+      values (${idB}, ${idA}, 'venue_chat', ${sql.json({ venueName: 'X' })})`;
+    expect(await friends(a, { action: 'request', historyId: historyA })).toEqual(OK);
+    expect(await friendList(a)).toEqual([]);
+    const rows = await sql`select from_user_id, status from public.friend_requests`;
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => r.status)).toEqual(['pending', 'pending']);
+
+    // The accept of one names that one only; the other, which shows a nick, waits on: gone at this
+    // moment it would name the new friend.
+    const [chat] = await sql`select id from public.friend_requests where source = 'venue_chat'`;
+    expect(await friends(a, { action: 'respond', requestId: chat?.id, accept: true })).toEqual(OK);
+    expect(await friendList(a)).toHaveLength(1);
+    expect(
+      await sql`select from_user_id, status from public.friend_requests order by status`,
+    ).toEqual([
+      { from_user_id: idB, status: 'accepted' },
+      { from_user_id: idA, status: 'pending' },
+    ]);
+  });
+
+  it('keeps a request in the list after a block on the sender’s other identity (rule 4)', async () => {
+    const { a, b, historyA } = await metOnce();
+    const [idA, idB] = await Promise.all([userIdOf(a), userIdOf(b)]);
+    await sql`
+      insert into public.friend_requests (from_user_id, to_user_id, source, venue_chat_context)
+      values (${idB}, ${idA}, 'venue_chat', ${sql.json({ venueName: 'X' })})`;
+    const chatRequests = async () => {
+      const res = await friends(a, { action: 'notifications' });
+      return (res.body as { notifications: { kind: string }[] }).notifications.filter(
+        (n) => n.kind === 'request',
+      );
+    };
+    expect(await chatRequests()).toHaveLength(1);
+    // The nick at the table is blocked: were the profile's request to go, it would name the nick.
+    expect(await safety(a, { action: 'block', historyId: historyA })).toEqual(OK);
+    expect(await chatRequests()).toHaveLength(1);
   });
 
   // K-75 (rule 4): "already friends" is said only of a person who sat with its profile; for an

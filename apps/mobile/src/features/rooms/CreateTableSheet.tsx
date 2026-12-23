@@ -95,6 +95,9 @@ export function CreateTableSheet({ onClose, venueId, venueName, usedIcons, anony
       void registerForPush();
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: roomKeys.current }),
+        // The check-in's id may have changed with its identity (engelleme.md): the owner is
+        // known by it.
+        queryClient.invalidateQueries({ queryKey: ['activeTable'] }),
         queryClient.invalidateQueries({ queryKey: roomKeys.venueTables(venueId) }),
       ]);
       onClose();

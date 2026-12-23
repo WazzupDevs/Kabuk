@@ -954,8 +954,8 @@ describe('locks (rule 10)', () => {
     const id = await post(a, 'Selam');
     const [aId, bId] = await Promise.all([userIdOf(a), userIdOf(b)]);
     const [request] = await sql`
-      insert into public.friend_requests (from_user_id, to_user_id, encounter_id)
-      values (${aId}, ${bId}, ${randomUUID()})
+      insert into public.friend_requests (from_user_id, to_user_id, source, venue_chat_context)
+      values (${aId}, ${bId}, 'venue_chat', ${sql.json({ venueName: 'X' })})
       returning id
     `;
 
