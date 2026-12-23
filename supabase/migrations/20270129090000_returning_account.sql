@@ -266,6 +266,15 @@ begin
 end;
 $$;
 
+-- Tables open while 20270127090000 went out: a seat its owner's block ended (one transaction, so the
+-- block and the seat's end carry the same time) is marked as a block marks it now.
+update public.room_members m set blocked_out = true
+from public.rooms r, public.table_sessions owner, public.table_sessions gone, public.blocks b
+where r.id = m.room_id and r.status <> 'closed'
+  and owner.id = r.owner_session_id and gone.id = m.session_id
+  and b.blocker_id = owner.user_id and b.blocked_id = gone.user_id
+  and m.left_at = b.created_at and m.removed_at is null;
+
 -- 2. The feed's old times ---------------------------------------------------------------------------
 -- After a day others read only the day (00:00 in Istanbul) of a post or a reply; its author reads the
 -- time. Pages go on from a post (`before_id`); `before` alone, the installed apps' way, compares the
