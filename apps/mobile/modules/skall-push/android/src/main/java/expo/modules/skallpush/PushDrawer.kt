@@ -31,7 +31,7 @@ import org.json.JSONObject
 // invite and a join request leave the shade when they run out. One card per group: a new one of the
 // same group redraws it.
 internal object PushDrawer {
-  private val CHANNELS = listOf("messages", "friends", "table", "feed", "district")
+  private val CHANNELS = listOf("messages", "friends", "table", "feed", "district", "moderation")
   private const val LINES = "skall_lines"
   private const val MAX_LINES = 6
 
@@ -39,7 +39,8 @@ internal object PushDrawer {
 
   fun idOf(group: String) = group.hashCode()
 
-  // The phone's notification settings: Mesajlar, Arkadaşlık, Masa, Akış, Semt (names from tr.ts).
+  // The phone's notification settings: Mesajlar, Arkadaşlık, Masa, Akış, Semt, Moderasyon (names
+  // from tr.ts; only a moderator is ever sent anything on the last, docs/SPEC_V4.md §4.AF).
   fun ensureChannels(c: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val manager = c.getSystemService(NotificationManager::class.java) ?: return

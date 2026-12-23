@@ -10,6 +10,7 @@ import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
 import { announce as announceTo, answerFriendRequest } from '../_shared/friendsAnswer.ts';
 import { notifyInbox, requireDisplayName } from '../_shared/inbox.ts';
+import { notifyModerators } from '../_shared/moderationPush.ts';
 import { notify } from '../_shared/push.ts';
 import { friendMatchNotice } from '../_shared/pushContent.ts';
 import { signPhotos } from '../_shared/photos.ts';
@@ -389,6 +390,7 @@ Deno.serve(
             report_reason: body.report,
           });
           if (error) throw dbError('friends_remove', error);
+          if (body.report) notifyModerators(db, user.id);
           return { ok: true };
         }
       }

@@ -11,6 +11,7 @@ import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { notifyFeedReaction } from '../_shared/feedPush.ts';
 import { handle } from '../_shared/http.ts';
+import { notifyModerators } from '../_shared/moderationPush.ts';
 import { signPhotos } from '../_shared/photos.ts';
 import type {
   VenueFeedMineResponse,
@@ -299,6 +300,7 @@ Deno.serve(
           const venueId = post.data[0]?.venue_id;
           if (venueId) announce(venueId);
         }
+        notifyModerators(db, user.id);
         return { ok: true };
       }
 

@@ -8,4 +8,6 @@ Karar (proje sahibi, sohbet): moderasyon uygulamanın içinden, moderatör yetki
 
 Kural 4'e dokunur: moderatör şikayetin kanıtını (mesajlar, profil kopyası, fotoğraf kopyası) uygulamada görür. Kimlikler gitmez: kanıttan hesap, profil ve check-in kimliği ve depolama yolu çıkarılır, şikayet kendi kimliğiyle adlandırılır. Gizleme şikayetle gizlemenin aynısıdır (`hidden_at`), yazara bir şey gitmez.
 
-Açık: yeni şikayet bildirimi (ayrı paket), kuyruk ekranı ve menü satırı (Atölye taslağı ve onay), kayıt süresi ve gizlilik metnine eklenmesi için hukukçu görüşü (`yasal-metinler.md` → açık işler 5).
+Yeni şikayet bildirimi (13 Aralık): şikayet edenin dışındaki her moderatöre, yalnız açık şikayet sayısını taşıyan tek kart ("Kuyrukta 3 açık şikayet var"), telefonun yeni "Moderasyon" kanalında; basınca Şikayetler açılır. Kişi, neden ve içerik taşımaz: kilit ekranında ve Google'ın push sunucusunda bir şey söylemesin, kanıt yalnız uygulamada görülsün diye. Kanal Kotlin'de kurulduğu için sonraki native build'le çalışır; sunucu ve uygulama kodu önceden birleşebilir (eski build'de kart sessizce düşer). Ayrıntı `docs/SPEC_V4.md` §4.AF.
+
+Açık: kuyruk ekranı ve menü satırı (Atölye taslağı ve onay), kayıt süresi ve gizlilik metnine eklenmesi için hukukçu görüşü (`yasal-metinler.md` → açık işler 5).

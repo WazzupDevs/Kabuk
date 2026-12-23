@@ -17,6 +17,7 @@ import {
   joinAcceptedContent,
   joinRequestContent,
   lockSummary,
+  newReportContent,
   PUSH_FORMAT,
   isExpoPushToken,
   dmPush,
@@ -87,8 +88,8 @@ describe('push icons (Aura BildirimSimgeleri)', () => {
     invitePush(),
   ];
 
-  it('gives every push its own kind (the feed has none for an older app)', () => {
-    const feed = ['akis_yanit', 'akis_alinti', 'akis_ifade'];
+  it('gives every push its own kind (the feed and a new report have none for an older app)', () => {
+    const feed = ['akis_yanit', 'akis_alinti', 'akis_ifade', 'sikayet'];
     expect(pushes.map((p) => p.kind).sort()).toEqual(
       PUSH_ICONS.filter((k) => !feed.includes(k)).sort(),
     );
@@ -274,6 +275,7 @@ describe('format 2: who and what (docs/SPEC_V4.md §4.AB)', () => {
         total: 1,
         ownerText: 'y',
       }),
+      newReportContent({ openCount: 2 }),
     ].flatMap((c) => (c ? [c] : []));
     for (const c of all) {
       expect(c.title).not.toContain(APP_NAME);
@@ -386,5 +388,27 @@ describe('the feed (docs/SPEC_V4.md §4.Y)', () => {
 
   it('names every reaction of the bar', () => {
     expect(Object.keys(FEED_REACTION_NAMES).sort()).toEqual([...VENUE_POST_REACTIONS].sort());
+  });
+});
+
+describe('a new report (docs/SPEC_V4.md §4.AF)', () => {
+  it('says only how many reports are open, in one card that opens the queue', () => {
+    const c = newReportContent({ openCount: 3 });
+    expect(c).toEqual({
+      kind: 'sikayet',
+      channel: 'moderation',
+      group: 'moderation',
+      title: 'Yeni şikayet',
+      body: 'Kuyrukta 3 açık şikayet var',
+      person: null,
+      actions: [],
+      ref: null,
+      open: 'moderation',
+      lock: { title: 'Moderasyon', body: 'Yeni şikayet' },
+    });
+  });
+
+  it('never counts fewer than the report that sent it', () => {
+    expect(newReportContent({ openCount: 0 }).body).toBe('Kuyrukta 1 açık şikayet var');
   });
 });

@@ -208,6 +208,7 @@ export const tr = {
     channel_table: 'Masa',
     channel_feed: 'Akış',
     channel_district: 'Semt',
+    channel_moderation: 'Moderasyon',
     action_reply: 'Yanıtla',
     action_read: 'Okundu',
     action_join: 'Katıl',
