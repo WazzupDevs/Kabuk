@@ -133,7 +133,8 @@ Yalnız `LOGIN_MODE=firebase` iken ve telefonlardaki sürüm `login { action: 'c
 
 1. Cloudflare paneli → Turnstile → Add widget: ad `skall-auth`, hostname `skall.world`, mod Managed. Uygulamada görünmez; yalnız gizli anahtarı kullanılır.
 2. Supabase paneli → Authentication → Attack Protection → **Enable Captcha protection** → Turnstile, gizli anahtar. Anahtar hiçbir dosyaya yazılmaz.
-3. Denetim: açık anahtarla `/auth/v1/otp` isteği `captcha_failed` döner; uygulamadan Firebase ile ve inceleme numarasıyla giriş çalışır.
+3. Rate Limits → saatlik SMS sınırı yüksek kalır (Firebase modunda SMS ücreti yazmaz; girişli bir hesap sayacı düşürebilir). Auth günlüğünde `over_sms_send_rate_limit` görülürse artırılır.
+4. Denetim: açık anahtarla `/auth/v1/otp` isteği `captcha_failed` döner; uygulamadan Firebase ile ve inceleme numarasıyla giriş çalışır.
 
 Kod girişine dönmeden (`LOGIN_MODE` kaldırılmadan) önce captcha kapatılır, yoksa kimse kod isteyemez.
 

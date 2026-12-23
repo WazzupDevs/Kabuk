@@ -140,7 +140,11 @@ Deno.serve(
             throw new AppError('forbidden', 'This number asks Auth or Firebase for its code.');
           }
           const asked = await serviceClient().auth.signInWithOtp({ phone });
-          if (asked.error) throw otpRequestError(asked.error);
+          // Asked for less than a minute ago, perhaps by somebody else: the panel's fixed code of that
+          // request still opens the account, so this person goes on to the code screen.
+          if (asked.error && !/^For security purposes/.test(asked.error.message)) {
+            throw otpRequestError(asked.error);
+          }
           return { ok: true };
         }
 
