@@ -514,7 +514,13 @@ describe('lobby and table: no profile id before the seat', () => {
 
     const requests = await seated(b, true, async () => {
       expect((await invoke(b, 'rooms', { action: 'request-join', roomId })).status).toBe(200);
-      const { data } = await a.from('join_requests').select('*').eq('room_id', roomId);
+      // Every column the app may read.
+      const { data } = await a
+        .from('join_requests')
+        .select(
+          'id, room_id, requester_alias, requester_phones, requester_profiled, as_member, status, created_at, expires_at',
+        )
+        .eq('room_id', roomId);
       expect(data).toEqual([expect.objectContaining({ requester_profiled: true })]);
       const [request] = data ?? [];
       const res = await invoke(a, 'rooms', {
@@ -541,11 +547,12 @@ describe('lobby and table: no profile id before the seat', () => {
     const roomId = await room(a, b, 'anonymous', 'profile');
     expect(await memberProfile(b, roomId)).toBeNull();
     expect(await memberProfile(a, roomId)).toBe(await publicIdOf(b));
-    const { data: lobbyRow } = await a
-      .from('join_requests')
-      .select('requester_profiled')
-      .eq('room_id', roomId);
-    expect(lobbyRow).toEqual([{ requester_profiled: true }]);
+    // An answered request is gone from the owner's list; the row keeps what it showed.
+    const { data: left } = await a.from('join_requests').select('id').eq('room_id', roomId);
+    expect(left).toEqual([]);
+    expect(
+      await sql`select requester_profiled from public.join_requests where room_id = ${roomId}`,
+    ).toEqual([{ requester_profiled: true }]);
   });
 });
 

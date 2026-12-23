@@ -27,7 +27,7 @@ Arkadaşlar arasında açık bir kanal vardır: DM, okundu bilgisi, cevap. Bu ka
 - **Anonim kimliğe konan engel var olan arkadaşlığı ve DM'i bitirmez.** İki hesap arkadaş kaldıkça o satır teması kapatmaz (`is_blocked_between` arkadaş çiftinde anonim satırı saymaz). Arkadaşlık biterse satır teması kapatır. Engelleyen bu kişiyi adıyla engellerse arkadaşlık biter.
 - **Profilli kimliğe ya da hesaba konan engel** arkadaşlığı ve DM'i bitirir. Burada engelleyen kimi engellediğini zaten bilir.
 - **Gösteren yerler hesap engeliyle süzülmez, yalnız görünürlükle süzülür:**
-  - **Lobi** masayı gösterir. Katılma isteği yine reddedilmiş gibi `unavailable` olur. Masadan çıkarılan kişi masayı lobide görmez (K-88).
+  - **Lobi** masayı gösterir. Katılma isteği cevapsız kalmış gibi biter (aşağıda, "Sızıntı düzeltmeleri"). Masadan çıkarılan kişi masayı lobide görmez (K-88).
   - **Ortak arkadaşlar** listesi yalnız arkadaşları gösterir; arkadaş çiftinde anonim satır sayılmaz.
   - **Görünen içeriğin bildirimi** yalnız alıcının engelle gizlediği kimlikten gelmez. Bildirim kutusundaki kişi süzgeci de görünürlükle çalışır (`push_feed_people_hidden`).
 - **Sahte teslim ya da okundu bilgisi üretilmez.**
@@ -48,3 +48,17 @@ Arkadaşlar arasında açık bir kanal vardır: DM, okundu bilgisi, cevap. Bu ka
 - İkisi de yalnız okuyanın gördüğünü engeller, kendini engellemez ve her durumda `{ ok: true }` döner.
 - Odadakiler'in anonim satırından engel yoktur; o satır kimseye bağlanmaz (kural 4).
 - Onay metni C+'a göre yazıldı (revizyonda anonim engelin arkadaşlığı kapatmadığı eklendi).
+
+## Sızıntı düzeltmeleri (23 Aralık 2026)
+
+Güvenlik taraması, engelin ve kimlik değişikliğinin bazı yanıtlardan okunabildiğini gösterdi: farklı hata kodu, kaybolan satır ya da kendiliğinden kurulan arkadaşlık bir nick'i bir hesaba bağlıyordu. Kurallar değişmedi, yanıtlar kurala uyduruldu (`supabase/migrations/20270127090000_block_answers.sql`).
+
+- **Katılma isteği.** Engel ya da çıkarılmış koltuk varken istek sıradan bir istek gibi yazılır ve süresi dolunca "müsait değil" olur. Masa sahibine hiçbir şey gitmez. İsteyenin masasındaki biri yüzünden olması da aynı görünür.
+- **Kabul.** İsteyen artık oturamıyorsa (gitti, başka masada, fotoğrafı yok, engel, çıkarılmış) sahibin gördüğü tek yanıt `request_expired`'dır ve istek biter; engeli kaldırıp yeniden denemek bir şey söylemez.
+- **Engel konunca** engelleyenin masasında bekleyen bütün istekler ve engelleyene gelen bütün davetler biter, kimden geldiğine bakılmaz.
+- **Davet.** Masa yüzünden kabul edilemeyen davet (kapandı, doldu, engel, çıkarılmış) o denemede biter. Kişi başka mekan ya da noktadaysa davet bekler; bunu kendisi değiştirebilir.
+- **Masadan engelle çıkan kişi** masayı lobide görmez, çıkarılan gibi (K-88). "Masa bitti" ekranı aynıdır: engellendiği söylenmez.
+- **Arkadaşlık isteği.** Bekleyen istek listede ve cevapta, gösterdiği kimliğe konan engelle süzülür; öbür kimliğe konan engel isteği kaybettirmez. Karşı tarafın bekleyen isteği ancak iki taraf da aynı kimliklerle basmışsa kendiliğinden kabul olur; değilse iki istek ayrı bekler. Kabulde yalnız cevaplanan istek "kabul edildi" olur, çiftin öbür isteği yalnız iki tarafı da adıyla gösteriyorsa silinir. Nick gösteren istek cevaplanana kadar bekler: o anda kaybolsaydı nick'in yeni arkadaş olduğunu söylerdi.
+- **Kimlik değişince check-in'in kimlik numarası da değişir.** Masadaki kişiler birbirini bu numarayla tanır; aynı kalsaydı anonim ve profilli hâl eşleşirdi. Masadayken değiştirenin numarası o koltukta kalır, bir sonraki masadan önce yenilenir. Ziyaret (süre, mekan, tek değişiklik hakkı, istek sınırı) aynen sürer ve sayımlarda tek sayılır. Masadayken kimlik değiştirip kalkan kişinin güncellenmemiş uygulaması, yeni masada eski numarayla kalabilir; uygulama arka plana gidip dönünce düzelir.
+
+**Kabul edilen artık risk.** Temas hesap bazlı olduğu için iki hesap kullanan biri, birinin isteğinin hep cevapsız kaldığını görerek engel olduğunu tahmin edebilir. Bunu kapatmak temasın kimlik bazlı olmasını gerektirir; o zaman engellenen kişi öbür kimliğiyle yine ulaşabilirdi.

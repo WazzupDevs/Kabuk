@@ -4,6 +4,7 @@ import type { Db } from './auth.ts';
 import { dbError } from './db.ts';
 import { notifyInbox, requireDisplayName } from './inbox.ts';
 import { friendRequestPush, PUSH_PREFERENCE } from './pure/push.ts';
+import { AppError } from './pure/errors.ts';
 import { BROADCAST } from './pure/rooms.ts';
 import { dropFromOutbox, notify } from './push.ts';
 import { friendRequestNotice } from './pushContent.ts';
@@ -40,6 +41,9 @@ export async function answerFriendRequest(
     accept,
   });
   if (error) throw dbError('friends_respond', error);
+  if (data[0]?.outcome === 'gone') {
+    throw new AppError('request_not_found', 'The request is gone.');
+  }
   announce(db, userId, data[0]);
   await dropFromOutbox(db, userId, `friend:${requestId}`);
 }

@@ -147,6 +147,8 @@ export async function addTestBots(
       as_member: room.visibility !== 'open',
     });
     if (asked.error) throw dbError('rooms_request_join', asked.error);
+    // A block between the bot and somebody at the table: this bot stays out.
+    if (asked.data.status !== 'pending') continue;
     const accepted = await db.rpc('rooms_respond', {
       target_user_id: owner,
       target_request_id: asked.data.id,

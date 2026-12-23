@@ -88,6 +88,14 @@ export async function ask(p: Person, roomId: string, asMember = false): Promise<
   return (res.body as { requestId: string }).requestId;
 }
 
+// The check-in goes on under a new id after an identity switch (docs/decisions/engelleme.md).
+export async function refreshSession(p: Person): Promise<string> {
+  const [row] = await sql`
+    select id from public.table_sessions where user_id = ${p.userId} and status = 'active'`;
+  p.sessionId = row?.id as string;
+  return p.sessionId;
+}
+
 export async function accept(owner: Person, requestId: string): Promise<void> {
   const res = await rooms(owner, { action: 'respond', requestId, accept: true });
   expect(res, JSON.stringify(res.body)).toEqual({ status: 200, body: { ok: true } });

@@ -24,6 +24,7 @@ import {
   openTable,
   type Person,
   person,
+  refreshSession,
   roomRow,
   rooms,
   seated,
@@ -320,15 +321,19 @@ describe('"Katıl" (§4.E)', () => {
     const requestId = await ask(lone, roomId);
     const { data: incoming } = await owner.client
       .from('join_requests')
-      .select('requester_alias, requester_phones, requester_room_id, status');
+      .select('requester_alias, requester_phones, status');
     expect(incoming).toEqual([
       {
         requester_alias: await nickOf(lone),
         requester_phones: 1,
-        requester_room_id: null,
         status: 'pending',
       },
     ]);
+    // The requester's check-in and table are closed to the owner (rule 4).
+    for (const column of ['requester_session_id', 'requester_room_id', 'responded_at']) {
+      const { error } = await owner.client.from('join_requests').select(column);
+      expect(error?.code, column).toBe('42501');
+    }
     expect((await lone.client.from('join_requests').select('id')).data).toEqual([]);
     expect((await outsider.client.from('join_requests').select('id')).data).toEqual([]);
     expect((await myRequests(lone)).map((r) => r.status)).toEqual(['pending']);
@@ -355,6 +360,7 @@ describe('"Katıl" (§4.E)', () => {
       anonymous: false,
     });
     expect(switched.status, JSON.stringify(switched.body)).toBe(200);
+    await refreshSession(profiled);
     const hostTable = await openTable(host);
     const ownTable = await tableWith(owner, [friend, profiled]);
     const before = await seated(ownTable);
@@ -759,6 +765,23 @@ describe('leaving and owning (K-13)', () => {
   });
 });
 
+// A request across a block or after a removal (rule 5): the asker reads an ordinary one, the owner
+// has nothing to see and nothing to accept.
+async function expectSilentlyRefused(
+  asker: Person,
+  owner: Person,
+  roomId: string,
+  asMember = false,
+): Promise<void> {
+  const requestId = await ask(asker, roomId, asMember);
+  expect((await myRequests(asker)).at(-1)?.status).toBe('pending');
+  expect((await owner.client.from('join_requests').select('id')).data).toEqual([]);
+  expect(await rooms(owner, { action: 'respond', requestId, accept: true })).toEqual({
+    status: 409,
+    body: errorBody('request_expired'),
+  });
+}
+
 describe('blocking and reporting at the table (K-13)', () => {
   // Rule 5: a person blocked out of a table hears what a person leaving it hears, in the lobby or
   // out of it (WazzupDevs/Kabuk#183).
@@ -803,17 +826,48 @@ describe('blocking and reporting at the table (K-13)', () => {
     const roomId = await openTable(owner);
     await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias) values (${owner.userId}, ${blocked.userId}, 'x')`;
     expect((await tables(blocked)).map((t) => t.room_id)).toContain(roomId);
-    expect(await rooms(blocked, { action: 'request-join', roomId })).toEqual({
-      status: 409,
-      body: errorBody('room_not_available'),
-    });
-    // A table with the blocked person in it cannot move in either.
+    // The request looks like any other to the one who asks; the owner never sees it (rule 5).
+    await expectSilentlyRefused(blocked, owner, roomId);
+    // A table with the blocked person in it cannot move in either, and its owner reads the same.
+    await sql`update public.join_requests set expires_at = now() where status = 'declined'`;
     await tableWith(third, [blocked, friendOfBlocked], { open: false });
-    const requestId = await ask(third, roomId);
-    expect(await rooms(owner, { action: 'respond', requestId, accept: true })).toEqual({
-      status: 409,
-      body: errorBody('room_not_available'),
-    });
+    await expectSilentlyRefused(third, owner, roomId);
+    expect((await seated(roomId)).map((s) => s.session_id)).toEqual([owner.sessionId]);
+  });
+
+  it('answers an accept across a block as a request that is over, and lets nobody try it twice', async () => {
+    const [owner, member, asker] = await all(3);
+    const roomId = await tableWith(owner, [member]);
+    const requestId = await ask(asker, roomId);
+    await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias) values (${asker.userId}, ${member.userId}, 'x')`;
+    const over = { status: 409, body: errorBody('request_expired') };
+    expect(await rooms(owner, { action: 'respond', requestId, accept: true })).toEqual(over);
+    await sql`delete from public.blocks`;
+    expect(await rooms(owner, { action: 'respond', requestId, accept: true })).toEqual(over);
+    expect((await myRequests(asker)).map((r) => r.status)).toEqual(['pending']);
+  });
+
+  it('ends every request waiting at the blocker’s table, whoever it is from (rule 5)', async () => {
+    const [owner, one, two] = await all(3);
+    const roomId = await openTable(owner);
+    await ask(one, roomId);
+    await ask(two, roomId);
+    await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias) values (${owner.userId}, ${one.userId}, 'x')`;
+    expect((await owner.client.from('join_requests').select('id')).data).toEqual([]);
+    for (const p of [one, two]) {
+      expect((await myRequests(p)).map((r) => r.status)).toEqual(['pending']);
+    }
+  });
+
+  it('keeps a table out of the lobby of the one its owner blocked off it', async () => {
+    const [owner, member] = await all(2);
+    const roomId = await tableWith(owner, [member]);
+    expect((await block(owner, roomId, member)).status).toBe(200);
+    expect((await tables(member)).map((t) => t.room_id)).not.toContain(roomId);
+    expect(await removedFrom(member, roomId)).toBe(false);
+    // Lifting the block changes nothing for this table: no before and after to compare.
+    await sql`delete from public.blocks`;
+    expect((await tables(member)).map((t) => t.room_id)).not.toContain(roomId);
   });
 
   it('reports the person it names, with the chat from the reporter’s own seat on', async () => {
@@ -884,18 +938,13 @@ describe('"Masadan çıkar" (§4.E, K-88)', () => {
     const roomId = await tableWith(owner, [member]);
     expect((await remove(owner, roomId, member)).status).toBe(200);
     expect((await tables(member)).map((t) => t.room_id)).not.toContain(roomId);
-    expect(await rooms(member, { action: 'request-join', roomId })).toEqual({
-      status: 409,
-      body: errorBody('room_not_available'),
-    });
+    await expectSilentlyRefused(member, owner, roomId);
     // "Bu masadayım" once the table is out of the lobby.
     expect((await rooms(owner, { action: 'set-visibility', roomId, open: false })).status).toBe(
       200,
     );
-    expect(await rooms(member, { action: 'request-join', roomId, asMember: true })).toEqual({
-      status: 409,
-      body: errorBody('room_not_available'),
-    });
+    await sql`update public.join_requests set expires_at = now() where status = 'declined'`;
+    await expectSilentlyRefused(member, owner, roomId, true);
   });
 
   it('keeps the removed person out when another table brings them in (K-88)', async () => {
@@ -903,11 +952,7 @@ describe('"Masadan çıkar" (§4.E, K-88)', () => {
     const roomId = await tableWith(owner, [member]);
     expect((await remove(owner, roomId, member)).status).toBe(200);
     await tableWith(third, [member], { open: false });
-    const requestId = await ask(third, roomId);
-    expect(await rooms(owner, { action: 'respond', requestId, accept: true })).toEqual({
-      status: 409,
-      body: errorBody('room_not_available'),
-    });
+    await expectSilentlyRefused(third, owner, roomId);
     expect((await seated(roomId)).map((s) => s.session_id)).toEqual([owner.sessionId]);
   });
 
@@ -953,6 +998,7 @@ describe('the table and its chat (§4.E, §4.I)', () => {
     const [owner, member, outsider] = await all(3);
     await setTestPhoto(member.client);
     await invoke(member.client, 'checkin', { action: 'set-identity', anonymous: false });
+    await refreshSession(member);
     const roomId = await tableWith(owner, [member]);
     const { data } = await owner.client.rpc('table_people', { target_room_id: roomId });
     expect(data?.map((p) => ({ ...p, joined_at: undefined }))).toEqual([
@@ -1138,6 +1184,71 @@ describe("today's app's games (§4.E)", () => {
 });
 
 describe('locks (§4.K)', () => {
+  // An identity switch goes on in a new check-in row: an action waiting on the old row reads the new
+  // one, and leaving the venue ends it.
+  it('finds the renewed check-in after waiting for the switch', async () => {
+    for (const waiting of ['active_session_for_update', 'end_table_session'] as const) {
+      const [p] = await all(1);
+      const holding = postgres(dbUrl, { max: 1, onnotice: () => {} });
+      const acting = postgres(dbUrl, { max: 1, onnotice: () => {} });
+      try {
+        let acted: Promise<unknown> = Promise.resolve();
+        let renewed = '';
+        await holding.begin(async (tx) => {
+          await tx`
+            update public.table_sessions set renewal_due = true
+            where user_id = ${p.userId} and status = 'active'`;
+          const [row] = await tx`select id from private.active_session_for_update(${p.userId})`;
+          renewed = row?.id as string;
+          acted = (
+            waiting === 'end_table_session'
+              ? acting`select public.end_table_session(${p.userId}) as done`
+              : acting`select id from private.active_session_for_update(${p.userId})`
+          )
+            .execute()
+            .catch((err: unknown) => err);
+          await waitUntilBlocked(waiting);
+        });
+        expect(renewed).not.toBe(p.sessionId);
+        expect(await acted).toEqual([
+          waiting === 'end_table_session' ? { done: true } : { id: renewed },
+        ]);
+        const active =
+          await sql`select id from public.table_sessions where user_id = ${p.userId} and status = 'active'`;
+        expect(active).toHaveLength(waiting === 'end_table_session' ? 0 : 1);
+      } finally {
+        await Promise.all([holding.end(), acting.end()]);
+      }
+      await deleteUserByPhone(TABLE_PHONES[0]);
+    }
+  });
+
+  // A block ends the waiting requests with `skip locked`: it never waits on an accept, which may
+  // hold the request and wait for what the block holds.
+  it('lets a block pass a request somebody holds', async () => {
+    const [owner, asker] = await all(2);
+    const roomId = await openTable(owner);
+    const requestId = await ask(asker, roomId);
+    const holding = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const blocking = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    try {
+      await holding.begin(async (tx) => {
+        await tx`select id from public.join_requests where id = ${requestId} for update`;
+        await blocking.begin(async (other) => {
+          await other`set local lock_timeout = '2s'`;
+          await other`insert into public.blocks (blocker_id, blocked_id, blocked_alias) values (${owner.userId}, ${asker.userId}, 'x')`;
+        });
+      });
+    } finally {
+      await Promise.all([holding.end(), blocking.end()]);
+    }
+    // The request it passed over is refused at the accept.
+    expect(await rooms(owner, { action: 'respond', requestId, accept: true })).toEqual({
+      status: 409,
+      body: errorBody('request_expired'),
+    });
+  });
+
   // The accept holds the requester's check-in before the tables: the requester's own action never
   // waits on it.
   it('lets the requester take its table while the owner accepts and waits for its check-in', async () => {

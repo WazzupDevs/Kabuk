@@ -480,6 +480,52 @@ describe('the check-in identity: one change (§4.D, K-3, K-4, K-48)', () => {
   });
 });
 
+// Rule 4 (docs/decisions/engelleme.md): the id is the person's handle at a table, so it must not be
+// the same before and after the switch.
+describe('the check-in id and the identity', () => {
+  const activeIdOf = async (client: Client) => {
+    const [row] = await sql`
+      select id, created_at, expires_at, identity_switches from public.table_sessions
+      where user_id = ${await userIdOf(client)} and status = 'active'`;
+    return row;
+  };
+
+  it('goes on under a new id after the switch: same visit, still one switch', async () => {
+    const a = await atVenue(PHONES[0], 'Ayşe');
+    await setTestPhoto(a);
+    const before = await activeIdOf(a);
+    expect((await setIdentity(a, false)).status).toBe(200);
+    const after = await activeIdOf(a);
+    expect(after?.id).not.toBe(before?.id);
+    expect(after).toMatchObject({
+      created_at: before?.created_at,
+      expires_at: before?.expires_at,
+      identity_switches: 1,
+    });
+    expect((await setIdentity(a, true)).status).toBe(409);
+    const [stats] = await sql`select public.admin_usage_stats() as s`;
+    expect((stats?.s as { windows: { day: { checkins: number } } }).windows.day.checkins).toBe(1);
+  });
+
+  it('keeps the id of a taken seat, and changes it before the next table', async () => {
+    const a = await atVenue(PHONES[0], 'Ayşe');
+    await setTestPhoto(a);
+    const first = await invoke(a, 'rooms', { action: 'create' });
+    expect(first.status, JSON.stringify(first.body)).toBe(200);
+    const seatId = (await activeIdOf(a))?.id;
+    expect((await setIdentity(a, false)).status).toBe(200);
+    expect((await activeIdOf(a))?.id).toBe(seatId);
+    expect((await invoke(a, 'rooms', { action: 'end' })).status).toBe(200);
+    const second = await invoke(a, 'rooms', { action: 'create' });
+    expect(second.status, JSON.stringify(second.body)).toBe(200);
+    const [room] = await sql`
+      select owner_session_id from public.rooms
+      where id = ${(second.body as { roomId: string }).roomId}`;
+    expect(room?.owner_session_id).not.toBe(seatId);
+    expect(room?.owner_session_id).toBe((await activeIdOf(a))?.id);
+  });
+});
+
 describe('venue chat identity (§4.D)', () => {
   it('writes the nick and the look with an anonymous message, the name and no look with a profiled one', async () => {
     const a = await atVenue(PHONES[0], 'Ayşe');
