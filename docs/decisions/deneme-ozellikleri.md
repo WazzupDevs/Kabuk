@@ -32,6 +32,7 @@ kaldırılır. Bu yüzden her yeni özellik kendi bayrağının arkasındadır.
 | `phone_to_phone` | Telefondan telefona: yan yana iki telefon tek sahne                               | `ping` saati döner         |
 | `venue_buddy`    | Mekanın kankisi ve tek kişilik Saklambaç                                          | tek evet/hayır okuma       |
 | `time_capsule`   | Zaman kapsülü: mekana bırakılan isimsiz itiraf, soru, tahmin (`zaman-kapsulu.md`) | beş tablo, `venue-capsule` |
+| `site_kanki`     | Sitedeki kanki: skall.world'de yapılan kanki koduyla gelir (`site-kanki.md`)      | yok                        |
 
 ## Uzak Masa (`remote_table`, 14 Aralık)
 

@@ -2834,6 +2834,20 @@ export const tr = {
     toAnonymous: 'Anonime geç',
     toAnonymousNote: 'Şu an profilinle görünüyorsun. Bir kez değiştirebilirsin.',
   },
+  // The kanki made on skall.world, brought by its code (deneme özelliği `site_kanki`).
+  siteKanki: {
+    open: 'Siteden kanki kodum var',
+    title: 'Kankini getir',
+    body: 'skall.world’de yaptığın kankinin beş karakterlik kodunu yaz.',
+    field: 'Kanki kodu',
+    wrong: 'Bu kodla bir kanki bulamadık. Sitedeki kodla karşılaştır.',
+    found: 'İşte kankin!',
+    preview: 'Koddaki kanki',
+    // In sign-up: worn at once. On the profile: tried on in Süsle, saved there.
+    start: 'Bu kankiyle başla',
+    tryOn: 'Üstünde dene',
+    came: 'Kankin geldi, seni bekliyor.',
+  },
   // Mekanın kankisi and its game Saklambaç (deneme özelliği `venue_buddy`, docs/SPEC_V4.md §4.AJ).
   venueBuddy: {
     // A venue's name for its buddy comes from its place here: add at the end only by asking, since a
@@ -3561,6 +3575,10 @@ export const tr = {
         phone_to_phone: {
           label: 'Telefondan telefona',
           hint: 'Yan yana iki telefon tek sahne olur.',
+        },
+        site_kanki: {
+          label: 'Sitedeki kanki',
+          hint: 'skall.world’de yaptığın kankiyi koduyla uygulamaya getir.',
         },
         time_capsule: {
           label: 'Zaman kapsülü',
