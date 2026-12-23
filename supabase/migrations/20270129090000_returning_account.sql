@@ -58,8 +58,13 @@ begin
   select b.id, b.blocker_id, hash, b.blocked_alias, b.scope, b.created_at
   from public.blocks b where b.blocked_id = old.id and b.blocker_id = any (blockers)
   on conflict do nothing;
-  update public.reports set reported_phone_hash = hash
-  where reported_user_id = old.id and status = 'open';
+  -- The reports are not written here: a row this transaction has already written fails its other keys
+  -- when the cascade takes the table or the message it names. The hash is handed to the cascade's own
+  -- update of the row (keep_reported_phone).
+  perform set_config('masa.deleted_phones', (
+    coalesce(nullif(current_setting('masa.deleted_phones', true), ''), '{}')::jsonb
+      || jsonb_build_object(old.id, hash)
+  )::text, true);
   return old;
 end;
 $$;
@@ -67,6 +72,25 @@ revoke all on function private.keep_safety_of_deleted() from public, anon, authe
 create trigger keep_safety_of_deleted
   before delete on auth.users
   for each row execute function private.keep_safety_of_deleted();
+
+create function private.keep_reported_phone()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.reported_phone_hash :=
+    nullif(current_setting('masa.deleted_phones', true), '')::jsonb ->> old.reported_user_id::text;
+  return new;
+end;
+$$;
+revoke all on function private.keep_reported_phone() from public, anon, authenticated;
+create trigger reports_keep_phone
+  before update of reported_user_id on public.reports
+  for each row
+  when (old.status = 'open' and old.reported_user_id is not null and new.reported_user_id is null)
+  execute function private.keep_reported_phone();
 
 -- The same number finishes sign-up again: the blocks and the open reports name the new account.
 -- Nothing tells either side.

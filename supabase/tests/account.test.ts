@@ -192,20 +192,23 @@ describe('account/complete-onboarding: sign-up = profile (docs/SPEC_V3.md §3)',
     await sql`
       insert into public.blocks (blocker_id, blocked_id, blocked_alias)
       values (${await userId(blocker)}, ${await userId(first)}, 'x')`;
-    await sql`
+    const blockerId = await userId(blocker);
+    const kept = () => sql`select 1 from public.kept_blocks where blocker_id = ${blockerId}`;
+    const [report] = await sql`
       insert into public.reports (reported_user_id, reason, target_type, messages_snapshot)
-      values (${await userId(first)}, 'harassment', 'profile', '[]'::jsonb)`;
+      values (${await userId(first)}, 'harassment', 'profile', '[]'::jsonb) returning id`;
+    const hash = () =>
+      sql`select reported_phone_hash as hash from public.reports where id = ${report?.id as string}`;
     expect((await call(first, { action: 'delete' })).status).toBe(200);
-    expect(await sql`select 1 from public.kept_blocks`).toHaveLength(1);
+    expect(await kept()).toHaveLength(1);
+    expect(await hash()).toEqual([{ hash: expect.any(String) }]);
     const again = await signIn(PHONE_A);
     expect((await call(again, { ...onboarding, birthDate: UNDER_AGE_BIRTH_DATE })).status).toBe(
       403,
     );
-    expect(await sql`select 1 from public.kept_blocks`).toHaveLength(0);
-    expect(await sql`select reported_phone_hash from public.reports`).toEqual([
-      { reported_phone_hash: null },
-    ]);
-    await sql`truncate public.reports`;
+    expect(await kept()).toHaveLength(0);
+    expect(await hash()).toEqual([{ hash: null }]);
+    await sql`delete from public.reports where id = ${report?.id as string}`;
   });
 
   it('deletes an existing account whose owner enters an under-18 date', async () => {

@@ -59,7 +59,12 @@ export async function signIn(phone: string): Promise<SupabaseClient<Database>> {
 }
 
 export async function deleteUserByPhone(phone: string): Promise<void> {
-  await sql`delete from auth.users where phone = ${phone.replace(/\D/g, '')}`;
+  const digits = phone.replace(/\D/g, '');
+  await sql`delete from auth.users where phone = ${digits}`;
+  // The next test's account of the number starts without this one's reports.
+  await sql`
+    update public.reports set reported_phone_hash = null
+    where reported_phone_hash = private.phone_hash(${digits})`;
 }
 
 export type Client = SupabaseClient<Database>;
