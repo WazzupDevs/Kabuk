@@ -14,6 +14,7 @@ import type {
   DistrictState,
 } from '../functions/_shared/pure/api/district.ts';
 import {
+  DISTRICT,
   DISTRICT_CHAT_BROADCAST,
   districtChatChannel,
 } from '../functions/_shared/pure/district.ts';
@@ -108,10 +109,17 @@ describe('finding the district (rule 6)', () => {
     const inside = await at(a, AVCILAR);
     expect(inside.candidates).toBeNull();
     expect(inside.state.district).toEqual({ ref: 'avcilar', name: 'Avcılar' });
-    // No coordinate column anywhere in the row.
+    // No coordinate column anywhere in the row: the district, the last one and the day's counter.
     const [row] =
       await sql`select * from public.user_districts where user_id = ${await userIdOf(a)}`;
-    expect(Object.keys(row ?? {}).sort()).toEqual(['district_id', 'located_at', 'user_id']);
+    expect(Object.keys(row ?? {}).sort()).toEqual([
+      'changes',
+      'changes_since',
+      'district_id',
+      'last_district_id',
+      'located_at',
+      'user_id',
+    ]);
 
     const near = await at(a, BORDER);
     expect(near.candidates?.map((d) => d.ref).sort()).toEqual(['avcilar', 'beylikduzu']);
@@ -123,6 +131,27 @@ describe('finding the district (rule 6)', () => {
 
     const outside = await at(a, KADIKOY);
     expect(outside.state).toMatchObject({ district: null, located: 'outside' });
+  });
+
+  it('finds a person in another district a few times a day only', async () => {
+    const a = await onboarded(TABLE_PHONES[0]);
+    const places = [AVCILAR, BEYLIKDUZU];
+    for (let n = 0; n < DISTRICT.dailyChanges; n++) await at(a, places[n % 2] ?? AVCILAR);
+    const here = (await stateOf(a)).district?.ref;
+    const other = places[DISTRICT.dailyChanges % 2] ?? AVCILAR;
+    const same = places[(DISTRICT.dailyChanges - 1) % 2] ?? AVCILAR;
+    expect(await district(a, { action: 'locate', ...other })).toEqual({
+      status: 429,
+      body: errorBody('rate_limited'),
+    });
+    // The old district does not stay; coming back to it is no change.
+    expect((await stateOf(a)).district).toBeNull();
+    expect((await at(a, same)).state.district?.ref).toBe(here);
+    // The next day.
+    await sql`
+      update public.user_districts set changes_since = now() - interval '25 hours'
+      where user_id = ${await userIdOf(a)}`;
+    expect((await at(a, other)).state.district?.ref).not.toBe(here);
   });
 
   it('refuses a mock location app’s position (as at check-in)', async () => {

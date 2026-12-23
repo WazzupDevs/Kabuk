@@ -366,6 +366,37 @@ describe('room chat replies and reactions (docs/SPEC_V3.md §21)', () => {
 });
 
 describe('safety/report', () => {
+  it('knows the reported person’s words from an earlier check-in at the same table', async () => {
+    const { owner, guest, roomId, ownerSession, guestSession } = await roomWithGuest();
+    const names = await seatNames(roomId, ownerSession, guestSession);
+    const [earlier] = await sql`
+      insert into public.table_sessions (user_id, venue_id, status, ended_at, expires_at)
+      select user_id, venue_id, 'ended', now(), expires_at
+      from public.table_sessions where id = ${ownerSession}
+      returning id`;
+    await sql`
+      insert into public.messages (room_id, session_id, sender_alias, body, created_at)
+      values (${roomId}, ${earlier?.id}, ${names.owner}, 'eski söz', now() + interval '1 second'),
+             (${roomId}, ${guestSession}, ${names.guest}, 'cevap', now() + interval '2 seconds')`;
+    expect(
+      (
+        await invoke(guest, 'safety', {
+          action: 'report',
+          roomId,
+          reason: 'harassment',
+          sessionId: ownerSession,
+        })
+      ).status,
+    ).toBe(200);
+    const [report] =
+      await sql`select messages_snapshot from public.reports where room_id = ${roomId}`;
+    expect(report?.messages_snapshot).toEqual([
+      expect.objectContaining({ body: 'eski söz', from: 'reported' }),
+      expect.objectContaining({ body: 'cevap', from: 'reporter' }),
+    ]);
+    expect(await userIdOf(owner)).not.toBe(await userIdOf(guest));
+  });
+
   it('stores the last 50 messages and the reported account, hidden from clients', async () => {
     const { owner, guest, roomId, ownerSession, guestSession } = await roomWithGuest();
     const names = await seatNames(roomId, ownerSession, guestSession);
@@ -398,8 +429,17 @@ describe('safety/report', () => {
       reason: 'harassment',
       status: 'open',
     });
-    const snapshot = report?.messages_snapshot as { body: string; alias: string }[];
+    const snapshot = report?.messages_snapshot as { body: string; alias: string; from: string }[];
     expect(snapshot).toHaveLength(50);
+    // Whose words they are: the reporter's own must not read as the reported person's.
+    const mine = (
+      await sql`
+        select m.body from public.messages m join public.table_sessions ts on ts.id = m.session_id
+        where m.room_id = ${roomId} and ts.user_id = ${await userIdOf(guest)}`
+    ).map((m) => m.body as string);
+    for (const m of snapshot) {
+      expect(m.from).toBe(mine.includes(m.body) ? 'reporter' : 'reported');
+    }
     expect(snapshot[0]?.body).toBe('mesaj 11');
     expect(snapshot[49]?.body).toBe('mesaj 60');
 

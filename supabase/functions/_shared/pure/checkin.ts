@@ -1,6 +1,11 @@
 // Check-in rules. The 300 m radius is passed to venue_contains (SQL) as a parameter. A check-in
 // lasts 4 hours (start_table_session).
 export const CHECKIN_RADIUS_M = 300;
+
+// The position is the phone's claim, so the pace of claims is bounded (docs/decisions/konum-hizi.md):
+// check-ins an hour, other venues a day, and the speed between two check-ins (a flight with its
+// airports is slower). Over them: rate_limited, or too_far for the speed.
+export const CHECKIN_PACE = { hourlyMax: 10, dailyVenues: 8, maxKmh: 300 } as const;
 export const MIN_HEADCOUNT = 1;
 // "Kaç kişisiniz?" 1 / 2 / 3 / 4+: 4 is stored for four or more (docs/arsiv/SPEC_V2.md §6.6).
 export const MAX_HEADCOUNT = 4;

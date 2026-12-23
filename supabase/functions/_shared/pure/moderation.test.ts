@@ -6,6 +6,7 @@ import {
   hideTargetOf,
   moderationEvidence,
   photoDataUrl,
+  reportedWroteNothing,
 } from './moderation.ts';
 
 describe('moderationEvidence', () => {
@@ -120,6 +121,18 @@ describe('photoDataUrl', () => {
   });
 });
 
+it('drops the reporter’s name from the messages, and keeps the others’', () => {
+  expect(
+    moderationEvidence([
+      { from: 'reporter', alias: 'luna-ab12', body: 'Kaba söz' },
+      { from: 'reported', alias: 'sol-1', body: 'Selam' },
+    ]),
+  ).toEqual([
+    { from: 'reporter', body: 'Kaba söz' },
+    { from: 'reported', alias: 'sol-1', body: 'Selam' },
+  ]);
+});
+
 describe('evidenceMessages', () => {
   it('reads posts and messages whatever their snapshot calls the name and the text', () => {
     expect(
@@ -130,11 +143,23 @@ describe('evidenceMessages', () => {
         { display_name: null, body: 'Anonim' },
       ]),
     ).toEqual([
-      { who: 'Ece', text: 'Selam', reported: false },
-      { who: 'luna-ab12', text: 'Kaba söz', reported: true },
-      { who: 'sol-1', text: 'Üçüncü', reported: false },
-      { who: null, text: 'Anonim', reported: false },
+      { who: 'Ece', text: 'Selam', reported: false, from: null },
+      { who: 'luna-ab12', text: 'Kaba söz', reported: true, from: null },
+      { who: 'sol-1', text: 'Üçüncü', reported: false, from: null },
+      { who: null, text: 'Anonim', reported: false, from: null },
     ]);
+  });
+
+  it('says whose words they are, and when none is the reported person’s', () => {
+    const mine = { from: 'reporter', body: 'Kaba söz' };
+    const theirs = { from: 'reported', body: 'Selam' };
+    const both = evidenceMessages([mine, theirs]);
+    expect(both.map((m) => m.from)).toEqual(['reporter', 'reported']);
+    expect(reportedWroteNothing(both)).toBe(false);
+    expect(reportedWroteNothing(evidenceMessages([mine, { from: 'other', body: 'x' }]))).toBe(true);
+    // A snapshot that does not say who wrote claims nothing.
+    expect(reportedWroteNothing(evidenceMessages([{ body: 'x' }]))).toBe(false);
+    expect(reportedWroteNothing([])).toBe(false);
   });
 
   it('leaves out what has no text and anything that is not a list', () => {

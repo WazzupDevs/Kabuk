@@ -182,13 +182,20 @@ async function state(userId: string): Promise<DistrictState> {
   };
 }
 
-async function setDistrict(userId: string, districtId: string | null): Promise<void> {
-  const { error } = await db.rpc('district_set', {
+// False: over the day's changes, and in no district now.
+async function setDistrict(
+  userId: string,
+  districtId: string | null,
+  dailyMax?: number,
+): Promise<boolean> {
+  const { data, error } = await db.rpc('district_set', {
     target_user_id: userId,
     // null: outside every district; the generated argument type leaves out null.
     target_district_id: districtId as string,
+    ...(dailyMax === undefined ? {} : { daily_max: dailyMax }),
   });
   if (error) throw dbError('district_set', error);
+  return data;
 }
 
 Deno.serve(
@@ -237,7 +244,10 @@ Deno.serve(
         }
         const d = districts.find((x) => x.ref === chosen);
         if (!d) throw new AppError('internal', 'locate chose an unknown district.');
-        await setDistrict(user.id, d.id);
+        const dailyMax = check === 'skipped' ? undefined : DISTRICT.dailyChanges;
+        if (!(await setDistrict(user.id, d.id, dailyMax))) {
+          throw new AppError('rate_limited', 'Too many district changes today.');
+        }
         return { state: await state(user.id), candidates: null };
       }
 

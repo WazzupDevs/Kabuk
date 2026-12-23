@@ -2768,17 +2768,26 @@ export type Database = {
       };
       user_districts: {
         Row: {
+          changes: number;
+          changes_since: string;
           district_id: string | null;
+          last_district_id: string | null;
           located_at: string;
           user_id: string;
         };
         Insert: {
+          changes?: number;
+          changes_since?: string;
           district_id?: string | null;
+          last_district_id?: string | null;
           located_at?: string;
           user_id: string;
         };
         Update: {
+          changes?: number;
+          changes_since?: string;
           district_id?: string | null;
+          last_district_id?: string | null;
           located_at?: string;
           user_id?: string;
         };
@@ -3753,8 +3762,12 @@ export type Database = {
         }[];
       };
       district_set: {
-        Args: { target_district_id: string; target_user_id: string };
-        Returns: undefined;
+        Args: {
+          daily_max?: number;
+          target_district_id: string;
+          target_user_id: string;
+        };
+        Returns: boolean;
       };
       district_set_identity: {
         Args: { anonymous: boolean; target_user_id: string };
@@ -6072,6 +6085,40 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'rooms';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      start_paced_table_session: {
+        Args: {
+          accuracy_m?: number;
+          consent_version: string;
+          daily_venues: number;
+          hourly_max: number;
+          max_kmh: number;
+          new_checkin_key?: string;
+          new_spot_id?: string;
+          target_user_id: string;
+          target_venue_id: string;
+        };
+        Returns: {
+          checkin_key: string | null;
+          created_at: string;
+          ended_at: string | null;
+          expires_at: string;
+          gps_accuracy_m: number | null;
+          id: string;
+          identity_mode: string;
+          identity_switches: number;
+          participation: string;
+          spot_id: string | null;
+          status: string;
+          user_id: string;
+          venue_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'table_sessions';
           isOneToOne: true;
           isSetofReturn: false;
         };
