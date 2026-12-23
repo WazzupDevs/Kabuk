@@ -55,7 +55,7 @@ Güvenlik taraması, engelin ve kimlik değişikliğinin bazı yanıtlardan okun
 
 - **Katılma isteği.** Engel ya da çıkarılmış koltuk varken istek sıradan bir istek gibi yazılır ve süresi dolunca "müsait değil" olur. Masa sahibine hiçbir şey gitmez. İsteyenin masasındaki biri yüzünden olması da aynı görünür.
 - **Kabul.** İsteyen artık oturamıyorsa (gitti, başka masada, fotoğrafı yok, engel, çıkarılmış) sahibin gördüğü tek yanıt `request_expired`'dır ve istek biter; engeli kaldırıp yeniden denemek bir şey söylemez.
-- **Engel konunca** engelleyenin masasında bekleyen bütün istekler ve engelleyene gelen bütün davetler biter, kimden geldiğine bakılmaz.
+- **Engel konunca** engelleyenin sahibi olduğu masada bekleyen bütün istekler ve engelleyene gelen bütün davetler biter, kimden geldiğine bakılmaz.
 - **Davet.** Masa yüzünden kabul edilemeyen davet (kapandı, doldu, engel, çıkarılmış) o denemede biter. Kişi başka mekan ya da noktadaysa davet bekler; bunu kendisi değiştirebilir.
 - **Masadan engelle çıkan kişi** masayı lobide görmez, çıkarılan gibi (K-88). "Masa bitti" ekranı aynıdır: engellendiği söylenmez.
 - **Arkadaşlık isteği.** Bekleyen istek listede ve cevapta, gösterdiği kimliğe konan engelle süzülür; öbür kimliğe konan engel isteği kaybettirmez. Karşı tarafın bekleyen isteği ancak iki taraf da aynı kimliklerle basmışsa kendiliğinden kabul olur; değilse iki istek ayrı bekler. Kabulde yalnız cevaplanan istek "kabul edildi" olur, çiftin öbür isteği yalnız iki tarafı da adıyla gösteriyorsa silinir. Nick gösteren istek cevaplanana kadar bekler: o anda kaybolsaydı nick'in yeni arkadaş olduğunu söylerdi.

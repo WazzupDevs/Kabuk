@@ -15,8 +15,8 @@ export const DISTRICT = {
   // Four options. A wrong answer waits this long for the day's next question (no limit).
   options: 4,
   retryMinutes: 60,
-  // How often a day a person may be found in another district (docs/decisions/konum-hizi.md).
-  dailyChanges: 5,
+  // In how many different districts a day a person may be found (docs/decisions/konum-hizi.md).
+  dailyDistricts: 5,
 } as const;
 
 // The room chat's limits are the venue chat's (§4.V: "mekan sohbetindeki gibi").

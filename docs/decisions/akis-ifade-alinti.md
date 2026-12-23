@@ -7,4 +7,5 @@ Proje sahibinin kararları, 30 Kasım ve 1 Aralık 2026 (ifade tuvali, https://c
 - **Alıntı:** gönderi aynı akıştaki görünür bir gönderiyi alıntılar; yanıt alıntılanmaz. Kart silinince "Bu gönderi artık yok." der.
 - **Yenilikler:** 1 yeni gönderi hapı, 2 kankili boş hâl (boş hâller panosunun mantar panosu kullanıldı, 1 Aralık), 6A yanıt kutusu (1 Aralık). 3 (süre halkası, son saat etiketi) alınmadı: 24 saat kuralı kalktı.
 - **Süresiz gönderi (30 Kasım):** akışta 24 saat kuralı kalktı; gönderi yazarı silene kadar durur. Gizlilik politikası ve KVKK aydınlatma metni buna göre güncellendi.
+- **Eski gönderinin saati (23 Aralık, proje sahibinin kararı):** bir gün geçince gönderi ve yanıt başkasına yalnız günüyle gider (`private.feed_time`, İstanbul günü 00.00), alıntı kartı ve yanıt önizlemesi dahil; yazarı saati görür. Ekran zaten "3 gün" yazar, görünüş değişmez. Sayfalar gönderinin kimliğiyle ilerler (`beforeId`); yalnız `before` gönderen eski uygulama, sayfa bir günün ortasında biterse o günün kalan eski gönderilerini atlar.
 - Önerilip alınmayanlar: gönderiye masa eklemek (kural 4), @ ile bahsetmek (kimin mekanda olduğunu ele verir).

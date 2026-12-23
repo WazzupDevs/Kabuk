@@ -118,3 +118,10 @@ export function nextBefore(posts: readonly { createdAt: string }[]): string | un
   if (posts.length < VENUE_FEED.pageSize) return undefined;
   return posts.at(-1)?.createdAt;
 }
+
+// The same for the feed and the replies, whose old times are only days: the post itself goes along.
+export function nextCursor(posts: readonly { id: string; createdAt: string }[]) {
+  const last = posts.at(-1);
+  if (posts.length < VENUE_FEED.pageSize || !last) return undefined;
+  return { before: last.createdAt, beforeId: last.id };
+}

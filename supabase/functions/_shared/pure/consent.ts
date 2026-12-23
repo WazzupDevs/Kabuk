@@ -13,8 +13,10 @@
 // the KVKK notice drop that rule, the nick's prefix is the gender's only use.
 // KVKK 2026-12-17: the login SMS goes through Google (Firebase Authentication, ABD) instead of
 // Netgsm (docs/decisions/firebase-sms.md); the terms did not change.
+// KVKK 2026-12-23: the hash of a deleted account's number, up to 30 days, for an open report and for
+// the blocks placed on it (docs/decisions/donen-hesap.md); the terms did not change.
 export const CURRENT_TERMS_VERSION = '2026-12-05';
-export const CURRENT_KVKK_VERSION = '2026-12-17';
+export const CURRENT_KVKK_VERSION = '2026-12-23';
 // The location notice at check-in (which text the person was shown; stored on the first check-in).
 // draft-0: the "açık rıza veriyorum" box of the check-in sheet.
 // draft-1: no box; the text over "Konumumu kullan" (aura 31, docs/decisions/aura-31.md). An app

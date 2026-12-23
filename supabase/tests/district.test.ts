@@ -109,14 +109,13 @@ describe('finding the district (rule 6)', () => {
     const inside = await at(a, AVCILAR);
     expect(inside.candidates).toBeNull();
     expect(inside.state.district).toEqual({ ref: 'avcilar', name: 'Avcılar' });
-    // No coordinate column anywhere in the row: the district, the last one and the day's counter.
+    // No coordinate column anywhere in the row: the district and the day's ones.
     const [row] =
       await sql`select * from public.user_districts where user_id = ${await userIdOf(a)}`;
     expect(Object.keys(row ?? {}).sort()).toEqual([
-      'changes',
       'changes_since',
+      'day_districts',
       'district_id',
-      'last_district_id',
       'located_at',
       'user_id',
     ]);
@@ -133,25 +132,33 @@ describe('finding the district (rule 6)', () => {
     expect(outside.state).toMatchObject({ district: null, located: 'outside' });
   });
 
-  it('finds a person in another district a few times a day only', async () => {
+  it('finds a person in a few different districts a day only; going back is free', async () => {
     const a = await onboarded(TABLE_PHONES[0]);
-    const places = [AVCILAR, BEYLIKDUZU];
-    for (let n = 0; n < DISTRICT.dailyChanges; n++) await at(a, places[n % 2] ?? AVCILAR);
-    const here = (await stateOf(a)).district?.ref;
-    const other = places[DISTRICT.dailyChanges % 2] ?? AVCILAR;
-    const same = places[(DISTRICT.dailyChanges - 1) % 2] ?? AVCILAR;
-    expect(await district(a, { action: 'locate', ...other })).toEqual({
+    for (const p of [AVCILAR, BEYLIKDUZU, AVCILAR, BEYLIKDUZU, AVCILAR, BEYLIKDUZU, AVCILAR]) {
+      await at(a, p);
+    }
+    // The day's other places are used up; Beylikdüzü is not among them.
+    await sql`
+      update public.user_districts
+      set day_districts = array[district_id]
+        || array(select gen_random_uuid() from generate_series(2, ${DISTRICT.dailyDistricts}))
+      where user_id = ${await userIdOf(a)}`;
+    expect(await district(a, { action: 'locate', ...BEYLIKDUZU })).toEqual({
       status: 429,
       body: errorBody('rate_limited'),
     });
-    // The old district does not stay; coming back to it is no change.
+    // The old district does not stay; coming back to it is free.
     expect((await stateOf(a)).district).toBeNull();
-    expect((await at(a, same)).state.district?.ref).toBe(here);
+    expect((await at(a, AVCILAR)).state.district?.ref).toBe('avcilar');
     // The next day.
     await sql`
       update public.user_districts set changes_since = now() - interval '25 hours'
       where user_id = ${await userIdOf(a)}`;
-    expect((await at(a, other)).state.district?.ref).not.toBe(here);
+    await sql`select private.forget_day_districts()`;
+    expect(
+      await sql`select day_districts from public.user_districts where user_id = ${await userIdOf(a)}`,
+    ).toEqual([{ day_districts: [] }]);
+    expect((await at(a, BEYLIKDUZU)).state.district?.ref).toBe('beylikduzu');
   });
 
   it('refuses a mock location app’s position (as at check-in)', async () => {

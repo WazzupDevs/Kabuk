@@ -43,7 +43,7 @@ Görünen ad, doğum tarihi ve cinsiyet beyanı hesabın parçasıdır; uygulama
 - Masa, mekan ve semt sohbetindeki mesajlarınız ve tepkileriniz, oyun verileriniz ve sonuçlarınız
 - Semt kaydınız
 - Oyun geçmişiniz, arkadaşlık istekleri, arkadaşlıklar, arkadaşlar arası mesajlar, düzenlediğiniz mesajların saklanan önceki hâlleri ve masa davetleri
-- Engelleme ve sessize alma kayıtları
+- Sizin yaptığınız engelleme ve sessize alma kayıtları
 - Bildirim anahtarı ve bildirim tercihleri
 - Kullanım istatistiklerindeki kişi kaydınız ve olaylarınız
 - Telefonunuzdaki kopyalar: oturum bilgisi ve mesajlaşmalarınızın son mesajları
@@ -59,6 +59,7 @@ Konumunuz hiçbir zaman saklanmadığı için silinecek bir konum verisi yoktur.
 - **Size gönderilen arkadaşlık istekleri:** size arkadaşlık isteği göndermiş kişinin "Gönderdiğin" listesinde, isteği gönderdiği anda gördüğü adınız o kişi kendi hesabını silene kadar kalır. Satır başka bilgi taşımaz ve hesabınızın silindiğini söylemez.
 - **Kapsül adı:** eski kapsül adınızın metni, kimseye yeniden verilmesin diye hesabınızla bağı olmadan saklanır.
 - **Kapatılan hesaplar:** kuralları ihlal ettiği için kapatılan bir hesabın telefon numarasının geri döndürülemez özeti, aynı numarayla yeniden kayıt olunmasını engellemek için yasak kaldırılana kadar saklanır. Numaranın kendisi saklanmaz.
+- **Hakkınızda açık şikayet ya da size konmuş engel varsa:** telefon numaranızın geri döndürülemez özeti, engel için 30 gün, şikayet için şikayet sonuçlanana kadar (en çok 30 gün) saklanır. Bu sürede aynı numarayla yeniden kayıt olursanız engel ve şikayet yeni hesabınız için de geçerli olur.
 - **Yedekler:** veritabanı yedeklerinde kalan kopyalar 7 gün içinde kendiliğinden silinir.
 - **Yasal talepler:** yetkili bir makamın usulüne uygun talebi ya da süren bir hukuki uyuşmazlık varsa, ilgili veriler bu sürecin gerektirdiği süre boyunca saklanır.
 

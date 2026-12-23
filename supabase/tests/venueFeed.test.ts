@@ -738,6 +738,49 @@ describe('venue feed: posts do not expire, deleted ones go for good', () => {
     expect(await sql`select 1 from public.venue_post_likes`).toHaveLength(1);
   });
 
+  it('tells others only the day of a post older than a day, and pages through one day', async () => {
+    const { a, b } = await threeAtVenue();
+    const old = await post(a, 'eski');
+    const older = await post(a, 'daha eski');
+    const reply = await post(a, 'yanıt', old);
+    await post(a, 'yeni');
+    // Three posts of one day, three days ago, at 15:20, 15:10 and (the reply) 15:30 in Istanbul.
+    const day = await sql<{ at: Date }[]>`
+      select date_trunc('day', now(), 'Europe/Istanbul') - interval '3 days' as at`;
+    const start = day[0]?.at as Date;
+    const at = (minutes: number) => new Date(start.getTime() + (15 * 60 + minutes) * 60_000);
+    await sql`update public.venue_posts set created_at = ${at(20)} where id = ${old}`;
+    await sql`update public.venue_posts set created_at = ${at(10)} where id = ${older}`;
+    await sql`update public.venue_posts set created_at = ${at(30)} where id = ${reply}`;
+
+    const seen = await page(b);
+    expect(seen.map((p) => p.body)).toEqual(['yeni', 'eski', 'daha eski']);
+    expect(seen.slice(1).map((p) => Date.parse(p.createdAt))).toEqual([
+      start.getTime(),
+      start.getTime(),
+    ]);
+    expect(Date.parse(seen[1]?.lastReply?.createdAt ?? '')).toBe(start.getTime());
+    expect((await replies(b, old)).map((p) => Date.parse(p.createdAt))).toEqual([start.getTime()]);
+    // The author reads the time.
+    expect((await page(a)).slice(1).map((p) => Date.parse(p.createdAt))).toEqual([
+      at(20).getTime(),
+      at(10).getTime(),
+    ]);
+
+    // From a post on: the rest of the same day. A time alone cannot be used to find the hour.
+    const from = async (body: Record<string, unknown>) =>
+      (
+        (await feed(b, { action: 'page', venueId: venue[V], ...body }))
+          .body as VenueFeedPageResponse
+      ).posts.map((p) => p.body);
+    const before = seen[1]?.createdAt;
+    expect(await from({ before, beforeId: old })).toEqual(['daha eski']);
+    expect(await from({ before })).toEqual([]);
+    for (const minutes of [5, 15, 25]) {
+      expect(await from({ before: at(minutes).toISOString() })).toEqual(['eski', 'daha eski']);
+    }
+  });
+
   it('keeps a post when its check-in is deleted 90 days after it ended', async () => {
     const { a, b } = await threeAtVenue();
     const kept = await post(a, 'kalır');

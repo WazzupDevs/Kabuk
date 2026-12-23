@@ -182,7 +182,7 @@ async function state(userId: string): Promise<DistrictState> {
   };
 }
 
-// False: over the day's changes, and in no district now.
+// False: over the day's districts, and in no district now.
 async function setDistrict(
   userId: string,
   districtId: string | null,
@@ -244,9 +244,9 @@ Deno.serve(
         }
         const d = districts.find((x) => x.ref === chosen);
         if (!d) throw new AppError('internal', 'locate chose an unknown district.');
-        const dailyMax = check === 'skipped' ? undefined : DISTRICT.dailyChanges;
+        const dailyMax = check === 'skipped' ? undefined : DISTRICT.dailyDistricts;
         if (!(await setDistrict(user.id, d.id, dailyMax))) {
-          throw new AppError('rate_limited', 'Too many district changes today.');
+          throw new AppError('rate_limited', 'Too many districts today.');
         }
         return { state: await state(user.id), candidates: null };
       }

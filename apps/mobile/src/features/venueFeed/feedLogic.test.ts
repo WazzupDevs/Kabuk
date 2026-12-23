@@ -7,6 +7,7 @@ import {
   feedOver,
   mapPost,
   nextBefore,
+  nextCursor,
   throttleCalls,
   withReaction,
 } from './feedLogic';
@@ -103,6 +104,12 @@ describe('nextBefore', () => {
     const full = Array.from({ length: 30 }, (_, i) => post({ id: `p${i}`, createdAt: ago(i) }));
     expect(nextBefore(full)).toBe(full[29]?.createdAt);
     expect(nextBefore(full.slice(0, 29))).toBeUndefined();
+  });
+
+  it('names the post too where old times are only days', () => {
+    const full = Array.from({ length: 30 }, (_, i) => post({ id: `p${i}`, createdAt: ago(i) }));
+    expect(nextCursor(full)).toEqual({ before: full[29]?.createdAt, beforeId: 'p29' });
+    expect(nextCursor(full.slice(0, 29))).toBeUndefined();
   });
 });
 

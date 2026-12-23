@@ -22,16 +22,13 @@ import {
 
 const blocksKey = ['blocks'] as const;
 
-// The blocks the account made (RLS: own rows), newest first, by their own id; the blocked
-// account's id never reaches the app (rule 4).
+// The blocks the account made, newest first, by their own id; the blocked account's id never
+// reaches the app (rule 4). One on a deleted account stays in the list (docs/decisions/donen-hesap.md).
 function useBlocks() {
   return useQuery({
     queryKey: blocksKey,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('blocks')
-        .select('id, blocked_alias, created_at')
-        .order('created_at', { ascending: false });
+      const { data, error } = await supabase.rpc('my_blocks');
       if (error) throw error;
       return data;
     },

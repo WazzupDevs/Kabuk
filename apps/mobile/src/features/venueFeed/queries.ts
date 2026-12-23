@@ -11,11 +11,11 @@ import {
 import { useEffect, useMemo } from 'react';
 
 import { useBroadcast } from '@/features/rooms/useBroadcast';
-import { profileApi, venueFeedApi } from '@/lib/api';
+import { type FeedCursor, profileApi, venueFeedApi } from '@/lib/api';
 import { FEEL_ERROR } from '@/lib/hapticMoments';
 import { stablePhoto } from '@/lib/photoUrls';
 
-import { mapPost, nextBefore, throttleCalls, withReaction } from './feedLogic';
+import { mapPost, nextBefore, nextCursor, throttleCalls, withReaction } from './feedLogic';
 
 export const venueFeedKeys = {
   all: ['venueFeed'] as const,
@@ -51,7 +51,7 @@ export function useOwnVenuePosts(enabled: boolean) {
   return { query, posts };
 }
 
-type FeedPages = InfiniteData<VenuePost[], string | undefined>;
+type FeedPages = InfiniteData<VenuePost[], FeedCursor | undefined>;
 
 // The photos of a page signed by the function keep the URL they were first shown with (the
 // author's, the quoted author's and the last reply's). A server from before the reactions and
@@ -77,10 +77,10 @@ export function useVenueFeed(venueId: string | undefined) {
   const query = useInfiniteQuery({
     queryKey: venueFeedKeys.page(venueId ?? ''),
     enabled: venueId !== undefined,
-    initialPageParam: undefined as string | undefined,
+    initialPageParam: undefined as FeedCursor | undefined,
     queryFn: async ({ pageParam }) =>
       shown((await venueFeedApi.page(venueId ?? '', pageParam)).posts),
-    getNextPageParam: (last) => nextBefore(last),
+    getNextPageParam: (last) => nextCursor(last),
   });
   const posts = useMemo(() => query.data?.pages.flat() ?? [], [query.data]);
   return { query, posts };
@@ -91,10 +91,10 @@ export function useVenueFeedReplies(postId: string | undefined) {
   const query = useInfiniteQuery({
     queryKey: venueFeedKeys.replies(postId ?? ''),
     enabled: postId !== undefined,
-    initialPageParam: undefined as string | undefined,
+    initialPageParam: undefined as FeedCursor | undefined,
     queryFn: async ({ pageParam }) =>
       shown((await venueFeedApi.replies(postId ?? '', pageParam)).posts),
-    getNextPageParam: (last) => nextBefore(last),
+    getNextPageParam: (last) => nextCursor(last),
   });
   const posts = useMemo(() => query.data?.pages.flat() ?? [], [query.data]);
   return { query, posts };

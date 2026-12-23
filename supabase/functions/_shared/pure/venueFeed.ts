@@ -65,7 +65,8 @@ export type OwnVenuePost = {
 // One post as venue-feed/page returns it, and one reply as venue-feed/replies does (a reply has
 // no replies, quotes, reply preview or quote). The author's display name and photo (signed, if
 // any); no account id, no profile id, no nick. Reactions are a count, the reader's own one and the
-// three most given kinds, never who.
+// three most given kinds, never who. After a day `createdAt` is only the day (00:00 in Istanbul) for
+// everyone but the author, in the reply preview and the quote too.
 export type VenuePost = {
   id: string;
   displayName: string | null;

@@ -589,6 +589,9 @@ export const venueChatApi = {
 
 // Mekan akışı (docs/SPEC_V4.md §4.Y): posts of the people checked in at the venue, always with the
 // author's profile. clientId: the same press again is the same post (nothing written twice).
+// The last post a page of the feed showed: its id, and its time in case the post is gone since.
+export type FeedCursor = { before: string; beforeId: string };
+
 export const venueFeedApi = {
   // `replyTo`: a reply to a post; `quoteOf`: a post quoting another (never both).
   // `answerOf`: with `replyTo`, the reply of the same post this one answers.
@@ -609,25 +612,17 @@ export const venueFeedApi = {
       ...(answerOf ? { answerOf } : {}),
       clientId,
     }),
-  // `before`: an older page, the posts before that moment.
-  page: (venueId: string, before?: string) =>
-    invoke<VenueFeedPageResponse>('venue-feed', {
-      action: 'page',
-      venueId,
-      ...(before ? { before } : {}),
-    }),
+  // `after`: an older page, the posts after that one in the list.
+  page: (venueId: string, after?: FeedCursor) =>
+    invoke<VenueFeedPageResponse>('venue-feed', { action: 'page', venueId, ...after }),
   // The caller's own posts, with their venues (the own profile only, §4.Y).
   mine: (before?: string) =>
     invoke<VenueFeedMineResponse>('venue-feed', {
       action: 'mine',
       ...(before ? { before } : {}),
     }),
-  replies: (postId: string, before?: string) =>
-    invoke<VenueFeedPageResponse>('venue-feed', {
-      action: 'replies',
-      postId,
-      ...(before ? { before } : {}),
-    }),
+  replies: (postId: string, after?: FeedCursor) =>
+    invoke<VenueFeedPageResponse>('venue-feed', { action: 'replies', postId, ...after }),
   like: (postId: string, reaction: VenuePostReaction = 'like') =>
     invoke<{ ok: true }>('venue-feed', { action: 'like', postId, reaction }),
   unlike: (postId: string) => invoke<{ ok: true }>('venue-feed', { action: 'unlike', postId }),
