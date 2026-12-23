@@ -2127,6 +2127,7 @@ export type Database = {
           profile_snapshot: Json | null;
           reason: string;
           reported_phone_hash: string | null;
+          reported_returned: boolean;
           reported_user_id: string | null;
           reporter_id: string | null;
           room_id: string | null;
@@ -2151,6 +2152,7 @@ export type Database = {
           profile_snapshot?: Json | null;
           reason: string;
           reported_phone_hash?: string | null;
+          reported_returned?: boolean;
           reported_user_id?: string | null;
           reporter_id?: string | null;
           room_id?: string | null;
@@ -2175,6 +2177,7 @@ export type Database = {
           profile_snapshot?: Json | null;
           reason?: string;
           reported_phone_hash?: string | null;
+          reported_returned?: boolean;
           reported_user_id?: string | null;
           reporter_id?: string | null;
           room_id?: string | null;
@@ -3959,6 +3962,7 @@ export type Database = {
           venue_id: string;
         }[];
       };
+      forget_number: { Args: { target_user_id: string }; Returns: undefined };
       friends_add_from_room: {
         Args: { target_history_id: string; target_user_id: string };
         Returns: {

@@ -57,9 +57,9 @@ Konumunuz hiçbir zaman saklanmadığı için silinecek bir konum verisi yoktur.
 - **Giriş ve bağlantı kayıtları:** hesap güvenliği ve yasal yükümlülükler için tutulan giriş zamanı ve IP adresi kayıtları en fazla 2 yıl saklanır.
 - **Başkalarının oyun geçmişi:** karşılaştığınız kişilerin oyun geçmişinde tarih, oyun ve o masadaki adınız (profilliyseniz görünen adınız, anonimseniz kapsül adınız ve o masadaki kapsül görünüşünüz) onlar kendi hesaplarını silene kadar kalır. Profil fotoğrafınız hesabınızla birlikte silindiği için orada görünmez.
 - **Size gönderilen arkadaşlık istekleri:** size arkadaşlık isteği göndermiş kişinin "Gönderdiğin" listesinde, isteği gönderdiği anda gördüğü adınız o kişi kendi hesabını silene kadar kalır. Satır başka bilgi taşımaz ve hesabınızın silindiğini söylemez.
-- **Kapsül adı:** eski kapsül adınızın metni, kimseye yeniden verilmesin diye hesabınızla bağı olmadan saklanır.
+- **Kapsül adı:** eski kapsül adınızın metni, kimseye yeniden verilmesin diye hesabınızla bağı olmadan saklanır (size konmuş bir engel varsa aşağıdaki istisna geçerlidir).
 - **Kapatılan hesaplar:** kuralları ihlal ettiği için kapatılan bir hesabın telefon numarasının geri döndürülemez özeti, aynı numarayla yeniden kayıt olunmasını engellemek için yasak kaldırılana kadar saklanır. Numaranın kendisi saklanmaz.
-- **Hakkınızda açık şikayet ya da size konmuş engel varsa:** telefon numaranızın geri döndürülemez özeti, engel için 30 gün, şikayet için şikayet sonuçlanana kadar (en çok 30 gün) saklanır. Bu sürede aynı numarayla yeniden kayıt olursanız engel ve şikayet yeni hesabınız için de geçerli olur.
+- **Hakkınızda açık şikayet ya da size konmuş engel varsa:** telefon numaranızın geri döndürülemez özeti, engelde sizi engelleyen kişinin listesindeki adınızla (görünen ad ya da kapsül adı) birlikte en çok 30 gün, şikayette ise şikayet sonuçlanana kadar (en çok 30 gün) saklanır. Bu sürede aynı numarayla yeniden kayıt olursanız engel ve şikayet yeni hesabınız için de geçerli olur.
 - **Yedekler:** veritabanı yedeklerinde kalan kopyalar 7 gün içinde kendiliğinden silinir.
 - **Yasal talepler:** yetkili bir makamın usulüne uygun talebi ya da süren bir hukuki uyuşmazlık varsa, ilgili veriler bu sürecin gerektirdiği süre boyunca saklanır.
 

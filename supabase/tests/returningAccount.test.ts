@@ -109,8 +109,14 @@ describe('open reports about a deleted account', () => {
     const [gone] = await sql`select reported_user_id, reported_phone_hash from public.reports`;
     expect(gone).toEqual({ reported_user_id: null, reported_phone_hash: expect.any(String) });
     const again = await onboarded(PHONES[1]);
-    expect(await sql`select reported_user_id, reported_phone_hash from public.reports`).toEqual([
-      { reported_user_id: await userIdOf(again), reported_phone_hash: null },
+    expect(
+      await sql`select reported_user_id, reported_phone_hash, reported_returned from public.reports`,
+    ).toEqual([
+      {
+        reported_user_id: await userIdOf(again),
+        reported_phone_hash: null,
+        reported_returned: true,
+      },
     ]);
   });
 
@@ -138,5 +144,33 @@ describe('open reports about a deleted account', () => {
       status: 404,
       body: errorBody('not_found'),
     });
+  });
+});
+
+describe('locks', () => {
+  it('delete a blocked account without waiting for a blocker who is leaving too', async () => {
+    const { a, b } = await blockedPair();
+    const [aId, bId] = [await userIdOf(a), await userIdOf(b)];
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let hold = () => {};
+    const held = new Promise<void>((resolve) => (hold = resolve));
+    const leaving = sql.begin(async (tx) => {
+      await tx`select 1 from auth.users where id = ${aId} for update`;
+      hold();
+      await released;
+      await tx`delete from auth.users where id = ${aId}`;
+    });
+    await held;
+    try {
+      await sql.begin(async (tx) => {
+        await tx`set local lock_timeout = '3s'`;
+        await tx`delete from auth.users where id = ${bId}`;
+      });
+    } finally {
+      release();
+      await leaving;
+    }
+    expect(await sql`select 1 from public.kept_blocks`).toHaveLength(0);
   });
 });

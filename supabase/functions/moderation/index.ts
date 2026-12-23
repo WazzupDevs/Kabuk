@@ -76,6 +76,8 @@ type ReportRow = {
   reported_user_id: string | null;
   // Set when the account is gone and the report still open: its number can be banned.
   reported_phone_hash: string | null;
+  // The person signed up again after the report: the photos it shows are the old account's.
+  reported_returned: boolean;
 };
 
 async function isModerator(userId: string): Promise<boolean> {
@@ -96,7 +98,7 @@ function toItem(r: ReportRow, hasPhoto: boolean, hasCover: boolean): ModerationQ
     hasPhoto,
     hasCover,
     canHide: hideTargetOf(r) !== null,
-    canRemovePhoto: r.reported_user_id !== null && (hasPhoto || hasCover),
+    canRemovePhoto: r.reported_user_id !== null && !r.reported_returned && (hasPhoto || hasCover),
     canBan: r.reported_user_id !== null || r.reported_phone_hash !== null,
   };
 }
@@ -105,7 +107,7 @@ async function queue(before?: string): Promise<ModerationQueueResponse> {
   let query = db
     .from('reports')
     .select(
-      'id, created_at, reason, target_type, messages_snapshot, profile_snapshot, context, venue_post_id, venue_chat_message_id, district_chat_message_id, venue_capsule_id, venue_capsule_answer_id, reported_user_id, reported_phone_hash',
+      'id, created_at, reason, target_type, messages_snapshot, profile_snapshot, context, venue_post_id, venue_chat_message_id, district_chat_message_id, venue_capsule_id, venue_capsule_answer_id, reported_user_id, reported_phone_hash, reported_returned',
     )
     .eq('status', 'open')
     .order('created_at', { ascending: true })
@@ -134,7 +136,7 @@ async function show(reportId: string): Promise<ModerationShowResponse> {
   const { data, error } = await db
     .from('reports')
     .select(
-      'id, created_at, reason, target_type, messages_snapshot, profile_snapshot, context, venue_post_id, venue_chat_message_id, district_chat_message_id, venue_capsule_id, venue_capsule_answer_id, reported_user_id, reported_phone_hash, photo_copy, cover_copy',
+      'id, created_at, reason, target_type, messages_snapshot, profile_snapshot, context, venue_post_id, venue_chat_message_id, district_chat_message_id, venue_capsule_id, venue_capsule_answer_id, reported_user_id, reported_phone_hash, reported_returned, photo_copy, cover_copy',
     )
     .eq('id', reportId)
     .maybeSingle();

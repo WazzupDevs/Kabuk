@@ -4,8 +4,11 @@
 -- 1. What outlives a deleted account --------------------------------------------------------------
 -- Only the keyed hash of the number (private.phone_hash), never the number: on an open report about
 -- the account, until the report closes or goes (30 days), and with each block placed on it, 30 days.
--- An account that never finished sign-up leaves nothing (rule 11: under 18 is refused there).
+-- An account that never finished sign-up leaves nothing, and an under-18 date at sign-up takes what an
+-- earlier account of the number left (rule 11: forget_number).
 alter table public.reports add column reported_phone_hash text;
+-- The person came back after the report: the photos it copied are not the new account's.
+alter table public.reports add column reported_returned boolean not null default false;
 create index reports_reported_phone_hash_idx on public.reports (reported_phone_hash)
   where reported_phone_hash is not null;
 
@@ -17,7 +20,8 @@ create table public.kept_blocks (
   blocked_alias text not null,
   scope text not null,
   created_at timestamptz not null,
-  expires_at timestamptz not null default now() + interval '30 days',
+  -- 25 to 30 days, each row its own: two identities of one person must not leave the list together.
+  expires_at timestamptz not null default now() + interval '30 days' - random() * interval '5 days',
   unique (blocker_id, blocked_phone_hash, scope)
 );
 create index kept_blocks_phone_hash_idx on public.kept_blocks (blocked_phone_hash);
@@ -32,6 +36,7 @@ set search_path = ''
 as $$
 declare
   hash text;
+  blockers uuid[];
 begin
   if coalesce(old.phone, '') = '' or not exists (
     select 1 from public.profiles where id = old.id and birth_date is not null
@@ -43,9 +48,15 @@ begin
   end if;
   hash := private.phone_hash(old.phone);
 
+  -- A blocker whose account is being deleted right now is passed over, never waited for.
+  select array_agg(u.id) into blockers from (
+    select id from auth.users
+    where id in (select blocker_id from public.blocks where blocked_id = old.id)
+    for key share skip locked
+  ) u;
   insert into public.kept_blocks (id, blocker_id, blocked_phone_hash, blocked_alias, scope, created_at)
   select b.id, b.blocker_id, hash, b.blocked_alias, b.scope, b.created_at
-  from public.blocks b where b.blocked_id = old.id
+  from public.blocks b where b.blocked_id = old.id and b.blocker_id = any (blockers)
   on conflict do nothing;
   update public.reports set reported_phone_hash = hash
   where reported_user_id = old.id and status = 'open';
@@ -68,6 +79,7 @@ as $$
 declare
   user_phone text;
   hash text;
+  blockers uuid[];
 begin
   select phone into user_phone from auth.users where id = new.id;
   if coalesce(user_phone, '') = '' then
@@ -75,14 +87,23 @@ begin
   end if;
   hash := private.phone_hash(user_phone);
 
+  -- As above: a blocker who is leaving takes the kept rows along.
+  select array_agg(u.id) into blockers from (
+    select id from auth.users
+    where id in (select blocker_id from public.kept_blocks where blocked_phone_hash = hash)
+    for key share skip locked
+  ) u;
   with back as (
-    delete from public.kept_blocks where blocked_phone_hash = hash returning *
+    delete from public.kept_blocks
+    where blocked_phone_hash = hash and blocker_id = any (blockers)
+    returning *
   )
   insert into public.blocks (id, blocker_id, blocked_id, blocked_alias, scope, created_at)
   select back.id, back.blocker_id, new.id, back.blocked_alias, back.scope, back.created_at
   from back where back.expires_at > now() and back.blocker_id <> new.id
   on conflict do nothing;
-  update public.reports set reported_user_id = new.id, reported_phone_hash = null
+  update public.reports
+  set reported_user_id = new.id, reported_phone_hash = null, reported_returned = true
   where reported_phone_hash = hash;
   return null;
 end;
@@ -96,6 +117,25 @@ create trigger restore_safety_of_completed
   after update of birth_date on public.profiles
   for each row when (old.birth_date is null and new.birth_date is not null)
   execute function private.restore_safety_of_returning();
+
+-- An under-18 date at sign-up (rule 11): nothing of the number stays, from an earlier account either.
+create function public.forget_number(target_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  hash text;
+begin
+  select private.phone_hash(phone) into hash from auth.users
+  where id = target_user_id and coalesce(phone, '') <> '';
+  delete from public.kept_blocks where blocked_phone_hash = hash;
+  update public.reports set reported_phone_hash = null where reported_phone_hash = hash;
+end;
+$$;
+revoke all on function public.forget_number(uuid) from public, anon, authenticated;
+grant execute on function public.forget_number(uuid) to service_role;
 
 -- A closed report needs the hash no longer.
 create function private.forget_reported_phone()
@@ -199,7 +239,8 @@ begin
       raise exception using errcode = 'P0001', message = 'forbidden';
     end if;
   end if;
-  if new_action = 'remove_photo' and r.photo_copy is null and r.cover_copy is null then
+  if new_action = 'remove_photo'
+    and (r.reported_returned or (r.photo_copy is null and r.cover_copy is null)) then
     raise exception using errcode = 'P0001', message = 'not_found';
   end if;
 

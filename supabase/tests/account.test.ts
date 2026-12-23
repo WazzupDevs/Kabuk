@@ -186,6 +186,28 @@ describe('account/complete-onboarding: sign-up = profile (docs/SPEC_V3.md §3)',
     expect(await call(again, onboarding)).toEqual({ status: 200, body: { ok: true } });
   });
 
+  it('takes what an earlier account of the number left along, under 18', async () => {
+    const [blocker, first] = [await signIn(PHONE_B), await signIn(PHONE_A)];
+    for (const c of [blocker, first]) expect((await call(c, onboarding)).status).toBe(200);
+    await sql`
+      insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+      values (${await userId(blocker)}, ${await userId(first)}, 'x')`;
+    await sql`
+      insert into public.reports (reported_user_id, reason, target_type, messages_snapshot)
+      values (${await userId(first)}, 'harassment', 'profile', '[]'::jsonb)`;
+    expect((await call(first, { action: 'delete' })).status).toBe(200);
+    expect(await sql`select 1 from public.kept_blocks`).toHaveLength(1);
+    const again = await signIn(PHONE_A);
+    expect((await call(again, { ...onboarding, birthDate: UNDER_AGE_BIRTH_DATE })).status).toBe(
+      403,
+    );
+    expect(await sql`select 1 from public.kept_blocks`).toHaveLength(0);
+    expect(await sql`select reported_phone_hash from public.reports`).toEqual([
+      { reported_phone_hash: null },
+    ]);
+    await sql`truncate public.reports`;
+  });
+
   it('deletes an existing account whose owner enters an under-18 date', async () => {
     const client = await signIn(PHONE_A);
     const id = await userId(client);

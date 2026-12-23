@@ -54,7 +54,7 @@ Verileriniz satılmaz, reklam amacıyla kullanılmaz ve yukarıdakiler dışınd
 - Düzenlenen arkadaşlar arası mesajların önceki hâlleri, düzenlemeden 7 gün sonra silinir; mesaj, arkadaşlık ya da hesap silinince hemen silinir. Yalnızca konuşma şikayet edilirse incelenir: o zaman iki tarafın (şikayet edenin kendi mesajları dahil) düzenlenmiş mesajlarının önceki hâlleri şikayet kaydına kopyalanır. Karşı taraf ve diğer kullanıcılar görmez.
 - Hata raporları en fazla 90 gün, kullanım istatistikleri en fazla 1 yıl, giriş ve bağlantı kayıtları en fazla 2 yıl saklanır.
 - Kapatılan hesabın telefon numarası özeti, yasak kaldırılana kadar saklanır.
-- Silinen hesaba konmuş bir engel ya da hesap hakkında açık bir şikayet varsa telefon numarasının geri döndürülemez özeti, engel için 30 gün, şikayet için şikayet sonuçlanana kadar (en çok 30 gün) saklanır.
+- Silinen hesaba konmuş bir engel ya da hesap hakkında açık bir şikayet varsa telefon numarasının geri döndürülemez özeti, engelde engelleyenin listesindeki adla birlikte en çok 30 gün, şikayette ise şikayet sonuçlanana kadar (en çok 30 gün) saklanır.
 - Diğer veriler hesabınız silinene kadar saklanır ve hesap silindiğinde hemen silinir. Veritabanı yedeklerindeki kopyalar 7 gün içinde kendiliğinden silinir.
 - 18 yaşından küçük olduğu anlaşılan kişinin hesabı o anda silinir ve hiçbir verisi saklanmaz.
 

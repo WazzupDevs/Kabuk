@@ -152,6 +152,7 @@ async function readEverything(viewer: Account, roomId: string, venueId: string):
   }
   const rpcs: [string, Record<string, unknown>][] = [
     ['explore_venues', { event_days: 7 }],
+    ['my_blocks', {}],
     ['my_history_friends', {}],
     ['my_incoming_requests', {}],
     ['my_sent_requests', {}],

@@ -82,6 +82,8 @@ async function completeOnboarding(userId: string, body: CompleteOnboardingReques
     const checked = checkBirthDate(body.birthDate, istanbulToday(new Date()));
     if (!checked.ok) throw new AppError('birth_date_invalid', 'Invalid birth date.');
     if (!isAdult(checked.age)) {
+      const forgotten = await db.rpc('forget_number', { target_user_id: userId });
+      if (forgotten.error) throw dbError('forget_number', forgotten.error);
       await deleteAccount(db, userId);
       throw new AppError('under_age', 'Kabuk is for 18 and over.');
     }
