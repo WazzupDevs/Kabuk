@@ -31,6 +31,7 @@ import {
 import { announceFeed, postToFeed } from '../_shared/venueFeedPost.ts';
 
 const before = z.iso.datetime({ offset: true }).optional();
+const beforeId = z.uuid().optional();
 
 const Body: z.ZodType<VenueFeedRequest> = z.discriminatedUnion('action', [
   z.object({
@@ -42,9 +43,9 @@ const Body: z.ZodType<VenueFeedRequest> = z.discriminatedUnion('action', [
     answerOf: z.uuid().optional(),
     clientId: z.uuid().optional(),
   }),
-  z.object({ action: z.literal('page'), venueId: z.uuid(), before }),
+  z.object({ action: z.literal('page'), venueId: z.uuid(), before, beforeId }),
   z.object({ action: z.literal('mine'), before }),
-  z.object({ action: z.literal('replies'), postId: z.uuid(), before }),
+  z.object({ action: z.literal('replies'), postId: z.uuid(), before, beforeId }),
   z.object({
     action: z.literal('like'),
     postId: z.uuid(),
@@ -182,6 +183,7 @@ Deno.serve(
           target_user_id: user.id,
           target_venue_id: body.venueId,
           ...(body.before ? { before: body.before } : {}),
+          ...(body.beforeId ? { before_id: body.beforeId } : {}),
           page_size: VENUE_FEED.pageSize,
         });
         if (error) throw dbError('venue_feed_page_for', error);
@@ -215,6 +217,7 @@ Deno.serve(
           target_user_id: user.id,
           target_post_id: body.postId,
           ...(body.before ? { before: body.before } : {}),
+          ...(body.beforeId ? { before_id: body.beforeId } : {}),
           page_size: VENUE_FEED.pageSize,
         });
         if (error) throw dbError('venue_feed_replies_for', error);

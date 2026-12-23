@@ -1302,6 +1302,36 @@ export type Database = {
           },
         ];
       };
+      kept_blocks: {
+        Row: {
+          blocked_alias: string;
+          blocked_phone_hash: string;
+          blocker_id: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          scope: string;
+        };
+        Insert: {
+          blocked_alias: string;
+          blocked_phone_hash: string;
+          blocker_id: string;
+          created_at: string;
+          expires_at?: string;
+          id: string;
+          scope: string;
+        };
+        Update: {
+          blocked_alias?: string;
+          blocked_phone_hash?: string;
+          blocker_id?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          scope?: string;
+        };
+        Relationships: [];
+      };
       kibrit_papers: {
         Row: {
           author_session_id: string;
@@ -2096,6 +2126,8 @@ export type Database = {
           photo_copy: string | null;
           profile_snapshot: Json | null;
           reason: string;
+          reported_phone_hash: string | null;
+          reported_returned: boolean;
           reported_user_id: string | null;
           reporter_id: string | null;
           room_id: string | null;
@@ -2119,6 +2151,8 @@ export type Database = {
           photo_copy?: string | null;
           profile_snapshot?: Json | null;
           reason: string;
+          reported_phone_hash?: string | null;
+          reported_returned?: boolean;
           reported_user_id?: string | null;
           reporter_id?: string | null;
           room_id?: string | null;
@@ -2142,6 +2176,8 @@ export type Database = {
           photo_copy?: string | null;
           profile_snapshot?: Json | null;
           reason?: string;
+          reported_phone_hash?: string | null;
+          reported_returned?: boolean;
           reported_user_id?: string | null;
           reporter_id?: string | null;
           room_id?: string | null;
@@ -2768,16 +2804,22 @@ export type Database = {
       };
       user_districts: {
         Row: {
+          changes_since: string;
+          day_districts: string[];
           district_id: string | null;
           located_at: string;
           user_id: string;
         };
         Insert: {
+          changes_since?: string;
+          day_districts?: string[];
           district_id?: string | null;
           located_at?: string;
           user_id: string;
         };
         Update: {
+          changes_since?: string;
+          day_districts?: string[];
           district_id?: string | null;
           located_at?: string;
           user_id?: string;
@@ -3753,8 +3795,12 @@ export type Database = {
         }[];
       };
       district_set: {
-        Args: { target_district_id: string; target_user_id: string };
-        Returns: undefined;
+        Args: {
+          daily_max?: number;
+          target_district_id: string;
+          target_user_id: string;
+        };
+        Returns: boolean;
       };
       district_set_identity: {
         Args: { anonymous: boolean; target_user_id: string };
@@ -3916,6 +3962,7 @@ export type Database = {
           venue_id: string;
         }[];
       };
+      forget_number: { Args: { target_user_id: string }; Returns: undefined };
       friends_add_from_room: {
         Args: { target_history_id: string; target_user_id: string };
         Returns: {
@@ -4460,6 +4507,14 @@ export type Database = {
       move_profile_photo: {
         Args: { new_path: string; old_path: string };
         Returns: number;
+      };
+      my_blocks: {
+        Args: never;
+        Returns: {
+          blocked_alias: string;
+          created_at: string;
+          id: string;
+        }[];
       };
       my_history_friends: {
         Args: never;
@@ -6076,6 +6131,42 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      start_paced_table_session: {
+        Args: {
+          accuracy_m?: number;
+          consent_version: string;
+          daily_venues: number;
+          hourly_max: number;
+          max_kmh: number;
+          new_checkin_key?: string;
+          new_spot_id?: string;
+          target_user_id: string;
+          target_venue_id: string;
+        };
+        Returns: {
+          checkin_key: string | null;
+          created_at: string;
+          ended_at: string | null;
+          expires_at: string;
+          gps_accuracy_m: number | null;
+          id: string;
+          identity_mode: string;
+          identity_switches: number;
+          participation: string;
+          renewal_due: boolean;
+          renewed: boolean;
+          spot_id: string | null;
+          status: string;
+          user_id: string;
+          venue_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'table_sessions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       start_table_session: {
         Args: {
           accuracy_m?: number;
@@ -6805,6 +6896,7 @@ export type Database = {
       venue_feed_page_for: {
         Args: {
           before?: string;
+          before_id?: string;
           page_size?: number;
           target_user_id: string;
           target_venue_id: string;
@@ -6870,6 +6962,7 @@ export type Database = {
       venue_feed_replies_for: {
         Args: {
           before?: string;
+          before_id?: string;
           page_size?: number;
           target_post_id: string;
           target_user_id: string;

@@ -437,7 +437,7 @@ Gerekçeler `docs/arsiv/DECISIONS.md` → "Tabu modları (v3 adım 4)".
 - **Otomatik gizleme:** Bir mesaj **3 ayrı hesaptan** şikayet alınca `hidden_at` dolar ve mesaj hiç kimseye verilmez (gönderen hariç).
   - Aynı hesabın tekrar şikayeti ya da kendi mesajını şikayet etmesi sayılmaz.
   - Kontrol aynı transaction'da yapılır; eşik `pure/venueChat.ts`'te durur.
-  - Gizlenen ve silinen mesaj için `venue_chat_removed` yayını yapılır (eski uygulamalar için `venue_chat` de); engellemede yalnız `venue_chat_removed`; istemciler sayfayı yeniden okur.
+  - Gizlenen ve silinen mesaj için `venue_chat_removed` yayını yapılır (eski uygulamalar için `venue_chat` de); engellemede yayın yapılmaz (yayın mekana birinin az önce engellendiğini söylerdi), engelleyenin uygulaması kendi sayfasını yeniden okur; istemciler yayında sayfayı yeniden okur.
 - **Engelleme:** `safety/block { venueChatMessageId, report?: reason }` gönderenin hesabını engeller. Engellenenler listesinde anonim mesajdan gelen engel masa adıyla, profilli mesajdan gelen engel **görünen adla** durur (`blocked_alias` bu adı taşır; masa adı yazılmaz). Engel iki yönlüdür: iki taraf birbirinin mesajlarını görmez.
 
 ### 7.5 Profil ve arkadaşlık isteği

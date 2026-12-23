@@ -152,6 +152,7 @@ async function readEverything(viewer: Account, roomId: string, venueId: string):
   }
   const rpcs: [string, Record<string, unknown>][] = [
     ['explore_venues', { event_days: 7 }],
+    ['my_blocks', {}],
     ['my_history_friends', {}],
     ['my_incoming_requests', {}],
     ['my_sent_requests', {}],
@@ -444,6 +445,7 @@ describe('privacy sweep (G-02)', { timeout: 240_000 }, () => {
     expect(rpcs.map((r) => r.name)).toEqual([
       'dm_messages_page',
       'explore_venues',
+      'my_blocks',
       'my_history_friends',
       'my_incoming_requests',
       'my_sent_requests',

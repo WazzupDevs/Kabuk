@@ -232,6 +232,8 @@ const DOMAIN_ERROR_CODES: readonly ErrorCode[] = [
   // Teams (§22.B, §22.D): an account goes back only to its side; only a leader ends the room.
   'wrong_side',
   'not_leader',
+  // start_paced_table_session: the venue cannot have been reached since the last check-in.
+  'too_far',
 ];
 
 export function isDomainErrorCode(value: string): value is ErrorCode {

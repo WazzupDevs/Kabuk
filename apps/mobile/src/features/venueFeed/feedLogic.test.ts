@@ -6,7 +6,9 @@ import {
   feedLength,
   feedOver,
   mapPost,
+  isPast,
   nextBefore,
+  nextCursor,
   throttleCalls,
   withReaction,
 } from './feedLogic';
@@ -103,6 +105,21 @@ describe('nextBefore', () => {
     const full = Array.from({ length: 30 }, (_, i) => post({ id: `p${i}`, createdAt: ago(i) }));
     expect(nextBefore(full)).toBe(full[29]?.createdAt);
     expect(nextBefore(full.slice(0, 29))).toBeUndefined();
+  });
+
+  it('names the post too where old times are only days', () => {
+    const full = Array.from({ length: 30 }, (_, i) => post({ id: `p${i}`, createdAt: ago(i) }));
+    expect(nextCursor(full)).toEqual({ before: full[29]?.createdAt, beforeId: 'p29' });
+    expect(nextCursor(full.slice(0, 29))).toBeUndefined();
+  });
+});
+
+describe('isPast', () => {
+  it('does not take the start of a day for a time before that day’s posts', () => {
+    const exact = '2026-12-19T12:20:00.000Z';
+    expect(isPast('2026-12-18T21:00:00.000Z', exact)).toBe(false);
+    expect(isPast('2026-12-17T21:00:00.000Z', exact)).toBe(true);
+    expect(isPast(exact, '2026-12-18T21:00:00.000Z')).toBe(false);
   });
 });
 

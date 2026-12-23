@@ -18,7 +18,7 @@ import type {
   LocationModeResponse,
   SetIdentityResponse,
 } from '../_shared/pure/api/checkin.ts';
-import { BOUNDARY_TOLERANCE_M, CHECKIN_RADIUS_M } from '../_shared/pure/checkin.ts';
+import { BOUNDARY_TOLERANCE_M, CHECKIN_PACE, CHECKIN_RADIUS_M } from '../_shared/pure/checkin.ts';
 import { acceptsLocationConsent, needsConsent, needsProfile } from '../_shared/pure/consent.ts';
 import {
   type LocationCheck,
@@ -137,6 +137,7 @@ async function checkIn(user: User, body: CheckInRequest): Promise<CheckInRespons
   const open = await venueOpenCheckin(body.venueId);
   if (open === null) throw new AppError('venue_not_found', 'Venue not found.');
   let consentVersion: string | null;
+  let paced = false;
   if (open) {
     // Whatever the body says, no consent is given here: the stored one is kept as it is.
     consentVersion = await storedLocationConsent(userId);
@@ -174,11 +175,13 @@ async function checkIn(user: User, body: CheckInRequest): Promise<CheckInRespons
     if (!inside.data && check !== 'skipped') {
       throw new AppError('too_far', 'You are too far from this venue.');
     }
+    // The position is the phone's claim: how fast a person may claim new ones is bounded.
+    paced = check !== 'skipped';
   }
 
   const before = await activeVenues(userId);
   for (let attempt = 0; ; attempt++) {
-    const { data, error } = await db.rpc('start_table_session', {
+    const checkin = {
       target_user_id: userId,
       target_venue_id: body.venueId,
       // null at an open venue for someone who never gave one: nothing is written (the update
@@ -188,7 +191,15 @@ async function checkIn(user: User, body: CheckInRequest): Promise<CheckInRespons
       new_spot_id: body.spotId,
       // The same check-in sent again returns the check-in it made (20261102090000).
       new_checkin_key: body.requestId,
-    });
+    };
+    const { data, error } = paced
+      ? await db.rpc('start_paced_table_session', {
+          ...checkin,
+          hourly_max: CHECKIN_PACE.hourlyMax,
+          daily_venues: CHECKIN_PACE.dailyVenues,
+          max_kmh: CHECKIN_PACE.maxKmh,
+        })
+      : await db.rpc('start_table_session', checkin);
     if (!error) {
       for (const venueId of before) lobbyChanged({ venue_id: venueId });
       return {

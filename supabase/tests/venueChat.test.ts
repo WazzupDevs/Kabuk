@@ -369,6 +369,33 @@ describe('venue chat: photos (venue-chat/page)', () => {
     ]);
   });
 
+  it('says nothing to the venue when somebody is blocked (rule 5)', async () => {
+    const { a, b, c } = await threeAtVenue();
+    const messageId = (await send(a, 'merhaba')).body.messageId;
+    const heard: string[] = [];
+    const channel = c.channel(venueChatChannel(venue[V] ?? ''), { config: { private: true } });
+    await new Promise<void>((resolve, reject) => {
+      channel
+        .on('broadcast', { event: '*' }, (msg: { event: string }) => heard.push(msg.event))
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') resolve();
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reject(new Error(status));
+        });
+    });
+    try {
+      expect(await invoke(b, 'safety', { action: 'block', venueChatMessageId: messageId })).toEqual(
+        OK,
+      );
+      // A later message is heard, so the block's event would have been too.
+      await send(c, 'selam');
+      await expect.poll(() => heard, { timeout: 8000 }).toContain(VENUE_CHAT_BROADCAST);
+      expect(heard).not.toContain(VENUE_CHAT_REMOVED_BROADCAST);
+    } finally {
+      await c.removeChannel(channel);
+    }
+    expect((await fnPage(b)).map((m) => m.body)).toEqual(['selam']);
+  });
+
   it('tells the venue a message went with venue_chat_removed, and venue_chat for older apps', async () => {
     const { a, b } = await threeAtVenue();
     const messageId = (await send(a, 'silinecek')).body.messageId;

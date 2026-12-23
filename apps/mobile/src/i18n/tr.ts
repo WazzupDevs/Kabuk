@@ -1691,6 +1691,8 @@ export const tr = {
     queueEmptyBody: 'Yeni şikayet gelince burada görünür.',
     reportTitle: 'Şikayet',
     reportedMark: 'Şikayet edilen',
+    reporterMark: 'Şikayet eden',
+    reportedSilent: 'Saklanan mesajların hiçbirini şikayet edilen kişi yazmadı.',
     anonymous: 'Adsız',
     profile: 'Profil',
     photo: 'Saklanan fotoğraf',

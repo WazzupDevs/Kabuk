@@ -859,6 +859,15 @@ describe('blocking and reporting at the table (K-13)', () => {
     }
   });
 
+  // The owner would see the requests go and know that somebody at the table just blocked.
+  it('leaves the requests waiting when a person who is not the owner blocks', async () => {
+    const [owner, member, asker] = await all(3);
+    const roomId = await tableWith(owner, [member]);
+    await ask(asker, roomId);
+    await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias) values (${member.userId}, ${asker.userId}, 'x')`;
+    expect((await owner.client.from('join_requests').select('id')).data).toHaveLength(1);
+  });
+
   it('keeps a table out of the lobby of the one its owner blocked off it', async () => {
     const [owner, member] = await all(2);
     const roomId = await tableWith(owner, [member]);

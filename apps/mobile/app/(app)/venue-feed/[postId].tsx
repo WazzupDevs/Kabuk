@@ -9,6 +9,7 @@ import { useLoaderHold } from '@/components/Loader';
 import { useActiveTable } from '@/features/checkin/useActiveTable';
 import { clearPushGroup, setVisibleGroup } from '@/features/push/skallPush';
 import { SettingsPage } from '@/features/settings/SettingsParts';
+import { isPast } from '@/features/venueFeed/feedLogic';
 import { PostRow } from '@/features/venueFeed/PostRow';
 import { useVenueFeed, useVenueFeedLive, useVenueFeedReplies } from '@/features/venueFeed/queries';
 import { useAnswerTarget } from '@/features/venueFeed/answerTarget';
@@ -54,7 +55,7 @@ export default function VenueFeedRepliesScreen() {
   // by page, until the post is there or the pages are past its time; only then is it gone (the
   // owner's report, 2 Aralık: an old quoted post opened as "Bu gönderi artık yok.").
   const oldest = feed.posts.at(-1)?.createdAt;
-  const before = at !== undefined && oldest !== undefined && Date.parse(oldest) < Date.parse(at);
+  const before = at !== undefined && oldest !== undefined && isPast(oldest, at);
   const chase = !parent && !feed.query.isPending && feed.query.hasNextPage && !before;
   const { fetchNextPage, isFetchingNextPage, isError: feedError } = feed.query;
   useEffect(() => {

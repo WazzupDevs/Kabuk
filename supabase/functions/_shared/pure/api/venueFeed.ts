@@ -20,13 +20,15 @@ export type VenueFeedRequest =
       answerOf?: string;
       clientId?: string;
     }
-  // One page of posts, newest first; empty without a live check-in in the feed.
-  | { action: 'page'; venueId: string; before?: string }
+  // One page of posts, newest first; empty without a live check-in in the feed. The next page goes
+  // on from the last post (`beforeId`); `before`, its time, is for a post that is gone since and for
+  // the apps from before `beforeId`.
+  | { action: 'page'; venueId: string; before?: string; beforeId?: string }
   // One page of the caller's own posts, newest first, each with its venue
   // (the own profile only; no check-in needed).
   | { action: 'mine'; before?: string }
   // One page of a post's replies, newest first; empty when the caller cannot see the post.
-  | { action: 'replies'; postId: string; before?: string }
+  | { action: 'replies'; postId: string; before?: string; beforeId?: string }
   // The caller's reaction (default like) on a visible post or reply; another kind replaces the
   // first; the same call again changes nothing.
   | { action: 'like'; postId: string; reaction?: VenuePostReaction }
