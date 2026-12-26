@@ -1,0 +1,2271 @@
+{
+ "sha": "ba0b2b9c957ca2642c070b23f9244596592ff7f4",
+ "run": "https://github.com/WazzupDevs/Kabuk/actions/runs/51915188560",
+ "date": "2026-12-26T08:06:33.120Z",
+ "images": [
+  {
+   "name": "01-welcome",
+   "theme": "dark",
+   "file": "dark/01-welcome.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "01a-consents",
+   "theme": "dark",
+   "file": "dark/01a-consents.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "01b-phone",
+   "theme": "dark",
+   "file": "dark/01b-phone.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "01d-reconsent",
+   "theme": "dark",
+   "file": "dark/01d-reconsent.png",
+   "flow": "e2e/maestro/flows/01d-returning.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "01d-signed-out",
+   "theme": "dark",
+   "file": "dark/01d-signed-out.png",
+   "flow": "e2e/maestro/flows/01d-returning.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "02-otp",
+   "theme": "dark",
+   "file": "dark/02-otp.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03a-under-age",
+   "theme": "dark",
+   "file": "dark/03a-under-age.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03a2-birth-confirm",
+   "theme": "dark",
+   "file": "dark/03a2-birth-confirm.png",
+   "flow": "e2e/maestro/flows/about-you.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03b-name",
+   "theme": "dark",
+   "file": "dark/03b-name.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03c-photo",
+   "theme": "dark",
+   "file": "dark/03c-photo.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03d-photo-sheet",
+   "theme": "dark",
+   "file": "dark/03d-photo-sheet.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "04-explore",
+   "theme": "dark",
+   "file": "dark/04-explore.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "04b-design",
+   "theme": "dark",
+   "file": "dark/04b-design.png",
+   "flow": "e2e/maestro/flows/01b-design.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-confirm",
+   "theme": "dark",
+   "file": "dark/04c-preview-confirm.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-games-1",
+   "theme": "dark",
+   "file": "dark/04c-preview-games-1.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-games-2",
+   "theme": "dark",
+   "file": "dark/04c-preview-games-2.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-games-3",
+   "theme": "dark",
+   "file": "dark/04c-preview-games-3.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-games-4",
+   "theme": "dark",
+   "file": "dark/04c-preview-games-4.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-intro",
+   "theme": "dark",
+   "file": "dark/04c-preview-intro.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-clues",
+   "theme": "dark",
+   "file": "dark/04d-sahtekar-clues.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-guess-wait",
+   "theme": "dark",
+   "file": "dark/04d-sahtekar-guess-wait.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-guess",
+   "theme": "dark",
+   "file": "dark/04d-sahtekar-guess.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-imposter",
+   "theme": "dark",
+   "file": "dark/04d-sahtekar-imposter.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-pass",
+   "theme": "dark",
+   "file": "dark/04d-sahtekar-pass.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-reveal",
+   "theme": "dark",
+   "file": "dark/04d-sahtekar-reveal.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-vote",
+   "theme": "dark",
+   "file": "dark/04d-sahtekar-vote.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-word",
+   "theme": "dark",
+   "file": "dark/04d-sahtekar-word.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04g-buttons",
+   "theme": "dark",
+   "file": "dark/04g-buttons.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04h-activities-history",
+   "theme": "dark",
+   "file": "dark/04h-activities-history.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04h-activities",
+   "theme": "dark",
+   "file": "dark/04h-activities.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04i-chat-bubbles",
+   "theme": "dark",
+   "file": "dark/04i-chat-bubbles.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04i-chat-new-message",
+   "theme": "dark",
+   "file": "dark/04i-chat-new-message.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04i-chat-reaction-bar",
+   "theme": "dark",
+   "file": "dark/04i-chat-reaction-bar.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04i-chat-reply",
+   "theme": "dark",
+   "file": "dark/04i-chat-reply.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04j-legacy-themes",
+   "theme": "dark",
+   "file": "dark/04j-legacy-themes.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04j-tokens-grounds-2",
+   "theme": "dark",
+   "file": "dark/04j-tokens-grounds-2.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04j-tokens-grounds",
+   "theme": "dark",
+   "file": "dark/04j-tokens-grounds.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04j-tokens-themes",
+   "theme": "dark",
+   "file": "dark/04j-tokens-themes.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-buttons",
+   "theme": "dark",
+   "file": "dark/04k-parts-buttons.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-confetti",
+   "theme": "dark",
+   "file": "dark/04k-parts-confetti.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-countin",
+   "theme": "dark",
+   "file": "dark/04k-parts-countin.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-timer-ring",
+   "theme": "dark",
+   "file": "dark/04k-parts-timer-ring.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-toast",
+   "theme": "dark",
+   "file": "dark/04k-parts-toast.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04l-identity-capsules",
+   "theme": "dark",
+   "file": "dark/04l-identity-capsules.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04l-identity-covers",
+   "theme": "dark",
+   "file": "dark/04l-identity-covers.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04l-identity-icons-wallpaper",
+   "theme": "dark",
+   "file": "dark/04l-identity-icons-wallpaper.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-cover-open",
+   "theme": "dark",
+   "file": "dark/04m-motion-cover-open.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-deck-out",
+   "theme": "dark",
+   "file": "dark/04m-motion-deck-out.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-deck",
+   "theme": "dark",
+   "file": "dark/04m-motion-deck.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-role",
+   "theme": "dark",
+   "file": "dark/04m-motion-role.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-vinyl-cover",
+   "theme": "dark",
+   "file": "dark/04m-motion-vinyl-cover.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-wheel",
+   "theme": "dark",
+   "file": "dark/04m-motion-wheel.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04n-measure",
+   "theme": "dark",
+   "file": "dark/04n-measure.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "05-explore-list",
+   "theme": "dark",
+   "file": "dark/05-explore-list.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05b-explore-map",
+   "theme": "dark",
+   "file": "dark/05b-explore-map.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05c-explore-map-settled",
+   "theme": "dark",
+   "file": "dark/05c-explore-map-settled.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05d-explore-kind",
+   "theme": "dark",
+   "file": "dark/05d-explore-kind.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05e-explore-search",
+   "theme": "dark",
+   "file": "dark/05e-explore-search.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05f-explore-place-sheet",
+   "theme": "dark",
+   "file": "dark/05f-explore-place-sheet.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05g-explore-sakarya",
+   "theme": "dark",
+   "file": "dark/05g-explore-sakarya.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05h-explore-map-left",
+   "theme": "dark",
+   "file": "dark/05h-explore-map-left.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "06-venue-detail",
+   "theme": "dark",
+   "file": "dark/06-venue-detail.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "06b-explore-single",
+   "theme": "dark",
+   "file": "dark/06b-explore-single.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "07-location-consent",
+   "theme": "dark",
+   "file": "dark/07-location-consent.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "08-too-far",
+   "theme": "dark",
+   "file": "dark/08-too-far.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "11-venue",
+   "theme": "dark",
+   "file": "dark/11-venue.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "12-create-table",
+   "theme": "dark",
+   "file": "dark/12-create-table.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "12-profile",
+   "theme": "dark",
+   "file": "dark/12-profile.png",
+   "flow": "e2e/maestro/flows/03-name.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "12b-icon-picker",
+   "theme": "dark",
+   "file": "dark/12b-icon-picker.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "13-table",
+   "theme": "dark",
+   "file": "dark/13-table.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "13b-people",
+   "theme": "dark",
+   "file": "dark/13b-people.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "13c-invite",
+   "theme": "dark",
+   "file": "dark/13c-invite.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "14-lobby",
+   "theme": "dark",
+   "file": "dark/14-lobby.png",
+   "flow": "e2e/maestro/flows/06-white-screen.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "14b-lobby-waiting",
+   "theme": "dark",
+   "file": "dark/14b-lobby-waiting.png",
+   "flow": "e2e/maestro/flows/06-white-screen.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "14c-lobby-unavailable",
+   "theme": "dark",
+   "file": "dark/14c-lobby-unavailable.png",
+   "flow": "e2e/maestro/flows/06-white-screen.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "15-join-request",
+   "theme": "dark",
+   "file": "dark/15-join-request.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "16-table-person",
+   "theme": "dark",
+   "file": "dark/16-table-person.png",
+   "flow": "e2e/maestro/flows/06-white-screen.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "18-table",
+   "theme": "dark",
+   "file": "dark/18-table.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "19-table-three",
+   "theme": "dark",
+   "file": "dark/19-table-three.png",
+   "flow": "e2e/maestro/flows/13-join-table.yaml",
+   "shard": 3,
+   "passed": true
+  },
+  {
+   "name": "20-table-left",
+   "theme": "dark",
+   "file": "dark/20-table-left.png",
+   "flow": "e2e/maestro/flows/13-join-table.yaml",
+   "shard": 3,
+   "passed": true
+  },
+  {
+   "name": "21-table-end",
+   "theme": "dark",
+   "file": "dark/21-table-end.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "22-table-end-pressed",
+   "theme": "dark",
+   "file": "dark/22-table-end-pressed.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "23-table-end-friends",
+   "theme": "dark",
+   "file": "dark/23-table-end-friends.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "25-messages",
+   "theme": "dark",
+   "file": "dark/25-messages.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "25a-requests-empty",
+   "theme": "dark",
+   "file": "dark/25a-requests-empty.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "26-dm-empty",
+   "theme": "dark",
+   "file": "dark/26-dm-empty.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "26b-dm-keyboard",
+   "theme": "dark",
+   "file": "dark/26b-dm-keyboard.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27-dm",
+   "theme": "dark",
+   "file": "dark/27-dm.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27a-friend-profile",
+   "theme": "dark",
+   "file": "dark/27a-friend-profile.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27a2-friend-profile-menu",
+   "theme": "dark",
+   "file": "dark/27a2-friend-profile-menu.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27b-dm-read",
+   "theme": "dark",
+   "file": "dark/27b-dm-read.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27c-dm-typing",
+   "theme": "dark",
+   "file": "dark/27c-dm-typing.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27d-dm-answer",
+   "theme": "dark",
+   "file": "dark/27d-dm-answer.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27e-inbox-typing",
+   "theme": "dark",
+   "file": "dark/27e-inbox-typing.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27f-dm-reaction-bar",
+   "theme": "dark",
+   "file": "dark/27f-dm-reaction-bar.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27g-dm-reply-strip",
+   "theme": "dark",
+   "file": "dark/27g-dm-reply-strip.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27h-dm-reply",
+   "theme": "dark",
+   "file": "dark/27h-dm-reply.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27i-dm-reopened",
+   "theme": "dark",
+   "file": "dark/27i-dm-reopened.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27ia-profile-friends",
+   "theme": "dark",
+   "file": "dark/27ia-profile-friends.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27j-friends",
+   "theme": "dark",
+   "file": "dark/27j-friends.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27k-friend-profile",
+   "theme": "dark",
+   "file": "dark/27k-friend-profile.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "30a-activities-history",
+   "theme": "dark",
+   "file": "dark/30a-activities-history.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "30b-activities-record",
+   "theme": "dark",
+   "file": "dark/30b-activities-record.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "31-history-menu",
+   "theme": "dark",
+   "file": "dark/31-history-menu.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "32-block-confirm",
+   "theme": "dark",
+   "file": "dark/32-block-confirm.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "33-messages-after-block",
+   "theme": "dark",
+   "file": "dark/33-messages-after-block.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "36-venue-chat-mine",
+   "theme": "dark",
+   "file": "dark/36-venue-chat-mine.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "37-venue-chat-profiled",
+   "theme": "dark",
+   "file": "dark/37-venue-chat-profiled.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "38-venue-chat-profile",
+   "theme": "dark",
+   "file": "dark/38-venue-chat-profile.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "39-venue-chat-request-confirm",
+   "theme": "dark",
+   "file": "dark/39-venue-chat-request-confirm.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "40-venue-chat-friend",
+   "theme": "dark",
+   "file": "dark/40-venue-chat-friend.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "01-welcome",
+   "theme": "large",
+   "file": "large/01-welcome.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01a-consents",
+   "theme": "large",
+   "file": "large/01a-consents.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01b-phone",
+   "theme": "large",
+   "file": "large/01b-phone.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01d-reconsent",
+   "theme": "large",
+   "file": "large/01d-reconsent.png",
+   "flow": "e2e/maestro/flows/01d-returning.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "01d-signed-out",
+   "theme": "large",
+   "file": "large/01d-signed-out.png",
+   "flow": "e2e/maestro/flows/01d-returning.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "02-otp",
+   "theme": "large",
+   "file": "large/02-otp.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "03a-under-age",
+   "theme": "large",
+   "file": "large/03a-under-age.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "03a2-birth-confirm",
+   "theme": "large",
+   "file": "large/03a2-birth-confirm.png",
+   "flow": "e2e/maestro/flows/about-you.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "03b-name",
+   "theme": "large",
+   "file": "large/03b-name.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "03c-photo",
+   "theme": "large",
+   "file": "large/03c-photo.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "03d-photo-sheet",
+   "theme": "large",
+   "file": "large/03d-photo-sheet.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "04-explore",
+   "theme": "large",
+   "file": "large/04-explore.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "04b-design",
+   "theme": "large",
+   "file": "large/04b-design.png",
+   "flow": "e2e/maestro/flows/01b-design.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "04c-preview-confirm",
+   "theme": "large",
+   "file": "large/04c-preview-confirm.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04c-preview-games-1",
+   "theme": "large",
+   "file": "large/04c-preview-games-1.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04c-preview-games-2",
+   "theme": "large",
+   "file": "large/04c-preview-games-2.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04c-preview-games-3",
+   "theme": "large",
+   "file": "large/04c-preview-games-3.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04c-preview-games-4",
+   "theme": "large",
+   "file": "large/04c-preview-games-4.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04c-preview-intro",
+   "theme": "large",
+   "file": "large/04c-preview-intro.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04d-sahtekar-clues",
+   "theme": "large",
+   "file": "large/04d-sahtekar-clues.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04d-sahtekar-guess-wait",
+   "theme": "large",
+   "file": "large/04d-sahtekar-guess-wait.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04d-sahtekar-guess",
+   "theme": "large",
+   "file": "large/04d-sahtekar-guess.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04d-sahtekar-imposter",
+   "theme": "large",
+   "file": "large/04d-sahtekar-imposter.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04d-sahtekar-pass",
+   "theme": "large",
+   "file": "large/04d-sahtekar-pass.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04d-sahtekar-reveal",
+   "theme": "large",
+   "file": "large/04d-sahtekar-reveal.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04d-sahtekar-vote",
+   "theme": "large",
+   "file": "large/04d-sahtekar-vote.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04d-sahtekar-word",
+   "theme": "large",
+   "file": "large/04d-sahtekar-word.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04g-buttons",
+   "theme": "large",
+   "file": "large/04g-buttons.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04h-activities-history",
+   "theme": "large",
+   "file": "large/04h-activities-history.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04h-activities",
+   "theme": "large",
+   "file": "large/04h-activities.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04i-chat-bubbles",
+   "theme": "large",
+   "file": "large/04i-chat-bubbles.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04i-chat-new-message",
+   "theme": "large",
+   "file": "large/04i-chat-new-message.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04i-chat-reaction-bar",
+   "theme": "large",
+   "file": "large/04i-chat-reaction-bar.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04i-chat-reply",
+   "theme": "large",
+   "file": "large/04i-chat-reply.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04j-legacy-themes",
+   "theme": "large",
+   "file": "large/04j-legacy-themes.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04j-tokens-grounds-2",
+   "theme": "large",
+   "file": "large/04j-tokens-grounds-2.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04j-tokens-grounds",
+   "theme": "large",
+   "file": "large/04j-tokens-grounds.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04j-tokens-themes",
+   "theme": "large",
+   "file": "large/04j-tokens-themes.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04k-parts-buttons",
+   "theme": "large",
+   "file": "large/04k-parts-buttons.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04k-parts-confetti",
+   "theme": "large",
+   "file": "large/04k-parts-confetti.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04k-parts-countin",
+   "theme": "large",
+   "file": "large/04k-parts-countin.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04k-parts-timer-ring",
+   "theme": "large",
+   "file": "large/04k-parts-timer-ring.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04k-parts-toast",
+   "theme": "large",
+   "file": "large/04k-parts-toast.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04l-identity-capsules",
+   "theme": "large",
+   "file": "large/04l-identity-capsules.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04l-identity-covers",
+   "theme": "large",
+   "file": "large/04l-identity-covers.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04l-identity-icons-wallpaper",
+   "theme": "large",
+   "file": "large/04l-identity-icons-wallpaper.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04m-motion-cover-open",
+   "theme": "large",
+   "file": "large/04m-motion-cover-open.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04m-motion-deck-out",
+   "theme": "large",
+   "file": "large/04m-motion-deck-out.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04m-motion-deck",
+   "theme": "large",
+   "file": "large/04m-motion-deck.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04m-motion-role",
+   "theme": "large",
+   "file": "large/04m-motion-role.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04m-motion-vinyl-cover",
+   "theme": "large",
+   "file": "large/04m-motion-vinyl-cover.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04m-motion-wheel",
+   "theme": "large",
+   "file": "large/04m-motion-wheel.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "04n-measure",
+   "theme": "large",
+   "file": "large/04n-measure.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": false
+  },
+  {
+   "name": "05-explore-list",
+   "theme": "large",
+   "file": "large/05-explore-list.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "05b-explore-map",
+   "theme": "large",
+   "file": "large/05b-explore-map.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "05c-explore-map-settled",
+   "theme": "large",
+   "file": "large/05c-explore-map-settled.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "05d-explore-kind",
+   "theme": "large",
+   "file": "large/05d-explore-kind.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "05e-explore-search",
+   "theme": "large",
+   "file": "large/05e-explore-search.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "05f-explore-place-sheet",
+   "theme": "large",
+   "file": "large/05f-explore-place-sheet.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "05g-explore-sakarya",
+   "theme": "large",
+   "file": "large/05g-explore-sakarya.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "05h-explore-map-left",
+   "theme": "large",
+   "file": "large/05h-explore-map-left.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": false
+  },
+  {
+   "name": "01-welcome",
+   "theme": "light",
+   "file": "light/01-welcome.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "01a-consents",
+   "theme": "light",
+   "file": "light/01a-consents.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "01b-phone",
+   "theme": "light",
+   "file": "light/01b-phone.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "01d-reconsent",
+   "theme": "light",
+   "file": "light/01d-reconsent.png",
+   "flow": "e2e/maestro/flows/01d-returning.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "01d-signed-out",
+   "theme": "light",
+   "file": "light/01d-signed-out.png",
+   "flow": "e2e/maestro/flows/01d-returning.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "02-otp",
+   "theme": "light",
+   "file": "light/02-otp.png",
+   "flow": "e2e/maestro/flows/login-code.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03a-under-age",
+   "theme": "light",
+   "file": "light/03a-under-age.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03a2-birth-confirm",
+   "theme": "light",
+   "file": "light/03a2-birth-confirm.png",
+   "flow": "e2e/maestro/flows/about-you.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03b-name",
+   "theme": "light",
+   "file": "light/03b-name.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03c-photo",
+   "theme": "light",
+   "file": "light/03c-photo.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "03d-photo-sheet",
+   "theme": "light",
+   "file": "light/03d-photo-sheet.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "04-explore",
+   "theme": "light",
+   "file": "light/04-explore.png",
+   "flow": "e2e/maestro/flows/01-login.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "04b-design",
+   "theme": "light",
+   "file": "light/04b-design.png",
+   "flow": "e2e/maestro/flows/01b-design.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-confirm",
+   "theme": "light",
+   "file": "light/04c-preview-confirm.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-games-1",
+   "theme": "light",
+   "file": "light/04c-preview-games-1.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-games-2",
+   "theme": "light",
+   "file": "light/04c-preview-games-2.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-games-3",
+   "theme": "light",
+   "file": "light/04c-preview-games-3.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-games-4",
+   "theme": "light",
+   "file": "light/04c-preview-games-4.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04c-preview-intro",
+   "theme": "light",
+   "file": "light/04c-preview-intro.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-clues",
+   "theme": "light",
+   "file": "light/04d-sahtekar-clues.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-guess-wait",
+   "theme": "light",
+   "file": "light/04d-sahtekar-guess-wait.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-guess",
+   "theme": "light",
+   "file": "light/04d-sahtekar-guess.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-imposter",
+   "theme": "light",
+   "file": "light/04d-sahtekar-imposter.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-pass",
+   "theme": "light",
+   "file": "light/04d-sahtekar-pass.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-reveal",
+   "theme": "light",
+   "file": "light/04d-sahtekar-reveal.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-vote",
+   "theme": "light",
+   "file": "light/04d-sahtekar-vote.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04d-sahtekar-word",
+   "theme": "light",
+   "file": "light/04d-sahtekar-word.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04g-buttons",
+   "theme": "light",
+   "file": "light/04g-buttons.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04h-activities-history",
+   "theme": "light",
+   "file": "light/04h-activities-history.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04h-activities",
+   "theme": "light",
+   "file": "light/04h-activities.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04i-chat-bubbles",
+   "theme": "light",
+   "file": "light/04i-chat-bubbles.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04i-chat-new-message",
+   "theme": "light",
+   "file": "light/04i-chat-new-message.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04i-chat-reaction-bar",
+   "theme": "light",
+   "file": "light/04i-chat-reaction-bar.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04i-chat-reply",
+   "theme": "light",
+   "file": "light/04i-chat-reply.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04j-legacy-themes",
+   "theme": "light",
+   "file": "light/04j-legacy-themes.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04j-tokens-grounds-2",
+   "theme": "light",
+   "file": "light/04j-tokens-grounds-2.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04j-tokens-grounds",
+   "theme": "light",
+   "file": "light/04j-tokens-grounds.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04j-tokens-themes",
+   "theme": "light",
+   "file": "light/04j-tokens-themes.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-buttons",
+   "theme": "light",
+   "file": "light/04k-parts-buttons.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-confetti",
+   "theme": "light",
+   "file": "light/04k-parts-confetti.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-countin",
+   "theme": "light",
+   "file": "light/04k-parts-countin.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-timer-ring",
+   "theme": "light",
+   "file": "light/04k-parts-timer-ring.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04k-parts-toast",
+   "theme": "light",
+   "file": "light/04k-parts-toast.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04l-identity-capsules",
+   "theme": "light",
+   "file": "light/04l-identity-capsules.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04l-identity-covers",
+   "theme": "light",
+   "file": "light/04l-identity-covers.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04l-identity-icons-wallpaper",
+   "theme": "light",
+   "file": "light/04l-identity-icons-wallpaper.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-cover-open",
+   "theme": "light",
+   "file": "light/04m-motion-cover-open.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-deck-out",
+   "theme": "light",
+   "file": "light/04m-motion-deck-out.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-deck",
+   "theme": "light",
+   "file": "light/04m-motion-deck.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-role",
+   "theme": "light",
+   "file": "light/04m-motion-role.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-vinyl-cover",
+   "theme": "light",
+   "file": "light/04m-motion-vinyl-cover.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04m-motion-wheel",
+   "theme": "light",
+   "file": "light/04m-motion-wheel.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "04n-measure",
+   "theme": "light",
+   "file": "light/04n-measure.png",
+   "flow": "e2e/maestro/flows/01c-preview.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "05-explore-list",
+   "theme": "light",
+   "file": "light/05-explore-list.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05b-explore-map",
+   "theme": "light",
+   "file": "light/05b-explore-map.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05c-explore-map-settled",
+   "theme": "light",
+   "file": "light/05c-explore-map-settled.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05d-explore-kind",
+   "theme": "light",
+   "file": "light/05d-explore-kind.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05e-explore-search",
+   "theme": "light",
+   "file": "light/05e-explore-search.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05f-explore-place-sheet",
+   "theme": "light",
+   "file": "light/05f-explore-place-sheet.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05g-explore-sakarya",
+   "theme": "light",
+   "file": "light/05g-explore-sakarya.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "05h-explore-map-left",
+   "theme": "light",
+   "file": "light/05h-explore-map-left.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "06-venue-detail",
+   "theme": "light",
+   "file": "light/06-venue-detail.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "06b-explore-single",
+   "theme": "light",
+   "file": "light/06b-explore-single.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "07-location-consent",
+   "theme": "light",
+   "file": "light/07-location-consent.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "08-too-far",
+   "theme": "light",
+   "file": "light/08-too-far.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "11-venue",
+   "theme": "light",
+   "file": "light/11-venue.png",
+   "flow": "e2e/maestro/flows/02-checkin.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "12-create-table",
+   "theme": "light",
+   "file": "light/12-create-table.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "12-profile",
+   "theme": "light",
+   "file": "light/12-profile.png",
+   "flow": "e2e/maestro/flows/03-name.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "12b-icon-picker",
+   "theme": "light",
+   "file": "light/12b-icon-picker.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "13-table",
+   "theme": "light",
+   "file": "light/13-table.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "13b-people",
+   "theme": "light",
+   "file": "light/13b-people.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "13c-invite",
+   "theme": "light",
+   "file": "light/13c-invite.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "14-lobby",
+   "theme": "light",
+   "file": "light/14-lobby.png",
+   "flow": "e2e/maestro/flows/06-white-screen.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "14b-lobby-waiting",
+   "theme": "light",
+   "file": "light/14b-lobby-waiting.png",
+   "flow": "e2e/maestro/flows/06-white-screen.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "14c-lobby-unavailable",
+   "theme": "light",
+   "file": "light/14c-lobby-unavailable.png",
+   "flow": "e2e/maestro/flows/06-white-screen.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "15-join-request",
+   "theme": "light",
+   "file": "light/15-join-request.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "16-table-person",
+   "theme": "light",
+   "file": "light/16-table-person.png",
+   "flow": "e2e/maestro/flows/06-white-screen.yaml",
+   "shard": 4,
+   "passed": true
+  },
+  {
+   "name": "18-table",
+   "theme": "light",
+   "file": "light/18-table.png",
+   "flow": "e2e/maestro/flows/04-table.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "19-table-three",
+   "theme": "light",
+   "file": "light/19-table-three.png",
+   "flow": "e2e/maestro/flows/13-join-table.yaml",
+   "shard": 3,
+   "passed": true
+  },
+  {
+   "name": "20-table-left",
+   "theme": "light",
+   "file": "light/20-table-left.png",
+   "flow": "e2e/maestro/flows/13-join-table.yaml",
+   "shard": 3,
+   "passed": true
+  },
+  {
+   "name": "21-table-end",
+   "theme": "light",
+   "file": "light/21-table-end.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "22-table-end-pressed",
+   "theme": "light",
+   "file": "light/22-table-end-pressed.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "23-table-end-friends",
+   "theme": "light",
+   "file": "light/23-table-end-friends.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "25-messages",
+   "theme": "light",
+   "file": "light/25-messages.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "25a-requests-empty",
+   "theme": "light",
+   "file": "light/25a-requests-empty.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "26-dm-empty",
+   "theme": "light",
+   "file": "light/26-dm-empty.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "26b-dm-keyboard",
+   "theme": "light",
+   "file": "light/26b-dm-keyboard.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27-dm",
+   "theme": "light",
+   "file": "light/27-dm.png",
+   "flow": "e2e/maestro/flows/05-table-end-friend-dm.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27a-friend-profile",
+   "theme": "light",
+   "file": "light/27a-friend-profile.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27a2-friend-profile-menu",
+   "theme": "light",
+   "file": "light/27a2-friend-profile-menu.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27b-dm-read",
+   "theme": "light",
+   "file": "light/27b-dm-read.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27c-dm-typing",
+   "theme": "light",
+   "file": "light/27c-dm-typing.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27d-dm-answer",
+   "theme": "light",
+   "file": "light/27d-dm-answer.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27e-inbox-typing",
+   "theme": "light",
+   "file": "light/27e-inbox-typing.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27f-dm-reaction-bar",
+   "theme": "light",
+   "file": "light/27f-dm-reaction-bar.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27g-dm-reply-strip",
+   "theme": "light",
+   "file": "light/27g-dm-reply-strip.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27h-dm-reply",
+   "theme": "light",
+   "file": "light/27h-dm-reply.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27i-dm-reopened",
+   "theme": "light",
+   "file": "light/27i-dm-reopened.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27ia-profile-friends",
+   "theme": "light",
+   "file": "light/27ia-profile-friends.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27j-friends",
+   "theme": "light",
+   "file": "light/27j-friends.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "27k-friend-profile",
+   "theme": "light",
+   "file": "light/27k-friend-profile.png",
+   "flow": "e2e/maestro/flows/05b-dm-ticks-typing.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "30a-activities-history",
+   "theme": "light",
+   "file": "light/30a-activities-history.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "30b-activities-record",
+   "theme": "light",
+   "file": "light/30b-activities-record.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "31-history-menu",
+   "theme": "light",
+   "file": "light/31-history-menu.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "32-block-confirm",
+   "theme": "light",
+   "file": "light/32-block-confirm.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "33-messages-after-block",
+   "theme": "light",
+   "file": "light/33-messages-after-block.png",
+   "flow": "e2e/maestro/flows/07-history-block.yaml",
+   "shard": 1,
+   "passed": true
+  },
+  {
+   "name": "36-venue-chat-mine",
+   "theme": "light",
+   "file": "light/36-venue-chat-mine.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "37-venue-chat-profiled",
+   "theme": "light",
+   "file": "light/37-venue-chat-profiled.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "38-venue-chat-profile",
+   "theme": "light",
+   "file": "light/38-venue-chat-profile.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "39-venue-chat-request-confirm",
+   "theme": "light",
+   "file": "light/39-venue-chat-request-confirm.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  },
+  {
+   "name": "40-venue-chat-friend",
+   "theme": "light",
+   "file": "light/40-venue-chat-friend.png",
+   "flow": "e2e/maestro/flows/08-venue-chat.yaml",
+   "shard": 2,
+   "passed": true
+  }
+ ]
+}
