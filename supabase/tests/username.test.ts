@@ -109,6 +109,22 @@ describe('choosing a name', () => {
     }
   });
 
+  // The refused list may grow over a name somebody has: the switch still works.
+  it('lets the owner of a name refused since then switch it off', async () => {
+    const { a, aId } = await three();
+    await save(a, named('ayse'));
+    const set = async (name: string) => {
+      const [row] = await sql`
+        select public.username_set(${aId}, ${name}, false, true, 30, 100) as outcome`;
+      return row?.outcome as string;
+    };
+    expect(await set(named('ayse'))).toBe('ok');
+    // Within the 30 days a refused name answers like any other.
+    expect(await set(named('ayse2'))).toBe('too_soon');
+    await age(aId, 31);
+    expect(await set(named('ayse2'))).toBe('taken');
+  });
+
   it('holds a deleted account’s name without the account', async () => {
     const { a, b } = await three();
     await save(a, named('ayse'));
@@ -234,12 +250,12 @@ describe('Arkadaş ekle', () => {
 describe('locks (rule 10)', () => {
   const two = () => [1, 2].map(() => postgres(dbUrl, { max: 1, onnotice: () => {} }));
 
-  // username_rate → usernames → username_holds: the unique index decides between two at once.
+  // profiles → username_rate → usernames → username_holds: the unique index decides between two at once.
   it('gives a free name to the first of two', async () => {
     const { aId, bId } = await three();
     const [holder, taker] = two() as [postgres.Sql, postgres.Sql];
     const set = (on: postgres.Sql | postgres.TransactionSql, id: string) =>
-      on`select public.username_set(${id}, ${named('ayse')}, true, 30, 100) as outcome`;
+      on`select public.username_set(${id}, ${named('ayse')}, true, false, 30, 100) as outcome`;
     try {
       let asked: Promise<unknown> = Promise.resolve();
       await holder.begin(async (tx) => {
@@ -252,6 +268,28 @@ describe('locks (rule 10)', () => {
       expect(await asked).toEqual([{ outcome: 'taken' }]);
     } finally {
       await Promise.all([holder.end(), taker.end()]);
+    }
+  });
+
+  // An account being deleted holds its profile and then takes its name and counts with it: a save
+  // waits at the profile, holding nothing of them.
+  it('waits at the profile while the account is deleted', async () => {
+    const { a, aId } = await three();
+    await save(a, named('ayse'));
+    const [deleter, saver] = two() as [postgres.Sql, postgres.Sql];
+    try {
+      let asked: Promise<unknown> = Promise.resolve();
+      await deleter.begin(async (tx) => {
+        await tx`select 1 from public.profiles where id = ${aId} for update`;
+        asked = saver`select public.username_set(${aId}, ${named('ayse')}, false, false, 30, 100) as outcome`
+          .execute()
+          .catch((err: unknown) => err);
+        await waitUntilBlocked('username_set');
+        await tx`delete from public.profiles where id = ${aId}`;
+      });
+      expect(await asked).toEqual([{ outcome: 'rate_limited' }]);
+    } finally {
+      await Promise.all([deleter.end(), saver.end()]);
     }
   });
 

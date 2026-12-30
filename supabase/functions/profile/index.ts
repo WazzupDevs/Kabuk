@@ -692,11 +692,11 @@ Deno.serve(
         requireName((await ownProfile(user.id)).display_name);
         const name = usernameOf(body.username);
         if (!name) throw new AppError('username_invalid', 'Not a username.');
-        if (await refusedUsername(name)) throw new AppError('username_taken', 'Name taken.');
         const { data, error } = await db.rpc('username_set', {
           target_user_id: user.id,
           new_name: name,
           new_findable: body.findable,
+          refused: await refusedUsername(name),
           change_days: USERNAME_CHANGE_DAYS,
           daily_max: USERNAME_CHECKS_DAILY,
         });

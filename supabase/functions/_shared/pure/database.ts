@@ -6552,6 +6552,7 @@ export type Database = {
           daily_max: number;
           new_findable: boolean;
           new_name: string;
+          refused: boolean;
           target_user_id: string;
         };
         Returns: string;

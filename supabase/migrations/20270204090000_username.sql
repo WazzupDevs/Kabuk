@@ -40,6 +40,10 @@ create table private.username_rate (
   primary key (user_id, kind)
 );
 
+alter table private.usernames enable row level security;
+alter table private.username_holds enable row level security;
+alter table private.username_finds enable row level security;
+alter table private.username_rate enable row level security;
 revoke all on table private.usernames, private.username_holds, private.username_finds,
   private.username_rate from public, anon, authenticated;
 
@@ -63,7 +67,8 @@ create trigger usernames_hold
   after update of name or delete on private.usernames
   for each row execute function private.hold_username();
 
--- False when the day's limit is reached. The row is locked on its own, before any other.
+-- False when the day's limit is reached. The profile is held first (rule 10: profiles before all):
+-- the rows written after this one point at it, and an account being deleted takes these with it.
 create function private.username_rate_hit(target_user_id uuid, new_kind text, daily_max integer)
 returns boolean
 language plpgsql
@@ -73,6 +78,10 @@ as $$
 declare
   rate private.username_rate;
 begin
+  perform 1 from public.profiles where id = target_user_id for key share;
+  if not found then
+    return false;
+  end if;
   insert into private.username_rate (user_id, kind) values (target_user_id, new_kind)
   on conflict (user_id, kind) do nothing;
   select * into rate from private.username_rate
@@ -120,11 +129,13 @@ end;
 $$;
 
 -- Kaydet: the name and "Adımla bulunabileyim" together: ok, taken, too_soon or rate_limited. The same
--- name again changes only the switch, whatever the day.
+-- name again changes only the switch, whatever the day. `refused`: a reserved or rude name
+-- (username.ts), answered like a taken one.
 create function public.username_set(
   target_user_id uuid,
   new_name text,
   new_findable boolean,
+  refused boolean,
   change_days integer,
   daily_max integer
 )
@@ -147,7 +158,7 @@ begin
   if mine.changed_at > now() - make_interval(days => change_days) then
     return 'too_soon';
   end if;
-  if private.username_taken(target_user_id, new_name) then
+  if refused or private.username_taken(target_user_id, new_name) then
     return 'taken';
   end if;
   begin
@@ -357,7 +368,7 @@ begin
     'private.request_named(uuid, uuid, integer)',
     'private.forget_old_usernames()',
     'public.username_check(uuid, text, integer)',
-    'public.username_set(uuid, text, boolean, integer, integer)',
+    'public.username_set(uuid, text, boolean, boolean, integer, integer)',
     'public.username_of(uuid)',
     'public.username_find(uuid, text, integer)',
     'public.friends_request_shared_profile(uuid, uuid, integer)',
