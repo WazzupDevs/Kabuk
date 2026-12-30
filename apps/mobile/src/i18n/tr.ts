@@ -320,8 +320,7 @@ export const tr = {
     // The confirmation after "Devam" (K-55, K-63; KayitDogumOnay).
     birthConfirmTitle: (d: CalendarDate) =>
       `${d.day} ${MONTHS[d.month - 1] ?? ''} ${d.year} doğru mu?`,
-    birthConfirmBody: (age: number) =>
-      `Profilinde ${age} yaşında görünürsün. Doğum tarihini sonra değiştiremezsin.`,
+    birthConfirmBody: (age: number) => `${age} yaşındasın. Doğum tarihini sonra değiştiremezsin.`,
     birthConfirm: 'Evet, doğru',
     birthFix: 'Düzelt',
     // The gender (docs/SPEC_V3.md §23.D; canvas: Faz 3 · 23.2): asked at sign-up. Shown to nobody

@@ -30,7 +30,7 @@ describe('birth date confirmation', () => {
       '31 Aralık 1999 doğru mu?',
     );
     expect(tr.signup.birthConfirmBody(25)).toBe(
-      'Profilinde 25 yaşında görünürsün. Doğum tarihini sonra değiştiremezsin.',
+      '25 yaşındasın. Doğum tarihini sonra değiştiremezsin.',
     );
   });
 });

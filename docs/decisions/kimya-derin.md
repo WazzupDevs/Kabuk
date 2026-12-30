@@ -15,7 +15,7 @@ Aynı türden film ve şarkı her seferinde aynı adı veriyordu ("aksiyon + pop
   3. Filmin yeri: Legendary (puan ≥ 8,2 ve çok oy), Hidden (az bilinen), Epic (2 sa 45 dk'dan uzun).
   4. Native: Türk filmi ve Türkçe şarkı.
   5. Dönem (her zaman tutar): Fresh (ikisi de son 3 yıl), Digital (2010 ve sonrası, ikisinin ortalaması), Electric (2000'ler), Retro (1990'lar), Vintage (1990 öncesi).
-- Yaş: **Nostalgic** (film ya da şarkı kişinin 10–20 yaşında çıkmış), **Old Soul** (ikisi de kişi doğmadan önce çıkmış). Sunucuda hesaplanır; doğum yılı telefona gitmez.
+- Yaş tona girmez: Nostalgic ve Old Soul 31 Aralık 2026'da yaşla birlikte kalktı (`yas-gizli.md`).
 - Test (aşağıda) tonu da etkiler: cevaplarda en çok çıkan yan, temayla birlikte tonu seçer.
 - Tonun kesin öncelik sırası ve testin ağırlığı uygulamanın teknik kararıdır; ad hep iki kelime ve 20 tondan biridir.
 

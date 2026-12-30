@@ -258,7 +258,7 @@ describe('what a format-2 phone draws (§4.AB)', () => {
     });
     expect(JSON.stringify(items)).not.toContain(anon.name);
 
-    // Answered: it leaves the owner's outbox; the profiled one shows name, age and photo.
+    // Answered: it leaves the owner's outbox; the profiled one shows name and photo.
     expect(
       await rooms(owner, { action: 'respond', requestId: anonRequest, accept: false }),
     ).toEqual(OK);

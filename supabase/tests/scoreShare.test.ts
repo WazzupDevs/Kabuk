@@ -6,7 +6,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import type { DmInboxResponse, DmProfilesResponse } from '../functions/_shared/pure/api/friends.ts';
 import type { ChatProfileView, ProfileView } from '../functions/_shared/pure/api/profile.ts';
-import { errorBody, onboarded, PHONES, TEST_AGE, waitUntilBlocked } from './helpers.ts';
+import { errorBody, onboarded, PHONES, waitUntilBlocked } from './helpers.ts';
 import { type Client, dbUrl, deleteUserByPhone, invoke, sql, userIdOf } from './local.ts';
 
 const venues: string[] = [];
@@ -136,7 +136,7 @@ describe('sharing a profile (§4.AM)', () => {
     expect(own.status, JSON.stringify(own.body)).toBe(200);
     expect((await cards(b, [idOf(own)]))[idOf(own)]).toEqual({
       displayName: 'Ayşe',
-      age: TEST_AGE,
+      age: null,
       bio: null,
       score: 0,
       photoUrl: null,

@@ -136,17 +136,16 @@ describe('format 2: who and what (docs/SPEC_V4.md §4.AB)', () => {
     expect(c.lock).toEqual({ title: 'Yeni mesaj', body: '1 mesaj' });
   });
 
-  it('shows a friend request as the bell does: from a chat with age and photo, from a table by its name only', () => {
+  it('shows a friend request as the bell does: from a chat with the photo, from a table by its name only', () => {
     const chat = friendRequestContent({
       requestId: 'r1',
       fromChat: true,
       name: 'Zeynep',
-      age: 24,
       photoPath: photo,
     });
     expect(chat).toMatchObject({
       title: 'Zeynep arkadaşlık isteği gönderdi',
-      body: 'Sohbetten · 24',
+      body: 'Sohbetten',
       actions: ['accept', 'reject'],
       ref: 'r1',
       person: { photoPath: photo },
@@ -155,7 +154,6 @@ describe('format 2: who and what (docs/SPEC_V4.md §4.AB)', () => {
       requestId: 'r2',
       fromChat: false,
       name: 'kapsul-ab12',
-      age: 30,
       photoPath: photo,
     });
     expect(table).toMatchObject({ body: 'Masadan', person: { photoPath: null } });
@@ -179,11 +177,11 @@ describe('format 2: who and what (docs/SPEC_V4.md §4.AB)', () => {
     const profiled = joinRequestContent({
       requestId: 'j1',
       asMember: false,
-      requester: { kind: 'profiled', name: 'Can', age: 26, photoPath: photo },
+      requester: { kind: 'profiled', name: 'Can', photoPath: photo },
     });
     expect(profiled).toMatchObject({
       title: 'Can masana katılmak istiyor',
-      body: '26 · Dokun, isteği gör',
+      body: 'Dokun, isteği gör',
       actions: ['open_table'],
       open: 'table',
     });
@@ -237,7 +235,6 @@ describe('format 2: who and what (docs/SPEC_V4.md §4.AB)', () => {
         requestId: 'r',
         fromChat: true,
         name: 'Z',
-        age: null,
         photoPath: null,
       }),
       friendMatchContent({ key: 'k', name: 'D', photoPath: null }),
