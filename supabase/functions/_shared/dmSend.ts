@@ -75,7 +75,9 @@ export async function sendDmProfile(
   profile: ProfileRef,
 ): Promise<{ messageId: string; createdAt: string }> {
   const owner = await profileOwner(db, userId, profile);
-  if (!owner || owner.limited) throw new AppError('not_found', 'Profile not found.');
+  if (!owner) throw new AppError('not_found', 'Profile not found.');
+  // The same as for an owner who does not let it be shared: the profile says so too (rule 5).
+  if (owner.limited) throw new AppError('profile_not_shared', 'The owner does not share it.');
   const { data, error } = await db.rpc('dm_send_profile', {
     target_user_id: userId,
     target_thread_id: threadId,

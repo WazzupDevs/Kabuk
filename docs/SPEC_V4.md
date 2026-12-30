@@ -1962,4 +1962,4 @@ Deneme özelliği (`time_capsule`; bayrak kuralı §4.AJ). Kişi mekandayken isi
 - Kart kapak, fotoğraf, ad, yaş, skor ve biyografinin iki satırıdır; basınca profil açılır (`profile/get { dmMessageId }`): arkadaşlık isteği, sessiz sınırlarıyla mekan sohbetindeki gibidir, bildirme ve engelleme oradan yapılır. Kartın sahibi okuyanın kendisiyse Profil sekmesi açılır.
 - Kart her okumada yeniden sorulur, telefonda saklanmaz: sahibi izni kapatırsa, hesabını silerse, okuyan o profilli kimliği engellediyse ya da sahibi okuyanla arkadaşlığını bitirdiyse "Bu profil artık paylaşılmıyor" görünür; nedenler ayırt edilmez. Boş kartta engelleme ve bildirme `not_found` alır.
 - Kart düzenlenemez, silinebilir; tepki ve yanıt alır. Mesajlar'da ve bildirimde "Profil: Ad", ad görülemiyorsa "Profil" yazar.
-- Sahibine profilinin paylaşıldığı bildirilmez.
+- Sahibine profilinin paylaşıldığı bildirilmez. Karttan gelen arkadaşlık isteği yer adı taşımaz; sahip bundan isteğin bir karttan geldiğini anlayabilir, kimin paylaştığını öğrenmez.

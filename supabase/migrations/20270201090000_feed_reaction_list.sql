@@ -44,9 +44,11 @@ as $$
   select l.ref, pr.display_name,
          case when pr.photo_hidden_at is null then pr.photo_path end,
          pr.birth_date, l.kind,
-         -- Past a day only the day (private.feed_time): read from afar, the minute would tell when
-         -- a named person was at the venue.
-         private.feed_time(l.created_at, false),
+         -- Past a day only the day (private.feed_time). Read away from the venue, only the day always:
+         -- a reaction needs a check-in, so the minute would tell that a named person is there now.
+         case when (private.venue_chat_session(target_user_id, p.venue_id)).id is not null
+           then private.feed_time(l.created_at, false)
+           else date_trunc('day', l.created_at, 'Europe/Istanbul') end,
          private.are_friends(target_user_id, l.user_id),
          (select fp.id from public.friend_presses fp
           where fp.from_user_id = target_user_id and fp.to_user_id = l.user_id

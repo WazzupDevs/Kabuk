@@ -216,6 +216,48 @@ describe('sharing a profile (§4.AM)', () => {
     expect((await row())?.shared_user_id).toBeNull();
   });
 
+  it('closes the card also where an older decline keeps its row, never for a decline alone', async () => {
+    const { a, b, c, aId, bId, cId, messageId, publicIdOf } = await shared();
+    // c once declined both; only a became a friend after it.
+    for (const from of [aId, bId]) {
+      await sql`insert into public.friend_requests
+          (from_user_id, to_user_id, encounter_id, status, responded_at)
+        values (${from}, ${cId}, gen_random_uuid(), 'declined', now())
+        on conflict (from_user_id, to_user_id) do update set status = 'declined'`;
+    }
+    const removed = { action: 'remove', publicId: await publicIdOf(aId) };
+    expect(await invoke(c, 'friends', removed)).toEqual(OK);
+    expect(await cards(a, [messageId])).toEqual({});
+    expect((await cards(b, [messageId]))[messageId]?.displayName).toBe('Cem');
+    const rows = await sql`select status from public.friend_requests where to_user_id = ${cId}`;
+    expect(rows.map((r) => r.status)).toEqual(['declined', 'declined']);
+  });
+
+  // Rule 4: an answer given to another identity would tie a nick to the name on the card.
+  it('leaves a request from an anonymous seat waiting, and answers a named one', async () => {
+    const { b, bId, cId, messageId } = await shared();
+    const ask = () => invoke(b, 'friends', { action: 'request', dmMessageId: messageId });
+    const friendsNow = async () =>
+      (await sql`select private.are_friends(${bId}, ${cId}) as yes`)[0]?.yes as boolean;
+    const encounter = randomUUID();
+    await sql`insert into public.friend_requests (from_user_id, to_user_id, encounter_id)
+              values (${cId}, ${bId}, ${encounter})`;
+    expect(await ask()).toEqual(OK);
+    expect(await friendsNow()).toBe(false);
+    const rows = await sql`select status from public.friend_requests
+      where ${bId} in (from_user_id, to_user_id) and ${cId} in (from_user_id, to_user_id)`;
+    expect(rows.map((r) => r.status)).toEqual(['pending', 'pending']);
+
+    await sql`delete from public.friend_requests`;
+    await sql`insert into public.friend_requests (from_user_id, to_user_id, source, venue_chat_context)
+              values (${cId}, ${bId}, 'venue_chat', ${sql.json({ venueName: 'X' })})`;
+    expect(await ask()).toEqual(OK);
+    expect(await friendsNow()).toBe(true);
+    const [answered] = await sql`select status from public.friend_requests
+      where from_user_id = ${cId} and to_user_id = ${bId}`;
+    expect(answered?.status).toBe('accepted');
+  });
+
   it('takes a request like the chats do, and a report', async () => {
     const { b, c, bId, cId, messageId } = await shared();
     const ask = () => invoke(b, 'friends', { action: 'request', dmMessageId: messageId });
@@ -241,6 +283,37 @@ describe('sharing a profile (§4.AM)', () => {
 });
 
 describe('locks (rule 10)', () => {
+  // The day's count holds the score rows, also the ones already there, before any post.
+  it('takes the score rows before the posts', async () => {
+    const { aId } = await three();
+    await sql`insert into private.profile_scores (user_id, points) values (${aId}, 5)
+              on conflict (user_id) do update set points = 5`;
+    const holder = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const job = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const days = await sql`select day from private.score_days`;
+    try {
+      await sql`delete from private.score_days where day >= (now() at time zone 'Europe/Istanbul')::date - 1`;
+      await sql`insert into private.score_days (day)
+                values ((now() at time zone 'Europe/Istanbul')::date - 1) on conflict do nothing`;
+      await sql`insert into public.game_results (user_id, concept, mode) values (${aId}, 'signum', 'signum')`;
+      let counted: Promise<unknown> = Promise.resolve();
+      await holder.begin(async (tx) => {
+        await tx`select 1 from private.profile_scores where user_id = ${aId} for update`;
+        counted = job`select private.add_scores(
+            (date_trunc('day', now(), 'Europe/Istanbul') + interval '1 day 7 hours'))`
+          .execute()
+          .catch((err: unknown) => err);
+        await waitUntilBlocked('add_scores');
+      });
+      expect(await counted).not.toBeInstanceOf(Error);
+    } finally {
+      await sql`delete from private.score_days`;
+      for (const d of days)
+        await sql`insert into private.score_days (day) values (${d.day as string})`;
+      await Promise.all([holder.end(), job.end()]);
+    }
+  });
+
   // The pair's lock → friend_presses → friend_requests, as from the feed.
   it('locks the pair before the presses when asking from a card', async () => {
     const { bId, cId, messageId } = await shared();

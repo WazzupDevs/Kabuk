@@ -258,8 +258,12 @@ describe('reactions (§4.Y)', () => {
     // The owner away from the venue still reads it (the owner's call, 17 Aralık: the profile's own
     // posts are read anywhere); the reaction push does not go there (above).
     await checkIn(a.client, venue, 'near');
-    expect(((await feed(a, { action: 'reactions', postId: root })).body as typeof list).total).toBe(
-      2,
+    const away = (await feed(a, { action: 'reactions', postId: root })).body as typeof list;
+    expect(away.total).toBe(2);
+    // From there only the day: the minute would tell that a named person is at the venue now.
+    const [day] = await sql`select date_trunc('day', now(), 'Europe/Istanbul') as at`;
+    expect(new Set(away.reactions.map((r) => Date.parse(r.createdAt)))).toEqual(
+      new Set([(day?.at as Date).getTime()]),
     );
   });
 });

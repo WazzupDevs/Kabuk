@@ -716,6 +716,7 @@ export type Database = {
           encounter_id: string | null;
           from_user_id: string;
           id: string;
+          removed_at: string | null;
           responded_at: string | null;
           source: string;
           status: string;
@@ -727,6 +728,7 @@ export type Database = {
           encounter_id?: string | null;
           from_user_id: string;
           id?: string;
+          removed_at?: string | null;
           responded_at?: string | null;
           source?: string;
           status?: string;
@@ -738,6 +740,7 @@ export type Database = {
           encounter_id?: string | null;
           from_user_id?: string;
           id?: string;
+          removed_at?: string | null;
           responded_at?: string | null;
           source?: string;
           status?: string;
@@ -4110,11 +4113,7 @@ export type Database = {
         }[];
       };
       friends_request_venue_reaction: {
-        Args: {
-          daily_max: number;
-          target_ref: string;
-          target_user_id: string;
-        };
+        Args: { daily_max: number; target_ref: string; target_user_id: string };
         Returns: {
           other_user_id: string;
           outcome: string;
@@ -4806,6 +4805,7 @@ export type Database = {
           photo_pending_path: string | null;
           public_id: string;
           push_token: string | null;
+          share_profile: boolean;
           terms_accepted_at: string;
           terms_version: string;
           upload_paths: Json;

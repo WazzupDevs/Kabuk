@@ -23,7 +23,8 @@ export function emotesSource(root: string): string {
   const all = JSON.parse(
     readFileSync(join(root, 'docs/design/sistem/uretec/veri/emotes.json'), 'utf8'),
   ) as Record<string, { svg: string }>;
-  const entries = REACTIONS.map((key) => {
+  // "Çok tatlı" (28 Aralık) has no drawing in this set: the app draws the venue feed's face for it.
+  const entries = REACTIONS.filter((key) => key !== 'tatli').map((key) => {
     const svg = all[key]?.svg;
     if (!svg) throw new Error(`emotes.json: no ${key}`);
     // The capsule and its face: the clipped group's one inner group.

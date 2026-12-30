@@ -83,7 +83,7 @@ begin
 
   -- The rows first, before any post is held: their key to auth.users waits for an account being
   -- deleted, which itself waits for its posts.
-  insert into private.profile_scores (user_id)
+  insert into private.profile_scores as t (user_id)
   select u.user_id from (
     select x.author_user_id as user_id
     from public.venue_post_likes k join public.venue_posts x on x.id = k.post_id
@@ -96,7 +96,8 @@ begin
     where g.completed_at >= first_at and g.completed_at < today_at
   ) u
   order by u.user_id
-  on conflict (user_id) do nothing;
+  -- An update that changes nothing: the rows already there are held as well, in the same order.
+  on conflict (user_id) do update set points = t.points;
 
   with likes as (
     select k.post_id, count(*)::integer as n
@@ -173,6 +174,42 @@ alter table public.dm_messages
 create index dm_messages_shared_idx on public.dm_messages (shared_user_id)
   where shared_user_id is not null;
 
+-- A friendship its owner ended leaves its mark on the removed side's row, also where an older decline
+-- keeps the row's status: a card must close there too, and a decline alone (never friends) must not
+-- close it, which would tell of the decline. Not readable by the client (the table is closed to it).
+alter table public.friend_requests add column removed_at timestamptz;
+update public.friend_requests set removed_at = responded_at where status = 'removed';
+
+create or replace function private.remove_friend(remover uuid, removed uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.friendships
+  where user_a = least(remover, removed) and user_b = greatest(remover, removed);
+
+  delete from public.friend_requests
+  where from_user_id = remover and to_user_id = removed and status <> 'declined';
+
+  insert into public.friend_requests as r
+    (from_user_id, to_user_id, encounter_id, status, responded_at, removed_at)
+  values (removed, remover, gen_random_uuid(), 'removed', now(), now())
+  on conflict (from_user_id, to_user_id) do update
+    set status = case when r.status = 'declined' then r.status else 'removed' end,
+        responded_at = case when r.status = 'declined' then r.responded_at else now() end,
+        removed_at = now();
+
+  delete from public.mutual_friend_intents i
+  using public.play_history h
+  where h.encounter_id = i.encounter_id
+    and i.user_id in (remover, removed)
+    and ((h.user_id = remover and h.other_user_id = removed)
+      or (h.user_id = removed and h.other_user_id = remover));
+end;
+$$;
+
 -- Whose profile the viewer may see through a card: a message of their own conversation, not deleted
 -- and not cleared, of the sender's own profile or of one whose owner lets it be shared now. A
 -- profile the viewer has blocked as profiled is hidden from them alone (rule 5: what the blocked
@@ -201,7 +238,7 @@ as $$
       private.are_friends(viewer, p.id)
       or not exists (
         select 1 from public.friend_requests r
-        where r.from_user_id = viewer and r.to_user_id = p.id and r.status = 'removed'
+        where r.from_user_id = viewer and r.to_user_id = p.id and r.removed_at is not null
       )
     );
 $$;
@@ -547,7 +584,7 @@ set search_path = ''
 as $$
 declare
   owner_id uuid;
-  reverse_status text;
+  answered uuid;
   sent_today integer;
   my_name text;
   their_name text;
@@ -570,18 +607,18 @@ begin
   press_id := private.friend_press(target_user_id, owner_id, 'venue_chat', null,
                                    their_name, true, null);
 
-  if private.is_blocked_between(target_user_id, owner_id) then
-    return query select 'ok'::text, null::uuid;
+  -- Only a request this press may answer (private.answered_request): one that waits from an
+  -- anonymous seat stays waiting, or the press would tie that nick to the name on the card.
+  perform private.lock_presses(target_user_id, owner_id);
+  answered := private.answered_request(target_user_id, owner_id, null, true);
+  if answered is not null then
+    perform private.make_friends(target_user_id, owner_id, 'request', answered);
+    return query select 'friendship_created'::text, owner_id;
     return;
   end if;
 
-  perform private.lock_presses(target_user_id, owner_id);
-  select status into reverse_status from public.friend_requests
-  where from_user_id = owner_id and to_user_id = target_user_id
-  for update;
-  if reverse_status = 'pending' then
-    perform private.make_friends(target_user_id, owner_id, 'request');
-    return query select 'friendship_created'::text, owner_id;
+  if private.is_blocked_between(target_user_id, owner_id) then
+    return query select 'ok'::text, null::uuid;
     return;
   end if;
 
