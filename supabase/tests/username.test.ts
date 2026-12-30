@@ -281,9 +281,10 @@ describe('locks (rule 10)', () => {
       let asked: Promise<unknown> = Promise.resolve();
       await deleter.begin(async (tx) => {
         await tx`select 1 from public.profiles where id = ${aId} for update`;
-        asked = saver`select public.username_set(${aId}, ${named('ayse')}, false, false, 30, 100) as outcome`
-          .execute()
-          .catch((err: unknown) => err);
+        asked =
+          saver`select public.username_set(${aId}, ${named('ayse')}, false, false, 30, 100) as outcome`
+            .execute()
+            .catch((err: unknown) => err);
         await waitUntilBlocked('username_set');
         await tx`delete from public.profiles where id = ${aId}`;
       });
