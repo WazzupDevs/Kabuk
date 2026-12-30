@@ -151,7 +151,9 @@ export type ProfileRequest =
   | { action: 'set-look'; look: string }
   // §4.U: Kaydet in one write: the look's parts and the whole worn set (owned, no two in one slot;
   // not_owned, slot_conflict). On an error nothing changes, the look included.
-  | { action: 'save-look'; look: string; accessoryIds: string[] }
+  // `pieces` (§4.AP): the 3D pieces, one a slot (kankiPieces.ts; an unknown one is dropped), they go
+  // with the look; absent, the worn ones stay. A pack's piece must be owned too.
+  | { action: 'save-look'; look: string; accessoryIds: string[]; pieces?: string[] }
   // §4.AH: a catalogue search through the server (the phone never reaches TMDB or Apple); at most
   // ten hits, rate_limited past the window's limit.
   | { action: 'media-search'; kind: FavoriteKind; q: string }

@@ -1980,3 +1980,9 @@ Deneme özelliği (`time_capsule`; bayrak kuralı §4.AJ). Kişi mekandayken isi
 - Karttaki yüze basınca kişi sayfası açılır: profil (yalnız profilli açanda), arkadaşlık isteği (sohbetten istek gibi, yer adı taşımaz), sessize alma, engelleme ve şikayet; hepsi masanın kimliğiyle istenir, profil kimliği gitmez. Kişisi gösterilmeyen kartın sözü de şikayet edilebilir; yanıt kimin olduğunu söylemez.
 - Görünme ve söz masa lobiden çekilince, kapanınca ve sahibi değişince silinir. Süren masalar sahibini göstermez.
 - Engellenen kimliğin açtığı masa engelleyende kişisiz ve sözsüz kalır; masa listeden kaybolmaz (kural 5).
+
+## 4.AP Kankinin 3B parçaları başkalarında (proje sahibinin kararı, 30 Aralık)
+
+- Süsle'de takılan 3B parçalar hesaba kaydedilir ve anonim kimliğin görünüşüyle birlikte gider: masadaki koltuk, mekan ve semt sohbeti, açık masa kartı, oyun geçmişi. Profil yanıtına ve profilli kimliğe girmez (kural 4); kişinin kendisi kendi profilinde görür.
+- Yedi yuva, yuva başına bir parça (`_shared/pure/kankiPieces.ts`). Paketten çıkan bir parça sahibindeyse takılır, sunucu denetler; paket dışındaki parçalar herkesindir. Tanınmayan parça atılır.
+- Mesaj ve koltuk, yazıldığı andaki görünüşü taşır (K-10). Eski uygulama parçaları çizmez, 2B kapsülü gösterir.

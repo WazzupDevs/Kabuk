@@ -310,6 +310,53 @@ describe('profile/save-look', () => {
     expect(none).toEqual({ status: 200, body: { capsuleLook: 'c:mor e:klasik', worn: [] } });
   });
 
+  // §4.AP: the 3D pieces go with the look.
+  it('wears 3D pieces, keeps them on a save without them and takes them off', async () => {
+    const a = await onboarded(PHONES[0]);
+    await own(a, ['yildiztakimi']);
+    const save = async (body: Record<string, unknown>) => {
+      const res = await invoke(a, 'profile', {
+        action: 'save-look',
+        look: 'c:mor e:klasik',
+        accessoryIds: [],
+        ...body,
+      });
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      return (res.body as { capsuleLook: string }).capsuleLook;
+    };
+    // One a slot, the unknown one dropped; a token in the look itself says nothing.
+    expect(
+      await save({
+        look: 'c:mor e:klasik k:witch',
+        pieces: ['galaxy', 'top-hat', 'crown', 'yok'],
+        accessoryIds: ['yildiztakimi'],
+      }),
+    ).toBe('c:mor e:klasik k:top-hat k:galaxy x:yildiztakimi');
+    // An app that does not know them, on both roads.
+    expect(await save({})).toBe('c:mor e:klasik k:top-hat k:galaxy');
+    await invoke(a, 'profile', { action: 'set-look', look: 'c:limon e:koyu' });
+    expect(await lookOf(a)).toBe('c:limon e:koyu k:top-hat k:galaxy');
+    expect(await save({ pieces: [] })).toBe('c:mor e:klasik');
+  });
+
+  it('asks to own a 3D piece that is in the packs, unless it is on already', async () => {
+    const a = await onboarded(PHONES[0]);
+    const userId = await userIdOf(a);
+    const before = (await lookOf(a)) ?? '';
+    // No 3D piece is in the packs yet: an accessory's id stands for one.
+    const save = (look: string, read: string) =>
+      sql`select public.profile_save_look(${userId}, ${look}, ${read}, ${sql.array([] as string[])}) as look`;
+    const look = 'c:mor e:klasik k:crown k:filiz';
+    await expect(save(look, before)).rejects.toThrow(/not_owned/);
+    expect(await lookOf(a)).toBe(before);
+    await own(a, ['filiz']);
+    expect(await save(look, before)).toEqual([{ look }]);
+    await sql`delete from public.user_accessories where user_id = ${userId}`;
+    expect(await save('c:limon e:klasik k:filiz', look)).toEqual([
+      { look: 'c:limon e:klasik k:filiz' },
+    ]);
+  });
+
   it('writes nothing, the look included, on an accessory not owned or two in one slot', async () => {
     const a = await onboarded(PHONES[0]);
     const userId = await userIdOf(a);
