@@ -39,6 +39,12 @@ const Report = z.discriminatedUnion('target', [
     publicId: z.uuid(),
     reason,
   }),
+  z.strictObject({
+    action: z.literal('report'),
+    target: z.literal('dm_profile'),
+    messageId: z.uuid(),
+    reason,
+  }),
   z.object({ action: z.literal('report'), target: z.literal('dm'), threadId: z.uuid(), reason }),
   z.object({
     action: z.literal('report'),
@@ -93,6 +99,11 @@ const Body: z.ZodType<SafetyRequest> = z.union([
     report: reason.optional(),
   }),
   z.strictObject({ action: z.literal('block'), venuePostId: z.uuid() }),
+  z.strictObject({
+    action: z.literal('block'),
+    dmMessageId: z.uuid(),
+    report: reason.optional(),
+  }),
   z.strictObject({ action: z.literal('block'), districtChatMessageId: z.uuid() }),
   z.strictObject({ action: z.literal('unblock'), blockId: z.uuid() }),
 ]);
@@ -142,19 +153,50 @@ async function reportProfile(userId: string, publicId: string, why: ReportReason
   });
   if (error) throw dbError('safety_report_profile', error);
   if (!data) throw new AppError('not_found', 'Profile not found.');
-  // The report recorded the cover's path (a trigger); its copy stays with the report as evidence.
   const cover = await db.from('profiles').select('cover_path').eq('public_id', publicId).single();
   if (cover.error) throw dbError('profiles', cover.error);
-  const copy = await photoCopyHex(db, cover.data.cover_path);
-  if (cover.data.cover_path && copy) {
+  await keepCover(userId, publicId, cover.data.cover_path);
+}
+
+// The report recorded the cover's path (a trigger); its copy stays with the report as evidence.
+async function keepCover(userId: string, publicId: string, path: string | null) {
+  const copy = await photoCopyHex(db, path);
+  if (path && copy) {
     const attached = await db.rpc('safety_attach_cover_copy', {
       target_user_id: userId,
       target_public_id: publicId,
-      reported_cover_path: cover.data.cover_path,
+      reported_cover_path: path,
       cover: copy,
     });
     if (attached.error) throw dbError('safety_attach_cover_copy', attached.error);
   }
+}
+
+// The person of a profile card in the caller's DM (docs/SPEC_V4.md §4.AM): false for a card that
+// shows nothing now.
+async function reportSharedProfile(userId: string, messageId: string, why: ReportReason) {
+  const owner = await db.rpc('dm_profile_owner', {
+    target_user_id: userId,
+    target_message_id: messageId,
+  });
+  if (owner.error) throw dbError('dm_profile_owner', owner.error);
+  if (!owner.data || owner.data === userId) return false;
+  const who = await db
+    .from('profiles')
+    .select('public_id, photo_path, cover_path')
+    .eq('id', owner.data)
+    .single();
+  if (who.error) throw dbError('profiles', who.error);
+  const { data, error } = await db.rpc('safety_report_shared_profile', {
+    target_user_id: userId,
+    target_message_id: messageId,
+    new_reason: why,
+    reported_photo_path: who.data.photo_path ?? undefined,
+    photo: await photoCopyHex(db, who.data.photo_path),
+  });
+  if (error) throw dbError('safety_report_shared_profile', error);
+  if (data) await keepCover(userId, who.data.public_id, who.data.cover_path);
+  return data;
 }
 
 // The other table's current photo, only if it joined that encounter with its profile.
@@ -176,6 +218,10 @@ Deno.serve(
     if (body.action === 'report') {
       if (body.target === 'profile') {
         await reportProfile(user.id, body.publicId, body.reason);
+      } else if (body.target === 'dm_profile') {
+        if (!(await reportSharedProfile(user.id, body.messageId, body.reason))) {
+          throw new AppError('not_found', 'Profile not found.');
+        }
       } else if (body.target === 'venue_chat') {
         await reportVenueChat(user.id, body.messageId, body.reason);
       } else if (body.target === 'friend_request') {
@@ -266,6 +312,17 @@ Deno.serve(
         target_post_id: body.venuePostId,
       });
       if (error) throw dbError('safety_block_venue_post', error);
+      return { ok: true };
+    }
+    if ('dmMessageId' in body) {
+      if (body.report) await reportSharedProfile(user.id, body.dmMessageId, body.report);
+      const { data, error } = await db.rpc('safety_block_shared_profile', {
+        target_user_id: user.id,
+        target_message_id: body.dmMessageId,
+      });
+      if (error) throw dbError('safety_block_shared_profile', error);
+      // A card that shows nothing now: said, not taken for a block.
+      if (!data) throw new AppError('not_found', 'Profile not found.');
       return { ok: true };
     }
     if ('districtChatMessageId' in body) {

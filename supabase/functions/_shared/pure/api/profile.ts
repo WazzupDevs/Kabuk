@@ -43,6 +43,12 @@ export type ProfileView = {
   favorites?: Favorites;
   // Completed years (Istanbul day); the birth date itself goes to nobody else (rule 11).
   age: number | null;
+  // The skall score (§4.AL, score.ts), as of today's first count: everybody who may see the profile
+  // sees it. How many friends the person has, never who. Absent from a function older than them.
+  score?: number;
+  friendCount?: number;
+  // Its owner lets others send it to their friends (§4.AM); on the own profile, the setting.
+  shareable?: boolean;
   // Only on a friend's profile, when both have a kimya: the two kimyas' chemistry, 35–99 (§4.AI.1).
   chemistry?: number;
   // Only on the caller's own profile; the gender goes to nobody else (rule 12).
@@ -72,6 +78,16 @@ export type ChatProfileView = Omit<
   friendPublicId?: string;
 };
 
+// What a profile is opened or shared through (_shared/profileOwner.ts).
+export type ProfileRef =
+  | { own: true }
+  | { publicId: string }
+  | { venueChatMessageId: string }
+  | { districtChatMessageId: string }
+  | { venuePostId: string }
+  | { districtPersonRef: string }
+  | { dmMessageId: string };
+
 export type ProfileRequest =
   | { action: 'get'; publicId: string }
   // No live table at the venue, an anonymous, hidden or deleted message, a block either way and an
@@ -85,6 +101,9 @@ export type ProfileRequest =
   // A profiled row of Odadakiler (docs/SPEC_V4.md §4.V): the reference the row carries; across a
   // block only the row's own name, age and photo.
   | { action: 'get'; districtPersonRef: string }
+  // A profile card in the viewer's own DM (§4.AM): the chat view; not_found once the owner turned
+  // the permission off, the account is gone or the viewer blocked it.
+  | { action: 'get'; dmMessageId: string }
   | {
       action: 'update';
       displayName?: string;
@@ -95,6 +114,8 @@ export type ProfileRequest =
       notifyInvites?: boolean;
       // "Akış": replies, quotes and reactions in the feed (docs/SPEC_V4.md §4.AB).
       notifyFeed?: boolean;
+      // Ayarlar → Gizlilik → "Profil paylaşımı" (§4.AM).
+      shareProfile?: boolean;
       // Ayarlar → "Oyunlara katılım": the identity a check-in starts with (§4.D).
       defaultParticipation?: 'anonymous' | 'profile';
     }

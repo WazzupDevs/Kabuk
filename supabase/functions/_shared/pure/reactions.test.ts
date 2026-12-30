@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { isReaction, REACTIONS, toReaction } from './reactions.ts';
 
 describe('reactions', () => {
-  it('are six distinct capsule faces', () => {
-    expect(REACTIONS).toHaveLength(6);
-    expect(new Set(REACTIONS).size).toBe(6);
+  it('are seven distinct faces', () => {
+    expect(REACTIONS).toHaveLength(7);
+    expect(new Set(REACTIONS).size).toBe(7);
   });
 
   it('accepts only the set', () => {
     expect(isReaction('kizgin')).toBe(true);
+    expect(isReaction('tatli')).toBe(true);
     expect(isReaction('🔥')).toBe(false);
     expect(isReaction(null)).toBe(false);
   });

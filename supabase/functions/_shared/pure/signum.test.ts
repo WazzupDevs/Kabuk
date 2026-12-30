@@ -970,20 +970,38 @@ const keyFieldsOf = (v: object) => Object.keys(v).sort();
 describe('choosing captains', () => {
   const picks: SignumPicks = { ada: 'a', bora: 'a', cem: 'a', deniz: 'b', ece: 'b', gul: 'obs' };
 
-  it('accepting an offer makes a candidate, never a captain; only the owner approves', () => {
-    let p = emptyPregame();
+  it('makes who accepts an offer the captain at once, no longer a candidate', () => {
+    const stood = volunteer(emptyPregame(), picks, 'deniz', true);
+    if ('error' in stood) throw new Error();
+    const offered = offerCaptain(stood, picks, true, 'deniz');
+    if ('error' in offered) throw new Error();
+    expect(offered.offers.b).toBe('deniz');
+    expect(offered.captains.b).toBeNull();
+    const accepted = answerOffer(offered, picks, 'deniz', true);
+    if ('error' in accepted) throw new Error();
+    expect(accepted).toEqual({
+      candidates: { a: [], b: [] },
+      offers: { a: null, b: null },
+      captains: { a: null, b: 'deniz' },
+    });
+  });
+
+  it('an offer accepted takes the place of the captain before', () => {
+    const p = { ...emptyPregame(), captains: { a: null, b: 'ece' } };
     const offered = offerCaptain(p, picks, true, 'deniz');
     if ('error' in offered) throw new Error();
-    p = offered;
-    expect(p.offers.b).toBe('deniz');
-    const accepted = answerOffer(p, picks, 'deniz', true);
+    expect(offered.captains.b).toBe('ece');
+    const accepted = answerOffer(offered, picks, 'deniz', true);
     if ('error' in accepted) throw new Error();
-    p = accepted;
-    expect(p.captains.b).toBeNull();
-    expect(p.candidates.b).toEqual(['deniz']);
-    expect(p.offers.b).toBeNull();
-    expect(approveCaptain(p, picks, false, 'b', 'deniz')).toEqual({ error: 'not_owner' });
-    const approved = approveCaptain(p, picks, true, 'b', 'deniz');
+    expect(accepted.captains.b).toBe('deniz');
+  });
+
+  it('no one but the owner offers or approves', () => {
+    const stood = volunteer(emptyPregame(), picks, 'deniz', true);
+    if ('error' in stood) throw new Error();
+    expect(offerCaptain(stood, picks, false, 'deniz')).toEqual({ error: 'not_owner' });
+    expect(approveCaptain(stood, picks, false, 'b', 'deniz')).toEqual({ error: 'not_owner' });
+    const approved = approveCaptain(stood, picks, true, 'b', 'deniz');
     if ('error' in approved) throw new Error();
     expect(approved.captains.b).toBe('deniz');
   });
@@ -1012,6 +1030,15 @@ describe('choosing captains', () => {
     if ('error' in p) throw new Error();
     expect(['ada', 'bora', 'cem']).toContain(p.offers.a);
     expect(p.captains.a).toBeNull();
+  });
+
+  it('a random choice never falls on who is the captain already', () => {
+    const p = { ...emptyPregame(), captains: { a: null, b: 'ece' } };
+    for (let i = 0; i < 8; i++) {
+      const offered = randomOffer(p, picks, true, 'b', rng(i));
+      if ('error' in offered) throw new Error();
+      expect(offered.offers.b).toBe('deniz');
+    }
   });
 
   it('seats come only from approved captains still on their team', () => {

@@ -485,9 +485,11 @@ export type Database = {
           deleted_at: string | null;
           edited_at: string | null;
           id: string;
+          is_profile: boolean;
           replied: boolean;
           reply_to_id: string | null;
           sender_user_id: string;
+          shared_user_id: string | null;
           thread_id: string;
         };
         Insert: {
@@ -496,9 +498,11 @@ export type Database = {
           deleted_at?: string | null;
           edited_at?: string | null;
           id?: string;
+          is_profile?: boolean;
           replied?: boolean;
           reply_to_id?: string | null;
           sender_user_id: string;
+          shared_user_id?: string | null;
           thread_id: string;
         };
         Update: {
@@ -507,9 +511,11 @@ export type Database = {
           deleted_at?: string | null;
           edited_at?: string | null;
           id?: string;
+          is_profile?: boolean;
           replied?: boolean;
           reply_to_id?: string | null;
           sender_user_id?: string;
+          shared_user_id?: string | null;
           thread_id?: string;
         };
         Relationships: [
@@ -1821,6 +1827,7 @@ export type Database = {
           photo_pending_path: string | null;
           public_id: string;
           push_token: string | null;
+          share_profile: boolean;
           terms_accepted_at: string;
           terms_version: string;
           upload_paths: Json;
@@ -1877,6 +1884,7 @@ export type Database = {
           photo_pending_path?: string | null;
           public_id?: string;
           push_token?: string | null;
+          share_profile?: boolean;
           terms_accepted_at: string;
           terms_version: string;
           upload_paths?: Json;
@@ -1933,6 +1941,7 @@ export type Database = {
           photo_pending_path?: string | null;
           public_id?: string;
           push_token?: string | null;
+          share_profile?: boolean;
           terms_accepted_at?: string;
           terms_version?: string;
           upload_paths?: Json;
@@ -3293,18 +3302,21 @@ export type Database = {
           created_at: string;
           kind: string;
           post_id: string;
+          ref: string;
           user_id: string;
         };
         Insert: {
           created_at?: string;
           kind?: string;
           post_id: string;
+          ref?: string;
           user_id: string;
         };
         Update: {
           created_at?: string;
           kind?: string;
           post_id?: string;
+          ref?: string;
           user_id?: string;
         };
         Relationships: [
@@ -3378,6 +3390,7 @@ export type Database = {
           parent_id: string | null;
           quote_id: string | null;
           quoted: boolean;
+          scored_likes: number;
           session_id: string | null;
           venue_id: string;
         };
@@ -3394,6 +3407,7 @@ export type Database = {
           parent_id?: string | null;
           quote_id?: string | null;
           quoted?: boolean;
+          scored_likes?: number;
           session_id?: string | null;
           venue_id: string;
         };
@@ -3410,6 +3424,7 @@ export type Database = {
           parent_id?: string | null;
           quote_id?: string | null;
           quoted?: boolean;
+          scored_likes?: number;
           session_id?: string | null;
           venue_id?: string;
         };
@@ -3868,6 +3883,8 @@ export type Database = {
           last_deleted: boolean;
           last_from_me: boolean;
           last_message_at: string;
+          last_profile: boolean;
+          last_profile_name: string;
           last_status: string;
           photo_path: string;
           pinned_at: string;
@@ -3890,10 +3907,28 @@ export type Database = {
           edited_at: string;
           from_me: boolean;
           id: string;
+          profile: boolean;
           reactions: Json;
           reply_to: Json;
           status: string;
         }[];
+      };
+      dm_profile_cards: {
+        Args: { message_ids: string[]; viewer: string };
+        Returns: {
+          bio: string;
+          birth_date: string;
+          cover_path: string;
+          display_name: string;
+          message_id: string;
+          own: boolean;
+          photo_path: string;
+          score: number;
+        }[];
+      };
+      dm_profile_owner: {
+        Args: { target_message_id: string; target_user_id: string };
+        Returns: string;
       };
       dm_react: {
         Args: {
@@ -3921,6 +3956,20 @@ export type Database = {
         Args: {
           new_body: string;
           reply_to?: string;
+          target_thread_id: string;
+          target_user_id: string;
+          window_max: number;
+          window_seconds: number;
+        };
+        Returns: {
+          created_at: string;
+          message_id: string;
+          other_user_id: string;
+        }[];
+      };
+      dm_send_profile: {
+        Args: {
+          profile_user_id: string;
           target_thread_id: string;
           target_user_id: string;
           window_max: number;
@@ -4027,6 +4076,17 @@ export type Database = {
           outcome: string;
         }[];
       };
+      friends_request_shared_profile: {
+        Args: {
+          daily_max: number;
+          target_message_id: string;
+          target_user_id: string;
+        };
+        Returns: {
+          other_user_id: string;
+          outcome: string;
+        }[];
+      };
       friends_request_venue_chat: {
         Args: {
           daily_max: number;
@@ -4042,6 +4102,17 @@ export type Database = {
         Args: {
           daily_max: number;
           target_post_id: string;
+          target_user_id: string;
+        };
+        Returns: {
+          other_user_id: string;
+          outcome: string;
+        }[];
+      };
+      friends_request_venue_reaction: {
+        Args: {
+          daily_max: number;
+          target_ref: string;
           target_user_id: string;
         };
         Returns: {
@@ -4576,6 +4647,14 @@ export type Database = {
         }[];
       };
       phone_is_banned: { Args: { target_phone: string }; Returns: boolean };
+      profile_counts: {
+        Args: { target_user_id: string };
+        Returns: {
+          friends: number;
+          score: number;
+          shareable: boolean;
+        }[];
+      };
       profile_save_look: {
         Args: {
           new_look: string;
@@ -5439,6 +5518,10 @@ export type Database = {
         };
         Returns: boolean;
       };
+      safety_block_shared_profile: {
+        Args: { target_message_id: string; target_user_id: string };
+        Returns: boolean;
+      };
       safety_block_venue_capsule: {
         Args: {
           keep_days: number;
@@ -5524,6 +5607,16 @@ export type Database = {
       safety_report_room_message: {
         Args: {
           new_reason: string;
+          target_message_id: string;
+          target_user_id: string;
+        };
+        Returns: boolean;
+      };
+      safety_report_shared_profile: {
+        Args: {
+          new_reason: string;
+          photo?: string;
+          reported_photo_path?: string;
           target_message_id: string;
           target_user_id: string;
         };
@@ -6893,6 +6986,24 @@ export type Database = {
         Args: { target_post_id: string; target_user_id: string };
         Returns: string;
       };
+      venue_feed_own_reactions: {
+        Args: {
+          page_size: number;
+          target_post_id: string;
+          target_user_id: string;
+        };
+        Returns: {
+          birth_date: string;
+          created_at: string;
+          display_name: string;
+          friend: boolean;
+          kind: string;
+          photo_path: string;
+          ref: string;
+          sent_id: string;
+          total: number;
+        }[];
+      };
       venue_feed_page_for: {
         Args: {
           before?: string;
@@ -6983,6 +7094,10 @@ export type Database = {
           photo_path: string;
           top_reactions: string[];
         }[];
+      };
+      venue_feed_today_for: {
+        Args: { target_user_id: string; target_venue_id: string };
+        Returns: number;
       };
       venue_post_profile_owner: {
         Args: { target_post_id: string; target_user_id: string };

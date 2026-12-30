@@ -48,6 +48,8 @@ const Body: z.ZodType<FriendsRequest> = z.union([
   // The district chat's (docs/SPEC_V4.md §4.V): the same kind of request, named after the district.
   z.strictObject({ action: z.literal('request'), districtChatMessageId: z.uuid() }),
   z.strictObject({ action: z.literal('request'), venuePostId: z.uuid() }),
+  z.strictObject({ action: z.literal('request'), dmMessageId: z.uuid() }),
+  z.strictObject({ action: z.literal('request'), venueReactionRef: z.uuid() }),
   z.object({ action: z.literal('incoming') }),
   z.object({ action: z.literal('respond'), requestId: z.uuid(), accept: z.boolean() }),
   z.object({ action: z.literal('add-from-room'), historyId: z.uuid() }),
@@ -309,10 +311,22 @@ Deno.serve(
                       target_post_id: body.venuePostId,
                       daily_max: VENUE_CHAT.dailyFriendRequests,
                     })
-                  : await db.rpc('friends_request', {
-                      target_user_id: user.id,
-                      target_history_id: body.historyId,
-                    });
+                  : 'venueReactionRef' in body
+                    ? await db.rpc('friends_request_venue_reaction', {
+                        target_user_id: user.id,
+                        target_ref: body.venueReactionRef,
+                        daily_max: VENUE_CHAT.dailyFriendRequests,
+                      })
+                    : 'dmMessageId' in body
+                      ? await db.rpc('friends_request_shared_profile', {
+                          target_user_id: user.id,
+                          target_message_id: body.dmMessageId,
+                          daily_max: VENUE_CHAT.dailyFriendRequests,
+                        })
+                      : await db.rpc('friends_request', {
+                          target_user_id: user.id,
+                          target_history_id: body.historyId,
+                        });
           if (error) throw dbError('friends_request', error);
           const result = data[0];
           if (result?.outcome === 'already_friends') {

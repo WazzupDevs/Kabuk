@@ -41,12 +41,14 @@ export type VenueFeedRequest =
   // list and unmute are the venue chat's (venue-chat/mutes, unmute).
   | { action: 'mute'; postId: string }
   // Who left which reaction on the caller's own post or reply, newest first (docs/SPEC_V4.md §4.Y):
-  // only its author reads it, only while checked in at the feed; empty for anyone else. Not the
+  // only its author reads it, wherever they are (owner, 17 Aralık); empty for anyone else. Not the
   // caller's own, not across a block, not a muted identity. `total` counts them all.
   | { action: 'reactions'; postId: string };
 
 export type VenueFeedPostResponse = { postId: string };
-export type VenueFeedPageResponse = { posts: VenuePost[] };
+// `today`: how many posts of the last 24 hours the reader's own feed holds, counted to 100 (the
+// first page only; beside the "Akış" word).
+export type VenueFeedPageResponse = { posts: VenuePost[]; today?: number };
 export type VenueFeedMuteResponse = { muteId: string };
 export type VenueFeedMineResponse = { posts: OwnVenuePost[] };
 export type VenueFeedReaction = {
@@ -54,5 +56,12 @@ export type VenueFeedReaction = {
   photoUrl: string | null;
   reaction: VenuePostReaction;
   createdAt: string;
+  // The row's key for "Ekle" (friends/request { venueReactionRef }), the person's age, whether the
+  // two are friends and the reader's own waiting press ("Bekliyor", friends/withdraw { sentId }).
+  // Optional: a server from before them sends none.
+  ref?: string;
+  age?: number | null;
+  friend?: boolean;
+  sentId?: string | null;
 };
 export type VenueFeedReactionsResponse = { reactions: VenueFeedReaction[]; total: number };

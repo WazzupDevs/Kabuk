@@ -10,6 +10,7 @@ import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { handle } from '../_shared/http.ts';
 import { reachablePhotoUrl } from '../_shared/photos.ts';
+import { profileOwner } from '../_shared/profileOwner.ts';
 import {
   clearedColumns,
   currentYear,
@@ -25,6 +26,7 @@ import {
 import { loadProfanity } from '../_shared/profanity.ts';
 import type {
   ChatProfileView,
+  ProfileRef,
   ProfileRequest,
   ProfileResponse,
   ProfileView,
@@ -71,6 +73,7 @@ const Body: z.ZodType<ProfileRequest> = z.union([
   z.strictObject({ action: z.literal('get'), districtChatMessageId: z.uuid() }),
   z.strictObject({ action: z.literal('get'), venuePostId: z.uuid() }),
   z.strictObject({ action: z.literal('get'), districtPersonRef: z.uuid() }),
+  z.strictObject({ action: z.literal('get'), dmMessageId: z.uuid() }),
   z.object({
     action: z.literal('update'),
     displayName: z.string().max(200).optional(),
@@ -79,6 +82,7 @@ const Body: z.ZodType<ProfileRequest> = z.union([
     notifyFriendRequests: z.boolean().optional(),
     notifyInvites: z.boolean().optional(),
     notifyFeed: z.boolean().optional(),
+    shareProfile: z.boolean().optional(),
     defaultParticipation: z.enum(['anonymous', 'profile']).optional(),
   }),
   z.object({ action: z.literal('photo-upload-url') }),
@@ -229,50 +233,27 @@ async function ageAndBadges(userId: string) {
   };
 }
 
-// The sender of a profiled venue chat message, opened through the message (docs/SPEC_V3.md §7.5):
-// name, age, photo unless hidden, bio and badges. No public_id, no table alias.
-// The district chat's the same way (docs/SPEC_V4.md §4.V): only to the room's people now.
-async function getChatProfile(
-  viewer: string,
-  messageId: string,
-  chat: 'venue' | 'district' | 'post' = 'venue',
-): Promise<ChatProfileView> {
-  const fn =
-    chat === 'post'
-      ? 'venue_post_profile_owner'
-      : chat === 'district'
-        ? 'district_chat_profile_owner'
-        : 'venue_chat_profile_owner';
-  const owner =
-    chat === 'post'
-      ? await db.rpc('venue_post_profile_owner', {
-          target_user_id: viewer,
-          target_post_id: messageId,
-        })
-      : await db.rpc(
-          chat === 'district' ? 'district_chat_profile_owner' : 'venue_chat_profile_owner',
-          {
-            target_user_id: viewer,
-            target_message_id: messageId,
-          },
-        );
-  if (owner.error) throw dbError(fn, owner.error);
-  if (!owner.data) throw new AppError('not_found', 'Profile not found.');
-  return await chatProfileOf(viewer, owner.data);
+// The profile behind a profiled message, a feed post, a row of Odadakiler or a profile card in a DM
+// (docs/SPEC_V3.md §7.5, docs/SPEC_V4.md §4.V, §4.Y, §4.AM): the profile without its public_id and
+// without the table's alias; not_found for everything the viewer may not open, all alike. Across a
+// block a row of Odadakiler gives only what it already shows (the list is not filtered by a block
+// and a not_found would tell of it).
+async function getChatProfile(viewer: string, ref: ProfileRef): Promise<ChatProfileView> {
+  const owner = await profileOwner(db, viewer, ref);
+  if (!owner) throw new AppError('not_found', 'Profile not found.');
+  return await chatProfileOf(viewer, owner.id, owner.limited);
 }
 
-// A profiled row of Odadakiler, opened through the row's reference (docs/SPEC_V4.md §4.V): the
-// same view as a profiled message's, also for one who never wrote. Across a block only what the
-// row already shows goes (the list is not filtered by a block and a not_found would tell of it).
-async function getDistrictPersonProfile(viewer: string, ref: string): Promise<ChatProfileView> {
-  const { data, error } = await db.rpc('district_person_profile_owner', {
-    target_user_id: viewer,
-    target_ref: ref,
-  });
-  if (error) throw dbError('district_person_profile_owner', error);
+// The score, how many friends and whether it may be shared (§4.AL, §4.AM).
+async function countsOf(userId: string) {
+  const { data, error } = await db.rpc('profile_counts', { target_user_id: userId });
+  if (error) throw dbError('profile_counts', error);
   const row = data[0];
-  if (!row) throw new AppError('not_found', 'Profile not found.');
-  return await chatProfileOf(viewer, row.owner_id, row.limited);
+  return {
+    score: row?.score ?? 0,
+    friendCount: row?.friends ?? 0,
+    shareable: row?.shareable ?? false,
+  };
 }
 
 async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
@@ -296,7 +277,7 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     if (signed.error) throw new Error(`storage sign failed (${signed.error.message})`);
     photoUrl = reachablePhotoUrl(signed.data.signedUrl);
   }
-  const more = await ageAndBadges(owner.data);
+  const [more, counts] = await Promise.all([ageAndBadges(owner.data), countsOf(owner.data)]);
   if (limited) {
     return {
       displayName: data.display_name,
@@ -307,6 +288,9 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
       badges: [],
       // The same keys as the full view: a missing key would tell of the block.
       favorites: { film: null, song: null, kimya: null },
+      score: 0,
+      friendCount: 0,
+      shareable: false,
     };
   }
   return {
@@ -315,6 +299,7 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     photoUrl,
     coverUrl: await coverUrlOf(data.cover_path, !!data.cover_hidden_at),
     ...more,
+    ...counts,
     favorites: await favoritesOf(db, data),
     // A friend's profile kimliği goes to the friend (rule 4): the screen offers the DM, not a
     // request (the owner's report, 29 Ekim).
@@ -362,8 +347,9 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
   // The own profile shows the nick: an account left without one gets it here (_shared/capsule.ts).
   if (row.is_self) await assignCapsuleIdentity(db, row.user_id);
 
-  const [stats, birth] = await Promise.all([
+  const [stats, tally, birth] = await Promise.all([
     db.rpc('user_stats', { target_user_id: row.user_id }),
+    countsOf(row.user_id),
     db
       .from('profiles')
       .select(
@@ -410,6 +396,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
       distinctTables: counts?.distinct_tables ?? 0,
     }),
     age,
+    ...tally,
     ...chemistry,
     // The owner sees their own birth date (Ayarlar → Hesap) and gender; nobody else does (rules 11
     // and 12). The capsule and the nick too: never on another's profile, a friend's included (K-49).
@@ -433,18 +420,9 @@ Deno.serve(
 
     switch (body.action) {
       case 'get':
-        if ('districtChatMessageId' in body) {
-          return await getChatProfile(user.id, body.districtChatMessageId, 'district');
-        }
-        if ('districtPersonRef' in body) {
-          return await getDistrictPersonProfile(user.id, body.districtPersonRef);
-        }
-        if ('venuePostId' in body) {
-          return await getChatProfile(user.id, body.venuePostId, 'post');
-        }
-        return 'venueChatMessageId' in body
-          ? await getChatProfile(user.id, body.venueChatMessageId)
-          : await getProfile(user.id, body.publicId);
+        return 'publicId' in body
+          ? await getProfile(user.id, body.publicId)
+          : await getChatProfile(user.id, body);
 
       // K-9: once in 30 days; the look stays, only the nick changes.
       case 'refresh-nick': {
@@ -619,6 +597,7 @@ Deno.serve(
           notify_friend_requests?: boolean;
           notify_invites?: boolean;
           notify_feed?: boolean;
+          share_profile?: boolean;
           default_participation?: 'anonymous' | 'profile';
         } = {};
         let name = me.display_name;
@@ -647,6 +626,7 @@ Deno.serve(
         }
         if (body.notifyInvites !== undefined) changes.notify_invites = body.notifyInvites;
         if (body.notifyFeed !== undefined) changes.notify_feed = body.notifyFeed;
+        if (body.shareProfile !== undefined) changes.share_profile = body.shareProfile;
         // Ayarlar → "Oyunlara katılım": the identity each check-in starts with (start_table_session;
         // a profiled start needs a visible photo there). Rule 12 still decides the table seat.
         if (body.defaultParticipation !== undefined) {

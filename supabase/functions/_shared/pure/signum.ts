@@ -831,7 +831,8 @@ export function viewFor(actor: SignumActor, secret: SignumSecret): SignumView {
 // --- Choosing captains (the pre-game page) --------------------------------------------------------
 
 // rooms.game_state.pregame.signum. Open to the table (A-14): an offer, and that it went, are seen;
-// why it went is never said. Accepting an offer makes a candidate; only the owner makes a captain.
+// why it went is never said. A captain comes from the owner: a volunteer they approve, or someone who
+// accepts their offer (the owner's call, 27 Aralık: no second approval).
 export type SignumPregame = {
   candidates: Record<SignumTeam, string[]>;
   offers: Record<SignumTeam, string | null>;
@@ -893,7 +894,7 @@ export function randomOffer(
 ): SignumPregame | { error: SignumPregameError } {
   if (!isOwner) return { error: 'not_owner' };
   const members = Object.keys(picks)
-    .filter((sid) => picks[sid] === team)
+    .filter((sid) => picks[sid] === team && p.captains[team] !== sid)
     .sort();
   if (members.length === 0) return { error: 'no_candidate' };
   const sid = members[Math.floor(rng() * members.length)] as string;
@@ -910,8 +911,11 @@ export function answerOffer(
   if (!team || p.offers[team] !== sid) return { error: 'no_offer' };
   const offers = { ...p.offers, [team]: null };
   if (!accept) return { ...p, offers };
-  const rest = p.candidates[team].filter((c) => c !== sid);
-  return { ...p, offers, candidates: { ...p.candidates, [team]: [...rest, sid] } };
+  return {
+    offers,
+    candidates: { ...p.candidates, [team]: p.candidates[team].filter((c) => c !== sid) },
+    captains: { ...p.captains, [team]: sid },
+  };
 }
 
 export function approveCaptain(

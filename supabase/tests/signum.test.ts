@@ -268,7 +268,7 @@ function join(client: Client, topic: string): Promise<Joined> {
 // --- The tests ----------------------------------------------------------------------------------
 
 describe('signum: the start (§4.F)', { timeout: SLOW }, () => {
-  it('needs both captains approved; an accepted offer alone makes no captain', async () => {
+  it('needs both captains; who accepts an offer is the captain at once', async () => {
     const g = await game(['a', 'a', 'b', 'b'], { start: false });
     // Pembe's captain steps back; the owner offers Pembe's other person, who accepts.
     expect(
@@ -282,19 +282,11 @@ describe('signum: the start (§4.F)', { timeout: SLOW }, () => {
         sessionId: other.sessionId,
       }),
     ).toMatchObject({ status: 200 });
-    expect(
-      await signum(other, { action: 'answer-offer', roomId: g.roomId, accept: true }),
-    ).toMatchObject({ status: 200 });
-    const page = (await state(g.roomId)).pregame as {
-      signum: { captains: object; candidates: object };
-    };
-    expect(page.signum.captains).toEqual({ a: g.captain.a.sessionId, b: null });
-    expect(page.signum.candidates).toMatchObject({ b: [other.sessionId] });
+    // An offer alone makes no captain, and no one but the owner makes one by hand.
     expect(await signum(g.owner, { action: 'start', roomId: g.roomId })).toEqual({
       status: 409,
       body: errorBody('captain_missing'),
     });
-    // Only the owner approves.
     expect(
       await signum(other, {
         action: 'approve-captain',
@@ -304,13 +296,16 @@ describe('signum: the start (§4.F)', { timeout: SLOW }, () => {
       }),
     ).toEqual({ status: 403, body: errorBody('not_owner') });
     expect(
-      await signum(g.owner, {
-        action: 'approve-captain',
-        roomId: g.roomId,
-        team: 'b',
-        sessionId: other.sessionId,
-      }),
+      await signum(other, { action: 'answer-offer', roomId: g.roomId, accept: true }),
     ).toMatchObject({ status: 200 });
+    const page = (await state(g.roomId)).pregame as {
+      signum: { captains: object; candidates: object };
+    };
+    expect(page.signum.captains).toEqual({
+      a: g.captain.a.sessionId,
+      b: other.sessionId,
+    });
+    expect(page.signum.candidates).toMatchObject({ b: [] });
     expect(await signum(g.owner, { action: 'start', roomId: g.roomId })).toMatchObject({
       status: 200,
     });

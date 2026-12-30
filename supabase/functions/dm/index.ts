@@ -14,14 +14,17 @@ import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { requireFeature } from '../_shared/features.ts';
 import { handle } from '../_shared/http.ts';
-import { checkedDmText, readDm, sendDm } from '../_shared/dmSend.ts';
+import { checkedDmText, readDm, sendDm, sendDmProfile } from '../_shared/dmSend.ts';
 import { notifyInbox } from '../_shared/inbox.ts';
 import { signPhotos } from '../_shared/photos.ts';
+import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import { DM_PROFILES_MAX } from '../_shared/pure/api/friends.ts';
 import type {
   DmEditResponse,
   DmInboxResponse,
   DmKankiResponse,
   DmOkResponse,
+  DmProfilesResponse,
   DmRequest,
   DmSendResponse,
   DmStatus,
@@ -33,6 +36,7 @@ import {
   DM_PIN_MAX,
   pinnedFirst,
 } from '../_shared/pure/dmManage.ts';
+import type { ProfileRef } from '../_shared/pure/api/profile.ts';
 import { REACTION_RATE, toReaction } from '../_shared/pure/reactions.ts';
 import { BROADCAST, dmChannel } from '../_shared/pure/rooms.ts';
 import { toSharedKanki } from '../_shared/pure/sharedKanki.ts';
@@ -43,12 +47,29 @@ const ReactionInput = z
   .custom<string | null>((v) => v === null || toReaction(v) !== null)
   .transform((v) => (v === null ? null : toReaction(v)));
 
+const id = z.uuid();
+// The ways to a profile (_shared/profileOwner.ts).
+const Ref: z.ZodType<ProfileRef> = z.union([
+  z.strictObject({ own: z.literal(true) }),
+  z.strictObject({ publicId: id }),
+  z.strictObject({ venueChatMessageId: id }),
+  z.strictObject({ districtChatMessageId: id }),
+  z.strictObject({ venuePostId: id }),
+  z.strictObject({ districtPersonRef: id }),
+  z.strictObject({ dmMessageId: id }),
+]);
+
 const Body: z.ZodType<DmRequest> = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('send'),
     threadId: z.uuid(),
     body: z.string().max(2000),
     replyTo: z.uuid().optional(),
+  }),
+  z.strictObject({ action: z.literal('send-profile'), threadId: id, profile: Ref }),
+  z.strictObject({
+    action: z.literal('profiles'),
+    messageIds: z.array(id).min(1).max(DM_PROFILES_MAX),
   }),
   z.object({
     action: z.literal('react'),
@@ -89,6 +110,9 @@ async function inbox(userId: string): Promise<DmInboxResponse> {
       photoUrl: t.photo_path ? (urls.get(t.photo_path) ?? null) : null,
       lastBody: t.last_body,
       lastDeleted: t.last_deleted === true,
+      ...(t.last_profile
+        ? { lastProfile: { name: (t.last_profile_name as string | null) ?? null } }
+        : {}),
       lastFromMe: t.last_from_me === true,
       lastMessageAt: t.last_message_at,
       unreadCount: t.unread_count,
@@ -101,13 +125,63 @@ async function inbox(userId: string): Promise<DmInboxResponse> {
   return { threads, archivedUnread: archivedUnread(threads) };
 }
 
+// The profile cards of a page (docs/SPEC_V4.md §4.AM): each read from its profile now, with its
+// owner's permission.
+async function profiles(userId: string, messageIds: string[]): Promise<DmProfilesResponse> {
+  const { data, error } = await db.rpc('dm_profile_cards', {
+    viewer: userId,
+    message_ids: messageIds,
+  });
+  if (error) throw dbError('dm_profile_cards', error);
+  // The generated types leave the nulls out.
+  const rows = data as {
+    message_id: string;
+    display_name: string;
+    birth_date: string | null;
+    bio: string | null;
+    photo_path: string | null;
+    cover_path: string | null;
+    score: number;
+    own: boolean;
+  }[];
+  const urls = await signPhotos(
+    db,
+    rows.flatMap((r) => [r.photo_path, r.cover_path]).filter((p): p is string => !!p),
+  );
+  const today = istanbulToday(new Date());
+  return {
+    profiles: Object.fromEntries(
+      rows.map((r) => {
+        const born = r.birth_date ? parseIsoDate(r.birth_date) : null;
+        return [
+          r.message_id,
+          {
+            displayName: r.display_name,
+            age: born ? ageOn(born, today) : null,
+            bio: r.bio,
+            score: r.score,
+            photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
+            coverUrl: r.cover_path ? (urls.get(r.cover_path) ?? null) : null,
+            ...(r.own ? { own: true as const } : {}),
+          },
+        ];
+      }),
+    ),
+  };
+}
+
 Deno.serve(
   handle(
     async (
       req,
       raw,
     ): Promise<
-      DmOkResponse | DmSendResponse | DmEditResponse | DmInboxResponse | DmKankiResponse
+      | DmOkResponse
+      | DmSendResponse
+      | DmEditResponse
+      | DmInboxResponse
+      | DmKankiResponse
+      | DmProfilesResponse
     > => {
       const body = Body.parse(raw);
       const user = await requireUser(req, db);
@@ -117,6 +191,14 @@ Deno.serve(
           const sent = await sendDm(db, user.id, body.threadId, body.body, body.replyTo);
           return { ok: true, ...sent };
         }
+
+        case 'send-profile': {
+          const sent = await sendDmProfile(db, user.id, body.threadId, body.profile);
+          return { ok: true, ...sent };
+        }
+
+        case 'profiles':
+          return await profiles(user.id, body.messageIds);
 
         case 'react': {
           // B4: one reaction budget for the table chat and DMs, asked in its own call (reaction_rate).

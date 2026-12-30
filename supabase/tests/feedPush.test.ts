@@ -3,6 +3,8 @@
 // only while the owner is checked in at the venue; never from a muted identity, across a block or
 // for one's own. A reaction's card is updated at most once in 15 minutes. Who left which reaction
 // only the owner reads. No venue name anywhere.
+import { randomUUID } from 'node:crypto';
+
 import postgres from 'postgres';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -253,12 +255,12 @@ describe('reactions (§4.Y)', () => {
       status: 200,
       body: { reactions: [], total: 0 },
     });
-    // The owner away from the venue: empty too (rule 4).
+    // The owner away from the venue still reads it (the owner's call, 17 Aralık: the profile's own
+    // posts are read anywhere); the reaction push does not go there (above).
     await checkIn(a.client, venue, 'near');
-    expect((await feed(a, { action: 'reactions', postId: root })).body).toEqual({
-      reactions: [],
-      total: 0,
-    });
+    expect(((await feed(a, { action: 'reactions', postId: root })).body as typeof list).total).toBe(
+      2,
+    );
   });
 });
 
@@ -456,5 +458,106 @@ describe('locks (§4.AB, rule 10)', () => {
       await Promise.all([first.end(), second.end()]);
     }
     expect(due).toBe(false);
+  });
+});
+
+// İfadeler (the owner's call, 17 Aralık; docs/decisions/ifade-listesi.md): each row's age, a
+// random key and its friend state; "Ekle" on the key asks as from a post, swallowed alike.
+describe('İfadeler: Ekle on a row', () => {
+  const reactors = async (p: Person, postId: string) =>
+    (await feed(p, { action: 'reactions', postId })).body as VenueFeedReactionsResponse;
+  const add = (p: Person, ref: string) =>
+    invoke(p.client, 'friends', { action: 'request', venueReactionRef: ref });
+
+  it('asks with the key, shows the own press, takes it back, and never names an account', async () => {
+    const [a, b, c] = await Promise.all([atVenue(0), atVenue(1), atVenue(2)]);
+    const root = await post(a, 'Soru');
+    await react(b, root, 'haha');
+    await react(c, root, 'love');
+    const before = await reactors(a, root);
+    expect(before.reactions.map((r) => [r.friend, r.sentId, typeof r.age])).toEqual([
+      [false, null, 'number'],
+      [false, null, 'number'],
+    ]);
+    const text = JSON.stringify(before);
+    for (const p of [b, c]) {
+      expect(text).not.toContain(p.userId);
+      expect(text).not.toContain(p.sessionId);
+    }
+    expect(text).not.toMatch(/birth|public_?id|nick/i);
+    const bRow = before.reactions.find((r) => r.reaction === 'haha');
+    const bRef = bRow?.ref ?? '';
+
+    // Ekle: a request named after the feed's venue; the row now waits.
+    expect(await add(a, bRef)).toEqual(OK);
+    expect(
+      await sql`select source from public.friend_requests
+                where from_user_id = ${a.userId} and to_user_id = ${b.userId}`,
+    ).toEqual([{ source: 'venue_chat' }]);
+    const sentId = (await reactors(a, root)).reactions.find((r) => r.ref === bRef)?.sentId;
+    expect(sentId).toEqual(expect.any(String));
+
+    // Someone else's key, an unknown one and one across a block: ok, nothing written.
+    expect(await add(c, bRef)).toEqual(OK);
+    expect(await add(a, randomUUID())).toEqual(OK);
+    const cRef = before.reactions.find((r) => r.reaction === 'love')?.ref ?? '';
+    await sql`insert into public.blocks (blocker_id, blocked_id, blocked_alias)
+              values (${c.userId}, ${a.userId}, 'x')`;
+    expect(await add(a, cRef)).toEqual(OK);
+    await sql`delete from public.blocks`;
+    expect(await sql`select 1 from public.friend_requests`).toHaveLength(1);
+
+    // Bekliyor pressed again takes it back; the row asks again.
+    expect(await invoke(a.client, 'friends', { action: 'withdraw', sentId })).toEqual(OK);
+    expect((await reactors(a, root)).reactions.find((r) => r.ref === bRef)?.sentId).toBeNull();
+    expect(await sql`select 1 from public.friend_requests`).toHaveLength(0);
+
+    // b asking a first: Ekle makes them friends, and the row says so.
+    expect(await invoke(b.client, 'friends', { action: 'request', venuePostId: root })).toEqual(OK);
+    expect(await add(a, bRef)).toEqual(OK);
+    expect((await reactors(a, root)).reactions.find((r) => r.ref === bRef)?.friend).toBe(true);
+    expect(await add(a, bRef)).toEqual({
+      status: 409,
+      body: { error: { code: 'already_friends', message: expect.any(String) } },
+    });
+  });
+
+  // Rule 10: the reaction and the post are read without a lock; the pair lock first, then the
+  // presses and the requests, as friends_request_venue_post.
+  it('asks from a row only after taking the pair, locking no check-in and no post', async () => {
+    const [a, b] = await Promise.all([atVenue(0), atVenue(1)]);
+    const root = await post(a, 'Soru');
+    await react(b, root, 'like');
+    const ref = (await reactors(a, root)).reactions[0]?.ref ?? '';
+    const pair = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    const asking = postgres(dbUrl, { max: 1, onnotice: () => {} });
+    try {
+      let asked: Promise<unknown> = Promise.resolve();
+      await pair.begin(async (tx) => {
+        await tx`select private.lock_pair(${a.userId}, ${b.userId})`;
+        asked = asking`
+          select outcome from public.friends_request_venue_reaction(${a.userId}, ${ref}, 10)
+        `
+          .execute()
+          .catch((err: unknown) => err);
+        await waitUntilBlocked('friends_request_venue_reaction');
+        await tx`set local lock_timeout = '2s'`;
+        expect(
+          await tx`
+            select id from public.table_sessions where user_id in ${tx([a.userId, b.userId])}
+            for no key update
+          `,
+        ).not.toHaveLength(0);
+        expect(
+          await tx`select id from public.venue_posts where id = ${root} for update`,
+        ).toHaveLength(1);
+        expect(
+          await tx`select 1 from public.venue_post_likes where post_id = ${root} for update`,
+        ).toHaveLength(1);
+      });
+      expect(await asked).toEqual([{ outcome: 'request_created' }]);
+    } finally {
+      await Promise.all([pair.end(), asking.end()]);
+    }
   });
 });

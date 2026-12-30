@@ -62,6 +62,7 @@ const STATUS: Record<ErrorCode, number> = {
   // A catalogue's trouble, not ours: not a 5xx (no retry, no error report).
   media_unavailable: 424,
   round_mismatch: 409,
+  profile_not_shared: 403,
   reply_unavailable: 409,
   quote_unavailable: 409,
   pin_limit: 409,

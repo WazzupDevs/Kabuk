@@ -20,6 +20,7 @@ import type {
   VenueFeedReactionsResponse,
   VenueFeedRequest,
 } from '../_shared/pure/api/venueFeed.ts';
+import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
 import { REPORT_REASONS } from '../_shared/pure/chat.ts';
 import {
   isVenuePostReaction,
@@ -64,6 +65,12 @@ const announce = (venueId: string) => announceFeed(db, venueId);
 
 // The most reactions the owner's list shows (newest first).
 const REACTIONS_MAX = 200;
+
+// The age, computed here; the birth date never leaves (rule 4).
+function ageOf(birthDate: string | null): number | null {
+  const born = birthDate ? parseIsoDate(birthDate) : null;
+  return born ? ageOn(born, istanbulToday(new Date())) : null;
+}
 
 type Row = {
   id: string;
@@ -179,15 +186,26 @@ Deno.serve(
       const user = await requireUser(req, db);
 
       if (body.action === 'page') {
-        const { data, error } = await db.rpc('venue_feed_page_for', {
-          target_user_id: user.id,
-          target_venue_id: body.venueId,
-          ...(body.before ? { before: body.before } : {}),
-          ...(body.beforeId ? { before_id: body.beforeId } : {}),
-          page_size: VENUE_FEED.pageSize,
-        });
-        if (error) throw dbError('venue_feed_page_for', error);
-        return posts(data);
+        // The first page carries the day's count too (beside the "Akış" word); a later one does not.
+        const [page, today] = await Promise.all([
+          db.rpc('venue_feed_page_for', {
+            target_user_id: user.id,
+            target_venue_id: body.venueId,
+            ...(body.before ? { before: body.before } : {}),
+            ...(body.beforeId ? { before_id: body.beforeId } : {}),
+            page_size: VENUE_FEED.pageSize,
+          }),
+          body.before || body.beforeId
+            ? null
+            : db.rpc('venue_feed_today_for', {
+                target_user_id: user.id,
+                target_venue_id: body.venueId,
+              }),
+        ]);
+        if (page.error) throw dbError('venue_feed_page_for', page.error);
+        if (today?.error) throw dbError('venue_feed_today_for', today.error);
+        const shown = await posts(page.data);
+        return today ? { ...shown, today: today.data } : shown;
       }
       // The caller's own posts with their venues: only the author reads them (rule 4).
       if (body.action === 'mine') {
@@ -240,15 +258,16 @@ Deno.serve(
         }
         return { ok: true };
       }
-      // Who left which reaction on the caller's own post or reply: only its author, only while
-      // checked in at the feed (rule 4); empty for anyone else. No account id goes.
+      // Who left which reaction on the caller's own post or reply: only its author, wherever they
+      // are (rule 4; owner, 17 Aralık); empty for anyone else. No account id goes; the age, never
+      // the birth date.
       if (body.action === 'reactions') {
-        const { data, error } = await db.rpc('venue_feed_reactions_for', {
+        const { data, error } = await db.rpc('venue_feed_own_reactions', {
           target_user_id: user.id,
           target_post_id: body.postId,
           page_size: REACTIONS_MAX,
         });
-        if (error) throw dbError('venue_feed_reactions_for', error);
+        if (error) throw dbError('venue_feed_own_reactions', error);
         const urls = await signPhotos(db, [
           ...new Set(data.flatMap((r) => (r.photo_path ? [r.photo_path] : []))),
         ]);
@@ -262,6 +281,10 @@ Deno.serve(
                     photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
                     reaction: kind,
                     createdAt: r.created_at,
+                    ref: r.ref,
+                    age: ageOf(r.birth_date),
+                    friend: r.friend,
+                    sentId: r.friend ? null : r.sent_id,
                   },
                 ]
               : [];
