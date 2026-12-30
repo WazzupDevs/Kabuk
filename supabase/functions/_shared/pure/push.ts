@@ -180,6 +180,11 @@ export function dmContent(args: {
   };
 }
 
+// A profile card's line (docs/SPEC_V4.md §4.AM), in the notification and in Mesajlar.
+export function dmProfileText(name: string | null): string {
+  return name ? `Profil: ${name}` : 'Profil';
+}
+
 // A friend request, as the bell shows it (friends/notifications): from a chat or the feed, the
 // sender's name, age and photo (rule 4: the sender opened them); from a table's play history, only
 // the name it had at the table, no photo. Never the venue.

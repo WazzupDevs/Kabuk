@@ -49,6 +49,8 @@ export type DmPageRow = SentDm & {
   status: string | null;
   reply_to: unknown;
   reactions: unknown;
+  // A profile card (docs/SPEC_V4.md §4.AM): what it shows is asked by its id.
+  profile?: boolean;
 };
 
 export function withSentDm(page: readonly DmPageRow[], sent: SentDm): DmPageRow[] {

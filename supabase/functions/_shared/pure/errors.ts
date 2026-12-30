@@ -53,6 +53,8 @@ export type ErrorCode =
   | 'media_unavailable'
   // The kimya test's answers are not the round last given (§4.AI.1).
   | 'round_mismatch'
+  // The profile's owner does not let others share it (§4.AM).
+  | 'profile_not_shared'
   | 'reply_unavailable'
   | 'quote_unavailable'
   | 'pin_limit'
@@ -193,6 +195,7 @@ const DOMAIN_ERROR_CODES: readonly ErrorCode[] = [
   'not_found',
   'media_unavailable',
   'round_mismatch',
+  'profile_not_shared',
   // DM yönetimi (docs/SPEC_V4.md §4.X): a sixth pin, a pin in the archive, an edit too late, a
   // sixth real edit of one message.
   'pin_limit',

@@ -486,6 +486,10 @@ describe('profile/get', () => {
         nickRefreshAt: null,
         // docs/SPEC_V4.md §4.AH: nothing chosen yet.
         favorites: { film: null, song: null, kimya: null },
+        // docs/SPEC_V4.md §4.AL, §4.AM.
+        score: 0,
+        friendCount: 0,
+        shareable: false,
       },
     });
   });

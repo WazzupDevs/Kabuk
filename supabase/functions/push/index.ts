@@ -20,7 +20,13 @@ import type {
   PushReplyResponse,
   PushRequest,
 } from '../_shared/pure/api/push.ts';
-import { isDeviceKey, lockSummary, type PushContent, type PushItem } from '../_shared/pure/push.ts';
+import {
+  dmProfileText,
+  isDeviceKey,
+  lockSummary,
+  type PushContent,
+  type PushItem,
+} from '../_shared/pure/push.ts';
 import { replyFromShade } from '../_shared/venueFeedPost.ts';
 
 const DeviceKey = z.string().refine(isDeviceKey);
@@ -97,18 +103,28 @@ async function pendingIds(
 
 // The messages still there, with their text now: a deleted one is gone, an edited one shows its new
 // text (dm_delete: no push carries a deleted message's text).
-async function liveMessages(rows: Row[]): Promise<Map<string, string>> {
+async function liveMessages(userId: string, rows: Row[]): Promise<Map<string, string>> {
   const ids = rows.flatMap((r) =>
     r.content.kind === 'dm' && r.subject.messageId ? [r.subject.messageId] : [],
   );
   if (ids.length === 0) return new Map();
   const { data, error } = await db
     .from('dm_messages')
-    .select('id, body')
+    .select('id, body, is_profile')
     .in('id', ids)
     .is('deleted_at', null);
   if (error) throw dbError('dm_messages', error);
-  return new Map(data.map((m) => [m.id, m.body]));
+  // A profile card's line is asked again for the reader (§4.AM): the name goes with the permission.
+  const shared = data.filter((m) => m.is_profile).map((m) => m.id);
+  const names = new Map<string, string | null>();
+  if (shared.length > 0) {
+    const cards = await db.rpc('dm_profile_cards', { viewer: userId, message_ids: shared });
+    if (cards.error) throw dbError('dm_profile_cards', cards.error);
+    for (const c of cards.data) names.set(c.message_id, c.display_name);
+  }
+  return new Map(
+    data.map((m) => [m.id, m.is_profile ? dmProfileText(names.get(m.id) ?? null) : m.body]),
+  );
 }
 
 // Join requests the reader may still see (rooms_request_profile_owner's terms): pending and open,
@@ -264,7 +280,7 @@ async function stillOpen(
   rows: Row[],
 ): Promise<{ open: Set<string>; texts: Map<string, string> }> {
   const [texts, requests, invites, joins, friends, feed] = await Promise.all([
-    liveMessages(rows),
+    liveMessages(userId, rows),
     pendingIds('friend_requests', refsOf(rows, 'arkadas_istegi')),
     pendingIds('table_invites', refsOf(rows, 'masa_daveti')),
     ownedRequests(userId, refsOf(rows, 'katilma_istegi')),

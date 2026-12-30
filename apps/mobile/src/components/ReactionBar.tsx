@@ -38,9 +38,10 @@ const BREATH = 1.06;
 // A finger this far over or under the bar lifts no face.
 const SLACK_Y = 40;
 
-// The chat's six faces, as the bar draws them by default.
+// The chat's faces, as the bar draws them by default: six. The seventh ("Çok tatlı") is shown when
+// another app sends it, and offered here once the chats get their new faces.
 const CHAT_FACES = {
-  items: REACTIONS,
+  items: REACTIONS.filter((r) => r !== 'tatli'),
   face: (emoji: Reaction) => <ReactionFace emoji={emoji} size="pick" />,
   label: (emoji: Reaction) => tr.chat.reactWith(tr.chat.reactions[emoji]),
 };

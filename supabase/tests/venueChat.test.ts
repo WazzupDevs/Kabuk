@@ -455,6 +455,9 @@ describe('venue chat: profile through the message', () => {
         age: TEST_AGE,
         // docs/SPEC_V4.md §4.AH: nothing chosen yet.
         favorites: { film: null, song: null, kimya: null },
+        score: 0,
+        friendCount: 0,
+        shareable: false,
       },
     });
   });

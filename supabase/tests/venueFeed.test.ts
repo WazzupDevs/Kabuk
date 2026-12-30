@@ -829,6 +829,43 @@ describe('venue feed: posts do not expire, deleted ones go for good', () => {
   });
 });
 
+describe('venue feed: the day’s count beside the word', () => {
+  async function today(client: Client, before?: string) {
+    const res = await feed(client, {
+      action: 'page',
+      venueId: venue[V],
+      ...(before ? { before } : {}),
+    });
+    return (res.body as VenueFeedPageResponse).today;
+  }
+
+  it('counts the posts of 24 hours the reader’s own page shows, never a reply, on the first page only', async () => {
+    const { a, b, c } = await threeAtVenue();
+    expect(await today(b)).toBe(0);
+    const old = await post(a, 'eski');
+    await sql`update public.venue_posts set created_at = now() - interval '25 hours' where id = ${old}`;
+    const id = await post(a, 'yeni');
+    await post(c, 'yanıt', id);
+    await post(c, 'Cem yazdı');
+    expect(await today(b)).toBe(2);
+    expect(await today(b, new Date().toISOString())).toBeUndefined();
+    // Muted for b only: their number is their page's, nobody else's changes.
+    await feed(b, { action: 'mute', postId: id });
+    expect(await today(b)).toBe(1);
+    expect(await today(a)).toBe(2);
+    expect(await today(c)).toBe(2);
+  });
+
+  it('is the server’s only', async () => {
+    const { a } = await threeAtVenue();
+    const called = await a.rpc('venue_feed_today_for', {
+      target_user_id: await userIdOf(a),
+      target_venue_id: venue[V] ?? '',
+    });
+    expect(called.error).not.toBeNull();
+  });
+});
+
 describe('venue feed: the own posts', () => {
   async function mine(client: Client, before?: string) {
     const res = await feed(client, { action: 'mine', ...(before ? { before } : {}) });
@@ -899,6 +936,24 @@ describe('venue feed: the own posts', () => {
     await sql`update public.venue_posts set created_at = now() - interval '3 days' where id = ${old}`;
     await sql`update public.table_sessions set status = 'ended', ended_at = now() where ended_at is null`;
     expect((await mine(a)).map((p) => p.body)).toEqual(['kalan', 'eski']);
+  });
+
+  // The owner's call, 17 Aralık: one's own post takes a reaction away from the venue; anyone
+  // else's still needs the check-in.
+  it('lets the author react to their own post away from the venue, nobody else’s', async () => {
+    const { a, b } = await threeAtVenue();
+    const own = await post(a, 'benim');
+    const theirs = await post(b, 'onun');
+    await sql`update public.table_sessions set status = 'ended', ended_at = now()
+              where user_id = ${await userIdOf(a)} and ended_at is null`;
+    expect(await feed(a, { action: 'like', postId: own, reaction: 'haha' })).toEqual(OK);
+    expect((await mine(a))[0]).toMatchObject({ reaction: 'haha', likes: 1 });
+    expect(await feed(a, { action: 'unlike', postId: own })).toEqual(OK);
+    expect((await mine(a))[0]).toMatchObject({ reaction: null, likes: 0 });
+    expect(await feed(a, { action: 'like', postId: theirs })).toEqual(NOT_FOUND);
+    await sql`update public.venue_posts set hidden_at = now() where id = ${theirs}`;
+    expect(await feed(a, { action: 'like', postId: theirs })).toEqual(NOT_FOUND);
+    expect(await sql`select 1 from public.venue_post_likes`).toHaveLength(0);
   });
 });
 

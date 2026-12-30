@@ -1074,6 +1074,7 @@ describe('DMs', () => {
       'edited_at',
       'from_me',
       'id',
+      'profile',
       'reactions',
       'reply_to',
       'status',

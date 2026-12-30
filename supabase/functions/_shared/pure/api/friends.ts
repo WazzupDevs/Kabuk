@@ -1,3 +1,4 @@
+import type { ProfileRef } from './profile.ts';
 import type { SharedKanki } from '../sharedKanki.ts';
 import type { CapsuleMark, CapsuleMarkTotal } from '../capsuleMarks.ts';
 import type { ReportReason } from '../chat.ts';
@@ -17,6 +18,10 @@ export type FriendsRequest =
   | { action: 'request'; districtChatMessageId: string }
   // From a venue feed post or reply (docs/SPEC_V4.md §4.Y): the same kind of request.
   | { action: 'request'; venuePostId: string }
+  // The person of a profile card in the caller's DM (docs/SPEC_V4.md §4.AM).
+  | { action: 'request'; dmMessageId: string }
+  // "Ekle" on a row of the own post's reaction list (venue-feed/reactions → ref, §4.Y).
+  | { action: 'request'; venueReactionRef: string }
   // Requests from the venue chat waiting for the caller: the sender's name, age and photo.
   | { action: 'incoming' }
   | { action: 'respond'; requestId: string; accept: boolean }
@@ -144,6 +149,12 @@ export type FriendsAddResponse = { ok: true; friends: boolean };
 export type DmRequest =
   // replyTo: a message of the same conversation (docs/SPEC_V3.md §21.1).
   | { action: 'send'; threadId: string; body: string; replyTo?: string }
+  // A profile as a message (docs/SPEC_V4.md §4.AM): the caller's own, or one they may open whose
+  // owner lets it be shared (profile_not_shared); not_found for one they may not open.
+  | { action: 'send-profile'; threadId: string; profile: ProfileRef }
+  // The cards of the page's profile messages (DM_PROFILES_MAX at most), read from the profiles now:
+  // one missing from the answer is no longer shared. Never kept on the phone.
+  | { action: 'profiles'; messageIds: string[] }
   // The caller's one reaction on a message; null takes it back (§21.2).
   | { action: 'react'; messageId: string; emoji: Reaction | null }
   | { action: 'read'; threadId: string }
@@ -176,6 +187,21 @@ export type DmRequest =
 
 export type DmOkResponse = { ok: true };
 export type DmKankiResponse = { kanki: SharedKanki };
+
+export const DM_PROFILES_MAX = 50;
+
+// No profile id and nothing of who shared it with whom; the profile opens through the message.
+export type SharedProfile = {
+  displayName: string;
+  age: number | null;
+  bio: string | null;
+  score: number;
+  photoUrl: string | null;
+  coverUrl: string | null;
+  // The reader's own profile: it opens the Profil tab.
+  own?: true;
+};
+export type DmProfilesResponse = { profiles: Record<string, SharedProfile> };
 // The message as written (adım 9.1): the app puts it into its page at once, with status 'sent'.
 export type DmSendResponse = { ok: true; messageId: string; createdAt: string };
 // The message as edited: the text kept (trimmed) and when it was edited (null when it never was:
@@ -195,6 +221,9 @@ export type DmInboxThread = {
   lastBody: string | null;
   // The newest message was deleted by its sender: lastBody is empty, the row says "Mesaj silindi".
   lastDeleted: boolean;
+  // The newest message is a profile card: whose, while it may be seen (null: no longer shared).
+  // Absent for any other message and from a function older than §4.AM.
+  lastProfile?: { name: string | null };
   lastFromMe: boolean;
   lastMessageAt: string | null;
   unreadCount: number;
