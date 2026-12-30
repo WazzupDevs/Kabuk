@@ -505,6 +505,9 @@ describe('the room chat', () => {
       badges: [],
       // docs/SPEC_V4.md §4.AH: the limited view carries the same keys, empty.
       favorites: { film: null, song: null, kimya: null },
+      score: 0,
+      friendCount: 0,
+      shareable: false,
     });
     await sql`delete from public.blocks`;
     // She blocked the reader: nothing goes on the blocked side (C+, rule 5; docs/decisions/engelleme.md).

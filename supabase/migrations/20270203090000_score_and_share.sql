@@ -171,8 +171,7 @@ alter table public.dm_messages
   add column is_profile boolean not null default false,
   add column shared_user_id uuid references auth.users (id) on delete set null,
   add constraint dm_messages_shared_check check (shared_user_id is null or is_profile);
-create index dm_messages_shared_idx on public.dm_messages (shared_user_id)
-  where shared_user_id is not null;
+create index dm_messages_shared_idx on public.dm_messages (shared_user_id);
 
 -- A friendship its owner ended leaves its mark on the removed side's row, also where an older decline
 -- keeps the row's status: a card must close there too, and a decline alone (never friends) must not

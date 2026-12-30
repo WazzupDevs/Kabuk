@@ -80,10 +80,10 @@ describe('the score (§4.AL)', () => {
       await sql`delete from private.score_days`;
       await sql`insert into private.score_days (day) values ((now() at time zone 'Europe/Istanbul')::date - 1)`;
       // Two check-ins of one day are one; seven games are five.
-      for (const n of [1, 2]) {
+      for (let i = 0; i < 2; i++) {
         await sql`insert into public.table_sessions
-          (user_id, venue_id, alias, headcount, status, expires_at, ended_at)
-          values (${aId}, ${venueId}, ${`skor-${n}`}, 1, 'ended', now(), now())`;
+          (user_id, venue_id, status, expires_at, ended_at)
+          values (${aId}, ${venueId}, 'ended', now(), now())`;
       }
       for (let i = 0; i < 7; i++) {
         await sql`insert into public.game_results (user_id, concept, mode) values (${aId}, 'signum', 'signum')`;
