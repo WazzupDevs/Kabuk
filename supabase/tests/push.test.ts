@@ -274,7 +274,7 @@ describe('what a format-2 phone draws (§4.AB)', () => {
       title: `${profiled.name} masana katılmak istiyor`,
       person: { name: profiled.name, anonymous: false, photoUrl: expect.any(String) },
     });
-    expect(items[0]?.body).toMatch(/^\d+ · Dokun, isteği gör$/);
+    expect(items[0]?.body).toBe('Dokun, isteği gör');
   });
 
   it('carries the invite’s table name and phones, never the venue', async () => {
