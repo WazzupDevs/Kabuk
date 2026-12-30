@@ -20,6 +20,7 @@ import type {
   FriendsMutualResponse,
   FriendsSentResponse,
   FriendsAddResponse,
+  FriendsFindResponse,
   FriendsHistoryPhotosResponse,
   FriendsMarksResponse,
   FriendsOkResponse,
@@ -39,6 +40,7 @@ import { matchPushRecipient, MUTUAL_FRIENDS_SHOWN } from '../_shared/pure/friend
 import { inviteState, isUnseen } from '../_shared/pure/notifications.ts';
 import { friendMatchPush, PUSH_PREFERENCE } from '../_shared/pure/push.ts';
 import { BROADCAST } from '../_shared/pure/rooms.ts';
+import { USERNAME_FINDS_DAILY, usernameOf } from '../_shared/pure/username.ts';
 import { VENUE_CHAT } from '../_shared/pure/venueChat.ts';
 
 const Body: z.ZodType<FriendsRequest> = z.union([
@@ -50,6 +52,8 @@ const Body: z.ZodType<FriendsRequest> = z.union([
   z.strictObject({ action: z.literal('request'), venuePostId: z.uuid() }),
   z.strictObject({ action: z.literal('request'), dmMessageId: z.uuid() }),
   z.strictObject({ action: z.literal('request'), venueReactionRef: z.uuid() }),
+  z.strictObject({ action: z.literal('request'), usernameRef: z.uuid() }),
+  z.strictObject({ action: z.literal('find-username'), username: z.string().max(100) }),
   z.object({ action: z.literal('incoming') }),
   z.object({ action: z.literal('respond'), requestId: z.uuid(), accept: z.boolean() }),
   z.object({ action: z.literal('add-from-room'), historyId: z.uuid() }),
@@ -221,6 +225,32 @@ async function mutual(userId: string, publicId: string): Promise<FriendsMutualRe
 }
 
 // "Gönderdiğin": the caller's presses, every one waiting (rule 5).
+// "Arkadaş ekle" (§4.AN). The searched text goes to no log or event.
+async function findUsername(userId: string, raw: string): Promise<FriendsFindResponse> {
+  const username = usernameOf(raw);
+  if (!username) return { found: null };
+  const { data, error } = await db.rpc('username_find', {
+    viewer: userId,
+    target_name: username,
+    daily_max: USERNAME_FINDS_DAILY,
+  });
+  if (error) throw dbError('username_find', error);
+  const row = data[0];
+  if (row?.outcome === 'rate_limited') throw new AppError('rate_limited', 'Too many searches.');
+  if (row?.outcome !== 'found') return { found: null };
+  const urls = await signPhotos(db, row.photo_path ? [row.photo_path] : []);
+  return {
+    found: {
+      ref: row.ref,
+      username,
+      displayName: row.display_name,
+      photoUrl: row.photo_path ? (urls.get(row.photo_path) ?? null) : null,
+      requested: row.requested,
+      ...(row.friend_public_id ? { friendPublicId: row.friend_public_id } : {}),
+    },
+  };
+}
+
 async function sent(userId: string): Promise<FriendsSentResponse> {
   const { data, error } = await db.rpc('friends_sent', { viewer: userId });
   if (error) throw dbError('friends_sent', error);
@@ -250,6 +280,7 @@ Deno.serve(
       | FriendsMutualResponse
       | FriendsSentResponse
       | FriendsHistoryPhotosResponse
+      | FriendsFindResponse
       | FriendsIncomingResponse
       | FriendsOkResponse
       | FriendsMarksResponse
@@ -271,6 +302,9 @@ Deno.serve(
 
         case 'sent':
           return await sent(user.id);
+
+        case 'find-username':
+          return await findUsername(user.id, body.username);
 
         case 'history-photos':
           return await historyPhotos(user.id);
@@ -323,10 +357,16 @@ Deno.serve(
                           target_message_id: body.dmMessageId,
                           daily_max: VENUE_CHAT.dailyFriendRequests,
                         })
-                      : await db.rpc('friends_request', {
-                          target_user_id: user.id,
-                          target_history_id: body.historyId,
-                        });
+                      : 'usernameRef' in body
+                        ? await db.rpc('friends_request_username', {
+                            target_user_id: user.id,
+                            target_ref: body.usernameRef,
+                            daily_max: VENUE_CHAT.dailyFriendRequests,
+                          })
+                        : await db.rpc('friends_request', {
+                            target_user_id: user.id,
+                            target_history_id: body.historyId,
+                          });
           if (error) throw dbError('friends_request', error);
           const result = data[0];
           if (result?.outcome === 'already_friends') {

@@ -28,6 +28,11 @@ export function canonicalize(s: string): string {
   return plainText(s).toLocaleLowerCase('tr-TR').replace(/ı/g, 'i');
 }
 
+// canonicalize with the other Turkish letters folded too ("ÇAĞLA" → "cagla"): usernames.
+export function asciiTr(s: string): string {
+  return canonicalize(s).replace(/[çğöşü]/g, (c) => FOLD[c] ?? c);
+}
+
 // Splits a normalized string into words and joins runs of single letters ("d e n i z" → "deniz").
 export function tokenize(s: string, options: TextOptions = {}): string[] {
   const tokens: string[] = [];

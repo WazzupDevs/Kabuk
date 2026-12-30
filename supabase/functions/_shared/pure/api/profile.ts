@@ -51,6 +51,11 @@ export type ProfileView = {
   shareable?: boolean;
   // Only on a friend's profile, when both have a kimya: the two kimyas' chemistry, 35–99 (§4.AI.1).
   chemistry?: number;
+  // Usernames (§4.AN): only on the own profile and a friend's; null without one.
+  username?: string | null;
+  // Only on the own profile: "Adımla bulunabileyim", and when the name may change (null: now).
+  usernameFindable?: boolean;
+  usernameChangeAt?: string | null;
   // Only on the caller's own profile; the gender goes to nobody else (rule 12).
   photoHidden?: boolean;
   birthDate?: string | null;
@@ -73,6 +78,9 @@ export type ChatProfileView = Omit<
   | 'capsuleNick'
   | 'capsuleLook'
   | 'nickRefreshAt'
+  | 'username'
+  | 'usernameFindable'
+  | 'usernameChangeAt'
 > & {
   // Only when the sender is the viewer's friend (friends see each other's public_id, rule 4).
   friendPublicId?: string;
@@ -119,6 +127,11 @@ export type ProfileRequest =
       // Ayarlar → "Oyunlara katılım": the identity a check-in starts with (§4.D).
       defaultParticipation?: 'anonymous' | 'profile';
     }
+  // §4.AN: whether the name could be saved now. Taken, held, reserved and rude answer alike.
+  | { action: 'check-username'; username: string }
+  // Kaydet: the name and "Adımla bulunabileyim"; the same name again changes only the switch.
+  // username_invalid, username_taken, username_too_soon.
+  | { action: 'set-username'; username: string; findable: boolean }
   | { action: 'photo-upload-url' }
   | { action: 'photo-commit'; path: string }
   | { action: 'photo-remove' }
@@ -151,6 +164,7 @@ export type ProfileRequest =
   | { action: 'kimya-answer'; answers: { id: string; option: number }[] };
 
 export type ProfileUploadUrl = { path: string; token: string };
+export type CheckUsernameResponse = { free: boolean };
 export type RefreshNickResponse = { capsuleNick: string; nickRefreshAt: string | null };
 export type SetLookResponse = { capsuleLook: string };
 export type SaveLookResponse = { capsuleLook: string; worn: string[] };
@@ -161,6 +175,7 @@ export type ProfileResponse =
   | ChatProfileView
   | ProfileUploadUrl
   | RefreshNickResponse
+  | CheckUsernameResponse
   | SetLookResponse
   | SaveLookResponse
   | MediaSearchResponse
