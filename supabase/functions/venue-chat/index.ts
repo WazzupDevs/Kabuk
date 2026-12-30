@@ -69,6 +69,7 @@ const Body: z.ZodType<VenueChatRequest> = z.discriminatedUnion('action', [
     after: z.iso.datetime({ offset: true }).optional(),
   }),
   z.object({ action: z.literal('delete'), messageId: z.uuid() }),
+  z.strictObject({ action: z.literal('mute'), lobbyRoomId: z.uuid() }),
   z.object({ action: z.literal('mute'), messageId: z.uuid() }),
   z.object({ action: z.literal('unmute'), muteId: z.uuid() }),
   z.object({ action: z.literal('mutes') }),
@@ -166,10 +167,16 @@ Deno.serve(
       }
       // Nothing goes to the muted person, no broadcast either (rule 5).
       if (body.action === 'mute') {
-        const { data, error } = await db.rpc('venue_chat_mute', {
-          target_user_id: user.id,
-          target_message_id: body.messageId,
-        });
+        const { data, error } =
+          'lobbyRoomId' in body
+            ? await db.rpc('lobby_mute', {
+                target_user_id: user.id,
+                target_room_id: body.lobbyRoomId,
+              })
+            : await db.rpc('venue_chat_mute', {
+                target_user_id: user.id,
+                target_message_id: body.messageId,
+              });
         if (error) throw dbError('venue_chat_mute', error);
         return { muteId: data };
       }

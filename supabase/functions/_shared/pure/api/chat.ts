@@ -32,6 +32,10 @@ export type SafetyRequest =
   // The person of a profile card in the caller's DM (docs/SPEC_V4.md §4.AM): the same report, the
   // same not_found.
   | { action: 'report'; target: 'dm_profile'; messageId: string; reason: ReportReason }
+  // An open table's card (docs/SPEC_V4.md §4.AO): the owner's words and, when the card shows a
+  // profiled opener, the profile. A card without its person can be reported too; not_found once the
+  // table left the lobby.
+  | { action: 'report'; target: 'lobby'; roomId: string; reason: ReportReason }
   // Step 4: a DM thread (last 50 messages) or an encounter of the caller's own history. A history
   // report works after the room has ended; it copies the profile only if that table joined with
   // it. Nothing is written for an unknown row, and the answer does not change.
@@ -71,5 +75,8 @@ export type SafetyRequest =
   // The person of a profile card in the caller's DM (docs/SPEC_V4.md §4.AM).
   | { action: 'block'; dmMessageId: string; report?: ReportReason }
   | { action: 'block'; districtChatMessageId: string }
+  // The opener an open table's card shows, with the identity it shows (§4.AO); not_found when it
+  // shows nobody now.
+  | { action: 'block'; lobbyRoomId: string }
   | { action: 'unblock'; blockId: string };
 export type SafetyResponse = { ok: true };

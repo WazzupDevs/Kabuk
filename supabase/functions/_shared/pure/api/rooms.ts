@@ -13,6 +13,9 @@ export type CreateRoomRequest = {
   open?: boolean;
   intent?: Intent;
   gameTag?: Concept;
+  // The open table's card (§4.AO); see SetVisibilityRequest.
+  showOwner?: boolean;
+  words?: string;
   // Today's app; ignored.
   profiled?: boolean;
   // docs/SPEC_V4.md §4.E (K-45): one of pure/tableIcons.ts; without it the server picks a free one.
@@ -32,7 +35,16 @@ export type SetVisibilityRequest = {
   open: boolean;
   intent?: Intent;
   gameTag?: Concept;
+  // §4.AO: "Lobide beni göster" (absent, as from an older app: the lobby does not learn whose table
+  // it is) and the owner's words, at most LOBBY_WORDS_MAX (contact_not_allowed, profanity_rejected).
+  // Both end with the lobby and with the owner.
+  showOwner?: boolean;
+  words?: string;
 };
+// The photos of the profiled openers among these open tables of the caller's venue, signed for an
+// hour; the names and capsules come with venue_tables. A table without one is left out.
+export type OpenerPhotosRequest = { action: 'opener-photos'; roomIds: string[] };
+export type OpenerPhotosResponse = { photos: { roomId: string; photoUrl: string }[] };
 // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): only the owner of a table in the lobby with a free seat
 // (room_not_available, table_full); `calling: false` ends the call. A table calls again only
 // TABLE_CALL.cooldownSeconds after its last call (rate_limited).
@@ -126,6 +138,7 @@ export type SetIconResponse = { icon: string; name: string };
 export type RerollNameResponse = { name: string; rerollsLeft: number };
 
 export type RoomsRequest =
+  | OpenerPhotosRequest
   | CreateRoomRequest
   | CreateSoloRoomRequest
   | SetVisibilityRequest

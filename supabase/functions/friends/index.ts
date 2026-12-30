@@ -53,6 +53,7 @@ const Body: z.ZodType<FriendsRequest> = z.union([
   z.strictObject({ action: z.literal('request'), dmMessageId: z.uuid() }),
   z.strictObject({ action: z.literal('request'), venueReactionRef: z.uuid() }),
   z.strictObject({ action: z.literal('request'), usernameRef: z.uuid() }),
+  z.strictObject({ action: z.literal('request'), lobbyRoomId: z.uuid() }),
   z.strictObject({ action: z.literal('find-username'), username: z.string().max(100) }),
   z.object({ action: z.literal('incoming') }),
   z.object({ action: z.literal('respond'), requestId: z.uuid(), accept: z.boolean() }),
@@ -363,10 +364,16 @@ Deno.serve(
                             target_ref: body.usernameRef,
                             daily_max: VENUE_CHAT.dailyFriendRequests,
                           })
-                        : await db.rpc('friends_request', {
-                            target_user_id: user.id,
-                            target_history_id: body.historyId,
-                          });
+                        : 'lobbyRoomId' in body
+                          ? await db.rpc('friends_request_lobby', {
+                              target_user_id: user.id,
+                              target_room_id: body.lobbyRoomId,
+                              daily_max: VENUE_CHAT.dailyFriendRequests,
+                            })
+                          : await db.rpc('friends_request', {
+                              target_user_id: user.id,
+                              target_history_id: body.historyId,
+                            });
           if (error) throw dbError('friends_request', error);
           const result = data[0];
           if (result?.outcome === 'already_friends') {

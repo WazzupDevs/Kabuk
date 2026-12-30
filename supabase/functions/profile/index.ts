@@ -80,6 +80,7 @@ const Body: z.ZodType<ProfileRequest> = z.union([
   z.strictObject({ action: z.literal('get'), venueChatMessageId: z.uuid() }),
   z.strictObject({ action: z.literal('get'), districtChatMessageId: z.uuid() }),
   z.strictObject({ action: z.literal('get'), venuePostId: z.uuid() }),
+  z.strictObject({ action: z.literal('get'), lobbyRoomId: z.uuid() }),
   z.strictObject({ action: z.literal('get'), districtPersonRef: z.uuid() }),
   z.strictObject({ action: z.literal('get'), dmMessageId: z.uuid() }),
   z.object({

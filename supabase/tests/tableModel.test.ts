@@ -1048,11 +1048,15 @@ describe('venue_tables: the lobby and the running tables (§4.E, rule 4)', () =>
         'intent',
         'name',
         'open',
+        'opener_look',
+        'opener_name',
+        'opener_profiled',
         'phones',
         'room_id',
         'spot_id',
         'spot_name',
         'waiting_since',
+        'words',
       ].sort(),
     );
     expect(rows[0]).toMatchObject({ open: true, intent: 'game', game_tag: 'sahtekar', phones: 1 });
