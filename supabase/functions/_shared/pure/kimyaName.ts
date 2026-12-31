@@ -1,8 +1,7 @@
 // The kimya's two-word name, its signature and two friends' chemistry (docs/SPEC_V4.md §4.AI.1,
 // docs/decisions/kimya-derin.md; the owner's call, 17 Aralık). The name is "Tone Essence": the
 // essence is the mood of the two kinds (kimya.ts → moodOf), the tone comes from the facts the
-// catalogues give when a favourite is picked, from the person's age and from their answers to the
-// test. Nothing of it is stored: the server works it out on every read, from columns only the
+// catalogues give when a favourite is picked and from their answers to the test. Nothing of it is stored: the server works it out on every read, from columns only the
 // profile function writes. Gender, place, venue, capsule, nick and kanki izleri never enter it.
 import { type FilmKind, type Mood, moodOf, type SongKind } from './kimya.ts';
 
@@ -72,8 +71,9 @@ export function themeOf(keywords: readonly string[]): Theme | null {
   return best;
 }
 
-// The tones as the name writes them: the themes, the film's standing, Native, the eras and the
-// age's two. "Old Soul" is one tone written in two words.
+// The tones as the name writes them: the themes, the film's standing, Native and the eras. The age's
+// two (Nostalgic, Old Soul) are gone with the age (docs/decisions/yas-gizli.md): beside the film's
+// and the song's year they told it to about ten years.
 export const TONES = {
   timeless: 'Timeless',
   crimson: 'Crimson',
@@ -95,8 +95,6 @@ export const TONES = {
   electric: 'Electric',
   retro: 'Retro',
   vintage: 'Vintage',
-  nostalgic: 'Nostalgic',
-  oldsoul: 'Old Soul',
 } as const;
 export type Tone = keyof typeof TONES;
 
@@ -161,9 +159,6 @@ export type KimyaFacts = {
   filmNative: boolean;
   songNative: boolean;
   filmTheme: Theme | null;
-  // The person's age in completed years (what the profile already shows): the age's tones are
-  // built from it alone, so a tone tells nothing more of the birth date (rule 11).
-  age: number | null;
   // The test's answers as sides; empty when skipped.
   traits: readonly Trait[];
 };
@@ -174,8 +169,6 @@ export const LEGENDARY_VOTES = 5000;
 export const HIDDEN_VOTES = 400;
 export const EPIC_MINUTES = 165;
 export const FRESH_YEARS = 3;
-export const NOSTALGIC_FROM_AGE = 10;
-export const NOSTALGIC_TO_AGE = 20;
 
 function eraOf(year: number, currentYear: number, years: readonly number[]): Tone {
   if (years.length > 0 && years.every((y) => y > currentYear - FRESH_YEARS)) return 'fresh';
@@ -189,15 +182,11 @@ function eraOf(year: number, currentYear: number, years: readonly number[]): Ton
 // 1. Timeless: film and song 25 or more years apart.
 // 2. The test: a side the person chose twice or more, or one that agrees with the film's theme.
 // 3. The film's theme.
-// 4. Old Soul: both came out before the person was born.
-// 5. The film's standing: Legendary, Hidden, Epic.
-// 6. Nostalgic: either came out when the person was 10 to 20.
-// 7. Native: a Turkish film and a Turkish song.
-// 8. The era, which always holds.
+// 4. The film's standing: Legendary, Hidden, Epic.
+// 5. Native: a Turkish film and a Turkish song.
+// 6. The era, which always holds.
 export function toneOf(f: KimyaFacts, currentYear: number): Tone {
   const years = [f.filmYear, f.songYear].filter((y): y is number => y !== null);
-  // The birth year as the age gives it (the later of the two it can be).
-  const born = f.age === null ? null : currentYear - f.age;
   if (
     f.filmYear !== null &&
     f.songYear !== null &&
@@ -215,9 +204,6 @@ export function toneOf(f: KimyaFacts, currentYear: number): Tone {
     if (twice) return TRAIT_TONE[top];
   }
   if (f.filmTheme) return f.filmTheme;
-  if (born !== null && years.length === 2 && years.every((y) => y < born)) {
-    return 'oldsoul';
-  }
   if (
     f.filmRating !== null &&
     f.filmVotes !== null &&
@@ -228,12 +214,6 @@ export function toneOf(f: KimyaFacts, currentYear: number): Tone {
   }
   if (f.filmVotes !== null && f.filmVotes < HIDDEN_VOTES) return 'hidden';
   if (f.filmRuntime !== null && f.filmRuntime > EPIC_MINUTES) return 'epic';
-  if (
-    born !== null &&
-    years.some((y) => y - born >= NOSTALGIC_FROM_AGE && y - born <= NOSTALGIC_TO_AGE)
-  ) {
-    return 'nostalgic';
-  }
   if (f.filmNative && f.songNative) return 'native';
   const mean =
     years.length > 0 ? Math.round(years.reduce((a, b) => a + b, 0) / years.length) : currentYear;

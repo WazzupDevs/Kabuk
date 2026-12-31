@@ -8,14 +8,7 @@ import { istanbulToday } from '../functions/_shared/pure/age.ts';
 import { CURRENT_KVKK_VERSION, CURRENT_TERMS_VERSION } from '../functions/_shared/pure/consent.ts';
 import type { Gender } from '../functions/_shared/pure/gender.ts';
 import { deleteFixtureVenues, insertFixtureVenues } from './fixtures/venues.ts';
-import {
-  errorBody,
-  onboarded,
-  PHONES,
-  setTestPhoto,
-  TEST_AGE,
-  TEST_BIRTH_DATE,
-} from './helpers.ts';
+import { errorBody, onboarded, PHONES, setTestPhoto, TEST_BIRTH_DATE } from './helpers.ts';
 import { deleteUserByPhone, invoke, signIn, sql, userIdOf } from './local.ts';
 import {
   FIXTURE_VENUE,
@@ -227,7 +220,7 @@ describe('the game flow (Y-02, AN-01/02/03)', () => {
 });
 
 describe('rooms/request-profile (§23.E)', () => {
-  it('gives the owner the name, age and photo of a profiled requester, while it waits', async () => {
+  it('gives the owner the name and photo, never the age, of a profiled requester, while it waits', async () => {
     const owner = await at(0, 'female');
     const man = await at(1, 'male', { photo: true });
     const stranger = await at(2, 'female');
@@ -238,7 +231,7 @@ describe('rooms/request-profile (§23.E)', () => {
     const card = await rooms(owner, { action: 'request-profile', requestId });
     expect(card).toEqual({
       status: 200,
-      body: { displayName: 'Kişi 1', age: TEST_AGE, photoUrl: expect.any(String) },
+      body: { displayName: 'Kişi 1', age: null, photoUrl: expect.any(String) },
     });
     const notFound = { status: 404, body: errorBody('not_found') };
     expect(await rooms(man, { action: 'request-profile', requestId })).toEqual(notFound);

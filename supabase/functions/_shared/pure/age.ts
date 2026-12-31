@@ -1,5 +1,6 @@
 // Birth date and age (docs/SPEC_V3.md §3.2). Kabuk is for 18 and over; the birth date is never
-// shown to anyone, only the age. The phone and the server use the same functions.
+// shown to anyone, and since 31 Aralık 2026 neither is the age (docs/decisions/yas-gizli.md). The
+// phone and the server use the same functions.
 
 const ADULT_AGE = 18;
 const MAX_AGE = 100;
@@ -82,6 +83,10 @@ export function checkBirthDate(raw: string, today: CalendarDate): BirthDateCheck
   if (age > MAX_AGE) return { ok: false, reason: 'too_old' };
   return { ok: true, value: formatIsoDate(birth), age };
 }
+
+// What every answer carries as somebody's age, the caller's own included (rule 4): nothing. The key
+// stays because the installed apps read it, and write no age for null.
+export const NO_AGE = null;
 
 export function isAdult(age: number): boolean {
   return age >= ADULT_AGE;

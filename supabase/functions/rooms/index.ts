@@ -39,7 +39,7 @@ import type {
   SetIconResponse,
   TestBotsResponse,
 } from '../_shared/pure/api/rooms.ts';
-import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import { NO_AGE } from '../_shared/pure/age.ts';
 import { isTableGame, PICKS } from '../_shared/pure/gameFrame.ts';
 import { PHOTO_BUCKET, PHOTO_URL_SECONDS } from '../_shared/pure/profile.ts';
 import {
@@ -156,7 +156,7 @@ const Body: z.ZodType<RoomsRequest> = z.discriminatedUnion('action', [
 
 const db = serviceClient();
 
-// The request card's profile (docs/SPEC_V3.md §23.E): the name, the age and the photo of a
+// The request card's profile (docs/SPEC_V3.md §23.E): the name and the photo of a
 // requester who sat down profiled, for the owner who answers while the request waits.
 // Everything else answers not_found alike; nothing in the answer names the account (rule 4).
 async function requestProfile(userId: string, requestId: string): Promise<RequestProfileResponse> {
@@ -168,11 +168,10 @@ async function requestProfile(userId: string, requestId: string): Promise<Reques
   if (!owner.data) throw new AppError('not_found', 'Request not found.');
   const { data, error } = await db
     .from('profiles')
-    .select('display_name, birth_date, photo_path, photo_hidden_at')
+    .select('display_name, photo_path, photo_hidden_at')
     .eq('id', owner.data)
     .single();
   if (error) throw dbError('profiles', error);
-  const born = data.birth_date ? parseIsoDate(data.birth_date) : null;
   let photoUrl: string | null = null;
   if (data.photo_path && !data.photo_hidden_at) {
     const signed = await db.storage
@@ -183,7 +182,7 @@ async function requestProfile(userId: string, requestId: string): Promise<Reques
   }
   return {
     displayName: data.display_name,
-    age: born ? ageOn(born, istanbulToday(new Date())) : null,
+    age: NO_AGE,
     photoUrl,
   };
 }

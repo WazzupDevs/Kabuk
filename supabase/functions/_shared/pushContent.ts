@@ -3,7 +3,6 @@
 // app's own screens use. No venue, no location, no gender (rule 4, rule 12).
 import type { Db } from './auth.ts';
 import { dbError } from './db.ts';
-import { ageOn, istanbulToday, parseIsoDate } from './pure/age.ts';
 import {
   dmContent,
   friendMatchContent,
@@ -16,11 +15,6 @@ import {
 import type { PushDraft } from './push.ts';
 
 type Shown = { name: string; photoPath: string | null };
-
-function ageOf(birthDate: string | null): number | null {
-  const born = birthDate ? parseIsoDate(birthDate) : null;
-  return born ? ageOn(born, istanbulToday(new Date())) : null;
-}
 
 async function profileOf(db: Db, userId: string): Promise<Shown | null> {
   const { data, error } = await db
@@ -83,7 +77,6 @@ export async function friendRequestNotice(
       requestId,
       fromChat,
       name,
-      age: fromChat ? ageOf(row.birth_date) : null,
       photoPath: fromChat ? row.photo_path : null,
     }),
     subject: { personId: fromUserId },
@@ -165,7 +158,7 @@ export async function joinRequestNotice(db: Db, requestId: string): Promise<Push
     if (!session.data) return null;
     const { data, error } = await db
       .from('profiles')
-      .select('display_name, birth_date, photo_path, photo_hidden_at')
+      .select('display_name, photo_path, photo_hidden_at')
       .eq('id', session.data.user_id)
       .maybeSingle();
     if (error) throw dbError('profiles', error);
@@ -174,7 +167,6 @@ export async function joinRequestNotice(db: Db, requestId: string): Promise<Push
     requester = {
       kind: 'profiled',
       name: data.display_name ?? jr.data.requester_alias,
-      age: ageOf(data.birth_date),
       photoPath: data.photo_hidden_at ? null : data.photo_path,
     };
   } else {
