@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { ProfileView } from '../functions/_shared/pure/api/profile.ts';
 import type { OpenerPhotosResponse } from '../functions/_shared/pure/api/rooms.ts';
+import { LOBBY_GAMES } from '../functions/_shared/pure/rooms.ts';
 import { deleteFixtureVenues, insertFixtureVenues } from './fixtures/venues.ts';
 import { errorBody, setTestPhoto, waitUntilBlocked } from './helpers.ts';
 import { dbUrl, deleteUserByPhone, invoke, sql } from './local.ts';
@@ -141,6 +142,19 @@ describe('what the lobby reads', () => {
     expect(await request(viewer, roomId)).toEqual(OK);
     expect(await sql`select 1 from public.friend_presses`).toEqual([]);
     expect(await sql`select 1 from public.blocks`).toEqual([]);
+  });
+
+  it('carries every game of the sheet as its tag, and no other', async () => {
+    const [owner, viewer] = [await at(0), await at(1)];
+    const roomId = await openTable(owner);
+    for (const gameTag of LOBBY_GAMES) {
+      expect(await setCard(owner, roomId, { intent: 'game', gameTag })).toEqual(OK);
+      const { data } = await viewer.client.rpc('venue_tables', {
+        target_venue_id: venue['at-anchor'] ?? '',
+      });
+      expect(data?.find((r) => r.room_id === roomId)?.game_tag).toBe(gameTag);
+    }
+    expect((await setCard(owner, roomId, { intent: 'game', gameTag: 'poker' })).status).toBe(400);
   });
 
   it('gives nothing to somebody checked in elsewhere', async () => {

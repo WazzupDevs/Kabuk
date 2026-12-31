@@ -17,6 +17,20 @@ export const VISIBILITIES = ['private', 'open'] as const;
 export type Concept = (typeof CONCEPTS)[number];
 export type Visibility = (typeof VISIBILITIES)[number];
 
+// The games an open table can be tagged with ("Masanı lobiye aç", docs/SPEC_V4.md §4.AO), as the
+// sheet lists them. The older tags (CONCEPTS) are still taken from the apps that send them.
+export const LOBBY_GAMES = [
+  'kibrit',
+  'signum',
+  'vampir',
+  'kaupholl',
+  'tabu',
+  'sahtekar',
+  'sprengja',
+] as const;
+export type GameTag = Concept | (typeof LOBBY_GAMES)[number];
+export const GAME_TAGS: readonly GameTag[] = [...new Set<GameTag>([...LOBBY_GAMES, ...CONCEPTS])];
+
 // The optional intent label of a room ("Oyun" / "Sohbet"), chosen when it is created (§5.2).
 export const INTENTS = ['game', 'chat'] as const;
 export type Intent = (typeof INTENTS)[number];

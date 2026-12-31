@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { LOBBY_GAMES } from './rooms.ts';
 import { gameTag, lobbyActions, requestGone, tableState } from './tableCard.ts';
 
 const room = (status: string, visibility = 'open') => ({ status, visibility });
@@ -52,8 +53,10 @@ describe('lobbyActions', () => {
 });
 
 describe('gameTag', () => {
-  it('keeps the six games and reads anything else as "fark etmez"', () => {
+  it('keeps the games and reads anything else as "fark etmez"', () => {
     expect(gameTag('tabu')).toBe('tabu');
+    // docs/SPEC_V4.md §4.AO: today's games as well.
+    for (const game of LOBBY_GAMES) expect(gameTag(game)).toBe(game);
     expect(gameTag('ibre')).toBe('ibre');
     expect(gameTag(null)).toBeNull();
     expect(gameTag('')).toBeNull();
