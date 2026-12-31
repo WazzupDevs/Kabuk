@@ -1979,4 +1979,4 @@ Deneme özelliği (`time_capsule`; bayrak kuralı §4.AJ). Kişi mekandayken isi
 - Sahibi isterse bir söz bırakır: en çok 40 harf, tek satır; küfür, telefon, adres, bağlantı ve kullanıcı adı reddedilir (`_shared/pure/lobbyWords.ts`).
 - Karttaki yüze basınca kişi sayfası açılır: profil (yalnız profilli açanda), arkadaşlık isteği (sohbetten istek gibi, yer adı taşımaz), sessize alma, engelleme ve şikayet; hepsi masanın kimliğiyle istenir, profil kimliği gitmez. Kişisi gösterilmeyen kartın sözü de şikayet edilebilir; yanıt kimin olduğunu söylemez.
 - Görünme ve söz masa lobiden çekilince, kapanınca ve sahibi değişince silinir. Süren masalar sahibini göstermez.
-- Engellenen kimliğin açtığı masa engelleyende kişisiz ve sözsüz kalır; masa listeden kaybolmaz (kural 5).
+- Kartta görünen kimlik engellenince masa engelleyende kişisiz ve sözsüz kalır, listeden kaybolmaz. Kişisi gizli kart engelle değişmez: değişseydi masanın kimin olduğunu söylerdi (kural 5).
