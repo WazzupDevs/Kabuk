@@ -1981,3 +1981,9 @@ Deneme özelliği (`time_capsule`; bayrak kuralı §4.AJ). Kişi mekandayken isi
 - Oyun etiketi bugünkü yedi oyundan biridir (`LOBBY_GAMES`: Kibrit, Signum, Vampir Köylü, Kaupholl, Kinshi, Krot, Sprengja); eski uygulamanın gönderdiği eski etiketler de kabul edilir, bir etiketi tanımayan uygulama onu göstermez.
 - Görünme ve söz masa lobiden çekilince, kapanınca ve sahibi değişince silinir. Süren masalar sahibini göstermez.
 - Kartta görünen kimlik engellenince masa engelleyende kişisiz ve sözsüz kalır, listeden kaybolmaz. Kişisi gizli kart engelle değişmez: değişseydi masanın kimin olduğunu söylerdi (kural 5).
+
+## 4.AP Kankinin 3B parçaları başkalarında (proje sahibinin kararı, 30 Aralık)
+
+- Süsle'de takılan 3B parçalar hesaba kaydedilir ve anonim kimliğin görünüşüyle birlikte gider: masadaki koltuk, mekan ve semt sohbeti, açık masa kartı, oyun geçmişi. Profil yanıtına ve profilli kimliğe girmez (kural 4); kişinin kendisi kendi profilinde görür.
+- Yedi yuva, yuva başına bir parça (`_shared/pure/kankiPieces.ts`). Paketten çıkan bir parça sahibindeyse takılır, sunucu denetler; paket dışındaki parçalar herkesindir. Tanınmayan parça atılır.
+- Mesaj ve koltuk, yazıldığı andaki görünüşü taşır (K-10). Eski uygulama parçaları çizmez, 2B kapsülü gösterir.

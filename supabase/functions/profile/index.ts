@@ -34,6 +34,7 @@ import type {
 import { NO_AGE } from '../_shared/pure/age.ts';
 import { earnedBadges } from '../_shared/pure/badges.ts';
 import { LOOK_MAX_LENGTH, nickRefreshAt, normalizeLook } from '../_shared/pure/capsule.ts';
+import { KANKI_SLOTS, piecesOf, withPieces } from '../_shared/pure/kankiPieces.ts';
 import type { Gender } from '../_shared/pure/gender.ts';
 import { accessoriesOf, slotConflict, withoutNewRetiredParts } from '../_shared/pure/gifts.ts';
 import { AppError } from '../_shared/pure/errors.ts';
@@ -113,6 +114,7 @@ const Body: z.ZodType<ProfileRequest> = z.union([
   z.strictObject({
     action: z.literal('save-look'),
     look: z.string().max(LOOK_MAX_LENGTH),
+    pieces: z.array(z.string().max(40)).max(KANKI_SLOTS.length).optional(),
     accessoryIds: z
       .array(
         z
@@ -463,7 +465,7 @@ Deno.serve(
 
       // K-47: the caller's own look, as the catalog knows it (unknown parts dropped). Written now;
       // what was written before keeps its look (K-10).
-      // The worn pack accessory stays (§4.U: the database keeps its "x:" token), and a capsule part
+      // The worn pack accessory stays (§4.U: the database keeps its "x:" token), so do the 3D pieces, and a capsule part
       // that became a pack accessory is kept only by a look that already wears it.
       case 'set-look': {
         const requested = normalizeLook(body.look);
@@ -478,7 +480,10 @@ Deno.serve(
             throw new AppError('onboarding_required', 'Complete onboarding first.');
           const { data, error } = await db.rpc('profile_set_look', {
             target_user_id: user.id,
-            new_look: withoutNewRetiredParts(requested, current.data.capsule_look),
+            new_look: withPieces(
+              withoutNewRetiredParts(requested, current.data.capsule_look),
+              piecesOf(current.data.capsule_look),
+            ),
             read_look: current.data.capsule_look ?? '',
           });
           if (error) throw dbError('profile_set_look', error);
@@ -505,7 +510,10 @@ Deno.serve(
             throw new AppError('onboarding_required', 'Complete onboarding first.');
           const { data, error } = await db.rpc('profile_save_look', {
             target_user_id: user.id,
-            new_look: withoutNewRetiredParts(requested, current.data.capsule_look),
+            new_look: withPieces(
+              withoutNewRetiredParts(requested, current.data.capsule_look),
+              body.pieces ?? piecesOf(current.data.capsule_look),
+            ),
             read_look: current.data.capsule_look ?? '',
             target_accessory_ids: body.accessoryIds,
           });
