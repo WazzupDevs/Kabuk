@@ -17,7 +17,6 @@ import {
   errorBody,
   onboarded,
   PHONES,
-  TEST_AGE,
   TEST_BIRTH_DATE,
   withPhotoForChoice,
 } from './helpers.ts';
@@ -380,10 +379,10 @@ describe('profile/get', () => {
         bio: null,
         photoUrl: null,
         badges: [],
-        age: TEST_AGE,
+        age: null,
       },
     });
-    // The age, never the birth date; the hidden flag only for the owner.
+    // Neither the age nor the birth date; the hidden flag only for the owner.
     expect((await get(b, idA)).body).not.toHaveProperty('photoHidden');
     expect((await get(b, idA)).body).not.toHaveProperty('birthDate');
     expect(JSON.stringify((await get(b, idA)).body)).not.toContain(TEST_BIRTH_DATE);
@@ -475,7 +474,7 @@ describe('profile/get', () => {
         photoUrl: null,
         coverUrl: null,
         badges: [],
-        age: TEST_AGE,
+        age: null,
         photoHidden: false,
         birthDate: TEST_BIRTH_DATE,
         // Step 23.2 (docs/SPEC_V3.md §23.D): the own gender, given at sign-up.

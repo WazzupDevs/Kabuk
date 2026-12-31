@@ -411,7 +411,7 @@ describe('the room chat', () => {
         {
           profiled: true,
           displayName: 'Ayşe',
-          age: expect.any(Number),
+          age: null,
           photoUrl: expect.any(String),
           // It changed identity here: no time, or the row it left would name it.
           joinedAt: null,
@@ -501,7 +501,7 @@ describe('the room chat', () => {
       bio: null,
       photoUrl: expect.any(String),
       coverUrl: null,
-      age: expect.any(Number),
+      age: null,
       badges: [],
       // docs/SPEC_V4.md §4.AH: the limited view carries the same keys, empty.
       favorites: { film: null, song: null, kimya: null },

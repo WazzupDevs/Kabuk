@@ -20,7 +20,7 @@ import type {
   VenueFeedReactionsResponse,
   VenueFeedRequest,
 } from '../_shared/pure/api/venueFeed.ts';
-import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import { NO_AGE } from '../_shared/pure/age.ts';
 import { REPORT_REASONS } from '../_shared/pure/chat.ts';
 import {
   isVenuePostReaction,
@@ -65,12 +65,6 @@ const announce = (venueId: string) => announceFeed(db, venueId);
 
 // The most reactions the owner's list shows (newest first).
 const REACTIONS_MAX = 200;
-
-// The age, computed here; the birth date never leaves (rule 4).
-function ageOf(birthDate: string | null): number | null {
-  const born = birthDate ? parseIsoDate(birthDate) : null;
-  return born ? ageOn(born, istanbulToday(new Date())) : null;
-}
 
 type Row = {
   id: string;
@@ -259,8 +253,7 @@ Deno.serve(
         return { ok: true };
       }
       // Who left which reaction on the caller's own post or reply: only its author, wherever they
-      // are (rule 4; owner, 17 Aralık); empty for anyone else. No account id goes; the age, never
-      // the birth date.
+      // are (rule 4; owner, 17 Aralık); empty for anyone else. No account id goes, no age.
       if (body.action === 'reactions') {
         const { data, error } = await db.rpc('venue_feed_own_reactions', {
           target_user_id: user.id,
@@ -282,7 +275,7 @@ Deno.serve(
                     reaction: kind,
                     createdAt: r.created_at,
                     ref: r.ref,
-                    age: ageOf(r.birth_date),
+                    age: NO_AGE,
                     friend: r.friend,
                     sentId: r.friend ? null : r.sent_id,
                   },
