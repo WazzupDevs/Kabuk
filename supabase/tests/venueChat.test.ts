@@ -21,7 +21,6 @@ import {
   onboarded,
   PHONES,
   setTestPhoto,
-  TEST_AGE,
   waitForBroadcast,
   waitUntilBlocked,
   venueChatIdentity,
@@ -439,7 +438,7 @@ describe('venue chat: photos (venue-chat/page)', () => {
 });
 
 describe('venue chat: profile through the message', () => {
-  it('opens the profile of a profiled sender: name, age, bio, badges, no public_id', async () => {
+  it('opens the profile of a profiled sender: name, bio, badges, no age, no public_id', async () => {
     const { a, b } = await threeAtVenue();
     await invoke(a, 'profile', { action: 'update', bio: 'Kampüsteyim' });
     const { messageId } = (await send(a, 'merhaba', true)).body;
@@ -452,7 +451,7 @@ describe('venue chat: profile through the message', () => {
         photoUrl: null,
         coverUrl: null,
         badges: [],
-        age: TEST_AGE,
+        age: null,
         // docs/SPEC_V4.md §4.AH: nothing chosen yet.
         favorites: { film: null, song: null, kimya: null },
         score: 0,
@@ -834,7 +833,7 @@ describe('venue chat: reports, hiding and blocks', () => {
 });
 
 describe('venue chat: friend requests', () => {
-  it('sends from a profiled message; the recipient sees name, age and photo, then accepts', async () => {
+  it('sends from a profiled message; the recipient sees name and photo, then accepts', async () => {
     const { a, b } = await threeAtVenue();
     const messageId = (await send(a, 'merhaba', true)).body.messageId;
     expect(
@@ -848,7 +847,7 @@ describe('venue chat: friend requests', () => {
         requestId: expect.any(String),
         venueName: 'Test Kafe Çapa',
         displayName: 'Burak',
-        age: TEST_AGE,
+        age: null,
         photoUrl: null,
         createdAt: expect.any(String),
       },

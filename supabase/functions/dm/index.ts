@@ -17,7 +17,7 @@ import { handle } from '../_shared/http.ts';
 import { checkedDmText, readDm, sendDm, sendDmProfile } from '../_shared/dmSend.ts';
 import { notifyInbox } from '../_shared/inbox.ts';
 import { signPhotos } from '../_shared/photos.ts';
-import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import { NO_AGE } from '../_shared/pure/age.ts';
 import { DM_PROFILES_MAX } from '../_shared/pure/api/friends.ts';
 import type {
   DmEditResponse,
@@ -137,7 +137,6 @@ async function profiles(userId: string, messageIds: string[]): Promise<DmProfile
   const rows = data as {
     message_id: string;
     display_name: string;
-    birth_date: string | null;
     bio: string | null;
     photo_path: string | null;
     cover_path: string | null;
@@ -148,16 +147,14 @@ async function profiles(userId: string, messageIds: string[]): Promise<DmProfile
     db,
     rows.flatMap((r) => [r.photo_path, r.cover_path]).filter((p): p is string => !!p),
   );
-  const today = istanbulToday(new Date());
   return {
     profiles: Object.fromEntries(
       rows.map((r) => {
-        const born = r.birth_date ? parseIsoDate(r.birth_date) : null;
         return [
           r.message_id,
           {
             displayName: r.display_name,
-            age: born ? ageOn(born, today) : null,
+            age: NO_AGE,
             bio: r.bio,
             score: r.score,
             photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,

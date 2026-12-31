@@ -186,22 +186,20 @@ export function dmProfileText(name: string | null): string {
 }
 
 // A friend request, as the bell shows it (friends/notifications): from a chat or the feed, the
-// sender's name, age and photo (rule 4: the sender opened them); from a table's play history, only
+// sender's name and photo (rule 4: the sender opened them); from a table's play history, only
 // the name it had at the table, no photo. Never the venue.
 export function friendRequestContent(args: {
   requestId: string;
   fromChat: boolean;
   name: string;
-  age: number | null;
   photoPath: string | null;
 }): PushContent {
-  const where = args.fromChat ? 'Sohbetten' : 'Masadan';
   return {
     kind: 'arkadas_istegi',
     channel: 'friends',
     group: `friend:${args.requestId}`,
     title: `${args.name} arkadaşlık isteği gönderdi`,
-    body: args.fromChat && args.age !== null ? `${where} · ${args.age}` : where,
+    body: args.fromChat ? 'Sohbetten' : 'Masadan',
     person: {
       name: args.name,
       photoPath: args.fromChat ? args.photoPath : null,
@@ -259,11 +257,11 @@ export function inviteContent(args: {
 }
 
 // A join request to the owner, as the request card shows it (docs/SPEC_V4.md §4.E): a table of
-// several by its name and phones; one person profiled by name, age and photo (rooms/request-profile);
+// several by its name and phones; one person profiled by name and photo (rooms/request-profile);
 // one person anonymous by the nick, with the capsule icon and no photo. "Bu masadayım" says so.
 export type JoinRequester =
   | { kind: 'table'; tableName: string; phones: number }
-  | { kind: 'profiled'; name: string; age: number | null; photoPath: string | null }
+  | { kind: 'profiled'; name: string; photoPath: string | null }
   | { kind: 'anonymous'; nick: string };
 
 export function joinRequestContent(args: {
@@ -273,14 +271,7 @@ export function joinRequestContent(args: {
 }): PushContent {
   const r = args.requester;
   const name = r.kind === 'table' ? r.tableName : r.kind === 'profiled' ? r.name : r.nick;
-  const note =
-    r.kind === 'table'
-      ? `${r.phones} kişi`
-      : r.kind === 'profiled'
-        ? r.age === null
-          ? null
-          : String(r.age)
-        : 'Anonim';
+  const note = r.kind === 'table' ? `${r.phones} kişi` : r.kind === 'anonymous' ? 'Anonim' : null;
   const phones = r.kind === 'table' ? r.phones : 1;
   return {
     kind: 'katilma_istegi',

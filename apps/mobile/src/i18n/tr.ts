@@ -307,7 +307,7 @@ export const tr = {
     birthTitle: 'Doğum tarihin',
     // KayitDogum: the lines under the date.
     birthPrivate: 'Doğum tarihin kimseye görünmez.',
-    birthPrivateSub: 'Profilinde yalnızca yaşın görünür.',
+    birthPrivateSub: 'Yaşın kimseye görünmez.',
     birthLocked: 'Sonra değiştiremezsin.',
     day: 'Gün',
     month: 'Ay',
@@ -320,8 +320,7 @@ export const tr = {
     // The confirmation after "Devam" (K-55, K-63; KayitDogumOnay).
     birthConfirmTitle: (d: CalendarDate) =>
       `${d.day} ${MONTHS[d.month - 1] ?? ''} ${d.year} doğru mu?`,
-    birthConfirmBody: (age: number) =>
-      `Profilinde ${age} yaşında görünürsün. Doğum tarihini sonra değiştiremezsin.`,
+    birthConfirmBody: (age: number) => `${age} yaşındasın. Doğum tarihini sonra değiştiremezsin.`,
     birthConfirm: 'Evet, doğru',
     birthFix: 'Düzelt',
     // The gender (docs/SPEC_V3.md §23.D; canvas: Faz 3 · 23.2): asked at sign-up. Shown to nobody
@@ -1003,7 +1002,7 @@ export const tr = {
     edit: 'Profili düzenle',
     // Profili düzenle (yeni arayüz tuvali, ProfilDuzenle): the note under the locked birth date,
     // its last words the link to the contact address.
-    birthDateNote: 'Doğum tarihin değiştirilemez, profilinde yalnızca yaşın görünür. Yanlışsa ',
+    birthDateNote: 'Doğum tarihin değiştirilemez, yaşın kimseye görünmez. Yanlışsa ',
     birthDateContact: 'bizimle iletişime geç',
     birthDateEnd: '.',
     // "2000-03-14" → "14 Mart 2000".
@@ -1474,7 +1473,7 @@ export const tr = {
     deleted: 'Mesaj silindi.',
     sendRequest: 'Arkadaşlık isteği gönder',
     requestConfirmTitle: 'İstek gönderilsin mi?',
-    requestConfirmBody: 'İstek gönderirsen profilin ona görünür: adın, yaşın ve fotoğrafın.',
+    requestConfirmBody: 'İstek gönderirsen profilin ona görünür: adın ve fotoğrafın.',
     requestConfirm: 'İsteği gönder',
     requestSent: 'İstek gönderildi.',
     blockConfirmTitle: 'Bu kişi engellensin mi?',
@@ -3644,7 +3643,7 @@ export const tr = {
       'Anonim adın hesabına sabittir, anonimken ziyaretler arasında aynı adla tanınabilirsin. Adın ve profilin yalnızca profilinle girdiğinde ya da arkadaş olduğunda görünür.',
     phoneLabel: 'Telefon numaran',
     fixedNote:
-      "Doğum tarihin ve cinsiyetin uygulamadan değiştirilemez; profilinde yalnızca yaşın görünür. Yanlış girdiysen İletişim'den bize yaz.",
+      "Doğum tarihin ve cinsiyetin uygulamadan değiştirilemez; yaşın kimseye görünmez. Yanlış girdiysen İletişim'den bize yaz.",
     deleteBody:
       'Profilin, arkadaşların, mesajların ve aksesuarların kalıcı olarak silinir. Yedeklerden de 7 gün içinde silinir. Bu geri alınamaz.',
     blockedNote: 'Engellediğin kişi bunu görmez.',

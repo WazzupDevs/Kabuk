@@ -31,7 +31,7 @@ import type {
   ProfileResponse,
   ProfileView,
 } from '../_shared/pure/api/profile.ts';
-import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import { NO_AGE } from '../_shared/pure/age.ts';
 import { earnedBadges } from '../_shared/pure/badges.ts';
 import { LOOK_MAX_LENGTH, nickRefreshAt, normalizeLook } from '../_shared/pure/capsule.ts';
 import type { Gender } from '../_shared/pure/gender.ts';
@@ -228,23 +228,15 @@ function requireName(displayName: string | null): void {
   if (!displayName) throw new AppError('display_name_required', 'Choose a display name first.');
 }
 
-async function ageAndBadges(userId: string) {
-  const [stats, birth] = await Promise.all([
-    db.rpc('user_stats', { target_user_id: userId }),
-    db.from('profiles').select('birth_date').eq('id', userId).single(),
-  ]);
+async function badgesOf(userId: string) {
+  const stats = await db.rpc('user_stats', { target_user_id: userId });
   if (stats.error) throw dbError('user_stats', stats.error);
-  if (birth.error) throw dbError('profiles', birth.error);
   const counts = stats.data[0];
-  const born = birth.data.birth_date ? parseIsoDate(birth.data.birth_date) : null;
-  return {
-    age: born ? ageOn(born, istanbulToday(new Date())) : null,
-    badges: earnedBadges({
-      games: counts?.games ?? 0,
-      voiceTabuWins: counts?.voice_tabu_wins ?? 0,
-      distinctTables: counts?.distinct_tables ?? 0,
-    }),
-  };
+  return earnedBadges({
+    games: counts?.games ?? 0,
+    voiceTabuWins: counts?.voice_tabu_wins ?? 0,
+    distinctTables: counts?.distinct_tables ?? 0,
+  });
 }
 
 // The profile behind a profiled message, a feed post, a row of Odadakiler or a profile card in a DM
@@ -291,14 +283,14 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     if (signed.error) throw new Error(`storage sign failed (${signed.error.message})`);
     photoUrl = reachablePhotoUrl(signed.data.signedUrl);
   }
-  const [more, counts] = await Promise.all([ageAndBadges(owner.data), countsOf(owner.data)]);
+  const [badges, counts] = await Promise.all([badgesOf(owner.data), countsOf(owner.data)]);
   if (limited) {
     return {
       displayName: data.display_name,
       bio: null,
       photoUrl,
       coverUrl: null,
-      age: more.age,
+      age: NO_AGE,
       badges: [],
       // The same keys as the full view: a missing key would tell of the block.
       favorites: { film: null, song: null, kimya: null },
@@ -312,7 +304,8 @@ async function chatProfileOf(viewer: string, ownerId: string, limited = false) {
     bio: data.bio,
     photoUrl,
     coverUrl: await coverUrlOf(data.cover_path, !!data.cover_hidden_at),
-    ...more,
+    age: NO_AGE,
+    badges,
     ...counts,
     favorites: await favoritesOf(db, data),
     // A friend's profile kimliği goes to the friend (rule 4): the screen offers the DM, not a
@@ -394,8 +387,6 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
   if (stats.error) throw dbError('user_stats', stats.error);
   if (birth.error) throw dbError('profiles', birth.error);
   const counts = stats.data[0];
-  const born = birth.data.birth_date ? parseIsoDate(birth.data.birth_date) : null;
-  const age = born ? ageOn(born, istanbulToday(new Date())) : null;
   // A friend sees the two kimyas' chemistry (§4.AI.1); a table's people and the rest do not.
   let chemistry = {};
   let isFriend = false;
@@ -430,7 +421,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
       voiceTabuWins: counts?.voice_tabu_wins ?? 0,
       distinctTables: counts?.distinct_tables ?? 0,
     }),
-    age,
+    age: NO_AGE,
     ...tally,
     ...chemistry,
     ...(row.is_self || isFriend ? await usernameFields(row.user_id, row.is_self) : {}),

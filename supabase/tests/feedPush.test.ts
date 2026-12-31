@@ -465,7 +465,7 @@ describe('locks (§4.AB, rule 10)', () => {
   });
 });
 
-// İfadeler (the owner's call, 17 Aralık; docs/decisions/ifade-listesi.md): each row's age, a
+// İfadeler (the owner's call, 17 Aralık; docs/decisions/ifade-listesi.md): each row without an age, a
 // random key and its friend state; "Ekle" on the key asks as from a post, swallowed alike.
 describe('İfadeler: Ekle on a row', () => {
   const reactors = async (p: Person, postId: string) =>
@@ -479,9 +479,9 @@ describe('İfadeler: Ekle on a row', () => {
     await react(b, root, 'haha');
     await react(c, root, 'love');
     const before = await reactors(a, root);
-    expect(before.reactions.map((r) => [r.friend, r.sentId, typeof r.age])).toEqual([
-      [false, null, 'number'],
-      [false, null, 'number'],
+    expect(before.reactions.map((r) => [r.friend, r.sentId, r.age])).toEqual([
+      [false, null, null],
+      [false, null, null],
     ]);
     const text = JSON.stringify(before);
     for (const p of [b, c]) {

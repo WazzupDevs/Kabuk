@@ -444,7 +444,7 @@ describe('the bell (§4.G, K-70)', () => {
       at(5),
     ]);
     await setTestPhoto(viaChat.client);
-    // A request from the venue chat: name, age, photo and the venue as today.
+    // A request from the venue chat: name, photo and the venue as today.
     await sql`
       insert into public.friend_requests (from_user_id, to_user_id, source, venue_chat_context)
       values (${viaChat.userId}, ${me.userId}, 'venue_chat',
@@ -494,7 +494,7 @@ describe('the bell (§4.G, K-70)', () => {
       state: 'pending',
       venueName: 'Test Kafe Çapa',
       displayName: viaChat.name,
-      age: expect.any(Number),
+      age: null,
       photoUrl: expect.stringContaining('http'),
       publicId: null,
     });

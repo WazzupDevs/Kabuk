@@ -23,7 +23,7 @@ import {
   tmdbAuth,
   tmdbImage,
 } from '../_shared/pure/favorites.ts';
-import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import { istanbulToday } from '../_shared/pure/age.ts';
 import { filmKindOf, isFilmKind, isSongKind, songKindOf } from '../_shared/pure/kimya.ts';
 import {
   isTheme,
@@ -325,13 +325,13 @@ export function clearedColumns(kind: FavoriteKind): ProfileUpdate {
       };
 }
 
-// With what the kimya is worked out from (§4.AI.1): the birth date and the test's sides stay on
+// With what the kimya is worked out from (§4.AI.1): the test's sides stay on
 // the server, only the kimya's view goes out.
 export const FAVORITE_COLUMNS =
   'fav_film_title, fav_film_year, fav_film_poster_path, fav_film_kind, fav_song_title, fav_song_artist, fav_song_art_path, fav_song_url, fav_song_kind, fav_film_runtime, fav_film_rating, fav_film_votes, fav_film_native, fav_film_theme, fav_song_year, fav_song_native';
 
-// Read with the favourites only to work the kimya out; neither goes out as such.
-export const KIMYA_PRIVATE_COLUMNS = 'kimya_traits, birth_date';
+// Read with the favourites only to work the kimya out; it does not go out as such.
+export const KIMYA_PRIVATE_COLUMNS = 'kimya_traits';
 
 type FavoriteRow = {
   fav_film_title: string | null;
@@ -351,14 +351,12 @@ type FavoriteRow = {
   fav_song_year: number | null;
   fav_song_native: boolean | null;
   kimya_traits: string[] | null;
-  birth_date: string | null;
 };
 
 // The facts a kimya needs: both favourites with their kinds; otherwise none.
 export function kimyaFactsOf(row: FavoriteRow): KimyaFacts | null {
   if (!row.fav_film_title || !row.fav_song_title) return null;
   if (!isFilmKind(row.fav_film_kind) || !isSongKind(row.fav_song_kind)) return null;
-  const born = row.birth_date ? parseIsoDate(row.birth_date) : null;
   return {
     filmKind: row.fav_film_kind,
     songKind: row.fav_song_kind,
@@ -370,7 +368,6 @@ export function kimyaFactsOf(row: FavoriteRow): KimyaFacts | null {
     filmNative: row.fav_film_native === true,
     songNative: row.fav_song_native === true,
     filmTheme: isTheme(row.fav_film_theme) ? row.fav_film_theme : null,
-    age: born ? ageOn(born, istanbulToday(new Date())) : null,
     traits: (row.kimya_traits ?? []).filter(isTrait),
   };
 }

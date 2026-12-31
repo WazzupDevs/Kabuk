@@ -28,7 +28,7 @@ import type {
   NotificationItem,
   NotificationsResponse,
 } from '../_shared/pure/api/friends.ts';
-import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import { NO_AGE } from '../_shared/pure/age.ts';
 import {
   CAPSULE_MARKS,
   CAPSULE_MARKS_DAILY_MAX,
@@ -80,7 +80,7 @@ const db = serviceClient();
 const announce = (userId: string, result: Parameters<typeof announceTo>[2]) =>
   announceTo(db, userId, result);
 
-// Requests from the venue chat: name, age and photo of the sender (S6); no public_id, no alias.
+// Requests from the venue chat: name and photo of the sender (S6); no public_id, no alias.
 async function incoming(userId: string): Promise<FriendsIncomingResponse> {
   const { data, error } = await db.rpc('friends_incoming_venue_chat', { target_user_id: userId });
   if (error) throw dbError('friends_incoming_venue_chat', error);
@@ -88,15 +88,13 @@ async function incoming(userId: string): Promise<FriendsIncomingResponse> {
     db,
     data.map((r) => r.photo_path).filter((p): p is string => !!p),
   );
-  const today = istanbulToday(new Date());
   return {
     requests: data.map((r) => {
-      const born = r.birth_date ? parseIsoDate(r.birth_date) : null;
       return {
         requestId: r.request_id,
         venueName: r.venue_name,
         displayName: r.display_name,
-        age: born ? ageOn(born, today) : null,
+        age: NO_AGE,
         photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
         createdAt: r.created_at,
       };
@@ -104,8 +102,8 @@ async function incoming(userId: string): Promise<FriendsIncomingResponse> {
   };
 }
 
-// The bell's list (docs/SPEC_V4.md §4.G): my_notifications's rows with their photos signed and the
-// age instead of the birth date; new after the list was last opened.
+// The bell's list (docs/SPEC_V4.md §4.G): my_notifications's rows with their photos signed;
+// new after the list was last opened.
 async function notifications(userId: string): Promise<NotificationsResponse> {
   const [rows, seen] = await Promise.all([
     db.rpc('my_notifications', { target_user_id: userId }),
@@ -118,12 +116,10 @@ async function notifications(userId: string): Promise<NotificationsResponse> {
     db,
     rows.data.map((r) => r.photo_path).filter((p): p is string => !!p),
   );
-  const today = istanbulToday(new Date());
   const now = Date.now();
   const items = rows.data.flatMap((r): NotificationItem[] => {
     const base = { createdAt: r.created_at, isNew: isUnseen(r.created_at, seenAt) };
     const photoUrl = r.photo_path ? (urls.get(r.photo_path) ?? null) : null;
-    const born = r.birth_date ? parseIsoDate(r.birth_date) : null;
     switch (r.kind) {
       case 'request':
         if (!r.item_id) return [];
@@ -138,7 +134,7 @@ async function notifications(userId: string): Promise<NotificationsResponse> {
             historyId: r.history_id,
             otherAlias: r.other_alias,
             displayName: r.display_name,
-            age: born ? ageOn(born, today) : null,
+            age: NO_AGE,
             photoUrl,
             publicId: r.public_id,
           },
