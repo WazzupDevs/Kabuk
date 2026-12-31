@@ -24,6 +24,8 @@ export type FriendsRequest =
   | { action: 'request'; venueReactionRef: string }
   // The person a username search found (find-username → ref, §4.AN).
   | { action: 'request'; usernameRef: string }
+  // The profiled opener an open table's card shows (docs/SPEC_V4.md §4.AO).
+  | { action: 'request'; lobbyRoomId: string }
   // "Arkadaş ekle": the whole name only. No such name, "Adımla bulunabileyim" off, a block and the
   // caller's own name all answer { found: null }; rate_limited past the day's searches.
   | { action: 'find-username'; username: string }

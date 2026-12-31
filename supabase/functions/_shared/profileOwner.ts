@@ -1,5 +1,5 @@
 // Whose profile the viewer may open through what they see (rule 4): the profile itself, a profiled
-// message, a feed post, a profiled row of Odadakiler, a profile card in a DM. Null for everything
+// message, a feed post, an open table's card, a profiled row of Odadakiler, a profile card in a DM. Null for everything
 // else, all alike. Asked by profile/get, by dm/send-profile and by the reports.
 import type { Db } from './auth.ts';
 import { dbError } from './db.ts';
@@ -33,25 +33,30 @@ export async function profileOwner(
     return row ? { id: row.user_id, limited: false } : null;
   }
   const { data, error } =
-    'venuePostId' in ref
-      ? await db.rpc('venue_post_profile_owner', {
+    'lobbyRoomId' in ref
+      ? await db.rpc('lobby_profile_owner', {
           target_user_id: viewer,
-          target_post_id: ref.venuePostId,
+          target_room_id: ref.lobbyRoomId,
         })
-      : 'districtChatMessageId' in ref
-        ? await db.rpc('district_chat_profile_owner', {
+      : 'venuePostId' in ref
+        ? await db.rpc('venue_post_profile_owner', {
             target_user_id: viewer,
-            target_message_id: ref.districtChatMessageId,
+            target_post_id: ref.venuePostId,
           })
-        : 'dmMessageId' in ref
-          ? await db.rpc('dm_profile_owner', {
+        : 'districtChatMessageId' in ref
+          ? await db.rpc('district_chat_profile_owner', {
               target_user_id: viewer,
-              target_message_id: ref.dmMessageId,
+              target_message_id: ref.districtChatMessageId,
             })
-          : await db.rpc('venue_chat_profile_owner', {
-              target_user_id: viewer,
-              target_message_id: ref.venueChatMessageId,
-            });
+          : 'dmMessageId' in ref
+            ? await db.rpc('dm_profile_owner', {
+                target_user_id: viewer,
+                target_message_id: ref.dmMessageId,
+              })
+            : await db.rpc('venue_chat_profile_owner', {
+                target_user_id: viewer,
+                target_message_id: ref.venueChatMessageId,
+              });
   if (error) throw dbError('profile owner', error);
   return data ? { id: data, limited: false } : null;
 }

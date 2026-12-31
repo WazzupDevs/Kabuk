@@ -1972,3 +1972,12 @@ Deneme özelliği (`time_capsule`; bayrak kuralı §4.AJ). Kişi mekandayken isi
 - "Adımla bulunabileyim" kapalıysa, ad yoksa, profilli kimlikte engel varsa ve kişi kendi adını yazdıysa yanıt aynıdır: "Bulunamadı". Anonim kimliğe konan engelde ad bulunur, istek sessizce yutulur (kural 5).
 - Ad 30 günde bir değişir; bırakılan ya da hesabı silinen ad 30 gün kimseye verilmez (o süre hesaba bağlı olmadan durur). Küfür, uygulamayı temsil eden adlar ("skall", "destek" …) ve anonim nick'e benzeyen adlar alınamaz; yanıt alınmış adınkiyle aynıdır.
 - Kabul edilen artık risk: ad seçerken "alınmış" yanıtı bir adın var olduğunu söyler, kimin olduğunu söylemez.
+
+## 4.AO Açık masa kartı (proje sahibinin kararı, 30 Aralık)
+
+- Lobideki açık masanın kartı masayı açanı gösterebilir: anonimse nick'i ve kapsülü, profilliyse görünen adı ve fotoğrafı. "Masanı lobiye aç" penceresindeki "Lobide beni göster" bunu belirler; uygulamada açık gelir, kapatılırsa sahibin kim olduğu sunucudan hiç gitmez. Anahtarı bilmeyen eski uygulamanın açtığı masa kişisizdir.
+- Sahibi isterse bir söz bırakır: en çok 40 harf, tek satır; küfür, telefon, adres, bağlantı ve kullanıcı adı reddedilir (`_shared/pure/lobbyWords.ts`).
+- Karttaki yüze basınca kişi sayfası açılır: profil (yalnız profilli açanda), arkadaşlık isteği (sohbetten istek gibi, yer adı taşımaz), sessize alma, engelleme ve şikayet; hepsi masanın kimliğiyle istenir, profil kimliği gitmez. Kişisi gösterilmeyen kartın sözü de şikayet edilebilir; yanıt kimin olduğunu söylemez.
+- Oyun etiketi bugünkü yedi oyundan biridir (`LOBBY_GAMES`: Kibrit, Signum, Vampir Köylü, Kaupholl, Kinshi, Krot, Sprengja); eski uygulamanın gönderdiği eski etiketler de kabul edilir, bir etiketi tanımayan uygulama onu göstermez.
+- Görünme ve söz masa lobiden çekilince, kapanınca ve sahibi değişince silinir. Süren masalar sahibini göstermez.
+- Kartta görünen kimlik engellenince masa engelleyende kişisiz ve sözsüz kalır, listeden kaybolmaz. Kişisi gizli kart engelle değişmez: değişseydi masanın kimin olduğunu söylerdi (kural 5).

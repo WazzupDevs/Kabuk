@@ -60,6 +60,12 @@ const Report = z.discriminatedUnion('target', [
   }),
   z.object({
     action: z.literal('report'),
+    target: z.literal('lobby'),
+    roomId: z.uuid(),
+    reason,
+  }),
+  z.object({
+    action: z.literal('report'),
     target: z.literal('friend_request'),
     requestId: z.uuid(),
     reason,
@@ -105,6 +111,7 @@ const Body: z.ZodType<SafetyRequest> = z.union([
     report: reason.optional(),
   }),
   z.strictObject({ action: z.literal('block'), districtChatMessageId: z.uuid() }),
+  z.strictObject({ action: z.literal('block'), lobbyRoomId: z.uuid() }),
   z.strictObject({ action: z.literal('unblock'), blockId: z.uuid() }),
 ]);
 
@@ -199,6 +206,34 @@ async function reportSharedProfile(userId: string, messageId: string, why: Repor
   return data;
 }
 
+// An open table's card (docs/SPEC_V4.md §4.AO): the words, and the profile only when the card shows
+// it. False once the table left the lobby.
+async function reportLobby(userId: string, roomId: string, why: ReportReason) {
+  const owner = await db.rpc('lobby_profile_owner', {
+    target_user_id: userId,
+    target_room_id: roomId,
+  });
+  if (owner.error) throw dbError('lobby_profile_owner', owner.error);
+  const who = owner.data
+    ? await db
+        .from('profiles')
+        .select('public_id, photo_path, cover_path')
+        .eq('id', owner.data)
+        .single()
+    : null;
+  if (who?.error) throw dbError('profiles', who.error);
+  const { data, error } = await db.rpc('safety_report_lobby', {
+    target_user_id: userId,
+    target_room_id: roomId,
+    new_reason: why,
+    reported_photo_path: who?.data.photo_path ?? undefined,
+    photo: who ? await photoCopyHex(db, who.data.photo_path) : undefined,
+  });
+  if (error) throw dbError('safety_report_lobby', error);
+  if (data && who) await keepCover(userId, who.data.public_id, who.data.cover_path);
+  return data;
+}
+
 // The other table's current photo, only if it joined that encounter with its profile.
 async function historyPhoto(userId: string, historyId: string) {
   const { data, error } = await db.rpc('history_report_photo', {
@@ -221,6 +256,10 @@ Deno.serve(
       } else if (body.target === 'dm_profile') {
         if (!(await reportSharedProfile(user.id, body.messageId, body.reason))) {
           throw new AppError('not_found', 'Profile not found.');
+        }
+      } else if (body.target === 'lobby') {
+        if (!(await reportLobby(user.id, body.roomId, body.reason))) {
+          throw new AppError('not_found', 'Table not in the lobby.');
         }
       } else if (body.target === 'venue_chat') {
         await reportVenueChat(user.id, body.messageId, body.reason);
@@ -331,6 +370,16 @@ Deno.serve(
         target_message_id: body.districtChatMessageId,
       });
       if (error) throw dbError('safety_block_district_chat', error);
+      return { ok: true };
+    }
+
+    if ('lobbyRoomId' in body) {
+      const { data, error } = await db.rpc('safety_block_lobby', {
+        target_user_id: user.id,
+        target_room_id: body.lobbyRoomId,
+      });
+      if (error) throw dbError('safety_block_lobby', error);
+      if (!data) throw new AppError('not_found', 'Nobody shown.');
       return { ok: true };
     }
 

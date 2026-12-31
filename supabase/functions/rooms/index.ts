@@ -11,7 +11,9 @@
 import { requireUser, serviceClient } from '../_shared/auth.ts';
 import { inBackground } from '../_shared/background.ts';
 import { broadcast } from '../_shared/broadcast.ts';
-import { reachablePhotoUrl } from '../_shared/photos.ts';
+import { reachablePhotoUrl, signPhotos } from '../_shared/photos.ts';
+import { loadProfanity } from '../_shared/profanity.ts';
+import { checkLobbyWords, OPENER_PHOTOS_MAX } from '../_shared/pure/lobbyWords.ts';
 import { dbError } from '../_shared/db.ts';
 import { z } from '../_shared/deps.ts';
 import { requireGameFeature } from '../_shared/features.ts';
@@ -28,6 +30,7 @@ import { TABLE_CALL } from '../_shared/pure/tableCall.ts';
 import type {
   CallResponse,
   CreateRoomResponse,
+  OpenerPhotosResponse,
   RequestJoinResponse,
   RequestProfileResponse,
   RerollNameResponse,
@@ -47,7 +50,7 @@ import {
 } from '../_shared/pure/push.ts';
 import {
   BROADCAST,
-  CONCEPTS,
+  GAME_TAGS,
   INTENTS,
   JOIN_REQUEST_TTL_SECONDS,
   MAX_JOIN_REQUESTS_PER_HOUR,
@@ -71,9 +74,11 @@ const Body: z.ZodType<RoomsRequest> = z.discriminatedUnion('action', [
     action: z.literal('create'),
     open: z.boolean().optional(),
     intent: z.enum(INTENTS).optional(),
-    gameTag: z.enum(CONCEPTS).optional(),
+    gameTag: z.enum(GAME_TAGS).optional(),
     profiled: z.boolean().optional(),
     icon: z.string().refine(isTableIcon).optional(),
+    showOwner: z.boolean().optional(),
+    words: z.string().max(200).optional(),
   }),
   z.object({ action: z.literal('create-solo') }),
   z.object({
@@ -81,7 +86,13 @@ const Body: z.ZodType<RoomsRequest> = z.discriminatedUnion('action', [
     roomId: z.uuid(),
     open: z.boolean(),
     intent: z.enum(INTENTS).optional(),
-    gameTag: z.enum(CONCEPTS).optional(),
+    gameTag: z.enum(GAME_TAGS).optional(),
+    showOwner: z.boolean().optional(),
+    words: z.string().max(200).optional(),
+  }),
+  z.strictObject({
+    action: z.literal('opener-photos'),
+    roomIds: z.array(z.uuid()).min(1).max(OPENER_PHOTOS_MAX),
   }),
   z.object({ action: z.literal('call'), roomId: z.uuid(), calling: z.boolean() }),
   z.object({
@@ -176,6 +187,24 @@ async function requestProfile(userId: string, requestId: string): Promise<Reques
   };
 }
 
+// "Lobide beni göster" and the owner's words (docs/SPEC_V4.md §4.AO), checked before they are
+// written. An app that sends neither opens a nameless table.
+async function cardOf(body: { showOwner?: boolean | undefined; words?: string | undefined }) {
+  const card = { show_owner: body.showOwner ?? false };
+  if (!body.words) return card;
+  const check = checkLobbyWords(body.words, await loadProfanity(db));
+  if (!check.ok) {
+    if (check.reason === 'contact') {
+      throw new AppError('contact_not_allowed', 'Words contain contact details.');
+    }
+    if (check.reason === 'profanity') {
+      throw new AppError('profanity_rejected', 'Words contain inappropriate language.');
+    }
+    throw new AppError('message_invalid', 'Words must be at most 40 characters.');
+  }
+  return check.value ? { ...card, new_words: check.value } : card;
+}
+
 async function userOfSession(sessionId: string): Promise<string> {
   const session = await db.from('table_sessions').select('user_id').eq('id', sessionId).single();
   if (session.error) throw dbError('table_sessions', session.error);
@@ -213,6 +242,7 @@ Deno.serve(
     ): Promise<
       | CallResponse
       | CreateRoomResponse
+      | OpenerPhotosResponse
       | RequestJoinResponse
       | RequestProfileResponse
       | RoomsOkResponse
@@ -233,6 +263,7 @@ Deno.serve(
             ...(body.intent ? { new_intent: body.intent } : {}),
             ...(body.gameTag ? { new_game_tag: body.gameTag } : {}),
             ...(body.icon ? { new_icon: body.icon } : {}),
+            ...(await cardOf(body)),
           });
           if (error) throw dbError('rooms_create', error);
           lobbyChanged(data);
@@ -247,10 +278,29 @@ Deno.serve(
             in_lobby: body.open,
             ...(body.intent ? { new_intent: body.intent } : {}),
             ...(body.gameTag ? { new_game_tag: body.gameTag } : {}),
+            ...(body.open ? await cardOf(body) : {}),
           });
           if (error) throw dbError('rooms_set_visibility', error);
           lobbyChanged(data);
           return { ok: true };
+        }
+
+        case 'opener-photos': {
+          const { data, error } = await db.rpc('lobby_opener_photos', {
+            viewer: user.id,
+            room_ids: body.roomIds,
+          });
+          if (error) throw dbError('lobby_opener_photos', error);
+          const urls = await signPhotos(
+            db,
+            data.map((o) => o.photo_path),
+          );
+          return {
+            photos: data.flatMap((o) => {
+              const photoUrl = urls.get(o.photo_path);
+              return photoUrl ? [{ roomId: o.room_id, photoUrl }] : [];
+            }),
+          };
         }
 
         // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): only the owner. The venue chat reads its page

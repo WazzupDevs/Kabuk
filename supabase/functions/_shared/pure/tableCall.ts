@@ -1,4 +1,4 @@
-import type { Concept } from './rooms.ts';
+import type { GameTag } from './rooms.ts';
 import { gameTag } from './tableCard.ts';
 
 // "Oyuncu aranıyor" (docs/SPEC_V4.md §4.AG): the owner of a table in the lobby calls for players and
@@ -13,7 +13,7 @@ export const TABLE_CALL = {
 // A call as the chat's page carries it: the lobby's own table id and game tag, nothing else.
 export type TableCall = {
   roomId: string;
-  gameTag: Concept | null;
+  gameTag: GameTag | null;
   calledAt: string;
   endsAt: string;
 };

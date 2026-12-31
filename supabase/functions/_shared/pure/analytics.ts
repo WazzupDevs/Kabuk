@@ -2,7 +2,7 @@
 // the distinct id: never a phone number, alias, message, venue or position.
 import type { GameMode } from './concepts.ts';
 import type { FriendRequestSource, FriendshipSource } from './friends.ts';
-import type { Concept, RoomIntentLabel } from './rooms.ts';
+import type { Concept, GameTag, RoomIntentLabel } from './rooms.ts';
 import type { SohbetTheme } from './sohbet.ts';
 import type { TabuMode } from './tabu.ts';
 
@@ -16,7 +16,7 @@ export type AnalyticsEventProps = {
   // anonymous in the game flow, so the choice would stand in for the gender, which no event
   // carries (rule 12).
   table_created: Record<string, never>;
-  table_opened: { intent: RoomIntentLabel; game_tag: Concept | 'none' };
+  table_opened: { intent: RoomIntentLabel; game_tag: GameTag | 'none' };
   // How a person came to sit at a table: an accepted "Katıl" or "Bu masadayım", or an invite.
   table_joined: { via: 'request' | 'here' | 'invite' };
   // as_member is "Bu masadayım", not "Katıl".

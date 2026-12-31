@@ -29,6 +29,8 @@ export type VenueChatRequest =
   // The identity a visible message was written with: its anonymous or its profiled messages,
   // never both. The muted person never learns of it (rule 5).
   | { action: 'mute'; messageId: string }
+  // The opener an open table's card shows (docs/SPEC_V4.md §4.AO).
+  | { action: 'mute'; lobbyRoomId: string }
   | { action: 'unmute'; muteId: string }
   | { action: 'mutes' };
 export type VenueChatResponse = { messageId: string };

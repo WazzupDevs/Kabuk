@@ -2363,9 +2363,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -2386,9 +2388,11 @@ export type Database = {
           id?: string;
           intent?: string | null;
           last_activity_at?: string;
+          lobby_words?: string | null;
           name?: string | null;
           name_rerolls?: number;
           owner_session_id: string;
+          owner_shown?: boolean;
           phones?: number;
           spot_id?: string | null;
           status?: string;
@@ -2409,9 +2413,11 @@ export type Database = {
           id?: string;
           intent?: string | null;
           last_activity_at?: string;
+          lobby_words?: string | null;
           name?: string | null;
           name_rerolls?: number;
           owner_session_id?: string;
+          owner_shown?: boolean;
           phones?: number;
           spot_id?: string | null;
           status?: string;
@@ -4079,6 +4085,17 @@ export type Database = {
           outcome: string;
         }[];
       };
+      friends_request_lobby: {
+        Args: {
+          daily_max: number;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: {
+          other_user_id: string;
+          outcome: string;
+        }[];
+      };
       friends_request_shared_profile: {
         Args: {
           daily_max: number;
@@ -4297,9 +4314,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4333,9 +4352,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4369,9 +4390,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4405,9 +4428,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4441,9 +4466,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4477,9 +4504,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4513,9 +4542,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4553,6 +4584,21 @@ export type Database = {
           target_user_id: string;
         };
         Returns: Json;
+      };
+      lobby_mute: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: string;
+      };
+      lobby_opener_photos: {
+        Args: { room_ids: string[]; viewer: string };
+        Returns: {
+          photo_path: string;
+          room_id: string;
+        }[];
+      };
+      lobby_profile_owner: {
+        Args: { target_room_id: string; target_user_id: string };
+        Returns: string;
       };
       media_search_rate_hit: {
         Args: {
@@ -4895,9 +4941,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4918,6 +4966,8 @@ export type Database = {
           new_game_tag?: string;
           new_icon?: string;
           new_intent?: string;
+          new_words?: string;
+          show_owner?: boolean;
           target_user_id: string;
         };
         Returns: {
@@ -4933,9 +4983,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4965,9 +5017,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -4997,9 +5051,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5056,9 +5112,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5088,9 +5146,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5125,9 +5185,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5161,9 +5223,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5197,9 +5261,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5267,9 +5333,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5331,9 +5399,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5353,6 +5423,8 @@ export type Database = {
           in_lobby: boolean;
           new_game_tag?: string;
           new_intent?: string;
+          new_words?: string;
+          show_owner?: boolean;
           target_room_id: string;
           target_user_id: string;
         };
@@ -5369,9 +5441,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5401,9 +5475,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5437,9 +5513,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5482,9 +5560,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5523,6 +5603,10 @@ export type Database = {
           target_history_id: string;
           target_user_id: string;
         };
+        Returns: boolean;
+      };
+      safety_block_lobby: {
+        Args: { target_room_id: string; target_user_id: string };
         Returns: boolean;
       };
       safety_block_shared_profile: {
@@ -5596,6 +5680,16 @@ export type Database = {
         Args: {
           new_reason: string;
           target_paper_id: string;
+          target_room_id: string;
+          target_user_id: string;
+        };
+        Returns: boolean;
+      };
+      safety_report_lobby: {
+        Args: {
+          new_reason: string;
+          photo?: string;
+          reported_photo_path?: string;
           target_room_id: string;
           target_user_id: string;
         };
@@ -5678,9 +5772,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5715,9 +5811,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5759,9 +5857,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5795,9 +5895,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5827,9 +5929,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5868,9 +5972,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -5988,9 +6094,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6024,9 +6132,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6077,9 +6187,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6113,9 +6225,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6145,9 +6259,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6177,9 +6293,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6214,9 +6332,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6334,9 +6454,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6370,9 +6492,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6408,9 +6532,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6444,9 +6570,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6476,9 +6604,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6572,9 +6702,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6608,9 +6740,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6653,9 +6787,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6685,9 +6821,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6721,9 +6859,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -6762,9 +6902,11 @@ export type Database = {
           id: string;
           intent: string | null;
           last_activity_at: string;
+          lobby_words: string | null;
           name: string | null;
           name_rerolls: number;
           owner_session_id: string;
+          owner_shown: boolean;
           phones: number;
           spot_id: string | null;
           status: string;
@@ -7152,11 +7294,15 @@ export type Database = {
           intent: string;
           name: string;
           open: boolean;
+          opener_look: string;
+          opener_name: string;
+          opener_profiled: boolean;
           phones: number;
           room_id: string;
           spot_id: string;
           spot_name: string;
           waiting_since: string;
+          words: string;
         }[];
       };
       venue_week_games: {

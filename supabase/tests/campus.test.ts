@@ -208,11 +208,15 @@ describe('spots in the lobby', () => {
         'intent',
         'name',
         'open',
+        'opener_look',
+        'opener_name',
+        'opener_profiled',
         'phones',
         'room_id',
         'spot_id',
         'spot_name',
         'waiting_since',
+        'words',
       ].sort(),
     );
   });

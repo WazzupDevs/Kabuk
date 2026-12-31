@@ -55,6 +55,7 @@ const Ref: z.ZodType<ProfileRef> = z.union([
   z.strictObject({ venueChatMessageId: id }),
   z.strictObject({ districtChatMessageId: id }),
   z.strictObject({ venuePostId: id }),
+  z.strictObject({ lobbyRoomId: id }),
   z.strictObject({ districtPersonRef: id }),
   z.strictObject({ dmMessageId: id }),
 ]);

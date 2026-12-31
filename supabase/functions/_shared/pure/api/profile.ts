@@ -93,6 +93,7 @@ export type ProfileRef =
   | { venueChatMessageId: string }
   | { districtChatMessageId: string }
   | { venuePostId: string }
+  | { lobbyRoomId: string }
   | { districtPersonRef: string }
   | { dmMessageId: string };
 
@@ -106,6 +107,8 @@ export type ProfileRequest =
   // The author of a venue feed post or reply the reader may see (docs/SPEC_V4.md §4.Y): the same
   // view, the same not_found for everything else.
   | { action: 'get'; venuePostId: string }
+  // The profiled opener an open table's card shows (docs/SPEC_V4.md §4.AO).
+  | { action: 'get'; lobbyRoomId: string }
   // A profiled row of Odadakiler (docs/SPEC_V4.md §4.V): the reference the row carries; across a
   // block only the row's own name, age and photo.
   | { action: 'get'; districtPersonRef: string }
