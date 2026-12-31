@@ -37,7 +37,12 @@ function analyse(file) {
     width: m.width,
     height: m.height,
   };
-  const lines = m.lines.map((l) => ({ ...l, y1: m.H - l.y1, y2: m.H - l.y2 }));
+  const rad = Math.PI / 180;
+  const lines = m.lines.map((l) =>
+    l.arc
+      ? { ...l, cy: m.H - l.cy, full: l.a1 - l.a0 === 360, a0: -l.a1 * rad, a1: -l.a0 * rad }
+      : { ...l, y1: m.H - l.y1, y2: m.H - l.y2 },
+  );
   const r = TR.analyze(img, { W: m.W, H: m.H, masks: [], lines }, {});
   delete r.rect;
   // Outline finder on its own: worst corner error of the first guess, in mm.
@@ -69,6 +74,13 @@ for (const file of files) {
       if (t.kind === 'yerlesim' || f.kind === 'yerlesim') return t.kind === f.kind;
       if (t.kind === 'fazla') {
         if (f.kind !== 'fazla') return false;
+        if (t.circle)
+          return (
+            f.line.arc &&
+            !f.id &&
+            Math.hypot(f.line.cx - t.circle[0], flip(f.line.cy) - t.circle[1]) < 2
+          );
+        if (f.line.arc && !f.id) return false;
         const [a, b, c, d] = t.line,
           mx = (f.line.x1 + f.line.x2) / 2 - a,
           my = flip((f.line.y1 + f.line.y2) / 2) - b,
@@ -93,7 +105,7 @@ for (const file of files) {
       k.bad++;
       if (f.ask) sum.askWrong++;
       bad.push(
-        `${f.kind}${f.part ? '/' + f.part : ''}#${f.id ?? '-'} ${f.mm.toFixed(1)}mm c${f.conf.toFixed(2)} ${f.why}`,
+        `${f.kind}${f.part ? '/' + f.part : ''}${f.line.arc ? '(yay)' : ''}#${f.id ?? '-'} ${f.mm.toFixed(1)}mm c${f.conf.toFixed(2)} ${f.why}`,
       );
     }
   }

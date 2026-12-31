@@ -12,10 +12,10 @@
   const SHORT = { eksik: 'Eksik', kaymis: 'Kaymış', fazla: 'Fazla' };
   const WHY = {
     silik: 'orada silik bir iz var',
-    kisa: 'çizgi kısa',
+    kisa: 'parça kısa',
     sinirda: 'sınıra çok yakın',
-    uzak: 'cevaptan uzak, başka bir çizgi olabilir',
-    kopuk: 'çizgi yer yer kopuk',
+    uzak: 'cevaptan uzak, başka bir parça olabilir',
+    kopuk: 'yer yer kopuk',
     yardimci: 'soluk, yardımcı çizgi ya da silgi izi olabilir',
     yazi: 'yazı ya da rakam olabilir',
     cift: 'bir çizginin üstünden iki kez geçilmiş olabilir',
@@ -39,9 +39,9 @@
     H: '250',
     tol: '1',
     lines:
-      '35 50 135 50\n135 50 135 80\n135 80 75 80\n75 80 75 105\n75 105 35 105\n35 105 35 50\n45 80 45 105 kesik\n115 50 115 80 kesik\n35 125 135 125\n135 125 135 170\n135 170 35 170\n35 170 35 125\n75 125 75 170\n75 140 135 140\n80 170 125 140',
+      '30 35 115 35\n115 35 115 55\n115 55 60 55\n60 55 60 110\n60 110 30 110\n30 110 30 35\n40 55 40 110 kesik\n95 35 95 55 kesik\n40 130 115 130\n115 130 115 170\n115 170 30 170\n30 170 30 140\n60 130 60 170\n60 145 115 145\n65 170 105 145\ndaire 47 153 8\nyay 40 140 10 180 270\nyay 87.5 35 12 0 180',
     items:
-      '20 | Ön görünüş dış hatları | 9-12\n20 | Ön görünüş iç çizgileri | 13-15\n30 | Üst görünüş dış hatları | 1-6\n10 | Üst görünüşte görünmeyen kenarlar | 7-8\n20 | Temizlik, fazla çizgi olmaması |',
+      '20 | Ön görünüş dış hatları | 9-12 17\n20 | Ön görünüş iç çizgileri | 13-15\n10 | Delik | 16\n20 | Üst görünüş dış hatları | 1-6\n10 | Üst görünüşte görünmeyen kenarlar | 7-8\n10 | Üst görünüşte yay | 18\n10 | Temizlik, fazla çizgi olmaması |',
     masks: '',
   };
 
@@ -64,6 +64,12 @@
     },
   };
   const kept = store.get() || window.claude?.hot?.data?.kept || {};
+  // Someone who never typed their own answer still has the first sample saved; give them the new one.
+  const FIRST_SAMPLE = [
+    '35 50 135 50\n135 50 135 80\n135 80 75 80\n75 80 75 105\n75 105 35 105\n35 105 35 50\n45 80 45 105 kesik\n115 50 115 80 kesik\n35 125 135 125\n135 125 135 170\n135 170 35 170\n35 170 35 125\n75 125 75 170\n75 140 135 140\n80 170 125 140',
+    '20 | Ön görünüş dış hatları | 9-12\n20 | Ön görünüş iç çizgileri | 13-15\n30 | Üst görünüş dış hatları | 1-6\n10 | Üst görünüşte görünmeyen kenarlar | 7-8\n20 | Temizlik, fazla çizgi olmaması |',
+  ];
+  if (kept.form?.lines === FIRST_SAMPLE[0] && kept.form.items === FIRST_SAMPLE[1]) kept.form = null;
   let form = { ...SAMPLE, ...kept.form },
     records = kept.records || [],
     nextNo = kept.nextNo || 1;
@@ -74,6 +80,36 @@
     pen = 'eksik';
   const keep = () => store.set({ form, records, nextNo });
   window.claude?.hot?.snapshot?.(() => ({ kept: { form, records, nextNo } }));
+
+  // ---------- shapes ----------
+  // Points along a line, circle or arc, evenly spaced; everything that places or measures uses them.
+  const spots = (l, n = 48) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const t = i / n;
+      if (!l.arc) return [l.x1 + (l.x2 - l.x1) * t, l.y1 + (l.y2 - l.y1) * t];
+      const a = l.a0 + (l.a1 - l.a0) * t;
+      return [l.cx + l.r * Math.cos(a), l.cy + l.r * Math.sin(a)];
+    });
+  const path = (l) => {
+    if (!l.arc) return `M${l.x1} ${l.y1}L${l.x2} ${l.y2}`;
+    const at = (a) => `${l.cx + l.r * Math.cos(a)} ${l.cy + l.r * Math.sin(a)}`,
+      mid = (l.a0 + l.a1) / 2;
+    return `M${at(l.a0)}A${l.r} ${l.r} 0 0 1 ${at(mid)}A${l.r} ${l.r} 0 0 1 ${at(l.a1)}`;
+  };
+  // A place beside the shape: t along it, side 1 or -1, gap mm away.
+  const beside = (l, t, side, gap) => {
+    if (l.arc) {
+      const a = l.a0 + (l.a1 - l.a0) * t,
+        q = l.r + side * gap;
+      return [l.cx + q * Math.cos(a), l.cy + q * Math.sin(a)];
+    }
+    const L = Math.hypot(l.x2 - l.x1, l.y2 - l.y1) || 1;
+    return [
+      l.x1 + (l.x2 - l.x1) * t - ((l.y2 - l.y1) / L) * side * gap,
+      l.y1 + (l.y2 - l.y1) * t + ((l.x2 - l.x1) / L) * side * gap,
+    ];
+  };
+  const noun = (l) => (!l.arc ? 'çizgi' : l.full ? 'daire' : 'yay');
 
   // ---------- answer ----------
   const range = (t) =>
@@ -96,7 +132,7 @@
     if (!(tol >= 0.3 && tol <= 5)) err.push('Kabul edilen kayma 0,3 ile 5 mm arasında olmalı.');
     const nums = (l) =>
       l
-        .replace(/kesik/i, '')
+        .replace(/kesik|daire|yay/gi, '')
         .replace(/(\d),(\d)/g, '$1.$2')
         .split(/[\s;,]+/)
         .filter(Boolean)
@@ -109,16 +145,33 @@
       .map((l) => l.trim())
       .filter(Boolean)
       .forEach((l, i) => {
-        const n = nums(l);
-        if (n.length !== 4 || n.some((v) => !isFinite(v)))
-          return err.push(`${i + 1}. çizgi okunamadı: dört sayı gerekir.`);
+        const n = nums(l),
+          dashed = /kesik/i.test(l),
+          round = /yay/i.test(l) ? 5 : /daire/i.test(l) ? 3 : 0;
+        if (n.length !== (round || 4) || n.some((v) => !isFinite(v)))
+          return err.push(
+            `${i + 1}. satır okunamadı: ${round === 5 ? 'yay için merkez x, y, yarıçap, başlangıç ve bitiş açısı' : round ? 'daire için merkez x, y ve yarıçap' : 'çizgi için dört sayı'} gerekir.`,
+          );
+        if (round) {
+          const [cx, cy, r] = n,
+            sweep = round === 5 ? (((n[4] - n[3]) % 360) + 360) % 360 || 360 : 360,
+            full = sweep === 360,
+            rad = Math.PI / 180;
+          if (!(r >= 2.5)) return err.push(`${i + 1}. satırda yarıçap en az 2,5 mm olmalı.`);
+          // Angles are typed the usual way, counterclockwise with y up; the engine's y points down.
+          const a0 = full ? 0 : -(n[3] + sweep) * rad,
+            s = { id: i + 1, arc: true, full, cx, cy: H - cy, r, a0, a1: a0 + sweep * rad, dashed };
+          if (spots(s).some(([x, y]) => x < -0.01 || y < -0.01 || x > W + 0.01 || y > H + 0.01))
+            return err.push(`${i + 1}. satır kareli alanın dışına taşıyor.`);
+          return lines.push(s);
+        }
         const [x1, y1, x2, y2] = n;
         if (Math.hypot(x2 - x1, y2 - y1) < 3) return err.push(`${i + 1}. çizgi 3 mm'den kısa.`);
         if ([x1, x2].some((v) => v < 0 || v > W) || [y1, y2].some((v) => v < 0 || v > H))
           return err.push(`${i + 1}. çizgi kareli alanın dışına taşıyor.`);
-        lines.push({ id: i + 1, x1, y1: H - y1, x2, y2: H - y2, dashed: /kesik/i.test(l) });
+        lines.push({ id: i + 1, x1, y1: H - y1, x2, y2: H - y2, dashed });
       });
-    if (!lines.length) err.push('En az bir çizgi girin.');
+    if (!lines.length) err.push('En az bir çizgi, daire ya da yay girin.');
     f.items
       .split('\n')
       .map((l) => l.trim())
@@ -128,7 +181,7 @@
         if (p.length < 2) return err.push(`${i + 1}. madde okunamadı: puan | madde | çizgiler.`);
         const ids = range(p[2] || '');
         if (ids.some((v) => !lines.some((q) => q.id === v)))
-          return err.push(`${i + 1}. maddede olmayan bir çizgi numarası var.`);
+          return err.push(`${i + 1}. maddede olmayan bir satır numarası var.`);
         items.push({ points: p[0], text: p[1], ids });
       });
     f.masks
@@ -162,8 +215,8 @@
     $('prev').innerHTML =
       `<svg viewBox="0 0 ${t.W} ${t.H}" role="img" aria-label="Doğru çizim önizlemesi" style="background:#fffaf6"><path d="${g(5)}" stroke="#f3c5a8" stroke-width=".25"/><path d="${g(10)}" stroke="#e79a6c" stroke-width=".35"/>${t.masks.map((m) => `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="#282828"/>`).join('')}${t.lines
         .map((l) => {
-          const L = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
-          return `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="#1d1714" stroke-width=".9" ${l.dashed ? 'stroke-dasharray="3 1.2"' : ''}/><text x="${(l.x1 + l.x2) / 2 - ((l.y2 - l.y1) / L) * 4}" y="${(l.y1 + l.y2) / 2 + ((l.x2 - l.x1) / L) * 4}" font-size="6" font-weight="700" fill="#b8410c" text-anchor="middle" dominant-baseline="central">${l.id}</text>`;
+          const [x, y] = l.full ? [l.cx, l.cy] : beside(l, 0.5, 1, 4);
+          return `<path d="${path(l)}" fill="none" stroke="#1d1714" stroke-width=".9" ${l.dashed ? 'stroke-dasharray="3 1.2"' : ''}/><text x="${x}" y="${y}" font-size="6" font-weight="700" fill="#b8410c" text-anchor="middle" dominant-baseline="central">${l.id}</text>`;
         })
         .join('')}</svg>`;
   }
@@ -294,14 +347,7 @@
   };
 
   // ---------- blind measurement ----------
-  const lineGap = (l, x, y) => {
-    const L = Math.hypot(l.x2 - l.x1, l.y2 - l.y1) || 1,
-      t = Math.max(
-        0,
-        Math.min(1, ((x - l.x1) * (l.x2 - l.x1) + (y - l.y1) * (l.y2 - l.y1)) / L / L),
-      );
-    return Math.hypot(x - l.x1 - t * (l.x2 - l.x1), y - l.y1 - t * (l.y2 - l.y1));
-  };
+  const lineGap = (l, x, y) => Math.min(...spots(l, 90).map((p) => Math.hypot(p[0] - x, p[1] - y)));
   const gap = (f, m) =>
     Math.min(lineGap(f.line, m.x, m.y), f.drawn ? lineGap(f.drawn, m.x, m.y) : 99);
   function match(p) {
@@ -382,7 +428,7 @@
       out = [],
       put = [];
     const seg = (l, c, w, x = '') =>
-      `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="${c}" stroke-width="${w / k}" stroke-linecap="round" ${x}/>`;
+      `<path d="${path(l)}" fill="none" stroke="${c}" stroke-width="${w / k}" stroke-linecap="round" ${x}/>`;
     const col = (kind) =>
       getComputedStyle(document.documentElement)
         .getPropertyValue('--' + kind)
@@ -400,9 +446,8 @@
         else if (f.part) out.push(seg(f.drawn, c, w));
         else {
           out.push(seg(f.line, c, 2, dash), seg(f.drawn, c, w));
-          const x = (f.line.x1 + f.line.x2) / 2,
-            y = (f.line.y1 + f.line.y2) / 2;
-          if (f.mm > 2)
+          const [x, y] = f.line.arc ? [f.line.cx, f.line.cy] : beside(f.line, 0.5, 1, 0);
+          if (Math.hypot(...f.vec) > 2)
             out.push(
               seg(
                 { x1: x, y1: y, x2: x + f.vec[0], y2: y + f.vec[1] },
@@ -412,14 +457,12 @@
               ),
             );
         }
-        const L = Math.hypot(d.x2 - d.x1, d.y2 - d.y1) || 1,
-          nx = -(d.y2 - d.y1) / L,
-          ny = (d.x2 - d.x1) / L;
         let best = null;
         for (const t of [0.5, 0.3, 0.7, 0.15, 0.85])
           for (const s of [1, -1]) {
-            const x = Math.max(r, Math.min(W - r, d.x1 + (d.x2 - d.x1) * t + nx * s * r * 1.5)),
-              y = Math.max(r, Math.min(H - r, d.y1 + (d.y2 - d.y1) * t + ny * s * r * 1.5));
+            const b = beside(d, t, s, r * 1.5),
+              x = Math.max(r, Math.min(W - r, b[0])),
+              y = Math.max(r, Math.min(H - r, b[1]));
             const g = Math.min(99, ...put.map((q) => Math.hypot(q[0] - x, q[1] - y)));
             if (!best || g > best[2] + r * 0.5) best = [x, y, g];
             if (best[2] > 2.3 * r) break;
@@ -441,21 +484,42 @@
     s.innerHTML = `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col('kaymis')}"/></marker></defs>${out.join('')}`;
   }
   function describe(f) {
-    const no = f.id ? `${f.id}. çizgi` : '',
+    const name = noun(f.line),
+      no = f.id ? `${f.id}. ${name}` : '',
       mm = `${num(f.mm)} mm`;
     if (f.kind === 'yerlesim')
       return `Bütün çizim ${num(Math.abs(f.vec[0]), 0)} mm ${f.vec[0] < 0 ? 'sola' : 'sağa'}, ${num(Math.abs(f.vec[1]), 0)} mm ${f.vec[1] < 0 ? 'yukarı' : 'aşağı'} kaymış. Diğer bulgular bu kayma çıkarılarak hesaplandı.`;
-    if (f.part === 'kisa') return `${no} bir ucundan ${mm} kısa.`;
-    if (f.part === 'uzun') return `${no} bir ucundan ${mm} fazla uzamış.`;
-    if (f.part === 'kopuk') return `${no} yer yer çizilmemiş, toplam yaklaşık ${mm}.`;
-    if (f.kind === 'eksik') return `${no} kağıtta bulunamadı (${num(f.mm, 0)} mm uzunluğunda).`;
-    if (f.kind === 'fazla') return `Cevapta olmayan ${num(f.mm, 0)} mm uzunluğunda çizgi.`;
-    return `${no} ${mm} kaymış${f.tilt ? ', açısı da farklı' : ''}.${f.linked ? ` Bağlı olduğu ${[...new Set(f.linked)].join(', ')}. çizginin ucu da onunla oynamış, ayrıca sayılmadı.` : ''}`;
+    const linked = f.linked
+      ? ` Bağlı olduğu ${[...new Set(f.linked)].join(', ')} numaralı parçanın ucu da bundan etkilenmiş, ayrıca sayılmadı.`
+      : '';
+    if (f.part === 'kisa') return `${no} bir ucundan ${mm} kısa.${linked}`;
+    if (f.part === 'uzun') return `${no} bir ucundan ${mm} fazla uzamış.${linked}`;
+    if (f.part === 'kopuk') return `${no} yer yer çizilmemiş, toplam yaklaşık ${mm}.${linked}`;
+    if (f.kind === 'eksik')
+      return `${no} kağıtta bulunamadı (${f.line.full ? `yarıçapı ${num(f.line.r)}` : `${num(f.mm, 0)}`} mm${f.line.full ? '' : ' uzunluğunda'}).${linked}`;
+    if (f.kind === 'fazla')
+      return f.line.full
+        ? `Cevapta olmayan daire, yarıçapı ${mm}.`
+        : `Cevapta olmayan ${num(f.mm, 0)} mm uzunluğunda ${name}.`;
+    if (f.dc != null) {
+      const parts = [];
+      if (f.dc > tpl.tol) parts.push(`merkezi ${num(f.dc)} mm kaymış`);
+      if (Math.abs(f.dr) > tpl.tol)
+        parts.push(`yarıçapı ${num(Math.abs(f.dr))} mm ${f.dr > 0 ? 'büyük' : 'küçük'}`);
+      return `${f.id}. ${name}: ${parts.join(', ') || `${mm} kaymış`}.${linked}`;
+    }
+    return `${no} ${mm} kaymış${f.tilt ? ', açısı da farklı' : ''}.${linked}`;
   }
+  const title = (f) =>
+    f.kind === 'yerlesim'
+      ? NAME.yerlesim
+      : f.dc != null && f.dc <= tpl.tol
+        ? `Yarıçapı farklı ${noun(f.line)}`
+        : NAME[f.kind].replace('çizgi', noun(f.line));
   function card(p, f) {
     const c = Math.round(f.conf * 100),
       why = f.why.map((w) => WHY[w]).filter(Boolean);
-    return `<li class="${sel === f ? 'sel' : ''}"><button class="f" data-pick="${f.no}"><span class="no" style="background:var(--${f.kind})">${f.no}</span><span><b style="color:var(--t-${f.kind})">${NAME[f.kind]}</b><span>${esc(describe(f))}</span>
+    return `<li class="${sel === f ? 'sel' : ''}"><button class="f" data-pick="${f.no}"><span class="no" style="background:var(--${f.kind})">${f.no}</span><span><b style="color:var(--t-${f.kind})">${title(f)}</b><span>${esc(describe(f))}</span>
       <span class="conf"><span class="bar"><i style="width:${c}%"></i></span>Güven ${c} / 100</span>${why.length ? `<span class="soft">Çünkü ${esc(why.join('; '))}.</span>` : ''}${f.ask ? '<span class="ask">Öğretmen baksın</span>' : ''}</span></button>
       ${p.sample ? '' : `<div class="verdict"><button data-j="dogru" data-n="${f.no}" aria-pressed="${f.verdict === 'dogru'}">Gerçek hata</button><button data-j="yanlis" data-n="${f.no}" aria-pressed="${f.verdict === 'yanlis'}">Yanlış uyarı</button>${f.pair ? '<span class="soft">Sizin işaretinizle eşleşti</span>' : ''}</div>`}</li>`;
   }

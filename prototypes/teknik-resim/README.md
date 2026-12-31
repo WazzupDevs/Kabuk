@@ -8,7 +8,7 @@ Milimetrik kağıda elle çizilmiş teknik resim sınavını doğru çizimle kar
 - `bench/run.mjs`: motoru o kağıtlarda çalıştırıp bulunan, kaçan ve yanlış uyarıları sayar.
 
 ```
-python bench/make.py /tmp/kagit 32 11          # sona hard eklenirse zor set
+python bench/make.py /tmp/kagit 32 11          # sona hard zor set, arc daire ve yay ekler
 node bench/run.mjs /tmp/kagit
 cd page && python -m http.server 8791           # sayfayı yerelde açar
 ```
@@ -17,14 +17,16 @@ cd page && python -m http.server 8791           # sayfayı yerelde açar
 
 1. Kareli alan dokusundan bulunur, kenarlar ince ayarlanır, sonra bütün sayfa milimetre çizgilerine kilitlenir
    (kağıt kıvrımı ve mercek bozulması dahil). Kilitlenmezse sonuç üretilmez, köşe elle istenir.
-2. Karenin rengi ile kalem ayrıştırılır. Cevaptaki her çizgi önce kendi yerinde, sonra 10 mm çevresinde aranır.
-3. Açıklanamayan kalem izleri fazla çizgi adayıdır. Kayan çizginin komşularını uzatıp kısaltması ayrıca sayılmaz.
+2. Karenin rengi ile kalem ayrıştırılır. Cevaptaki her çizgi, daire ve yay önce kendi yerinde, sonra 10 mm çevresinde aranır.
+3. Daire ve yayda merkez kayması ile yarıçap farkı ayrı ölçülür. Açıklanamayan kalem izleri fazla çizgi adayıdır. Kayan çizginin komşularını uzatıp kısaltması ayrıca sayılmaz.
 4. Güven 70'in altındaysa bulgu "öğretmen baksın" olur. Güven bir sezgisel puandır, olasılık değildir;
    gerçek kağıtlarla ayarlanması gerekir.
 
 ## Sınırlar
 
-- Yalnız düz çizgi (sürekli ve kesik). Daire, yay, ölçü yazısı ve çizgi tipi yanlışı okunmaz.
+- Düz çizgi, daire ve yay (sürekli ve kesik). Elips, serbest eğri, ölçü yazısı ve çizgi tipi yanlışı okunmaz.
+- Kısa yayda (150 derecenin altı) merkez ile yarıçap ayrı ayrı söylenmez, yalnız yayın kaç mm saptığı yazılır.
+- Eksen çizgisi cevaba kesik çizgi olarak yazılmazsa fazla sayılır. Yarıçapı 2,5 mm'den küçük daire okunmaz.
 - Ölçü çizgileri cevapta yoksa çoğunlukla "fazla, öğretmen baksın" olarak çıkar.
 - Yapay kağıtlardaki sonuç gerçek kağıt başarısı değildir. Asıl ölçü 20 gerçek kağıttır (sayfadaki Ölçüm sekmesi).
 

@@ -1009,19 +1009,319 @@
     return { x1: a[0], y1: a[1], x2: b[0], y2: b[1] };
   };
 
+  // ---------- 5b. circles and arcs ----------
+  // An arc is { arc, full, cx, cy, r, a0, a1 }: radians, a0 < a1, y pointing down like the image.
+  const TAU = 2 * Math.PI;
+  const arcAt = (a, t) => [a.cx + a.r * Math.cos(t), a.cy + a.r * Math.sin(t)];
+  const arcLen = (a) => a.r * (a.a1 - a.a0);
+  // Gives an arc the end points the rest of the code sorts and places by.
+  function ends(l) {
+    if (!l.arc) return l;
+    const p = l.full ? [l.cx - l.r, l.cy] : arcAt(l, l.a0),
+      q = l.full ? [l.cx + l.r, l.cy] : arcAt(l, l.a1);
+    return { ...l, x1: p[0], y1: p[1], x2: q[0], y2: q[1] };
+  }
+  function shapePoints(l, step) {
+    const out = [];
+    if (l.arc) {
+      const n = Math.max(8, Math.round(arcLen(l) / step));
+      for (let i = 0; i < n; i++) out.push(arcAt(l, l.a0 + ((l.a1 - l.a0) * (i + 0.5)) / n));
+    } else {
+      const f = frame(l);
+      for (let k = step; k < f.L - step; k += step) out.push([f.x + f.ux * k, f.y + f.uy * k]);
+    }
+    return out;
+  }
+  // Quarter millimetre map of where ink is within `reach` cells.
+  function inkMap(M, w, h, reach) {
+    const q = 2,
+      cw = Math.ceil(w / q),
+      ch = Math.ceil(h / q),
+      D = new Uint8Array(cw * ch);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) if (M[y * w + x]) D[(y >> 1) * cw + (x >> 1)] = 1;
+    const run = (src, dx, dy) => {
+      const o = new Uint8Array(src.length);
+      for (let y = 0; y < ch; y++)
+        for (let x = 0; x < cw; x++) {
+          if (!src[y * cw + x]) continue;
+          for (let k = -reach; k <= reach; k++) {
+            const u = x + dx * k,
+              v = y + dy * k;
+            if (u >= 0 && v >= 0 && u < cw && v < ch) o[v * cw + u] = 1;
+          }
+        }
+      return o;
+    };
+    const E = run(run(D, 1, 0), 0, 1),
+      mm = S / q;
+    return (x, y) => {
+      const u = Math.round(x * mm - 0.25),
+        v = Math.round(y * mm - 0.25);
+      return u >= 0 && v >= 0 && u < cw && v < ch ? E[v * cw + u] : 0;
+    };
+  }
+  // How far a moved arc strays from the answer's, at worst.
+  const stray = (a, dx, dy, dr) => {
+    if (a.full) return Math.hypot(dx, dy) + Math.abs(dr);
+    let m = 0;
+    for (let i = 0; i <= 4; i++) {
+      const t = a.a0 + ((a.a1 - a.a0) * i) / 4;
+      m = Math.max(m, Math.abs(dx * Math.cos(t) + dy * Math.sin(t) + dr));
+    }
+    return m;
+  };
+  // maps: { fine, wide, rest }. `rest` holds only the ink nothing else has claimed; a match must use some.
+  function arcSearch(maps, a, reach, reachR, minRest) {
+    const n = clamp(Math.round(arcLen(a)), 24, 90),
+      need = a.dashed ? 0.62 : 1,
+      cs = [],
+      sn = [];
+    for (let i = 0; i < n; i++) {
+      const t = a.a0 + ((a.a1 - a.a0) * (i + 0.5)) / n;
+      cs.push(Math.cos(t));
+      sn.push(Math.sin(t));
+    }
+    const cover = (map, dx, dy, dr) => {
+      let c = 0;
+      for (let i = 0; i < n; i++)
+        c += map(a.cx + dx + (a.r + dr) * cs[i], a.cy + dy + (a.r + dr) * sn[i]);
+      return Math.min(1, c / n / need);
+    };
+    const RR = Math.min(reachR, 0.6 * a.r),
+      st = reach > 3 ? 1 : 0.5,
+      top = [];
+    for (let dr = -Math.floor(RR / st) * st; dr <= RR; dr += st) {
+      if (a.r + dr < 1.5) continue;
+      for (let dy = -reach; dy <= reach; dy += st)
+        for (let dx = -reach; dx <= reach; dx += st) {
+          const v = cover(maps.wide, dx, dy, dr) - 0.012 * stray(a, dx, dy, dr);
+          if (top.length < 8 || v > top[top.length - 1].v) {
+            const i = top.findIndex((o) => v > o.v);
+            top.splice(i < 0 ? top.length : i, 0, { v, dx, dy, dr });
+            if (top.length > 8) top.pop();
+          }
+        }
+    }
+    let best = { score: -1, cov: 0, rest: 0, dx: 0, dy: 0, dr: 0 };
+    for (const o of top)
+      for (let i = -3; i <= 3; i++)
+        for (let j = -3; j <= 3; j++)
+          for (let k = -3; k <= 3; k++) {
+            const dx = o.dx + i / 4,
+              dy = o.dy + j / 4,
+              dr = o.dr + k / 4,
+              cov = cover(maps.fine, dx, dy, dr),
+              score = cov - 0.018 * stray(a, dx, dy, dr);
+            if (score <= best.score) continue;
+            const rest = cover(maps.rest, dx, dy, dr);
+            if (rest >= minRest) best = { score, cov, rest, dx, dy, dr };
+          }
+    return best;
+  }
+  // Sub-pixel circle from the stroke's centre: the radial offset is linear in the three unknowns.
+  function arcMeasure(P, M, w, h, a, fit) {
+    let { dx, dy, dr } = fit,
+      ink = [],
+      wob = 0.5;
+    const n = clamp(Math.round(arcLen(a) / 0.5), 24, 300);
+    for (let it = 0; it < 3; it++) {
+      const row = [];
+      ink = [];
+      for (let i = 0; i < n; i++) {
+        const t = a.a0 + ((a.a1 - a.a0) * (i + 0.5)) / n,
+          c = Math.cos(t),
+          s = Math.sin(t);
+        let sw = 0,
+          sd = 0,
+          mx = 0;
+        for (let k = -6; k <= 6; k++) {
+          const q = a.r + dr + k / S,
+            x = Math.round((a.cx + dx + q * c) * S),
+            y = Math.round((a.cy + dy + q * s) * S);
+          if (x < 0 || y < 0 || x >= w || y >= h || !M[y * w + x]) continue;
+          const v = P[y * w + x];
+          sw += v;
+          sd += (v * k) / S;
+          mx = Math.max(mx, v);
+        }
+        if (sw) {
+          row.push([c, s, 1, sd / sw]);
+          ink.push(mx);
+        }
+      }
+      if (row.length < 8) break;
+      const lim = Math.max(0.2, 2.5 * median(row.map((r) => Math.abs(r[3])))),
+        A = [0, 1, 2].map(() => new Float64Array(3)),
+        b = new Float64Array(3);
+      for (const r of row) {
+        if (Math.abs(r[3]) > lim) continue;
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) A[i][j] += r[i] * r[j];
+          b[i] += r[i] * r[3];
+        }
+      }
+      // On a short arc centre and radius trade off; the ridge keeps them from running away.
+      for (let i = 0; i < 3; i++) A[i][i] += 0.01 * row.length;
+      const e = solve(A, b);
+      dx += clamp(e[0], -0.6, 0.6);
+      dy += clamp(e[1], -0.6, 0.6);
+      dr += clamp(e[2], -0.6, 0.6);
+      wob = median(row.map((r) => Math.abs(r[3])));
+    }
+    return { dx, dy, dr, ink: median(ink), wob };
+  }
+  function eraseArc(M, w, h, a, half) {
+    const x0 = Math.max(0, Math.floor((a.cx - a.r - half) * S)),
+      x1 = Math.min(w - 1, Math.ceil((a.cx + a.r + half) * S)),
+      y0 = Math.max(0, Math.floor((a.cy - a.r - half) * S)),
+      y1 = Math.min(h - 1, Math.ceil((a.cy + a.r + half) * S)),
+      pad = half / a.r;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const u = x / S - a.cx,
+          v = y / S - a.cy;
+        if (Math.abs(Math.hypot(u, v) - a.r) > half) continue;
+        const t = (((Math.atan2(v, u) - a.a0 + pad) % TAU) + TAU) % TAU;
+        if (a.full || t <= a.a1 - a.a0 + 2 * pad) M[y * w + x] = 0;
+      }
+  }
+  // Where a found arc starts, stops and breaks, in millimetres along it.
+  function arcExtent(full, rest, a, line) {
+    const L = arcLen(a),
+      n = Math.round(L / DS),
+      k = Math.round(3 / DS),
+      hit = (map, s) => map(...arcAt(a, a.a0 + s / a.r));
+    const o = new Uint8Array(n);
+    for (let i = 0; i < n; i++) o[i] = hit(full, (i + 0.5) * DS);
+    const gapMm = line.dashed ? 3.5 : 2;
+    if (a.full) {
+      const twice = closeGaps(Uint8Array.from([...o, ...o]), gapMm);
+      let hole = 0;
+      for (let i = 0, z = 0; i < twice.length; i++) {
+        z = twice[i] ? 0 : z + 1;
+        hole = Math.max(hole, Math.min(z, n) * DS);
+      }
+      return { short0: 0, short1: 0, long0: 0, long1: 0, hole };
+    }
+    const H = closeGaps(o, gapMm);
+    let i0 = 0,
+      i1 = n,
+      hole = 0;
+    while (i0 < n - k && mean(H, i0, i0 + k) < 0.85) i0++;
+    while (i1 > i0 + k && mean(H, i1 - k, i1) < 0.85) i1--;
+    for (let i = i0, z = 0; i < i1; i++) {
+      z = H[i] ? 0 : z + 1;
+      hole = Math.max(hole, z * DS);
+    }
+    const room = Math.max(0, a.r * TAU - L - 2);
+    const run = (from, dir) => {
+      let c = 0,
+        miss = 0;
+      for (let s = 1; s < room; s += DS) {
+        if (hit(rest, from + dir * s)) {
+          c = s;
+          miss = 0;
+        } else if (++miss > 5) break;
+      }
+      return c;
+    };
+    const long0 = run(0, -1);
+    // A whole circle drawn for an arc runs past both ends into the same ink: report it once.
+    const long1 = long0 > 0.8 * room ? 0 : run(L, 1);
+    return { short0: i0 * DS, short1: (n - i1) * DS, long0, long1, hole };
+  }
+  // Circles and arcs nobody asked for. Has to run before the line finder, which would report chords.
+  function extraArcs(R, P, w, h) {
+    const q = 2,
+      cw = Math.ceil(w / q),
+      ch = Math.ceil(h / q),
+      out = [];
+    let seed = 7;
+    const failed = [];
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let round = 0; round < 8; round++) {
+      const D = new Uint8Array(cw * ch);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) if (R[y * w + x]) D[(y >> 1) * cw + (x >> 1)] = 1;
+      const lab = components(morph(D, cw, ch, 2, true), cw, ch),
+        pts = lab.sizes.map(() => []);
+      for (let i = 0; i < D.length; i++)
+        if (D[i] && lab.id[i])
+          pts[lab.id[i] - 1].push([((i % cw) + 0.5) / 4, (Math.floor(i / cw) + 0.5) / 4]);
+      const fine = inkMap(R, w, h, 1),
+        wide = inkMap(R, w, h, 3);
+      let best = null;
+      const judge = (map, c) => {
+        const n = 90,
+          o = new Uint8Array(n * 2);
+        for (let i = 0; i < n; i++) o[i] = o[i + n] = map(...arcAt(c, (i * TAU) / n));
+        let b = { len: 0, at: 0, on: 0 };
+        for (let i = 0, st = -1, last = -1, on = 0; i <= 2 * n; i++) {
+          if (i < 2 * n && o[i]) {
+            if (st < 0) st = i;
+            last = i;
+            on++;
+          } else if (st >= 0 && (i === 2 * n || i - last > 3)) {
+            const len = Math.min(n, last - st + 1);
+            if (len > b.len) b = { len, at: st, on: on / (last - st + 1) };
+            st = -1;
+            on = 0;
+          }
+        }
+        return { span: (b.len / n) * TAU, a0: (b.at / n) * TAU, fill: b.on };
+      };
+      const fits = (c, j) =>
+        j.fill >= 0.8 &&
+        (j.span > 1.9 * Math.PI ||
+          (j.span > 1.3 && c.r * j.span > 12 && c.r * (1 - Math.cos(j.span / 2)) > 2.5));
+      for (const p of pts) {
+        if (p.length < 45) continue;
+        for (let i = 0; i < 500; i++) {
+          const [A, B, C] = [0, 1, 2].map(() => p[Math.floor(rnd() * p.length)]),
+            d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
+          if (Math.abs(d) < 4) continue;
+          const [a2, b2, c2] = [A, B, C].map((v) => v[0] ** 2 + v[1] ** 2),
+            cx = (a2 * (B[1] - C[1]) + b2 * (C[1] - A[1]) + c2 * (A[1] - B[1])) / d,
+            cy = (a2 * (C[0] - B[0]) + b2 * (A[0] - C[0]) + c2 * (B[0] - A[0])) / d,
+            r = Math.hypot(A[0] - cx, A[1] - cy);
+          if (r < 2.5 || r > 60) continue;
+          const c = { cx, cy, r },
+            j = judge(wide, c);
+          if (failed.some((o) => Math.hypot(o.cx - cx, o.cy - cy, o.r - r) < 2)) continue;
+          if (fits(c, j) && (!best || j.span * r * j.fill > best.v))
+            best = { c, j, v: j.span * r * j.fill };
+        }
+      }
+      if (!best) break;
+      const { c, j } = best,
+        a = { arc: true, ...c, a0: j.a0, a1: j.a0 + j.span },
+        m = arcMeasure(P, R, w, h, a, { dx: 0, dy: 0, dr: 0 }),
+        g = { arc: true, cx: c.cx + m.dx, cy: c.cy + m.dy, r: c.r + m.dr },
+        k = judge(fine, g);
+      const full = k.span > 1.9 * Math.PI,
+        e = { ...g, full, a0: full ? 0 : k.a0, a1: full ? TAU : k.a0 + k.span };
+      const ok = fits(g, k);
+      // A guess that does not hold up is not proposed again; its ink is left to the line finder.
+      if (!ok) {
+        failed.push(c);
+        continue;
+      }
+      eraseArc(R, w, h, e, 0.8);
+      out.push({ ...ends(e), len: arcLen(e), fill: k.fill, ink: m.ink, wob: m.wob });
+    }
+    return out;
+  }
+
   // One vector that moves the whole answer onto the drawing (the drawing placed elsewhere).
-  function globalOffset(M, w, h, frames) {
+  function globalOffset(M, w, h, pts) {
     const q = 2,
       cw = Math.ceil(w / q),
       ch = Math.ceil(h / q),
       D = new Uint8Array(cw * ch);
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) if (M[y * w + x]) D[((y / q) | 0) * cw + ((x / q) | 0)] = 1;
-    const E = box(Float32Array.from(D), cw, ch, 2),
-      pts = [];
-    frames.forEach((f) => {
-      for (let s = 1; s < f.L - 1; s += 1) pts.push([f.x + f.ux * s, f.y + f.uy * s]);
-    });
+    const E = box(Float32Array.from(D), cw, ch, 2);
     const at = (dx, dy) => {
       let c = 0;
       for (const p of pts) {
@@ -1165,18 +1465,20 @@
       tol = opt.tol,
       reach = opt.search,
       sigma = Math.hypot(calib.err, 0.15);
-    const lines = tpl.lines.map((l) => ({ ...l, f: frame(l) })),
+    const lines = tpl.lines.filter((l) => !l.arc).map((l) => ({ ...l, f: frame(l) })),
       full = Uint8Array.from(M);
     const inMask = (l) => {
-      let c = 0;
-      for (let i = 0; i <= 20; i++) {
-        const x = l.x1 + ((l.x2 - l.x1) * i) / 20,
-          y = l.y1 + ((l.y2 - l.y1) * i) / 20;
-        if (tpl.masks.some((m) => x > m.x && x < m.x + m.w && y > m.y && y < m.y + m.h)) c++;
-      }
-      return c / 21;
+      const p = shapePoints(l, 0.5),
+        c = p.filter(([x, y]) =>
+          tpl.masks.some((m) => x > m.x && x < m.x + m.w && y > m.y && y < m.y + m.h),
+        );
+      return c.length / (p.length || 1);
     };
     const res = lines.map((l) => ({ line: l, hidden: inMask(l) > 0.3, state: null }));
+    const round = tpl.lines
+      .filter((l) => l.arc)
+      .map((l) => ({ line: l, hidden: inMask(l) > 0.3, state: null }));
+    const FR = round.length ? Uint8Array.from(F) : null;
     const F1 = (r, fit, moved) => {
       const f = r.line.f,
         m = measure(P, full, w, h, f, fit);
@@ -1194,13 +1496,66 @@
       });
       const g = drawn(f, r);
       erase(R, w, h, g.x1, g.y1, g.x2, g.y2, 0.8);
+      if (FR) erase(FR, w, h, g.x1, g.y1, g.x2, g.y2, 0.8);
     };
     const R = Uint8Array.from(M);
+    const setArc = (r, fit, state, moved) => {
+      const a = r.line,
+        m = arcMeasure(P, full, w, h, a, fit);
+      Object.assign(r, { ...m, state, moved, cov: fit.cov });
+      r.now = ends({ ...a, cx: a.cx + m.dx, cy: a.cy + m.dy, r: a.r + m.dr });
+      eraseArc(R, w, h, r.now, 0.8);
+      eraseArc(FR, w, h, r.now, 0.8);
+    };
     // First the lines that sit where they should, so that they cannot be taken for a neighbour's.
     for (const r of res) {
       if (r.hidden) continue;
       r.near = search(full, w, h, r.line.f, tol + 0.6, r.line.dashed, 0);
       if (r.near.cov >= 0.72) F1(r, r.near, false);
+    }
+    // Circles and arcs next, near and then far: their shape is too particular to be mistaken for a line's.
+    // A rounded corner shares ink with the lines it joins, so it is matched on all ink but must also
+    // explain some that is left over.
+    let fineAll = null;
+    if (round.length) {
+      const wideAll = inkMap(full, w, h, 3);
+      fineAll = inkMap(full, w, h, 1);
+      const maps = () => ({ fine: fineAll, wide: wideAll, rest: inkMap(R, w, h, 1) });
+      let now = maps();
+      for (const r of round) {
+        if (r.hidden) continue;
+        r.near = arcSearch(now, r.line, tol + 0.5, tol + 0.5, 0.3);
+        if (r.near.cov < 0.72) continue;
+        // A half match close by can be a circle of another size that only touches this place.
+        const far = r.near.cov < 0.93 ? arcSearch(now, r.line, 5, 5, 0.4) : r.near;
+        setArc(r, far.cov > r.near.cov + 0.05 ? far : r.near, 'found', false);
+      }
+      for (;;) {
+        now = maps();
+        let b = null;
+        for (const r of round) {
+          if (r.state || r.hidden) continue;
+          const c = arcSearch(now, r.line, reach, reach, 0.4);
+          if (c.cov >= 0.8 && (!b || c.score > b.c.score)) b = { r, c };
+        }
+        if (!b) break;
+        setArc(b.r, b.c, 'found', true);
+      }
+      const faint = inkMap(FR, w, h, 1);
+      for (const r of round) {
+        if (r.hidden || r.state) continue;
+        const none = { ...now, fine: now.rest };
+        r.near = arcSearch(none, r.line, tol + 0.5, tol + 0.5, 0);
+        r.faint = arcSearch(
+          { ...none, fine: faint, rest: faint },
+          r.line,
+          tol + 0.5,
+          tol + 0.5,
+          0,
+        ).cov;
+        if (r.near.cov >= 0.35) setArc(r, r.near, 'part', false);
+        else r.state = 'none';
+      }
     }
     // Then the rest look further away, in the ink that is still unexplained. Best match first.
     for (;;) {
@@ -1278,9 +1633,24 @@
       r.long0 = run(z, -1);
       r.long1 = run(e, 1);
     }
+    if (round.length) {
+      const rest = inkMap(R, w, h, 1);
+      for (const r of round) if (r.now) Object.assign(r, arcExtent(fineAll, rest, r.now, r.line));
+    }
     // ---- findings ----
     const out = [],
-      lead = median(res.filter((r) => r.state === 'found').map((r) => r.ink)) || mask.level;
+      lead =
+        median([...res, ...round].filter((r) => r.state === 'found').map((r) => r.ink)) ||
+        mask.level;
+    // Centre and radius are only separable when enough of the circle is there.
+    const wide = (r) => r.line.full || r.line.a1 - r.line.a0 > 2.6;
+    const arcOff = (r) =>
+      wide(r) ? Math.max(Math.hypot(r.dx, r.dy), Math.abs(r.dr)) : stray(r.line, r.dx, r.dy, r.dr);
+    const arcBad = (r) => !r.hidden && (r.state !== 'found' || arcOff(r) > tol);
+    const link = (id, other) => {
+      const o = out.find((q) => q.id === id);
+      if (o) (o.linked = o.linked || []).push(other);
+    };
     const push = (o) => out.push({ why: [], ...o });
     const shiftVec = (r) => {
       const d = (r.d0 + r.d1) / 2,
@@ -1331,7 +1701,103 @@
         });
       }
     }
+    for (const r of round) {
+      if (r.hidden) continue;
+      const id = r.line.id,
+        why = [];
+      if (r.state === 'none') {
+        let c = 0.95 - 0.8 * r.near.cov;
+        if (r.faint > 0.5) {
+          c -= 0.9 * (r.faint - 0.35);
+          why.push('silik');
+        }
+        push({ kind: 'eksik', id, line: r.line, conf: c, why, mm: arcLen(r.line) });
+      } else if (r.state === 'found' && arcOff(r) > tol) {
+        const mm = arcOff(r);
+        let c =
+          phi((mm - tol) / Math.hypot(sigma, 0.1)) *
+          clamp(0.55 + 0.45 * ((r.cov - 0.6) / 0.35), 0.4, 1);
+        if (mm - tol < 1.5 * sigma) why.push('sinirda');
+        if (r.moved && mm > 5) {
+          c -= 0.03 * (mm - 5);
+          if (mm > 7) why.push('uzak');
+        }
+        if (r.cov < 0.85) why.push('kopuk');
+        if (r.ink < 0.45 * lead) {
+          c -= 0.2;
+          why.push('silik');
+        }
+        push({
+          kind: 'kaymis',
+          id,
+          line: r.line,
+          drawn: r.now,
+          conf: c,
+          why,
+          mm,
+          dc: wide(r) ? Math.hypot(r.dx, r.dy) : null,
+          dr: wide(r) ? r.dr : null,
+          vec: [r.dx, r.dy],
+        });
+      }
+    }
     const shifted = res.filter(isShift);
+    for (const r of round) {
+      if (!r.now) continue;
+      const lim = Math.max(tol + 0.8, 1.8),
+        L = arcLen(r.now);
+      let ended = false;
+      for (const end of r.line.full ? [] : [0, 1]) {
+        const sh = r['short' + end],
+          lo = r['long' + end],
+          v = sh > lim ? -sh : lo > lim ? lo : 0;
+        // The ends of a moved arc move with it.
+        if (!v || (r.state === 'found' && arcOff(r) > tol && Math.abs(v) < arcOff(r) + 2.5))
+          continue;
+        const t = end ? r.now.a1 : r.now.a0,
+          u = t + ((end ? 1 : -1) * v) / r.now.r,
+          bit = ends({ ...r.now, full: false, a0: Math.min(t, u), a1: Math.max(t, u) });
+        if (v > 0) eraseArc(R, w, h, bit, 0.8);
+        const e = end ? [r.line.x2, r.line.y2] : [r.line.x1, r.line.y1],
+          by = shifted.find(({ line: { f } }) => {
+            const s = (e[0] - f.x) * f.ux + (e[1] - f.y) * f.uy;
+            return (
+              s > -2 && s < f.L + 2 && Math.abs((e[0] - f.x) * f.nx + (e[1] - f.y) * f.ny) < 1.5
+            );
+          });
+        ended = true;
+        if (by && Math.abs(v) < 10) {
+          link(by.line.id, r.line.id);
+          continue;
+        }
+        const mm = Math.abs(v),
+          why = mm - lim < 0.9 ? ['sinirda'] : [];
+        push({
+          kind: v < 0 && mm > Math.max(8, 0.3 * L) ? 'eksik' : v > 10 ? 'fazla' : 'kaymis',
+          part: v < 0 ? 'kisa' : 'uzun',
+          id: r.line.id,
+          line: r.line,
+          drawn: bit,
+          // Moved and short at once is more often a poor fit than two mistakes.
+          conf: phi((mm - lim) / 0.6) * (arcOff(r) > tol ? 0.6 : 0.9),
+          why,
+          mm,
+        });
+      }
+      if (!ended && ((r.state === 'part' && !r.line.dashed) || r.hole > 5)) {
+        const why = ['kopuk'];
+        if (r.faint > r.cov + 0.2) why.push('silik');
+        push({
+          kind: 'eksik',
+          part: 'kopuk',
+          id: r.line.id,
+          line: r.line,
+          conf: clamp(0.35 + r.hole / 40, 0.35, 0.68),
+          why,
+          mm: Math.max(r.hole, (1 - r.cov) * L),
+        });
+      }
+    }
     for (const r of res) {
       if (r.hidden || (r.state !== 'found' && r.state !== 'part')) continue;
       const f = r.line.f,
@@ -1363,8 +1829,22 @@
         const tip = [at[0] + f.ux * v * dir, at[1] + f.uy * v * dir];
         if (v > 0) erase(R, w, h, at[0], at[1], tip[0], tip[1], 0.8);
         if (by) {
-          const o = out.find((q) => q.id === by.line.id);
-          if (o) (o.linked = o.linked || []).push(r.line.id);
+          link(by.line.id, r.line.id);
+          continue;
+        }
+        // A rounded corner that is missing or misdrawn leaves the lines it joins too long or too short.
+        const corner = round.find(
+          (q) =>
+            arcBad(q) &&
+            !q.line.full &&
+            Math.abs(v) < q.line.r + 3 &&
+            Math.min(
+              Math.hypot(q.line.x1 - ex, q.line.y1 - ey),
+              Math.hypot(q.line.x2 - ex, q.line.y2 - ey),
+            ) < 1.5,
+        );
+        if (corner) {
+          link(corner.line.id, r.line.id);
           continue;
         }
         r.endHit = true;
@@ -1401,6 +1881,34 @@
           mm: Math.max(r.hole, (1 - r.cov) * f.L),
         });
       }
+    }
+    for (const e of extraArcs(R, P, w, h)) {
+      const why = [],
+        rel = e.ink / lead;
+      let c = 0.92;
+      if (rel < 0.6) {
+        c -= 0.55 * clamp((0.75 - rel) / 0.45, 0.2, 1);
+        why.push('yardimci');
+      }
+      if (e.r < 4) {
+        c -= 0.35;
+        why.push('yazi');
+      }
+      if (e.fill < 0.92 || (!e.full && e.len < 18)) {
+        c -= 0.2;
+        why.push(e.fill < 0.92 ? 'kopuk' : 'kisa');
+      }
+      const twin = round.some(
+        (q) =>
+          q.now &&
+          Math.hypot(q.now.cx - e.cx, q.now.cy - e.cy) < 2.5 &&
+          Math.abs(q.now.r - e.r) < 2.5,
+      );
+      if (twin) {
+        c -= 0.5;
+        why.push('cift');
+      }
+      push({ kind: 'fazla', line: e, conf: c, why, mm: e.full ? e.r : e.len });
     }
     for (const e of extraLines(R, P, w, h, opt.minExtra)) {
       const why = [],
@@ -1447,11 +1955,13 @@
         mm: e.len,
       });
     }
-    return { out, res };
+    for (const r of round) if (r.state === 'found') r.d0 = r.d1 = arcOff(r);
+    return { out, res: [...res, ...round] };
   }
 
   // ---------- whole paper ----------
   function analyze(img, tpl, options) {
+    tpl = { ...tpl, lines: tpl.lines.map(ends) };
     const t0 = Date.now(),
       opt = {
         tol: 1,
@@ -1513,7 +2023,7 @@
     if (ppm < 5) warn.push('cozunurluk');
 
     let mask = pencilMask(sep.pen, w, h, sep.coloured);
-    const frames = tpl.lines.map(frame);
+    const frames = tpl.lines.flatMap((l) => shapePoints(l, 1));
     let go = globalOffset(mask.M, w, h, frames);
     if (opt.autoRotate) {
       const g2 = globalOffset(Uint8Array.from(mask.M).reverse(), w, h, frames);
@@ -1547,6 +2057,7 @@
           x2: l.x2 + go.dx,
           y1: l.y1 + go.dy,
           y2: l.y2 + go.dy,
+          ...(l.arc && { cx: l.cx + go.dx, cy: l.cy + go.dy }),
         })),
       };
     }

@@ -1,5 +1,5 @@
 """Synthetic exam papers with known mistakes, to exercise the engine. Not a substitute for real papers.
-usage: python make.py OUT_DIR COUNT [SEED] [hard]   (runs on 4 processes)"""
+usage: python make.py OUT_DIR COUNT [SEED] [hard] [arc]   (runs on 4 processes)"""
 import sys, json, math, os, random
 from multiprocessing import Pool
 import numpy as np, cv2
@@ -20,6 +20,27 @@ def answer(rng):
     L += [(x + a, ty, x + a, ty + d, False), (x + a, ty + 15, x + w, ty + 15, False), (x + a + 5, ty + d, x + w - 10, ty + 15, False)]
     return [dict(id=i + 1, x1=l[0], y1=l[1], x2=l[2], y2=l[3], dashed=l[4]) for i, l in enumerate(L)]
 
+def add_arcs(rng, L):
+    """A hole, a rounded corner and a half round slot, tied to the views of answer()."""
+    g = {l["id"]: l for l in L}
+    x, ty, d, a = g[9]["x1"], g[9]["y1"], g[10]["y2"] - g[10]["y1"], g[13]["x1"] - g[9]["x1"]
+    q = 10
+    g[9]["x1"] += q; g[12]["y2"] += q
+    return [dict(id=16, arc=True, cx=x + a / 2 + 2, cy=ty + d / 2 + 3, r=rng.choice([5, 6, 8]), a0=0, a1=360, dashed=False),
+            dict(id=17, arc=True, cx=x + q, cy=ty + q, r=q, a0=180, a1=270, dashed=False),
+            dict(id=18, arc=True, cx=(g[4]["x1"] + g[2]["x1"]) / 2, cy=g[1]["y1"], r=rng.choice([8, 10, 12]), a0=0, a1=180, dashed=rng.random() < .3)]
+
+def arc_stroke(img, rng, cx, cy, r, a0, a1, dark, dashed=False, thick=0.45):
+    n = max(12, int(math.radians(a1 - a0) * r * 2)); ph, am = rng.random() * 6, rng.uniform(.02, .12)
+    cx += rng.gauss(0, .15); cy += rng.gauss(0, .15); r += rng.gauss(0, .15); P = []
+    for i in range(n + 1):
+        t = math.radians(a0 + (a1 - a0) * i / n); q = r + am * math.sin(ph + 3 * t)
+        P.append((cx + q * math.cos(t), cy + q * math.sin(t)))
+    for i in range(n):
+        if dashed and (i // 2) % 4 == 3: continue
+        a, b = P[i], P[i + 1]
+        cv2.line(img, (int(a[0] * K * 8), int((H - a[1]) * K * 8)), (int(b[0] * K * 8), int((H - b[1]) * K * 8)), 255 * math.exp(-dark * rng.uniform(.75, 1.15)), max(1, int(thick * K * rng.uniform(.85, 1.15))), cv2.LINE_AA, 3)
+
 def stroke(img, rng, x1, y1, x2, y2, dark, dashed=False, thick=0.5):
     n = max(2, int(math.hypot(x2 - x1, y2 - y1) * 2))
     ph, am = rng.random() * 6, rng.uniform(0.03, 0.15)
@@ -38,7 +59,7 @@ def stroke(img, rng, x1, y1, x2, y2, dark, dashed=False, thick=0.5):
         a, b = P[i], P[i + 1]
         cv2.line(layer, (int(a[0] * K * 8), int((H - a[1]) * K * 8)), (int(b[0] * K * 8), int((H - b[1]) * K * 8)), c, max(1, int(thick * K * rng.uniform(.85, 1.15))), cv2.LINE_AA, 3)
 
-def paper(rng, k, hard=False):
+def paper(rng, k, hard=False, arc=False):
     np.random.seed(k * 7 + 1)
     colour = rng.choices(list(INKS), [5, 2, 2, 2])[0]
     M = (25, 45, 15, 15)  # left, top, right, bottom margin mm
@@ -52,6 +73,7 @@ def paper(rng, k, hard=False):
             else: g[max(0, i*K - t//2):i*K - t//2 + t] = np.minimum(g[max(0, i*K - t//2):i*K - t//2 + t], np.array(c, np.uint8))
     pen = np.full(g.shape[:2], 255, np.uint8)
     L, truth, dark = answer(rng), [], rng.uniform(0.25, 0.6) if hard else rng.uniform(0.55, 1.2)
+    A = add_arcs(rng, L) if arc else []
     whole = (rng.choice([-10, -5, 5, 10]), rng.choice([0, 5, -5])) if rng.random() < .08 else (0, 0)
     if whole != (0, 0): truth.append(dict(kind="yerlesim"))
     D = {l["id"]: [l["x1"], l["y1"], l["x2"], l["y2"]] for l in L}
@@ -79,6 +101,19 @@ def paper(rng, k, hard=False):
     for l in L:
         if D[l["id"]]:
             d = D[l["id"]]; stroke(pen, rng, d[0] + whole[0], d[1] + whole[1], d[2] + whole[0], d[3] + whole[1], dark, l["dashed"], rng.uniform(.35, .6))
+    if arc:
+        for q in A:
+            u, c = rng.random(), dict(q)
+            if u < .15: truth.append(dict(kind="eksik", id=q["id"])); continue
+            if u < .3:
+                t, m = rng.uniform(0, 6.28), rng.uniform(2.5, 7); c["cx"] += m * math.cos(t); c["cy"] += m * math.sin(t)
+                truth.append(dict(kind="kaymis", id=q["id"], mm=m, end=q["id"] == 17))
+            elif u < .42:
+                m = rng.choice([-1, 1]) * rng.uniform(2, 3.5); c["r"] += m; truth.append(dict(kind="kaymis", id=q["id"], mm=abs(m), end=q["id"] == 17))
+            arc_stroke(pen, rng, c["cx"] + whole[0], c["cy"] + whole[1], c["r"], c["a0"], c["a1"], dark, c["dashed"])
+        if rng.random() < .3:
+            c = [rng.uniform(40, 140), rng.uniform(40, 160), rng.uniform(4.5, 14)]; f = rng.random() < .6
+            arc_stroke(pen, rng, *c, 0 if f else 30, 360 if f else 190, dark); truth.append(dict(kind="fazla", circle=c))
     for _ in range(rng.choice([0, 0, 1, 2])):
         x, y, a, n = rng.uniform(40, 130), rng.uniform(40, 170), rng.choice([0, 90, 45, 30]), rng.uniform(14, 40)
         e = [x, y, x + n * math.cos(math.radians(a)), y + n * math.sin(math.radians(a))]
@@ -134,12 +169,12 @@ def paper(rng, k, hard=False):
     q = cv2.perspectiveTransform(q[None], X)[0]
     if rng.random() < .15:
         img = cv2.rotate(img, cv2.ROTATE_180); q = np.roll(np.float32([pw_, ph_]) - q, 2, 0)
-    return img, dict(corners=q.tolist(), W=W, H=H, lines=L, truth=truth, colour=colour)
+    return img, dict(corners=q.tolist(), W=W, H=H, lines=L + A, truth=truth, colour=colour)
 
 def one(job):
-    out, seed, k, hard = job
+    out, seed, k, hard, arc = job
     cv2.setNumThreads(1)
-    img, meta = paper(random.Random(seed * 1000 + k), seed * 1000 + k, hard)
+    img, meta = paper(random.Random(seed * 1000 + k), seed * 1000 + k, hard, arc)
     cv2.imwrite(f"{out}/{k:03}.jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 78 if hard else 86])
     back = cv2.cvtColor(cv2.imread(f"{out}/{k:03}.jpg"), cv2.COLOR_BGR2RGBA)
     back.tofile(f"{out}/{k:03}.rgba")
@@ -150,4 +185,4 @@ if __name__ == "__main__":
     out, n, seed = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 1
     os.makedirs(out, exist_ok=True)
     with Pool(4) as p:
-        p.map(one, [(out, seed, k, "hard" in sys.argv) for k in range(n)], chunksize=1)
+        p.map(one, [(out, seed, k, "hard" in sys.argv, "arc" in sys.argv) for k in range(n)], chunksize=1)

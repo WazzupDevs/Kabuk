@@ -6,7 +6,7 @@
     <title>Teknik resim kontrol</title>
     <meta
       name="claude:search"
-      content="Milimetrik kağıda elle çizilmiş teknik resim sınavını doğru çizimle karşılaştıran öğretmen aracı. Kağıt fotoğrafı yüklenir, eksik, kaymış ve fazla çizgiler kağıdın üstünde numarayla ve güven derecesiyle gösterilir. Cevap koordinatları ve puanlama maddeleri girilir, 20 kağıtlık ölçüm tutulur. Not vermez. Turuncu milimetrik kağıt görünümlü, tek ekranlık bir uygulama."
+      content="Milimetrik kağıda elle çizilmiş teknik resim sınavını doğru çizimle karşılaştıran öğretmen aracı. Kağıt fotoğrafı yüklenir, eksik, kaymış ve fazla çizgi, daire ve yaylar kağıdın üstünde numarayla ve güven derecesiyle gösterilir. Cevap koordinatları ve puanlama maddeleri girilir, 20 kağıtlık ölçüm tutulur. Not vermez. Turuncu milimetrik kağıt görünümlü, tek ekranlık bir uygulama."
     />
     <link
       rel="stylesheet"
@@ -455,7 +455,7 @@
             <h2>Doğru çizim</h2>
             <p class="soft">
               Koordinatlar mm. Sıfır noktası kareli alanın sol alt köşesi; x sağa, y yukarı artar.
-              Şimdilik yalnız düz çizgiler okunur.
+              Düz çizgi, daire ve yay okunur.
             </p>
             <div class="g">
               <div>
@@ -470,15 +470,18 @@
               </div>
             </div>
             <div class="fld">
-              <label for="lines">Çizgiler: her satıra x1 y1 x2 y2</label
+              <label for="lines">Çizim: her satıra bir çizgi, daire ya da yay</label
               ><textarea id="lines" rows="16" spellcheck="false"></textarea>
               <span class="soft"
-                >Satır sırası çizgi numarasıdır. Görünmeyen kenar için satırın sonuna kesik
-                yazın.</span
+                >Çizgi: x1 y1 x2 y2<br />Daire: daire merkezx merkezy yarıçap (daire 47 153 8)<br />Yay:
+                yay merkezx merkezy yarıçap başlangıç bitiş (yay 40 140 10 180 270)<br />Açı derece.
+                0 sağ, 90 yukarı, 180 sol, 270 aşağı; yay saat yönünün tersine çizilir. Görünmeyen
+                kenar ve eksen çizgisi için satırın sonuna kesik yazın. Satır sırası parçanın
+                numarasıdır.</span
               >
             </div>
             <div class="fld">
-              <label for="items">Puanlama maddeleri: puan | madde | çizgi numaraları</label
+              <label for="items">Puanlama maddeleri: puan | madde | satır numaraları</label
               ><textarea id="items" rows="6" spellcheck="false"></textarea>
             </div>
             <div class="fld">
