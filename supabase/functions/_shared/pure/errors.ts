@@ -55,6 +55,10 @@ export type ErrorCode =
   | 'round_mismatch'
   // The profile's owner does not let others share it (§4.AM).
   | 'profile_not_shared'
+  // Usernames (§4.AN): not a name; taken, held or refused; changed less than 30 days ago.
+  | 'username_invalid'
+  | 'username_taken'
+  | 'username_too_soon'
   | 'reply_unavailable'
   | 'quote_unavailable'
   | 'pin_limit'
@@ -196,6 +200,9 @@ const DOMAIN_ERROR_CODES: readonly ErrorCode[] = [
   'media_unavailable',
   'round_mismatch',
   'profile_not_shared',
+  'username_invalid',
+  'username_taken',
+  'username_too_soon',
   // DM yönetimi (docs/SPEC_V4.md §4.X): a sixth pin, a pin in the archive, an edit too late, a
   // sixth real edit of one message.
   'pin_limit',

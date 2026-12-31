@@ -489,6 +489,10 @@ describe('profile/get', () => {
         score: 0,
         friendCount: 0,
         shareable: false,
+        // docs/SPEC_V4.md §4.AN: none chosen yet.
+        username: null,
+        usernameChangeAt: null,
+        usernameFindable: true,
       },
     });
   });

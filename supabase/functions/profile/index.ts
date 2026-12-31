@@ -66,6 +66,14 @@ import {
   UPLOAD_URL_OPEN_SECONDS,
   UPLOAD_URLS_OPEN_MAX,
 } from '../_shared/pure/profile.ts';
+import {
+  isReservedUsername,
+  isRudeUsername,
+  USERNAME_CHANGE_DAYS,
+  USERNAME_CHECKS_DAILY,
+  usernameChangeAt,
+  usernameOf,
+} from '../_shared/pure/username.ts';
 
 const Body: z.ZodType<ProfileRequest> = z.union([
   z.strictObject({ action: z.literal('get'), publicId: z.uuid() }),
@@ -84,6 +92,12 @@ const Body: z.ZodType<ProfileRequest> = z.union([
     notifyFeed: z.boolean().optional(),
     shareProfile: z.boolean().optional(),
     defaultParticipation: z.enum(['anonymous', 'profile']).optional(),
+  }),
+  z.strictObject({ action: z.literal('check-username'), username: z.string().max(100) }),
+  z.strictObject({
+    action: z.literal('set-username'),
+    username: z.string().max(100),
+    findable: z.boolean(),
   }),
   z.object({ action: z.literal('photo-upload-url') }),
   z.object({ action: z.literal('photo-commit'), path: z.string().max(200) }),
@@ -328,6 +342,25 @@ async function mediaRateHit(userId: string): Promise<void> {
   if (hit.error) throw dbError('media_search_rate_hit', hit.error);
 }
 
+// §4.AN: the name for its owner and the owner's friends; the switch and the wait only for the owner.
+async function usernameFields(userId: string, own: boolean) {
+  const { data, error } = await db.rpc('username_of', { target_user_id: userId });
+  if (error) throw dbError('username_of', error);
+  const row = data[0];
+  const username = row?.name ?? null;
+  if (!own) return { username };
+  return {
+    username,
+    usernameFindable: row?.findable ?? true,
+    usernameChangeAt: usernameChangeAt(row?.changed_at ?? null, new Date()),
+  };
+}
+
+// A reserved or rude name is told apart from a taken one nowhere.
+async function refusedUsername(name: string): Promise<boolean> {
+  return isReservedUsername(name) || isRudeUsername(name, await loadProfanity(db));
+}
+
 async function getProfile(viewer: string, publicId: string): Promise<ProfileView> {
   const { data, error } = await db.rpc('profile_view', {
     viewer,
@@ -356,6 +389,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
   const counts = stats.data[0];
   // A friend sees the two kimyas' chemistry (§4.AI.1); a table's people and the rest do not.
   let chemistry = {};
+  let isFriend = false;
   if (!row.is_self) {
     const [a, b] = viewer < row.user_id ? [viewer, row.user_id] : [row.user_id, viewer];
     const friendship = await db
@@ -365,7 +399,8 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
       .eq('user_b', b)
       .maybeSingle();
     if (friendship.error) throw dbError('friendships', friendship.error);
-    if (friendship.data) chemistry = await chemistryWith(viewer, kimyaFactsOf(birth.data));
+    isFriend = !!friendship.data;
+    if (isFriend) chemistry = await chemistryWith(viewer, kimyaFactsOf(birth.data));
   }
 
   let photoUrl: string | null = null;
@@ -389,6 +424,7 @@ async function getProfile(viewer: string, publicId: string): Promise<ProfileView
     age: NO_AGE,
     ...tally,
     ...chemistry,
+    ...(row.is_self || isFriend ? await usernameFields(row.user_id, row.is_self) : {}),
     // The owner sees their own birth date (Ayarlar → Hesap) and gender; nobody else does (rules 11
     // and 12). The capsule and the nick too: never on another's profile, a friend's included (K-49).
     ...(row.is_self
@@ -627,6 +663,38 @@ Deno.serve(
         if (Object.keys(changes).length === 0) return { ok: true };
         const { error } = await db.from('profiles').update(changes).eq('id', user.id);
         if (error) throw dbError('profiles', error);
+        return { ok: true };
+      }
+
+      case 'check-username': {
+        const name = usernameOf(body.username);
+        if (!name) throw new AppError('username_invalid', 'Not a username.');
+        const { data, error } = await db.rpc('username_check', {
+          target_user_id: user.id,
+          target_name: name,
+          daily_max: USERNAME_CHECKS_DAILY,
+        });
+        if (error) throw dbError('username_check', error);
+        if (data === 'rate_limited') throw new AppError('rate_limited', 'Too many checks.');
+        return { free: data === 'free' && !(await refusedUsername(name)) };
+      }
+
+      case 'set-username': {
+        requireName((await ownProfile(user.id)).display_name);
+        const name = usernameOf(body.username);
+        if (!name) throw new AppError('username_invalid', 'Not a username.');
+        const { data, error } = await db.rpc('username_set', {
+          target_user_id: user.id,
+          new_name: name,
+          new_findable: body.findable,
+          refused: await refusedUsername(name),
+          change_days: USERNAME_CHANGE_DAYS,
+          daily_max: USERNAME_CHECKS_DAILY,
+        });
+        if (error) throw dbError('username_set', error);
+        if (data === 'rate_limited') throw new AppError('rate_limited', 'Too many checks.');
+        if (data === 'taken') throw new AppError('username_taken', 'Name taken.');
+        if (data === 'too_soon') throw new AppError('username_too_soon', 'Changed recently.');
         return { ok: true };
       }
 

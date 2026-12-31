@@ -22,6 +22,11 @@ export type FriendsRequest =
   | { action: 'request'; dmMessageId: string }
   // "Ekle" on a row of the own post's reaction list (venue-feed/reactions → ref, §4.Y).
   | { action: 'request'; venueReactionRef: string }
+  // The person a username search found (find-username → ref, §4.AN).
+  | { action: 'request'; usernameRef: string }
+  // "Arkadaş ekle": the whole name only. No such name, "Adımla bulunabileyim" off, a block and the
+  // caller's own name all answer { found: null }; rate_limited past the day's searches.
+  | { action: 'find-username'; username: string }
   // Requests from the venue chat waiting for the caller: the sender's name, age and photo.
   | { action: 'incoming' }
   | { action: 'respond'; requestId: string; accept: boolean }
@@ -60,6 +65,19 @@ export type Friend = {
   lastMessageAt: string | null;
   unread: boolean;
 };
+
+// Before a friendship only the display name and the photo; no profile id, no account id. `ref` asks
+// the request for a day; `requested`: the caller's own request waits ("Gönderdiğin").
+export type UsernameFound = {
+  ref: string;
+  username: string;
+  displayName: string | null;
+  photoUrl: string | null;
+  requested: boolean;
+  // Only when the two are friends already.
+  friendPublicId?: string;
+};
+export type FriendsFindResponse = { found: UsernameFound | null };
 
 export type FriendsListResponse = { friends: Friend[] };
 

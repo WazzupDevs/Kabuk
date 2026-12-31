@@ -1963,3 +1963,12 @@ Deneme özelliği (`time_capsule`; bayrak kuralı §4.AJ). Kişi mekandayken isi
 - Kart her okumada yeniden sorulur, telefonda saklanmaz: sahibi izni kapatırsa, hesabını silerse, okuyan o profilli kimliği engellediyse ya da sahibi okuyanla arkadaşlığını bitirdiyse "Bu profil artık paylaşılmıyor" görünür; nedenler ayırt edilmez. Boş kartta engelleme ve bildirme `not_found` alır.
 - Kart düzenlenemez, silinebilir; tepki ve yanıt alır. Mesajlar'da ve bildirimde "Profil: Ad", ad görülemiyorsa "Profil" yazar.
 - Sahibine profilinin paylaşıldığı bildirilmez. Karttan gelen arkadaşlık isteği yer adı taşımaz; sahip bundan isteğin bir karttan geldiğini anlayabilir, kimin paylaştığını öğrenmez.
+
+## 4.AN Kullanıcı adı ve "Arkadaş ekle" (proje sahibinin kararı, 30 Aralık)
+
+- Kullanıcı adı isteğe bağlıdır, kayıtta sorulmaz: 3 ile 20 karakter; harf, rakam, nokta ve alt çizgi (`_shared/pure/username.ts`). Türkçe harf ve büyük harf sadeleşir ("Çağla" ve "cagla" aynı addır).
+- Adı yalnız kişinin kendisi ve arkadaşları görür, profilde biyografinin üstünde. Masada, sohbetlerde, akışta, isteklerde ve arkadaş olmayanın gördüğü profilde yazmaz.
+- "Arkadaş ekle" yalnız tam adla bulur; benzer ad listelenmez, günde en çok 30 arama yapılır. Bulunan kişinin görünen adı ve fotoğrafı görünür, "İstek gönder" sohbetten istek gibidir (aynı günlük sınır, sessiz reddetme, yer adı yok).
+- "Adımla bulunabileyim" kapalıysa, ad yoksa, profilli kimlikte engel varsa ve kişi kendi adını yazdıysa yanıt aynıdır: "Bulunamadı". Anonim kimliğe konan engelde ad bulunur, istek sessizce yutulur (kural 5).
+- Ad 30 günde bir değişir; bırakılan ya da hesabı silinen ad 30 gün kimseye verilmez (o süre hesaba bağlı olmadan durur). Küfür, uygulamayı temsil eden adlar ("skall", "destek" …) ve anonim nick'e benzeyen adlar alınamaz; yanıt alınmış adınkiyle aynıdır.
+- Kabul edilen artık risk: ad seçerken "alınmış" yanıtı bir adın var olduğunu söyler, kimin olduğunu söylemez.

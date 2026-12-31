@@ -4090,6 +4090,13 @@ export type Database = {
           outcome: string;
         }[];
       };
+      friends_request_username: {
+        Args: { daily_max: number; target_ref: string; target_user_id: string };
+        Returns: {
+          other_user_id: string;
+          outcome: string;
+        }[];
+      };
       friends_request_venue_chat: {
         Args: {
           daily_max: number;
@@ -6515,6 +6522,40 @@ export type Database = {
           games: number;
           voice_tabu_wins: number;
         }[];
+      };
+      username_check: {
+        Args: { daily_max: number; target_name: string; target_user_id: string };
+        Returns: string;
+      };
+      username_find: {
+        Args: { daily_max: number; target_name: string; viewer: string };
+        Returns: {
+          display_name: string;
+          friend_public_id: string;
+          outcome: string;
+          photo_path: string;
+          ref: string;
+          requested: boolean;
+        }[];
+      };
+      username_of: {
+        Args: { target_user_id: string };
+        Returns: {
+          changed_at: string;
+          findable: boolean;
+          name: string;
+        }[];
+      };
+      username_set: {
+        Args: {
+          change_days: number;
+          daily_max: number;
+          new_findable: boolean;
+          new_name: string;
+          refused: boolean;
+          target_user_id: string;
+        };
+        Returns: string;
       };
       vampir_advance: {
         Args: { target_room_id: string; target_user_id: string };
