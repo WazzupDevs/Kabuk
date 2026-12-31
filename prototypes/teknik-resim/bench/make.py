@@ -1,5 +1,5 @@
 """Synthetic exam papers with known mistakes, to exercise the engine. Not a substitute for real papers.
-usage: python make.py OUT_DIR COUNT [SEED] [hard] [arc]   (runs on 4 processes)"""
+usage: python make.py OUT_DIR COUNT [SEED] [hard] [arc] [serbest]   (runs on 4 processes)"""
 import sys, json, math, os, random
 from multiprocessing import Pool
 import numpy as np, cv2
@@ -20,6 +20,14 @@ def answer(rng):
     L += [(x + a, ty, x + a, ty + d, False), (x + a, ty + 15, x + w, ty + 15, False), (x + a + 5, ty + d, x + w - 10, ty + 15, False)]
     return [dict(id=i + 1, x1=l[0], y1=l[1], x2=l[2], y2=l[3], dashed=l[4]) for i, l in enumerate(L)]
 
+FREE = "serbest" in sys.argv  # drawn without ruler or compass
+
+def sway(rng, n):
+    """Sideways drift in mm of a freehand stroke of n mm: slow bow, slower S, small tremor."""
+    a = rng.uniform(.25, .9) * min(1, n / 50 + .25); b = a * rng.uniform(.2, .6); c = rng.uniform(.05, .15)
+    p = [rng.random() * 6.28 for _ in range(3)]; q = rng.uniform(.7, 1.6); m = max(2, n / 14)
+    return lambda t: (a * math.sin(p[0] + 3.14 * q * t) + b * math.sin(p[1] + 6.28 * 1.7 * t) + c * math.sin(p[2] + 6.28 * m * t))
+
 def add_arcs(rng, L):
     """A hole, a rounded corner and a half round slot, tied to the views of answer()."""
     g = {l["id"]: l for l in L}
@@ -33,8 +41,10 @@ def add_arcs(rng, L):
 def arc_stroke(img, rng, cx, cy, r, a0, a1, dark, dashed=False, thick=0.45):
     n = max(12, int(math.radians(a1 - a0) * r * 2)); ph, am = rng.random() * 6, rng.uniform(.02, .12)
     cx += rng.gauss(0, .15); cy += rng.gauss(0, .15); r += rng.gauss(0, .15); P = []
+    free = FREE and (rng.uniform(.03, .09) * r, rng.random() * 6.28, rng.uniform(.01, .04) * r, rng.uniform(-.7, .7))
     for i in range(n + 1):
         t = math.radians(a0 + (a1 - a0) * i / n); q = r + am * math.sin(ph + 3 * t)
+        if free: q += free[0] * math.cos(2 * t + free[1]) + free[2] * math.cos(3 * t + ph) + free[3] * (i / n - .5)
         P.append((cx + q * math.cos(t), cy + q * math.sin(t)))
     for i in range(n):
         if dashed and (i // 2) % 4 == 3: continue
@@ -42,14 +52,14 @@ def arc_stroke(img, rng, cx, cy, r, a0, a1, dark, dashed=False, thick=0.45):
         cv2.line(img, (int(a[0] * K * 8), int((H - a[1]) * K * 8)), (int(b[0] * K * 8), int((H - b[1]) * K * 8)), 255 * math.exp(-dark * rng.uniform(.75, 1.15)), max(1, int(thick * K * rng.uniform(.85, 1.15))), cv2.LINE_AA, 3)
 
 def stroke(img, rng, x1, y1, x2, y2, dark, dashed=False, thick=0.5):
-    n = max(2, int(math.hypot(x2 - x1, y2 - y1) * 2))
+    n = max(2, int(math.hypot(x2 - x1, y2 - y1) * 2)); free = FREE and sway(rng, n / 2)
     ph, am = rng.random() * 6, rng.uniform(0.03, 0.15)
     ux, uy = (x2 - x1) / n * 2, (y2 - y1) / n * 2
-    e = [rng.gauss(0, 0.2) for _ in range(4)]
+    e = [rng.gauss(0, .55 if FREE else 0.2) for _ in range(4)]
     P = []
     for i in range(n + 1):
         t = i / n
-        o = am * math.sin(ph + t * 5)
+        o = free(t) if free else am * math.sin(ph + t * 5)
         P.append((x1 + e[0] + (x2 + e[2] - x1 - e[0]) * t - uy * o, y1 + e[1] + (y2 + e[3] - y1 - e[1]) * t + ux * o))
     for i in range(n):
         if dashed and (i // 2) % 4 == 3:
@@ -82,7 +92,7 @@ def paper(rng, k, hard=False, arc=False):
         truth.append(dict(kind="eksik", id=i)); D[i] = None
     for i in [i for i in ids if D[i]][:rng.choice([0, 1, 1, 2])]:
         l = D[i]; n = math.hypot(l[2] - l[0], l[3] - l[1]); nx, ny = -(l[3] - l[1]) / n, (l[2] - l[0]) / n
-        s = rng.choice([-1, 1]) * rng.uniform(2, 7)
+        s = rng.choice([-1, 1]) * (rng.uniform(4, 9) if FREE else rng.uniform(2, 7))
         old = list(l); D[i] = [l[0] + nx * s, l[1] + ny * s, l[2] + nx * s, l[3] + ny * s]
         truth.append(dict(kind="kaymis", id=i, mm=abs(s)))
         if rng.random() < .6:  # neighbours meet the moved line
@@ -95,7 +105,7 @@ def paper(rng, k, hard=False, arc=False):
                             al = nx * s * u[0] + ny * s * u[1]; m[a] += u[0] * al; m[a + 1] += u[1] * al
     if rng.random() < .3:
         i = next(i for i in ids if D[i] and not any(t.get("id") == i for t in truth) and math.hypot(D[i][2]-D[i][0], D[i][3]-D[i][1]) > 25)
-        l = D[i]; n = math.hypot(l[2] - l[0], l[3] - l[1]); s = rng.uniform(4, 9)
+        l = D[i]; n = math.hypot(l[2] - l[0], l[3] - l[1]); s = rng.uniform(5, 10) if FREE else rng.uniform(4, 9)
         l[2] -= (l[2] - l[0]) / n * s; l[3] -= (l[3] - l[1]) / n * s
         truth.append(dict(kind="kaymis", id=i, mm=s, end=True))
     for l in L:
@@ -106,10 +116,10 @@ def paper(rng, k, hard=False, arc=False):
             u, c = rng.random(), dict(q)
             if u < .15: truth.append(dict(kind="eksik", id=q["id"])); continue
             if u < .3:
-                t, m = rng.uniform(0, 6.28), rng.uniform(2.5, 7); c["cx"] += m * math.cos(t); c["cy"] += m * math.sin(t)
+                t, m = rng.uniform(0, 6.28), (rng.uniform(4, 9) if FREE else rng.uniform(2.5, 7)); c["cx"] += m * math.cos(t); c["cy"] += m * math.sin(t)
                 truth.append(dict(kind="kaymis", id=q["id"], mm=m, end=q["id"] == 17))
             elif u < .42:
-                m = rng.choice([-1, 1]) * rng.uniform(2, 3.5); c["r"] += m; truth.append(dict(kind="kaymis", id=q["id"], mm=abs(m), end=q["id"] == 17))
+                m = rng.choice([-1, 1]) * (rng.uniform(3.2, 4) if FREE else rng.uniform(2, 3.5)); c["r"] += m; truth.append(dict(kind="kaymis", id=q["id"], mm=abs(m), end=q["id"] == 17))
             arc_stroke(pen, rng, c["cx"] + whole[0], c["cy"] + whole[1], c["r"], c["a0"], c["a1"], dark, c["dashed"])
         if rng.random() < .3:
             c = [rng.uniform(40, 140), rng.uniform(40, 160), rng.uniform(4.5, 14)]; f = rng.random() < .6

@@ -848,7 +848,7 @@
     return { x: l.x1, y: l.y1, L, ux, uy, nx: -uy, ny: ux };
   }
   // Ink in a strip along the line: rows are steps along it, columns are sideways pixels.
-  function strip(M, w, h, f, s0, s1, R) {
+  function strip(M, w, h, f, s0, s1, R, fat = 3) {
     const ns = Math.max(1, Math.floor((s1 - s0) / DS) + 1),
       r = Math.round(R * S),
       nd = 2 * r + 1,
@@ -866,7 +866,7 @@
       }
       for (let k = 0; k < nd; k++) {
         let v = 0;
-        for (let j = Math.max(0, k - 3); j <= Math.min(nd - 1, k + 3); j++)
+        for (let j = Math.max(0, k - fat); j <= Math.min(nd - 1, k + fat); j++)
           if (a[i * nd + j]) {
             v = 1;
             break;
@@ -902,8 +902,8 @@
     return b > a ? s / (b - a) : 0;
   };
 
-  function search(M, w, h, f, R, dashed, slide) {
-    const T = strip(M, w, h, f, -slide, f.L + slide, R + 0.5),
+  function search(M, w, h, f, R, dashed, slide, fat) {
+    const T = strip(M, w, h, f, -slide, f.L + slide, R + 0.5, fat),
       trim = f.L > 6 ? 1 : 0;
     const need = dashed ? 0.62 : 1,
       st = 0.5,
@@ -935,11 +935,14 @@
   }
   // Sub-pixel position from the stroke's centre, plus how dark it is.
   function measure(P, M, w, h, f, fit) {
+    const tr = fit.tr;
     const X = [],
       ink = [],
       win = 6;
     for (let s = 1; s < f.L - 1; s += DS) {
-      const d = fit.d0 + ((fit.d1 - fit.d0) * s) / f.L;
+      const d = tr
+        ? tr.d[Math.min(tr.d.length - 1, Math.floor((s / f.L) * tr.d.length))]
+        : fit.d0 + ((fit.d1 - fit.d0) * s) / f.L;
       let sw = 0,
         sd = 0,
         mx = 0;
@@ -1008,6 +1011,114 @@
       b = at(r.t + r.s1, r.d0 + ((r.d1 - r.d0) * r.s1) / f.L);
     return { x1: a[0], y1: a[1], x2: b[0], y2: b[1] };
   };
+
+  // ---------- 5a. strokes drawn without a ruler ----------
+  // A shape as a road: s runs along it, d sideways, both in mm.
+  const lineRoad =
+    (f, t = 0) =>
+    (s, d) => [f.x + f.ux * (s + t) + f.nx * d, f.y + f.uy * (s + t) + f.ny * d];
+  const arcRoad = (a) => (s, d) => {
+    const t = a.a0 + s / a.r;
+    return [a.cx + (a.r + d) * Math.cos(t), a.cy + (a.r + d) * Math.sin(t)];
+  };
+  // Follows the stroke as it sways: the cheapest way through the ink that does not turn sharply.
+  function trace(M, w, h, road, L, mid, R) {
+    const ns = Math.max(2, Math.round(L / DS)),
+      r = Math.round(R * S),
+      nd = 2 * r + 1,
+      ink = new Uint8Array(ns * nd),
+      from = new Int8Array(ns * nd),
+      d = new Float32Array(ns),
+      hit = new Uint8Array(ns);
+    let cost = new Float32Array(nd),
+      next = new Float32Array(nd);
+    for (let i = 0; i < ns; i++) {
+      const s = ((i + 0.5) * L) / ns,
+        m = mid(s);
+      for (let k = 0; k < nd; k++) {
+        const p = road(s, m + (k - r) / S),
+          x = Math.round(p[0] * S),
+          y = Math.round(p[1] * S);
+        if (x >= 0 && y >= 0 && x < w && y < h && M[y * w + x]) ink[i * nd + k] = 1;
+      }
+      for (let k = 0; k < nd; k++) {
+        let b = 1e9;
+        if (!i) b = 0;
+        else
+          for (let j = -2; j <= 2; j++) {
+            const q = k + j;
+            if (q < 0 || q >= nd) continue;
+            const c = cost[q] + 0.12 * Math.abs(j);
+            if (c < b) {
+              b = c;
+              from[i * nd + k] = j;
+            }
+          }
+        next[k] = b + (ink[i * nd + k] ? 0 : 1) + (0.03 * Math.abs(k - r)) / S;
+      }
+      [cost, next] = [next, cost];
+    }
+    let k = 0;
+    for (let j = 1; j < nd; j++) if (cost[j] < cost[k]) k = j;
+    for (let i = ns - 1; i >= 0; i--) {
+      d[i] = mid(((i + 0.5) * L) / ns) + (k - r) / S;
+      for (let j = Math.max(0, k - 2); j <= Math.min(nd - 1, k + 2); j++)
+        if (ink[i * nd + j]) hit[i] = 1;
+      k += from[i * nd + k];
+    }
+    return { d, hit, L };
+  }
+  // Walks on past the end of a stroke for as long as there is ink; returns the length walked.
+  function follow(M, w, h, road, s0, d0, dir, max, clear) {
+    let d = d0,
+      got = 0,
+      miss = 0;
+    const seen = [];
+    for (let s = DS; s < max; s += DS) {
+      let best = null;
+      for (let k = -4; k <= 4; k++) {
+        const p = road(s0 + dir * s, d + k / S),
+          x = Math.round(p[0] * S),
+          y = Math.round(p[1] * S);
+        if (x >= 0 && y >= 0 && x < w && y < h && M[y * w + x])
+          if (best === null || Math.abs(k) < Math.abs(best)) best = k;
+      }
+      if (best === null) {
+        if (++miss > 5) break;
+      } else {
+        miss = 0;
+        got = s;
+        d += clamp(best, -1, 1) / S;
+      }
+      seen.push([s0 + dir * s, d]);
+    }
+    if (clear) wipe(M, w, h, road, seen.slice(0, Math.round(got / DS) + 2), 0.9);
+    return { len: got, d };
+  }
+  function wipe(M, w, h, road, pts, half) {
+    for (const [s, d] of pts)
+      for (let i = -1; i <= 1; i++)
+        for (let e = -half; e <= half; e += 0.5 / S) {
+          const p = road(s + (i * DS) / 3, d + e),
+            x = Math.round(p[0] * S),
+            y = Math.round(p[1] * S);
+          if (x >= 0 && y >= 0 && x < w && y < h) M[y * w + x] = 0;
+        }
+  }
+  function wipeTrace(M, w, h, road, tr, half) {
+    const n = tr.d.length,
+      pts = [];
+    for (let i = -3; i < n + 3; i++) pts.push([((i + 0.5) * tr.L) / n, tr.d[clamp(i, 0, n - 1)]]);
+    wipe(M, w, h, road, pts, half);
+  }
+  // The straight search only says roughly where the line is; the stroke itself decides how much is there.
+  function searchFree(M, w, h, f, R, dashed, slide) {
+    const b = search(M, w, h, f, R, dashed, slide, 7);
+    if (b.cov < 0.3) return b;
+    const tr = trace(M, w, h, lineRoad(f, b.t), f.L, (s) => b.d0 + ((b.d1 - b.d0) * s) / f.L, 1.4),
+      cov = Math.min(1, mean(tr.hit) / (dashed ? 0.62 : 1));
+    return { ...b, cov, score: b.score - b.cov + cov, tr };
+  }
 
   // ---------- 5b. circles and arcs ----------
   // An arc is { arc, full, cx, cy, r, a0, a1 }: radians, a0 < a1, y pointing down like the image.
@@ -1120,7 +1231,7 @@
     return best;
   }
   // Sub-pixel circle from the stroke's centre: the radial offset is linear in the three unknowns.
-  function arcMeasure(P, M, w, h, a, fit) {
+  function arcMeasure(P, M, w, h, a, fit, win = 6) {
     let { dx, dy, dr } = fit,
       ink = [],
       wob = 0.5;
@@ -1135,7 +1246,7 @@
         let sw = 0,
           sd = 0,
           mx = 0;
-        for (let k = -6; k <= 6; k++) {
+        for (let k = -win; k <= win; k++) {
           const q = a.r + dr + k / S,
             x = Math.round((a.cx + dx + q * c) * S),
             y = Math.round((a.cy + dy + q * s) * S);
@@ -1232,7 +1343,7 @@
     return { short0: i0 * DS, short1: (n - i1) * DS, long0, long1, hole };
   }
   // Circles and arcs nobody asked for. Has to run before the line finder, which would report chords.
-  function extraArcs(R, P, w, h) {
+  function extraArcs(R, P, w, h, free) {
     const q = 2,
       cw = Math.ceil(w / q),
       ch = Math.ceil(h / q),
@@ -1249,8 +1360,8 @@
       for (let i = 0; i < D.length; i++)
         if (D[i] && lab.id[i])
           pts[lab.id[i] - 1].push([((i % cw) + 0.5) / 4, (Math.floor(i / cw) + 0.5) / 4]);
-      const fine = inkMap(R, w, h, 1),
-        wide = inkMap(R, w, h, 3);
+      const fine = inkMap(R, w, h, free ? 3 : 1),
+        wide = inkMap(R, w, h, free ? 4 : 3);
       let best = null;
       const judge = (map, c) => {
         const n = 90,
@@ -1296,18 +1407,33 @@
       if (!best) break;
       const { c, j } = best,
         a = { arc: true, ...c, a0: j.a0, a1: j.a0 + j.span },
-        m = arcMeasure(P, R, w, h, a, { dx: 0, dy: 0, dr: 0 }),
+        m = arcMeasure(P, R, w, h, a, { dx: 0, dy: 0, dr: 0 }, free ? 10 : 6),
         g = { arc: true, cx: c.cx + m.dx, cy: c.cy + m.dy, r: c.r + m.dr },
         k = judge(fine, g);
-      const full = k.span > 1.9 * Math.PI,
+      const full = k.span > (free ? 1.65 : 1.9) * Math.PI,
         e = { ...g, full, a0: full ? 0 : k.a0, a1: full ? TAU : k.a0 + k.span };
-      const ok = fits(g, k);
+      let ok = fits(g, k),
+        tr = null;
+      if (ok && free) {
+        // A swaying straight stroke also fits some shallow arc; only a real bend counts.
+        const road = arcRoad(e),
+          L = arcLen(e);
+        tr = trace(R, w, h, road, L, () => 0, 1.6);
+        const n = tr.d.length,
+          at = (i) => road(((i + 0.5) * L) / n, tr.d[i]),
+          c = frame({ x1: at(0)[0], y1: at(0)[1], x2: at(n - 1)[0], y2: at(n - 1)[1] });
+        let bend = 0;
+        for (let i = 0; i < n; i++)
+          bend = Math.max(bend, Math.abs((at(i)[0] - c.x) * c.nx + (at(i)[1] - c.y) * c.ny));
+        ok = L > 8 && e.r > 2.5 && mean(tr.hit) > 0.8 && (full || (bend > 2.5 && bend > 0.2 * c.L));
+      }
       // A guess that does not hold up is not proposed again; its ink is left to the line finder.
       if (!ok) {
         failed.push(c);
         continue;
       }
-      eraseArc(R, w, h, e, 0.8);
+      if (tr) wipeTrace(R, w, h, arcRoad(e), tr, 1);
+      else eraseArc(R, w, h, e, 0.8);
       out.push({ ...ends(e), len: arcLen(e), fill: k.fill, ink: m.ink, wob: m.wob });
     }
     return out;
@@ -1342,7 +1468,45 @@
   }
 
   // ---------- 6. lines nobody asked for ----------
-  function extraLines(R, P, w, h, minLen) {
+  // Freehand version: take the longest straight bit, then walk on from both of its ends.
+  function extraStrokes(R, P, w, h, minLen) {
+    const out = [],
+      left = Uint8Array.from(R);
+    for (let it = 0; it < 40; it++) {
+      const seed = extraLines(left, P, w, h, 4, false, 1)[0];
+      if (!seed) break;
+      const f = frame(seed),
+        road = lineRoad(f),
+        tr = trace(left, w, h, road, f.L, () => 0, 1.2),
+        n = tr.d.length,
+        a = follow(left, w, h, road, 0, tr.d[0], -1, 200, true),
+        b = follow(left, w, h, road, f.L, tr.d[n - 1], 1, 200, true),
+        A = road(-a.len, a.d),
+        B = road(f.L + b.len, b.d),
+        ink = [];
+      for (let i = 0; i < n; i++) {
+        const p = road(((i + 0.5) * f.L) / n, tr.d[i]),
+          q = Math.round(p[1] * S) * w + Math.round(p[0] * S);
+        if (R[q]) ink.push(P[q]);
+      }
+      wipeTrace(left, w, h, road, tr, 1);
+      const len = f.L + a.len + b.len;
+      if (len >= minLen)
+        out.push({
+          x1: A[0],
+          y1: A[1],
+          x2: B[0],
+          y2: B[1],
+          len,
+          fill: mean(tr.hit),
+          ink: median(ink),
+          clutter: seed.clutter,
+        });
+    }
+    return out;
+  }
+  function extraLines(R, P, w, h, minLen, free, most = 25) {
+    if (free) return extraStrokes(R, P, w, h, minLen);
     const q = 2,
       cw = Math.ceil(w / q),
       ch = Math.ceil(h / q),
@@ -1365,7 +1529,7 @@
     };
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (D[y * cw + x]) vote(x, y, 1);
     const out = [];
-    for (let it = 0; it < 90 && out.length < 25; it++) {
+    for (let it = 0; it < 90 && out.length < most; it++) {
       let b = 0;
       for (let i = 1; i < acc.length; i++) if (acc[i] > acc[b]) b = i;
       if (acc[b] < minLen * mm * 0.75) break;
@@ -1464,7 +1628,9 @@
     const { P, M, F } = mask,
       tol = opt.tol,
       reach = opt.search,
-      sigma = Math.hypot(calib.err, 0.15);
+      free = opt.free,
+      find = free ? searchFree : search,
+      sigma = Math.hypot(calib.err, free ? 0.4 : 0.15);
     const lines = tpl.lines.filter((l) => !l.arc).map((l) => ({ ...l, f: frame(l) })),
       full = Uint8Array.from(M);
     const inMask = (l) => {
@@ -1479,9 +1645,27 @@
       .filter((l) => l.arc)
       .map((l) => ({ line: l, hidden: inMask(l) > 0.3, state: null }));
     const FR = round.length ? Uint8Array.from(F) : null;
+    const rub = (r, fit) => {
+      const g = drawn(r.line.f, r);
+      for (const m of FR ? [R, FR] : [R])
+        if (fit.tr) wipeTrace(m, w, h, lineRoad(r.line.f, r.t), fit.tr, 0.9);
+        else erase(m, w, h, g.x1, g.y1, g.x2, g.y2, 0.8);
+      r.tr = fit.tr;
+    };
     const F1 = (r, fit, moved) => {
-      const f = r.line.f,
-        m = measure(P, full, w, h, f, fit);
+      const f = r.line.f;
+      // Found in the left-over ink, but judged on all of it: crossing strokes have been taken out there.
+      if (fit.tr && moved)
+        fit.tr = trace(
+          full,
+          w,
+          h,
+          lineRoad(f, fit.t),
+          f.L,
+          (s) => fit.d0 + ((fit.d1 - fit.d0) * s) / f.L,
+          1.4,
+        );
+      const m = measure(P, full, w, h, f, fit);
       Object.assign(r, {
         state: 'found',
         moved,
@@ -1494,23 +1678,25 @@
         s0: 0,
         s1: f.L,
       });
-      const g = drawn(f, r);
-      erase(R, w, h, g.x1, g.y1, g.x2, g.y2, 0.8);
-      if (FR) erase(FR, w, h, g.x1, g.y1, g.x2, g.y2, 0.8);
+      rub(r, fit);
     };
     const R = Uint8Array.from(M);
     const setArc = (r, fit, state, moved) => {
       const a = r.line,
-        m = arcMeasure(P, full, w, h, a, fit);
+        m = arcMeasure(P, full, w, h, a, fit, free ? 10 : 6);
       Object.assign(r, { ...m, state, moved, cov: fit.cov });
       r.now = ends({ ...a, cx: a.cx + m.dx, cy: a.cy + m.dy, r: a.r + m.dr });
-      eraseArc(R, w, h, r.now, 0.8);
-      eraseArc(FR, w, h, r.now, 0.8);
+      if (free) {
+        const road = arcRoad(r.now),
+          tr = trace(full, w, h, road, arcLen(r.now), () => 0, 1.5);
+        r.tr = tr;
+        for (const q of [R, FR]) wipeTrace(q, w, h, road, tr, 0.9);
+      } else for (const q of [R, FR]) eraseArc(q, w, h, r.now, 0.8);
     };
     // First the lines that sit where they should, so that they cannot be taken for a neighbour's.
     for (const r of res) {
       if (r.hidden) continue;
-      r.near = search(full, w, h, r.line.f, tol + 0.6, r.line.dashed, 0);
+      r.near = find(full, w, h, r.line.f, tol + 0.6, r.line.dashed, 0);
       if (r.near.cov >= 0.72) F1(r, r.near, false);
     }
     // Circles and arcs next, near and then far: their shape is too particular to be mistaken for a line's.
@@ -1518,16 +1704,20 @@
     // explain some that is left over.
     let fineAll = null;
     if (round.length) {
-      const wideAll = inkMap(full, w, h, 3);
-      fineAll = inkMap(full, w, h, 1);
-      const maps = () => ({ fine: fineAll, wide: wideAll, rest: inkMap(R, w, h, 1) });
+      const wideAll = inkMap(full, w, h, free ? 4 : 3),
+        thin = free ? 2 : 1;
+      fineAll = inkMap(full, w, h, thin);
+      const maps = () => ({ fine: fineAll, wide: wideAll, rest: inkMap(R, w, h, thin) });
       let now = maps();
       for (const r of round) {
         if (r.hidden) continue;
-        r.near = arcSearch(now, r.line, tol + 0.5, tol + 0.5, 0.3);
+        r.near = arcSearch(now, r.line, tol + 0.5, tol + 0.5, free ? 0.45 : 0.3);
         if (r.near.cov < 0.72) continue;
         // A half match close by can be a circle of another size that only touches this place.
-        const far = r.near.cov < 0.93 ? arcSearch(now, r.line, 5, 5, 0.4) : r.near;
+        const far =
+          r.near.cov < (free ? 0.97 : 0.93)
+            ? arcSearch(now, r.line, free ? reach : 5, 5, 0.4)
+            : r.near;
         setArc(r, far.cov > r.near.cov + 0.05 ? far : r.near, 'found', false);
       }
       for (;;) {
@@ -1541,7 +1731,7 @@
         if (!b) break;
         setArc(b.r, b.c, 'found', true);
       }
-      const faint = inkMap(FR, w, h, 1);
+      const faint = inkMap(FR, w, h, thin);
       for (const r of round) {
         if (r.hidden || r.state) continue;
         const none = { ...now, fine: now.rest };
@@ -1563,7 +1753,7 @@
       for (const r of res) {
         if (r.state || r.hidden) continue;
         const L = r.line.f.L,
-          c = search(R, w, h, r.line.f, reach, r.line.dashed, Math.min(reach, 8));
+          c = find(R, w, h, r.line.f, reach, r.line.dashed, Math.min(reach, 8));
         if (c.cov >= (L < 12 ? 0.85 : 0.75) && (!b || c.score > b.c.score)) b = { r, c };
       }
       if (!b) break;
@@ -1589,10 +1779,9 @@
           s0: 0,
           s1: r.line.f.L,
         });
-        const g = drawn(r.line.f, r);
-        erase(R, w, h, g.x1, g.y1, g.x2, g.y2, 0.8);
+        rub(r, r.near);
       }
-      r.faint = search(F, w, h, r.line.f, tol + 0.6, r.line.dashed, 0).cov;
+      r.faint = find(F, w, h, r.line.f, tol + 0.6, r.line.dashed, 0).cov;
     }
     // Where each found line really starts and stops.
     for (const r of res) {
@@ -1600,8 +1789,8 @@
       const f = r.line.f,
         ext = 25,
         ff = { ...f, x: f.x + f.ux * r.t, y: f.y + f.uy * r.t };
-      const T = strip(full, w, h, ff, 0, f.L, 12),
-        H = closeGaps(hits(T, ff, r.d0, r.d1), r.line.dashed ? 3.5 : 2),
+      const T = r.tr ? null : strip(full, w, h, ff, 0, f.L, 12),
+        H = closeGaps(r.tr ? r.tr.hit : hits(T, ff, r.d0, r.d1), r.line.dashed ? 3.5 : 2),
         n = H.length,
         k = Math.round(3 / DS);
       let a = 0,
@@ -1614,6 +1803,12 @@
       for (let i = a, z = 0; i < b; i++) {
         z = H[i] ? 0 : z + 1;
         r.hole = Math.max(r.hole, z * DS);
+      }
+      if (r.tr) {
+        const road = lineRoad(ff);
+        r.long0 = follow(R, w, h, road, -0.5, r.tr.d[0], -1, ext, false).len;
+        r.long1 = follow(R, w, h, road, f.L + 0.5, r.tr.d[n - 1], 1, ext, false).len;
+        continue;
       }
       const U = strip(R, w, h, ff, -ext, f.L + ext, 12),
         G = closeGaps(hits(U, ff, r.d0, r.d1), 1),
@@ -1634,7 +1829,7 @@
       r.long1 = run(e, 1);
     }
     if (round.length) {
-      const rest = inkMap(R, w, h, 1);
+      const rest = inkMap(R, w, h, free ? 2 : 1);
       for (const r of round) if (r.now) Object.assign(r, arcExtent(fineAll, rest, r.now, r.line));
     }
     // ---- findings ----
@@ -1827,7 +2022,19 @@
           at = end ? [g.x2, g.y2] : [g.x1, g.y1],
           dir = end ? 1 : -1;
         const tip = [at[0] + f.ux * v * dir, at[1] + f.uy * v * dir];
-        if (v > 0) erase(R, w, h, at[0], at[1], tip[0], tip[1], 0.8);
+        if (v > 0 && r.tr)
+          follow(
+            R,
+            w,
+            h,
+            lineRoad(f, r.t),
+            end ? f.L + 0.5 : -0.5,
+            r.tr.d[end ? r.tr.d.length - 1 : 0],
+            dir,
+            25,
+            true,
+          );
+        else if (v > 0) erase(R, w, h, at[0], at[1], tip[0], tip[1], 0.8);
         if (by) {
           link(by.line.id, r.line.id);
           continue;
@@ -1882,7 +2089,7 @@
         });
       }
     }
-    for (const e of extraArcs(R, P, w, h)) {
+    for (const e of extraArcs(R, P, w, h, free)) {
       const why = [],
         rel = e.ink / lead;
       let c = 0.92;
@@ -1910,7 +2117,7 @@
       }
       push({ kind: 'fazla', line: e, conf: c, why, mm: e.full ? e.r : e.len });
     }
-    for (const e of extraLines(R, P, w, h, opt.minExtra)) {
+    for (const e of extraLines(R, P, w, h, opt.minExtra, free)) {
       const why = [],
         rel = e.ink / lead;
       let c = 0.92;
@@ -1970,6 +2177,7 @@
         sure: 0.7,
         hide: 0.35,
         autoRotate: true,
+        free: true,
         ...options,
       };
     const { W, H } = tpl,

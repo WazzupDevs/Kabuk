@@ -455,7 +455,7 @@
             <h2>Doğru çizim</h2>
             <p class="soft">
               Koordinatlar mm. Sıfır noktası kareli alanın sol alt köşesi; x sağa, y yukarı artar.
-              Düz çizgi, daire ve yay okunur.
+              Düz çizgi, daire ve yay okunur; cetvel ve pergel kullanılmadan çizilmiş olabilir.
             </p>
             <div class="g">
               <div>
@@ -467,6 +467,7 @@
               <div>
                 <label for="tol">Kabul edilen kayma (mm)</label
                 ><input id="tol" inputmode="decimal" />
+                <span class="soft">Cetvelsiz çizimde 2, cetvelli çizimde 1 uygundur.</span>
               </div>
             </div>
             <div class="fld">
@@ -508,6 +509,12 @@
       </section>
 
       <section id="v-olcum" hidden>
+        <label style="display: flex; gap: 10px; align-items: flex-start"
+          ><input type="checkbox" id="blind" style="width: 24px; height: 24px; flex: none" /><span
+            >Ölçüm açık. Yeni eklenen kağıtta önce siz hataları işaretlersiniz, aracın bulduklarını
+            sonra görürsünüz. Kapalıyken sonuç hemen çıkar.</span
+          ></label
+        >
         <div id="score"></div>
         <div class="row">
           <button class="go" id="copy">Tabloyu kopyala</button

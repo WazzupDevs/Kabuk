@@ -5,6 +5,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { fileURLToPath } from 'node:url';
 import '../page/core.js';
 const dir = process.argv[2],
+  opts = process.argv.includes('serbest') ? { tol: 2 } : { free: false },
   verbose = process.argv.includes('--v');
 const sum = { truth: 0, found: 0, wrong: 0, askFound: 0, askWrong: 0, fail: 0, n: 0, ms: 0 },
   kinds = {},
@@ -23,7 +24,10 @@ await Promise.all(
   [0, 1, 2, 3].map(
     (k) =>
       new Promise((done, bad) => {
-        const w = new Worker(fileURLToPath(import.meta.url), { argv: [dir], workerData: k });
+        const w = new Worker(fileURLToPath(import.meta.url), {
+          argv: process.argv.slice(2),
+          workerData: k,
+        });
         w.on('message', ([f, r]) => analysed.set(f, r))
           .on('error', bad)
           .on('exit', done);
@@ -43,7 +47,7 @@ function analyse(file) {
       ? { ...l, cy: m.H - l.cy, full: l.a1 - l.a0 === 360, a0: -l.a1 * rad, a1: -l.a0 * rad }
       : { ...l, y1: m.H - l.y1, y2: m.H - l.y2 },
   );
-  const r = TR.analyze(img, { W: m.W, H: m.H, masks: [], lines }, {});
+  const r = TR.analyze(img, { W: m.W, H: m.H, masks: [], lines }, opts);
   delete r.rect;
   // Outline finder on its own: worst corner error of the first guess, in mm.
   const q = TR.detectQuads(img)[0],
@@ -74,12 +78,20 @@ for (const file of files) {
       if (t.kind === 'yerlesim' || f.kind === 'yerlesim') return t.kind === f.kind;
       if (t.kind === 'fazla') {
         if (f.kind !== 'fazla') return false;
-        if (t.circle)
+        if (t.circle) {
+          // An arc's own middle has to lie on the true circle; its centre alone is ill defined.
+          if (!f.line.arc || f.id) return false;
+          const c = f.line,
+            a = (c.a0 + c.a1) / 2;
           return (
-            f.line.arc &&
-            !f.id &&
-            Math.hypot(f.line.cx - t.circle[0], flip(f.line.cy) - t.circle[1]) < 2
+            Math.abs(
+              Math.hypot(
+                c.cx + c.r * Math.cos(a) - t.circle[0],
+                flip(c.cy + c.r * Math.sin(a)) - t.circle[1],
+              ) - t.circle[2],
+            ) < 2 && Math.hypot(c.cx - t.circle[0], flip(c.cy) - t.circle[1]) < 6
           );
+        }
         if (f.line.arc && !f.id) return false;
         const [a, b, c, d] = t.line,
           mx = (f.line.x1 + f.line.x2) / 2 - a,

@@ -37,9 +37,9 @@
   const SAMPLE = {
     W: '180',
     H: '250',
-    tol: '1',
+    tol: '2',
     lines:
-      '30 35 115 35\n115 35 115 55\n115 55 60 55\n60 55 60 110\n60 110 30 110\n30 110 30 35\n40 55 40 110 kesik\n95 35 95 55 kesik\n40 130 115 130\n115 130 115 170\n115 170 30 170\n30 170 30 140\n60 130 60 170\n60 145 115 145\n65 170 105 145\ndaire 47 153 8\nyay 40 140 10 180 270\nyay 87.5 35 12 0 180',
+      '35 45 145 45\n145 45 145 75\n145 75 60 75\n60 75 60 110\n60 110 35 110\n35 110 35 45\n45 75 45 110 kesik\n125 45 125 75 kesik\n45 130 145 130\n145 130 145 180\n145 180 35 180\n35 180 35 140\n60 130 60 180\n60 145 145 145\n65 180 135 145\ndaire 49.5 158 5\nyay 45 140 10 180 270\nyay 102.5 45 12 0 180',
     items:
       '20 | Ön görünüş dış hatları | 9-12 17\n20 | Ön görünüş iç çizgileri | 13-15\n10 | Delik | 16\n20 | Üst görünüş dış hatları | 1-6\n10 | Üst görünüşte görünmeyen kenarlar | 7-8\n10 | Üst görünüşte yay | 18\n10 | Temizlik, fazla çizgi olmaması |',
     masks: '',
@@ -64,22 +64,31 @@
     },
   };
   const kept = store.get() || window.claude?.hot?.data?.kept || {};
-  // Someone who never typed their own answer still has the first sample saved; give them the new one.
-  const FIRST_SAMPLE = [
-    '35 50 135 50\n135 50 135 80\n135 80 75 80\n75 80 75 105\n75 105 35 105\n35 105 35 50\n45 80 45 105 kesik\n115 50 115 80 kesik\n35 125 135 125\n135 125 135 170\n135 170 35 170\n35 170 35 125\n75 125 75 170\n75 140 135 140\n80 170 125 140',
-    '20 | Ön görünüş dış hatları | 9-12\n20 | Ön görünüş iç çizgileri | 13-15\n30 | Üst görünüş dış hatları | 1-6\n10 | Üst görünüşte görünmeyen kenarlar | 7-8\n20 | Temizlik, fazla çizgi olmaması |',
+  // Someone who never typed their own answer still has an earlier sample saved; give them the new one.
+  const OLD_SAMPLES = [
+    [
+      '35 50 135 50\n135 50 135 80\n135 80 75 80\n75 80 75 105\n75 105 35 105\n35 105 35 50\n45 80 45 105 kesik\n115 50 115 80 kesik\n35 125 135 125\n135 125 135 170\n135 170 35 170\n35 170 35 125\n75 125 75 170\n75 140 135 140\n80 170 125 140',
+      '20 | Ön görünüş dış hatları | 9-12\n20 | Ön görünüş iç çizgileri | 13-15\n30 | Üst görünüş dış hatları | 1-6\n10 | Üst görünüşte görünmeyen kenarlar | 7-8\n20 | Temizlik, fazla çizgi olmaması |',
+    ],
+    [
+      '30 35 115 35\n115 35 115 55\n115 55 60 55\n60 55 60 110\n60 110 30 110\n30 110 30 35\n40 55 40 110 kesik\n95 35 95 55 kesik\n40 130 115 130\n115 130 115 170\n115 170 30 170\n30 170 30 140\n60 130 60 170\n60 145 115 145\n65 170 105 145\ndaire 47 153 8\nyay 40 140 10 180 270\nyay 87.5 35 12 0 180',
+      '20 | Ön görünüş dış hatları | 9-12 17\n20 | Ön görünüş iç çizgileri | 13-15\n10 | Delik | 16\n20 | Üst görünüş dış hatları | 1-6\n10 | Üst görünüşte görünmeyen kenarlar | 7-8\n10 | Üst görünüşte yay | 18\n10 | Temizlik, fazla çizgi olmaması |',
+    ],
   ];
-  if (kept.form?.lines === FIRST_SAMPLE[0] && kept.form.items === FIRST_SAMPLE[1]) kept.form = null;
+  if (OLD_SAMPLES.some(([l, i]) => kept.form?.lines === l && kept.form.items === i))
+    kept.form = null;
   let form = { ...SAMPLE, ...kept.form },
     records = kept.records || [],
-    nextNo = kept.nextNo || 1;
+    nextNo = kept.nextNo || 1,
+    // Measuring means the teacher marks a paper before seeing the findings; everyday reading does not.
+    blind = !!kept.blind;
   let papers = [],
     cur = null,
     zoom = 1,
     sel = null,
     pen = 'eksik';
-  const keep = () => store.set({ form, records, nextNo });
-  window.claude?.hot?.snapshot?.(() => ({ kept: { form, records, nextNo } }));
+  const keep = () => store.set({ form, records, nextNo, blind });
+  window.claude?.hot?.snapshot?.(() => ({ kept: { form, records, nextNo, blind } }));
 
   // ---------- shapes ----------
   // Points along a line, circle or arc, evenly spaced; everything that places or measures uses them.
@@ -336,7 +345,8 @@
       photo,
       state: 'sirada',
       marks: [],
-      shown: sample,
+      free: !sample && !blind,
+      shown: sample || !blind,
       spent: 0,
       t0: 0,
     };
@@ -521,7 +531,7 @@
       why = f.why.map((w) => WHY[w]).filter(Boolean);
     return `<li class="${sel === f ? 'sel' : ''}"><button class="f" data-pick="${f.no}"><span class="no" style="background:var(--${f.kind})">${f.no}</span><span><b style="color:var(--t-${f.kind})">${title(f)}</b><span>${esc(describe(f))}</span>
       <span class="conf"><span class="bar"><i style="width:${c}%"></i></span>Güven ${c} / 100</span>${why.length ? `<span class="soft">Çünkü ${esc(why.join('; '))}.</span>` : ''}${f.ask ? '<span class="ask">Öğretmen baksın</span>' : ''}</span></button>
-      ${p.sample ? '' : `<div class="verdict"><button data-j="dogru" data-n="${f.no}" aria-pressed="${f.verdict === 'dogru'}">Gerçek hata</button><button data-j="yanlis" data-n="${f.no}" aria-pressed="${f.verdict === 'yanlis'}">Yanlış uyarı</button>${f.pair ? '<span class="soft">Sizin işaretinizle eşleşti</span>' : ''}</div>`}</li>`;
+      ${p.sample || p.free ? '' : `<div class="verdict"><button data-j="dogru" data-n="${f.no}" aria-pressed="${f.verdict === 'dogru'}">Gerçek hata</button><button data-j="yanlis" data-n="${f.no}" aria-pressed="${f.verdict === 'yanlis'}">Yanlış uyarı</button>${f.pair ? '<span class="soft">Sizin işaretinizle eşleşti</span>' : ''}</div>`}</li>`;
   }
   const marksList = (p, free) =>
     p.marks
@@ -564,6 +574,7 @@
       <div class="row"><button class="go" data-a="done" ${waitN ? 'disabled' : ''}>${p.done ? 'Ölçümü güncelle' : 'Ölçüme ekle'}</button><span class="soft">${waitN ? `${waitN} bulgu için kararınız bekleniyor.` : p.done ? 'Ölçüme eklendi.' : ''}</span></div>`
       }
       ${items ? `<h2 style="margin-top:20px">Puanlama maddeleri</h2><table><thead><tr><th>Madde</th><th>Puan</th><th>Öneri</th></tr></thead><tbody>${items}</tbody></table><p class="soft" style="margin-top:8px">Bunlar öneridir. Araç not vermez, puanı siz verirsiniz.</p>` : ''}
+      ${papers.indexOf(p) < papers.length - 1 ? '<div class="row"><button class="go" data-a="next">Sonraki kağıt</button></div>' : ''}
       <p class="soft">Ölçek hatası yaklaşık ${num(Math.max(0.05, r.calib.err), 2)} mm. İşlem ${num(p.ms / 1000)} saniye sürdü, cihazınızda yapıldı.</p>`;
   }
   function draw() {
@@ -571,7 +582,7 @@
     $('papers').innerHTML = papers
       .map(
         (q, i) =>
-          `<button data-p="${i}" aria-pressed="${q === p}">${q.sample ? 'Örnek' : `Kağıt ${q.no}`}${q.state === 'calisiyor' ? ', çözülüyor' : q.state === 'sirada' ? ', sırada' : q.state === 'kose' ? ', köşe gerek' : q.done ? ', tamam' : ''}</button>`,
+          `<button data-p="${i}" aria-pressed="${q === p}">${q.sample ? 'Örnek' : `Kağıt ${q.no}`}${q.state === 'calisiyor' ? ', çözülüyor' : q.state === 'sirada' ? ', sırada' : q.state === 'kose' ? ', köşe gerek' : q.done ? ', tamam' : q.shown && q.r?.findings ? `, ${q.r.findings.length} bulgu` : ''}</button>`,
       )
       .join('');
     if (!p) return;
@@ -589,7 +600,7 @@
           ? `Kareli alan yaklaşık ${s.W} x ${s.H} mm ölçüldü, cevapta ${tpl.W} x ${tpl.H} mm yazıyor. Boyutu cevap sekmesinden düzeltin ya da köşeleri elle oturtun.`
           : FAIL[p.r.reason] || FAIL.hata;
       $('cornerCancel').textContent = p.editing ? 'Vazgeç' : 'Okunamadı diye ölçüme yaz';
-      $('cornerCancel').hidden = !p.editing && p.sample;
+      $('cornerCancel').hidden = !p.editing && (p.sample || p.free);
       drawCorners();
       $('side').innerHTML = '';
       return;
@@ -662,6 +673,10 @@
       match(p);
       draw();
       $('view').scrollIntoView({ block: 'nearest' });
+    } else if (d.a === 'next') {
+      open(papers[papers.indexOf(p) + 1]);
+      $('papers').scrollIntoView({ block: 'nearest' });
+      return;
     } else if (d.a === 'skip') {
       p.shown = true;
       p.free = true;
@@ -859,7 +874,7 @@
   function score() {
     const t = totals();
     $('score').innerHTML =
-      `<h2>${t.n} / 20 kağıt ölçüldü</h2>${t.n ? '' : '<p>Kağıtlar sekmesinden gerçek kağıt fotoğrafı ekleyin, önce kendi hatalarınızı işaretleyin, sonra aracın bulgularını onaylayın. Sonuç burada toplanır.</p>'}
+      `<h2>${t.n} / 20 kağıt ölçüldü</h2>${t.n ? '' : '<p>Kağıtlar sekmesinden gerçek kağıt fotoğrafı ekleyin, ölçüm açıkken önce kendi hatalarınızı işaretleyin, sonra aracın bulgularını onaylayın. Sonuç burada toplanır.</p>'}
       <div class="big"><div><b>${t.found} / ${t.errors}</b>öğretmenin bulduğu hatadan bulunan${t.foundAsk ? `, ${t.foundAsk} tanesi öğretmen baksın` : ''}</div><div><b>${t.wrong}</b>yanlış uyarı${t.wrongAsk ? `, ${t.wrongAsk} tanesi öğretmen baksın` : ''}</div><div><b>${t.extra}</b>öğretmenin atlayıp aracın bulduğu</div><div><b>${t.failed}</b>okunamayan kağıt${t.manual ? `, ${t.manual} kağıtta köşe elle` : ''}</div></div>
       <h2>Kağıt başına maliyet</h2><div class="big"><div><b>0 TL</b>yapay zeka ve sunucu; fotoğraf cihazdan çıkmaz</div><div><b>${t.n ? num(t.ms / 1000) : '0'} sn</b>cihazda işlem süresi</div><div><b>${t.ok.length ? Math.round(t.spent / 1000) : 0} sn</b>öğretmenin harcadığı süre, ölçüm işaretlemesi dahil</div></div>
       ${
@@ -895,6 +910,11 @@
       () => ($('copied').textContent = 'Kopyalandı.'),
       () => ($('copied').textContent = 'Tarayıcı kopyalamaya izin vermedi.'),
     );
+  $('blind').checked = blind;
+  $('blind').onchange = (e) => {
+    blind = e.target.checked;
+    keep();
+  };
   let armed = 0;
   $('wipe').onclick = () => {
     if (Date.now() - armed > 5000) {
