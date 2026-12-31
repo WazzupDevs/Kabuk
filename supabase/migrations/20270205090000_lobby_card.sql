@@ -7,8 +7,8 @@
 --   nameless.
 -- - The choice and the words end with the lobby and with the owner: a running or closed table and a
 --   new owner carry neither.
--- - A reader who blocked that identity sees the table without the person and the words; nobody else
---   notices (rule 5).
+-- - A reader who blocked the identity a card shows sees the table without the person and the words;
+--   nobody else notices, and a nameless card stays as it is (rule 5).
 -- - What is opened from the card (the profile, a request, a block, a mute, a report) is asked with
 --   the table's id; no answer carries a profile id.
 
@@ -123,7 +123,7 @@ end;
 $$;
 
 -- The card of an open table as this viewer may see it: none without a live check-in at its venue,
--- for the owner, or for a viewer who blocked the identity the owner sits with. `shown`: the owner
+-- for the owner, or for a viewer who blocked the identity the card shows. `shown`: the owner
 -- let the lobby see them; without it only a report may use the row.
 create function private.lobby_card(viewer uuid, target_room_id uuid)
 returns table (
@@ -161,7 +161,9 @@ as $$
       where gone.room_id = r.id and (gone.removed_at is not null or gone.blocked_out)
         and ts.user_id = viewer
     )
-    and not private.block_hides(viewer, o.user_id, rm.profiled);
+    -- Only a shown person is hidden: words or a report that went away with a block would say whose
+    -- the nameless table is.
+    and not (r.owner_shown and private.block_hides(viewer, o.user_id, rm.profiled));
 $$;
 
 drop function public.venue_tables(uuid);

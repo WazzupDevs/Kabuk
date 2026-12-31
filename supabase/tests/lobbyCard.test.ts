@@ -198,11 +198,21 @@ describe('from the card', () => {
     expect(await block(viewer, roomId)).toEqual(OK);
     const nick = (await accountOf(a)).capsule_nick;
     expect(
-      await sql`select label, scope from public.blocks where blocker_id = ${viewer.userId}`,
+      await sql`select blocked_alias as label, scope from public.blocks where blocker_id = ${viewer.userId}`,
     ).toEqual([{ label: nick, scope: 'anonymous' }]);
     expect(await card(viewer, roomId)).toEqual(NOBODY);
     expect((await card(other, roomId))?.name).toBe(nick);
     expect(await block(viewer, roomId)).toEqual(NOT_FOUND);
+  });
+
+  // Words or an answer that change with a block would say whose the nameless table is.
+  it('does not change a nameless card for somebody who blocked its owner', async () => {
+    const [a, viewer] = await Promise.all([at(0), at(1)]);
+    const roomId = await openTable(a, { words: WORDS });
+    const before = [await card(viewer, roomId), await report(viewer, roomId)];
+    await sql`select private.add_block(${viewer.userId}, ${a.userId}, 'luna-ab12', false)`;
+    expect([await card(viewer, roomId), await report(viewer, roomId)]).toEqual(before);
+    expect(before).toEqual([{ ...NOBODY, words: WORDS }, OK]);
   });
 
   it('shows the other identity of a blocked one', async () => {

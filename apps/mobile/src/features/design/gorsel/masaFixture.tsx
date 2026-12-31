@@ -47,6 +47,8 @@ const ROOM: Database['public']['Tables']['rooms']['Row'] = {
   call_at: null,
   call_ends_at: null,
   closed_at: null,
+  owner_shown: true,
+  lobby_words: null,
 };
 
 const CURRENT: TableRoomRow = {

@@ -46,33 +46,36 @@ const ReactionInput = z
   .custom<string | null>((v) => v === null || toReaction(v) !== null)
   .transform((v) => (v === null ? null : toReaction(v)));
 
-const Body: z.ZodType<VenueChatRequest> = z.discriminatedUnion('action', [
-  // A message says which identity it goes with, so nothing goes out with an identity nobody chose.
-  z.object({
-    action: z.literal('send'),
-    venueId: z.uuid(),
-    body: z.string().max(1000),
-    identity: z.enum(['anonymous', 'profiled']),
-    replyTo: z.uuid().optional(),
-    clientId: z.uuid().optional(),
-  }),
-  z.object({
-    action: z.literal('react'),
-    messageId: z.uuid(),
-    emoji: ReactionInput,
-  }),
-  z.object({
-    action: z.literal('page'),
-    venueId: z.uuid(),
-    before: z.iso.datetime({ offset: true }).optional(),
-    // What came after the reader's newest message (D5): from that moment on, newest first.
-    after: z.iso.datetime({ offset: true }).optional(),
-  }),
-  z.object({ action: z.literal('delete'), messageId: z.uuid() }),
+// Two ways to mute: a discriminated union takes an action once.
+const Body: z.ZodType<VenueChatRequest> = z.union([
   z.strictObject({ action: z.literal('mute'), lobbyRoomId: z.uuid() }),
-  z.object({ action: z.literal('mute'), messageId: z.uuid() }),
-  z.object({ action: z.literal('unmute'), muteId: z.uuid() }),
-  z.object({ action: z.literal('mutes') }),
+  z.discriminatedUnion('action', [
+    // A message says which identity it goes with, so nothing goes out with an identity nobody chose.
+    z.object({
+      action: z.literal('send'),
+      venueId: z.uuid(),
+      body: z.string().max(1000),
+      identity: z.enum(['anonymous', 'profiled']),
+      replyTo: z.uuid().optional(),
+      clientId: z.uuid().optional(),
+    }),
+    z.object({
+      action: z.literal('react'),
+      messageId: z.uuid(),
+      emoji: ReactionInput,
+    }),
+    z.object({
+      action: z.literal('page'),
+      venueId: z.uuid(),
+      before: z.iso.datetime({ offset: true }).optional(),
+      // What came after the reader's newest message (D5): from that moment on, newest first.
+      after: z.iso.datetime({ offset: true }).optional(),
+    }),
+    z.object({ action: z.literal('delete'), messageId: z.uuid() }),
+    z.object({ action: z.literal('mute'), messageId: z.uuid() }),
+    z.object({ action: z.literal('unmute'), muteId: z.uuid() }),
+    z.object({ action: z.literal('mutes') }),
+  ]),
 ]);
 
 const db = serviceClient();
