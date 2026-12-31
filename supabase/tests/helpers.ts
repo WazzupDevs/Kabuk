@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 
 import { expect } from 'vitest';
 
-import { ageOn, istanbulToday } from '../functions/_shared/pure/age.ts';
 import type { ProfileUploadUrl } from '../functions/_shared/pure/api/profile.ts';
 import {
   CURRENT_KVKK_VERSION,
@@ -20,7 +19,6 @@ export const PHONES = ['+905550000001', '+905550000002', '+905550000003'] as con
 // Sign-up = profile (docs/SPEC_V3.md §3): consents, a display name and an adult birth date.
 export const TEST_DISPLAY_NAME = 'Test Masa';
 export const TEST_BIRTH_DATE = '2000-01-15';
-export const TEST_AGE = ageOn({ year: 2000, month: 1, day: 15 }, istanbulToday(new Date()));
 
 // `gender` (docs/SPEC_V3.md §23.D): sign-up needs one; a woman unless the test says otherwise.
 export async function onboarded(

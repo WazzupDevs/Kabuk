@@ -27,7 +27,7 @@ import {
   DISTRICT_CHAT_REACTION_BROADCAST,
   districtChatChannel,
 } from '../_shared/pure/district.ts';
-import { ageOn, istanbulToday, parseIsoDate } from '../_shared/pure/age.ts';
+import { NO_AGE } from '../_shared/pure/age.ts';
 import { AppError } from '../_shared/pure/errors.ts';
 import { parseQuote, parseReactionCounts } from '../_shared/pure/messageExtras.ts';
 import { containsProfanity } from '../_shared/pure/profanity.ts';
@@ -101,14 +101,12 @@ async function people(userId: string): Promise<DistrictPeopleResponse> {
   const urls = await signPhotos(db, [
     ...new Set(data.map((r) => r.photo_path).filter((p): p is string => !!p)),
   ]);
-  const today = istanbulToday(new Date());
   const person = (r: (typeof data)[number]): DistrictPerson => {
     if (!r.profiled) return { profiled: false, joinedAt: r.joined_at };
-    const born = r.birth_date ? parseIsoDate(r.birth_date) : null;
     return {
       profiled: true,
       displayName: r.display_name,
-      age: born ? ageOn(born, today) : null,
+      age: NO_AGE,
       photoUrl: r.photo_path ? (urls.get(r.photo_path) ?? null) : null,
       joinedAt: r.joined_at,
       friend: r.friend,
