@@ -1136,7 +1136,7 @@ export const tr = {
     open: 'Masayı aç',
   },
   // The games (docs/SPEC_V3.md §5.1). "Sohbet" alone is the intent label, never a game.
-  concepts: GAME_NAMES,
+  concepts: HISTORY_CONCEPTS,
   // The room's optional intent label (§5.2).
   intents: { game: 'Oyun', chat: 'Sohbet' },
   rooms: {

@@ -1,4 +1,4 @@
-import { CONCEPTS, type Concept } from './rooms.ts';
+import { GAME_TAGS, type GameTag } from './rooms.ts';
 import { MAX_TABLE_PHONES } from './tables.ts';
 
 // Mekan's table card (docs/SPEC_V4.md §4.E; v46 "mekan" states): what the person has at the venue.
@@ -38,8 +38,8 @@ export function lobbyActions(
 }
 
 // A lobby row's game tag as read (`venue_tables`); anything else is "fark etmez".
-export function gameTag(value: unknown): Concept | null {
-  return (CONCEPTS as readonly unknown[]).includes(value) ? (value as Concept) : null;
+export function gameTag(value: unknown): GameTag | null {
+  return (GAME_TAGS as readonly unknown[]).includes(value) ? (value as GameTag) : null;
 }
 
 // A "Kabul" the server can no longer carry out (docs/SPEC_V3.md §23.C): the requester's table

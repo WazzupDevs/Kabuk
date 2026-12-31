@@ -1,5 +1,5 @@
 import type { Pick } from '../gameFrame.ts';
-import type { Concept, Intent, ProposableConcept } from '../rooms.ts';
+import type { GameTag, Intent, ProposableConcept } from '../rooms.ts';
 
 // Request and response shapes of the `rooms` Edge Function, shared with the mobile app
 // (docs/SPEC_V3.md §5, §11; the table of people from docs/SPEC_V4.md §4.E on). Fields and actions
@@ -12,7 +12,7 @@ export type CreateRoomRequest = {
   action: 'create';
   open?: boolean;
   intent?: Intent;
-  gameTag?: Concept;
+  gameTag?: GameTag;
   // The open table's card (§4.AO); see SetVisibilityRequest.
   showOwner?: boolean;
   words?: string;
@@ -34,7 +34,7 @@ export type SetVisibilityRequest = {
   roomId: string;
   open: boolean;
   intent?: Intent;
-  gameTag?: Concept;
+  gameTag?: GameTag;
   // §4.AO: "Lobide beni göster" (absent, as from an older app: the lobby does not learn whose table
   // it is) and the owner's words, at most LOBBY_WORDS_MAX (contact_not_allowed, profanity_rejected).
   // Both end with the lobby and with the owner.

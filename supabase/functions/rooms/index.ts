@@ -50,7 +50,7 @@ import {
 } from '../_shared/pure/push.ts';
 import {
   BROADCAST,
-  CONCEPTS,
+  GAME_TAGS,
   INTENTS,
   JOIN_REQUEST_TTL_SECONDS,
   MAX_JOIN_REQUESTS_PER_HOUR,
@@ -74,7 +74,7 @@ const Body: z.ZodType<RoomsRequest> = z.discriminatedUnion('action', [
     action: z.literal('create'),
     open: z.boolean().optional(),
     intent: z.enum(INTENTS).optional(),
-    gameTag: z.enum(CONCEPTS).optional(),
+    gameTag: z.enum(GAME_TAGS).optional(),
     profiled: z.boolean().optional(),
     icon: z.string().refine(isTableIcon).optional(),
     showOwner: z.boolean().optional(),
@@ -86,7 +86,7 @@ const Body: z.ZodType<RoomsRequest> = z.discriminatedUnion('action', [
     roomId: z.uuid(),
     open: z.boolean(),
     intent: z.enum(INTENTS).optional(),
-    gameTag: z.enum(CONCEPTS).optional(),
+    gameTag: z.enum(GAME_TAGS).optional(),
     showOwner: z.boolean().optional(),
     words: z.string().max(200).optional(),
   }),

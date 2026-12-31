@@ -14,7 +14,13 @@
 
 alter table public.rooms
   add column owner_shown boolean not null default false,
-  add column lobby_words text check (char_length(lobby_words) between 1 and 40);
+  add column lobby_words text check (char_length(lobby_words) between 1 and 40),
+  -- Today's games as tags too (LOBBY_GAMES); an app that does not know one shows none.
+  drop constraint rooms_game_tag_check,
+  add constraint rooms_game_tag_check check (game_tag in (
+    'tabu', 'sohbet', 'sahtekar', 'harf', 'sarki', 'ibre',
+    'kibrit', 'signum', 'vampir', 'kaupholl', 'sprengja'
+  ));
 
 create function private.end_lobby_card()
 returns trigger
