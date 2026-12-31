@@ -8,6 +8,7 @@ import { PageTop } from '@/components/PageTop';
 import { Screen } from '@/components/Screen';
 import { useProfile } from '@/features/account/useProfile';
 import { patchProfile } from '@/features/account/patchProfile';
+import { HomeKankiRow } from '@/features/capsule/HomeKanki';
 import { AppearanceSetting } from '@/features/profile/AppearanceSetting';
 import {
   Eyebrow,
@@ -151,6 +152,7 @@ function Body() {
         ) : null}
       </View>
       <AppearanceSetting />
+      <HomeKankiRow />
       <View style={{ marginTop: SETTINGS.signOut.top }}>
         <SettingsPageRow
           testID="settings-sign-out"

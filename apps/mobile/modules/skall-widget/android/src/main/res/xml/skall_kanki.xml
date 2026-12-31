@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2 × 2 cells, resizable. The pose changes by an alarm (KankiWidget → schedule); the update
+     every four hours is for the phones that drop an app's alarms. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:description="@string/skall_kanki_about"
+  android:initialLayout="@layout/skall_kanki"
+  android:minWidth="110dp"
+  android:minHeight="110dp"
+  android:minResizeWidth="110dp"
+  android:minResizeHeight="110dp"
+  android:previewImage="@drawable/skall_kanki_default"
+  android:previewLayout="@layout/skall_kanki"
+  android:resizeMode="horizontal|vertical"
+  android:targetCellWidth="2"
+  android:targetCellHeight="2"
+  android:updatePeriodMillis="14400000"
+  android:widgetCategory="home_screen"
+  tools:targetApi="s" />
