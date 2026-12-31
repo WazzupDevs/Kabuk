@@ -1,0 +1,1634 @@
+// Analysis engine for the technical drawing paper checker. Plain script, no dependencies.
+// Runs in a Web Worker, on the page, or in Node (bench/run.mjs). Nothing here touches the network.
+// Units: millimetres on the paper, origin at the grid's TOP left inside this file (the page's
+// input uses bottom left and flips). S = pixels per millimetre in the straightened image.
+(function (root) {
+  'use strict';
+  const S = 8;
+  const BLOCK = 20; // mm, calibration block
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const median = (a) => {
+    if (!a.length) return 0;
+    const b = Float64Array.from(a).sort();
+    return b[b.length >> 1];
+  };
+  const quantile = (a, q) => {
+    const b = Float64Array.from(a).sort();
+    return b.length ? b[Math.min(b.length - 1, Math.floor(q * b.length))] : 0;
+  };
+  // Standard normal CDF.
+  const phi = (z) => {
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp((-z * z) / 2);
+    const p =
+      d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? 1 - p : p;
+  };
+
+  // ---------- geometry ----------
+  function solve(A, b) {
+    const n = b.length;
+    for (let i = 0; i < n; i++) {
+      let p = i;
+      for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      [A[i], A[p]] = [A[p], A[i]];
+      [b[i], b[p]] = [b[p], b[i]];
+      const d = A[i][i] || 1e-12;
+      for (let r = i + 1; r < n; r++) {
+        const f = A[r][i] / d;
+        if (!f) continue;
+        for (let c = i; c < n; c++) A[r][c] -= f * A[i][c];
+        b[r] -= f * b[i];
+      }
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      for (let c = i + 1; c < n; c++) b[i] -= A[i][c] * b[c];
+      b[i] /= A[i][i] || 1e-12;
+    }
+    return b;
+  }
+  // Least squares homography, paper mm to photo px (4 or more pairs).
+  function fitHomography(src, dst) {
+    const A = Array.from({ length: 8 }, () => new Float64Array(8));
+    const b = new Float64Array(8);
+    const add = (row, v) => {
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 8; j++) A[i][j] += row[i] * row[j];
+        b[i] += row[i] * v;
+      }
+    };
+    for (let k = 0; k < src.length; k++) {
+      const x = src[k][0] / 100,
+        y = src[k][1] / 100,
+        u = dst[k][0] / 1000,
+        v = dst[k][1] / 1000;
+      add([x, y, 1, 0, 0, 0, -u * x, -u * y], u);
+      add([0, 0, 0, x, y, 1, -v * x, -v * y], v);
+    }
+    return solve(A, b);
+  }
+  function applyH(h, X, Y) {
+    const x = X / 100,
+      y = Y / 100,
+      w = h[6] * x + h[7] * y + 1;
+    return [((h[0] * x + h[1] * y + h[2]) / w) * 1000, ((h[3] * x + h[4] * y + h[5]) / w) * 1000];
+  }
+  // Homography plus a coarse displacement mesh (lens distortion, curled paper).
+  function mapPoint(m, x, y) {
+    const p = applyH(m.H, x, y);
+    if (m.D) {
+      const { nx, ny, dx, dy, bw, bh } = m.D;
+      const gx = clamp(x / bw - 0.5, 0, nx - 1.0001),
+        gy = clamp(y / bh - 0.5, 0, ny - 1.0001);
+      const i = Math.floor(gx),
+        j = Math.floor(gy),
+        fx = gx - i,
+        fy = gy - j,
+        k = j * nx + i;
+      const f = (a) =>
+        (a[k] * (1 - fx) + a[k + 1] * fx) * (1 - fy) +
+        (a[k + nx] * (1 - fx) + a[k + nx + 1] * fx) * fy;
+      p[0] += f(dx);
+      p[1] += f(dy);
+    }
+    return p;
+  }
+
+  // Straightens the paper rectangle (x0, y0, wmm, hmm) into three float planes.
+  function rectify(img, m, x0, y0, wmm, hmm) {
+    const w = Math.round(wmm * S),
+      h = Math.round(hmm * S),
+      st = 16;
+    const out = {
+      w,
+      h,
+      c: [new Float32Array(w * h), new Float32Array(w * h), new Float32Array(w * h)],
+    };
+    const d = img.data,
+      iw = img.width,
+      ih = img.height;
+    const nx = Math.ceil(w / st) + 1;
+    const rowAt = (j) => {
+      const r = new Float64Array(nx * 2);
+      for (let i = 0; i < nx; i++) {
+        const p = mapPoint(m, x0 + (i * st) / S, y0 + (j * st) / S);
+        r[i * 2] = p[0];
+        r[i * 2 + 1] = p[1];
+      }
+      return r;
+    };
+    let top = rowAt(0),
+      bot = rowAt(1);
+    for (let y = 0; y < h; y++) {
+      const j = Math.floor(y / st),
+        fy = (y - j * st) / st;
+      if (y && y % st === 0) {
+        top = bot;
+        bot = rowAt(j + 1);
+      }
+      for (let x = 0; x < w; x++) {
+        const i = (x / st) | 0,
+          fx = (x - i * st) / st,
+          a = i * 2;
+        const u0 = top[a] * (1 - fx) + top[a + 2] * fx,
+          u1 = bot[a] * (1 - fx) + bot[a + 2] * fx;
+        const v0 = top[a + 1] * (1 - fx) + top[a + 3] * fx,
+          v1 = bot[a + 1] * (1 - fx) + bot[a + 3] * fx;
+        const u = clamp(u0 + (u1 - u0) * fy, 0, iw - 1.001),
+          v = clamp(v0 + (v1 - v0) * fy, 0, ih - 1.001);
+        const ui = u | 0,
+          vi = v | 0,
+          uf = u - ui,
+          vf = v - vi;
+        const o = (vi * iw + ui) * 4,
+          q = y * w + x,
+          dn = iw * 4;
+        for (let c = 0; c < 3; c++)
+          out.c[c][q] =
+            (d[o + c] * (1 - uf) + d[o + 4 + c] * uf) * (1 - vf) +
+            (d[o + dn + c] * (1 - uf) + d[o + dn + 4 + c] * uf) * vf;
+      }
+    }
+    return out;
+  }
+
+  // ---------- 1. finding the ruled area ----------
+  // The ruling is the one large region of the photo with dense fine texture in both directions.
+  // Every threshold proposes an outline; the best one is textured inside and calm just outside.
+  // Returns up to three different outlines, best first.
+  function detectQuads(img) {
+    const { data: d, width: w, height: h } = img;
+    const C = Math.max(6, Math.round(Math.max(w, h) / 260)),
+      cw = Math.floor(w / C),
+      ch = Math.floor(h / C);
+    const E = new Float32Array(cw * ch),
+      A = new Float32Array(cw * ch);
+    const lum = (o) => d[o] * 0.3 + d[o + 1] * 0.5 + d[o + 2] * 0.2;
+    for (let cy = 0; cy < ch; cy++)
+      for (let cx = 0; cx < cw; cx++) {
+        let gx = 0,
+          gy = 0,
+          m = 0,
+          n = 0;
+        for (let y = cy * C; y < cy * C + C && y < h - 2; y++)
+          for (let x = cx * C; x < cx * C + C && x < w - 2; x++) {
+            const o = (y * w + x) * 4,
+              a = lum(o);
+            gx += Math.abs(a - lum(o + 8));
+            gy += Math.abs(a - lum(o + w * 8));
+            m += a;
+            n++;
+          }
+        E[cy * cw + cx] = n ? Math.min(gx, gy) / n : 0;
+        A[cy * cw + cx] = n ? m / n : 0;
+      }
+    // Relative texture, with a floor so that sensor noise on a dark desk does not read as ruling.
+    const paper = quantile(A, 0.75),
+      T = box(
+        E.map((e, i) => e / Math.max(A[i], 0.45 * paper)),
+        cw,
+        ch,
+        1,
+      );
+    const lo = quantile(T, 0.1),
+      hi = quantile(T, 0.95),
+      I = new Float64Array((cw + 1) * (ch + 1)),
+      cand = [];
+    for (let y = 0; y < ch; y++)
+      for (let x = 0, r = 0; x < cw; x++) {
+        r += T[y * cw + x];
+        I[(y + 1) * (cw + 1) + x + 1] = I[y * (cw + 1) + x + 1] + r;
+      }
+    for (let k = 1; k < 12; k++) {
+      const t = lo + ((hi - lo) * k) / 12;
+      let M = Uint8Array.from(T, (v) => (v > t ? 1 : 0));
+      M = morph(morph(M, cw, ch, 2, true), cw, ch, 2, false); // close, then cut thin bridges to header text
+      const lab = components(M, cw, ch);
+      let bi = -1;
+      lab.sizes.forEach((s, i) => {
+        if (bi < 0 || s > lab.sizes[bi]) bi = i;
+      });
+      if (bi < 0 || lab.sizes[bi] < cw * ch * 0.08) continue;
+      const pts = [];
+      for (let y = 0; y < ch; y++) {
+        let a = -1,
+          b = -1;
+        for (let x = 0; x < cw; x++)
+          if (lab.id[y * cw + x] === bi + 1) {
+            if (a < 0) a = x;
+            b = x;
+          }
+        if (a >= 0) pts.push([a, y], [b + 1, y], [a, y + 1], [b + 1, y + 1]);
+      }
+      const q = largestQuad(convexHull(pts));
+      if (!q) continue;
+      // Texture in bands just inside and just outside each side; a side on the photo's edge is suspect.
+      const c = [0, 1].map((j) => q.reduce((s, p) => s + p[j], 0) / 4);
+      let score = 1e9,
+        area = 0;
+      for (let i = 0; i < 4; i++) {
+        const p = q[i],
+          r = q[(i + 1) % 4],
+          L = Math.hypot(r[0] - p[0], r[1] - p[1]);
+        area += (p[0] * r[1] - r[0] * p[1]) / 2;
+        let nx = (r[1] - p[1]) / L,
+          ny = -(r[0] - p[0]) / L;
+        if ((c[0] - p[0]) * nx + (c[1] - p[1]) * ny > 0) {
+          nx = -nx;
+          ny = -ny;
+        }
+        const inn = [],
+          out = [];
+        for (let s = 0.04; s < 0.97; s += 0.02)
+          for (let e = 3; e <= 6; e++) {
+            const x = p[0] + (r[0] - p[0]) * s,
+              y = p[1] + (r[1] - p[1]) * s;
+            const v = (u) => {
+              const X = Math.floor(x + nx * u),
+                Y = Math.floor(y + ny * u);
+              return X >= 0 && Y >= 0 && X < cw && Y < ch ? T[Y * cw + X] : null;
+            };
+            const a = v(-e),
+              b = v(e);
+            if (a !== null) inn.push(a);
+            if (b !== null) out.push(b);
+          }
+        const o = out.length > 60 ? quantile(out, 0.6) : hi * 0.5;
+        score = Math.min(score, Math.log((quantile(inn, 0.3) + 1e-4) / (o + 1e-4)));
+      }
+      const fill = lab.sizes[bi] / Math.abs(area || 1);
+      cand.push({
+        q: orderCorners(q.map((p) => [p[0] * C, p[1] * C])),
+        s: score - 1.5 * Math.abs(1 - fill),
+      });
+    }
+    cand.sort((a, b) => b.s - a.s);
+    const out = [];
+    for (const c of cand)
+      if (
+        out.length < 3 &&
+        !out.some((o) => o.every((p, i) => Math.hypot(p[0] - c.q[i][0], p[1] - c.q[i][1]) < 3 * C))
+      )
+        out.push(c.q);
+    return out;
+  }
+  function largestQuad(hull) {
+    if (hull.length < 4) return null;
+    const step = Math.max(1, hull.length / 48),
+      H = [];
+    for (let i = 0; i < hull.length; i += step) H.push(hull[Math.floor(i)]);
+    const area2 = (a, b, c) =>
+      Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+    let bq = null,
+      ba = 0;
+    const n = H.length;
+    for (let i = 0; i < n; i++)
+      for (let k = i + 2; k < n; k++) {
+        let m1 = 0,
+          j1 = -1,
+          m2 = 0,
+          j2 = -1;
+        for (let j = i + 1; j < k; j++) {
+          const a = area2(H[i], H[j], H[k]);
+          if (a > m1) {
+            m1 = a;
+            j1 = j;
+          }
+        }
+        for (let j = k + 1; j < n + i; j++) {
+          const a = area2(H[i], H[k], H[j % n]);
+          if (a > m2) {
+            m2 = a;
+            j2 = j % n;
+          }
+        }
+        if (j1 >= 0 && j2 >= 0 && m1 + m2 > ba) {
+          ba = m1 + m2;
+          bq = [H[i], H[j1], H[k], H[j2]];
+        }
+      }
+    return bq;
+  }
+  function orderCorners(q) {
+    const cx = q.reduce((s, p) => s + p[0], 0) / 4,
+      cy = q.reduce((s, p) => s + p[1], 0) / 4;
+    const s = q
+      .slice()
+      .sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+    let k = 0;
+    s.forEach((p, i) => {
+      if (p[0] + p[1] < s[k][0] + s[k][1]) k = i;
+    });
+    return [0, 1, 2, 3].map((i) => s[(k + i) % 4]); // top left, top right, bottom right, bottom left
+  }
+  function convexHull(p) {
+    p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (arr) => {
+      const r = [];
+      for (const q of arr) {
+        while (r.length > 1 && cr(r[r.length - 2], r[r.length - 1], q) <= 0) r.pop();
+        r.push(q);
+      }
+      r.pop();
+      return r;
+    };
+    return half(p).concat(half(p.slice().reverse()));
+  }
+  function box(a, w, h, r) {
+    const t = new Float32Array(a.length),
+      o = new Float32Array(a.length);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        let s = 0,
+          n = 0;
+        for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) {
+          s += a[y * w + k];
+          n++;
+        }
+        t[y * w + x] = s / n;
+      }
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        let s = 0,
+          n = 0;
+        for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) {
+          s += t[k * w + x];
+          n++;
+        }
+        o[y * w + x] = s / n;
+      }
+    return o;
+  }
+  // closeFirst: dilate then erode; otherwise erode then dilate.
+  function morph(m, w, h, r, closeFirst) {
+    const pass = (a, want) => {
+      const run = (src, dx, dy) => {
+        const o = new Uint8Array(src.length);
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) {
+            let hit = 0;
+            for (let k = -r; k <= r && !hit; k++) {
+              const u = clamp(x + dx * k, 0, w - 1),
+                v = clamp(y + dy * k, 0, h - 1);
+              if (src[v * w + u] === want) hit = 1;
+            }
+            o[y * w + x] = hit ? want : 1 - want;
+          }
+        return o;
+      };
+      return run(run(a, 1, 0), 0, 1);
+    };
+    return closeFirst ? pass(pass(m, 1), 0) : pass(pass(m, 0), 1);
+  }
+  function components(m, w, h) {
+    const id = new Int32Array(m.length),
+      sizes = [],
+      st = [];
+    for (let i = 0; i < m.length; i++) {
+      if (!m[i] || id[i]) continue;
+      const n = sizes.length + 1;
+      let c = 0;
+      st.push(i);
+      id[i] = n;
+      while (st.length) {
+        const p = st.pop(),
+          x = p % w;
+        c++;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const q = p + dy * w + dx;
+            if (
+              (dx || dy) &&
+              q >= 0 &&
+              q < m.length &&
+              x + dx >= 0 &&
+              x + dx < w &&
+              m[q] &&
+              !id[q]
+            ) {
+              id[q] = n;
+              st.push(q);
+            }
+          }
+      }
+      sizes.push(c);
+    }
+    return { id, sizes };
+  }
+
+  // ---------- 2. separating ruling and pencil ----------
+  // Optical density against the local paper colour, then the ruling's own hue is unmixed.
+  const LOG = Float32Array.from({ length: 4097 }, (_, i) => Math.log(i / 16 + 1));
+  function density(rec) {
+    const { w, h, c } = rec,
+      K = 4 * S,
+      cw = Math.ceil(w / K),
+      ch = Math.ceil(h / K);
+    const od = [];
+    for (let k = 0; k < 3; k++) {
+      const bg = new Float32Array(cw * ch),
+        hist = new Uint16Array(256),
+        src = c[k];
+      for (let cy = 0; cy < ch; cy++)
+        for (let cx = 0; cx < cw; cx++) {
+          hist.fill(0);
+          let n = 0,
+            q = 255;
+          for (let y = cy * K; y < Math.min(h, cy * K + K); y += 2)
+            for (let x = cx * K; x < Math.min(w, cx * K + K); x += 2) {
+              hist[src[y * w + x] | 0]++;
+              n++;
+            }
+          for (let s = 0; q > 0; q--) if ((s += hist[q]) >= 0.15 * n) break;
+          bg[cy * cw + cx] = Math.log(q + 1.5);
+        }
+      const b = box(bg, cw, ch, 1),
+        o = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) {
+        const gy = clamp((y + 0.5) / K - 0.5, 0, ch - 1),
+          j = Math.min(ch - 2, gy | 0),
+          fy = gy - j;
+        for (let x = 0; x < w; x++) {
+          let gx = (x + 0.5) / K - 0.5;
+          gx = gx < 0 ? 0 : gx > cw - 1 ? cw - 1 : gx;
+          const i = (gx | 0) > cw - 2 ? cw - 2 : gx | 0,
+            fx = gx - i,
+            q = j * cw + i;
+          const p =
+            (b[q] * (1 - fx) + b[q + 1] * fx) * (1 - fy) +
+            (b[q + cw] * (1 - fx) + b[q + cw + 1] * fx) * fy;
+          const e = p - LOG[(src[y * w + x] * 16) | 0];
+          o[y * w + x] = e > 0 ? e : 0;
+        }
+      }
+      od.push(o);
+    }
+    return od;
+  }
+  function unmix(od, w, h) {
+    const [r, g, b] = od,
+      n = w * h,
+      s = [0, 0, 0];
+    let cnt = 0,
+      seen = 0;
+    for (let i = 0; i < n; i += 3) {
+      const m = (r[i] + g[i] + b[i]) / 3;
+      seen++;
+      if (m > 0.5) continue;
+      if (Math.abs(r[i] - m) + Math.abs(g[i] - m) + Math.abs(b[i] - m) < 0.07) continue;
+      s[0] += r[i];
+      s[1] += g[i];
+      s[2] += b[i];
+      cnt++;
+    }
+    const grid = new Float32Array(n),
+      pen = new Float32Array(n);
+    const v = s.map((x) => x / (cnt || 1)),
+      m = (v[0] + v[1] + v[2]) / 3;
+    const cv = v.map((x) => x - m),
+      cc = cv[0] ** 2 + cv[1] ** 2 + cv[2] ** 2;
+    const coloured = cnt / seen > 0.04 && Math.sqrt(cc) > 0.16 * Math.hypot(...v);
+    if (!coloured) {
+      for (let i = 0; i < n; i++) {
+        const q = (r[i] + g[i] + b[i]) / 3;
+        grid[i] = Math.min(q, 0.25);
+        pen[i] = q;
+      }
+    } else {
+      const k = v.indexOf(Math.min(...v)),
+        ok = od[k];
+      for (let i = 0; i < n; i++) {
+        const q = (r[i] + g[i] + b[i]) / 3;
+        const a = Math.max(0, ((r[i] - q) * cv[0] + (g[i] - q) * cv[1] + (b[i] - q) * cv[2]) / cc);
+        grid[i] = Math.min(a, 3);
+        pen[i] = Math.max(0, ok[i] - a * v[k]);
+      }
+    }
+    return { grid, pen, coloured };
+  }
+
+  // ---------- 3. locking onto the millimetre ruling ----------
+  // Moves each side of the first guess to where the ruling really ends.
+  function refineSides(img, corners, W, H) {
+    const pad = 12,
+      m = {
+        H: fitHomography(
+          [
+            [0, 0],
+            [W, 0],
+            [W, H],
+            [0, H],
+          ],
+          corners,
+        ),
+      };
+    const rec = rectify(img, m, -pad, -pad, W + 2 * pad, H + 2 * pad),
+      { w, h } = rec;
+    const g = unmix(density(rec), w, h).grid,
+      lines = [];
+    for (let side = 0; side < 4; side++) {
+      const vert = side % 2 === 1,
+        len = vert ? H : W,
+        N = 8,
+        P = [];
+      for (let k = 0; k < N; k++) {
+        const a = Math.round((pad + (len * (k + 0.1)) / N) * S),
+          b = Math.round((pad + (len * (k + 0.9)) / N) * S);
+        const depth = 2 * pad * S,
+          prof = new Float64Array(depth);
+        for (let q = 0; q < depth; q++) {
+          let s = 0;
+          for (let p = a; p < b; p += 2) {
+            const x = side === 1 ? w - 1 - q : side === 3 ? q : p,
+              y = side === 0 ? q : side === 2 ? h - 1 - q : p;
+            s += g[y * w + x];
+          }
+          prof[q] = s / ((b - a) / 2);
+        }
+        let ins = 0;
+        for (let q = depth - 6 * S; q < depth; q++) ins += prof[q] / (6 * S);
+        let bst = -1e9,
+          at = pad * S,
+          acc = 0;
+        for (let q = depth - 1; q >= 0; q--) {
+          acc += prof[q] - ins * 0.5;
+          if (acc > bst) {
+            bst = acc;
+            at = q;
+          }
+        }
+        P.push([(len * (k + 0.5)) / N, at / S - pad]);
+      }
+      lines.push(robustLine(P));
+    }
+    // Side i as offset(t) = a + b t, measured inwards from the guessed edge.
+    const [T, R, B, L] = lines;
+    const meet = (hz, vt, right, bottom) => {
+      let x = right ? W : 0,
+        y = bottom ? H : 0;
+      for (let i = 0; i < 6; i++) {
+        const oy = hz[0] + hz[1] * x,
+          ox = vt[0] + vt[1] * y;
+        y = bottom ? H - oy : oy;
+        x = right ? W - ox : ox;
+      }
+      return mapPoint(m, x, y);
+    };
+    return [meet(T, L, 0, 0), meet(T, R, 1, 0), meet(B, R, 1, 1), meet(B, L, 0, 1)];
+  }
+  function robustLine(P) {
+    let best = null,
+      bs = 1e9;
+    for (let i = 0; i < P.length; i++)
+      for (let j = i + 1; j < P.length; j++) {
+        const b = (P[j][1] - P[i][1]) / (P[j][0] - P[i][0]),
+          a = P[i][1] - b * P[i][0];
+        const s = median(P.map((p) => Math.abs(p[1] - a - b * p[0]))) + Math.abs(b) * 2;
+        if (s < bs) {
+          bs = s;
+          best = [a, b];
+        }
+      }
+    return best;
+  }
+  // The true size of the ruled area, from the spacing of its millimetre lines.
+  function measureSize(grid, w, h, W, H) {
+    const fs = (vert) => {
+      const out = [],
+        len = vert ? h : w,
+        oth = vert ? w : h,
+        seg = Math.min(60 * S, len);
+      for (let a = 0; a + seg <= len; a += seg)
+        for (let o = 0; o + 20 * S <= oth; o += 40 * S) {
+          const p = new Float64Array(seg);
+          for (let i = 0; i < seg; i++)
+            for (let q = o; q < o + 20 * S; q += 3)
+              p[i] += vert ? grid[(a + i) * w + q] : grid[q * w + a + i];
+          const mean = p.reduce((s, v) => s + v, 0) / seg;
+          const amp = (f) => {
+            let c = 0,
+              s = 0;
+            for (let i = 0; i < seg; i += 2) {
+              const v = (p[i] - mean) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / seg)),
+                t = (2 * Math.PI * f * i) / S;
+              c += v * Math.cos(t);
+              s += v * Math.sin(t);
+            }
+            return Math.hypot(c, s);
+          };
+          // The bold 5 and 10 mm lines have harmonics at 0.8 and 1.2; asking for all three spacings
+          // at once keeps those from passing as the millimetre line.
+          let bf = 0,
+            bp = 0;
+          for (let f = 0.72; f <= 1.4; f += 0.005) {
+            const e = amp(f) + amp(f / 5) + amp(f / 10);
+            if (e > bp) {
+              bp = e;
+              bf = f;
+            }
+          }
+          out.push(bf);
+        }
+      return { f: median(out), spread: median(out.map((v) => Math.abs(v - median(out)))) };
+    };
+    const a = fs(false),
+      b = fs(true);
+    return { W: W * a.f, H: H * b.f, sure: a.spread < 0.03 && b.spread < 0.03 };
+  }
+  // Local offset between the straightened image and an ideal millimetre comb, per block.
+  function blockShifts(grid, w, h, W, H, range, wt, stagger = 0) {
+    const nx = Math.max(2, Math.round(W / BLOCK)),
+      ny = Math.max(2, Math.round(H / BLOCK)),
+      bw = W / nx,
+      bh = H / ny;
+    const res = [],
+      R = Math.round(range * S);
+    const one = (vert, a0, a1, o0, o1) => {
+      const i0 = Math.ceil(a0 + 0.5),
+        i1 = Math.floor(a1 - 0.5),
+        lo = i0 * S - R - 1,
+        n = (i1 - i0) * S + 2 * R + 3;
+      const len = vert ? h : w,
+        p = new Float64Array(n),
+        q0 = Math.round(o0 * S),
+        q1 = Math.min(vert ? w : h, Math.round(o1 * S));
+      for (let i = 0; i < n; i++) {
+        const u = clamp(lo + i, 0, len - 1);
+        for (let q = q0; q < q1; q += 2) p[i] += vert ? grid[u * w + q] : grid[q * w + u];
+        p[i] /= (q1 - q0) / 2;
+      }
+      const mean = p.reduce((s, v) => s + v, 0) / n,
+        sc = [];
+      for (let s = -R - 1; s <= R + 1; s++) {
+        let t = 0,
+          tw = 0;
+        for (let k = i0; k <= i1; k++) {
+          const ww = k % 10 === 0 ? wt[2] : k % 5 === 0 ? wt[1] : wt[0];
+          t += ww * (p[clamp(k * S + s - lo, 0, n - 1)] - mean);
+          tw += ww;
+        }
+        sc.push(t / tw);
+      }
+      let b = 1;
+      for (let i = 1; i < sc.length - 1; i++) if (sc[i] > sc[b]) b = i;
+      const den = sc[b - 1] - 2 * sc[b] + sc[b + 1],
+        sub = den < 0 ? clamp((0.5 * (sc[b - 1] - sc[b + 1])) / den, -0.5, 0.5) : 0;
+      return { d: (b - R - 1 + sub) / S, q: sc[b] };
+    };
+    // Staggered blocks sit between the ones the mesh was fitted on, so their offset is an honest error.
+    for (let j = stagger; j < ny - stagger; j++)
+      for (let i = stagger; i < nx - stagger; i++) {
+        const X = one(false, i * bw, (i + 1) * bw, j * bh, (j + 1) * bh),
+          Y = one(true, j * bh, (j + 1) * bh, i * bw, (i + 1) * bw);
+        res.push({ x: (i + 0.5) * bw, y: (j + 0.5) * bh, dx: X.d, dy: Y.d, q: Math.min(X.q, Y.q) });
+      }
+    const mq = median(res.map((r) => r.q));
+    for (const r of res) r.ok = r.q > 0.35 * mq && r.q > 0.002;
+    return { res, nx, ny, bw, bh };
+  }
+  function calibrate(img, corners, W, H) {
+    let m = {
+        H: fitHomography(
+          [
+            [0, 0],
+            [W, 0],
+            [W, H],
+            [0, H],
+          ],
+          corners,
+        ),
+      },
+      rec,
+      sep,
+      size;
+    const plan = [
+      [2.4, [0.15, 0.7, 1]],
+      [1.2, [0.3, 0.8, 1]],
+      [0.5, [1, 1, 1]],
+      [0.5, [1, 1, 1]],
+    ];
+    for (let it = 0; it <= plan.length; it++) {
+      rec = rectify(img, m, 0, 0, W, H);
+      sep = unmix(density(rec), rec.w, rec.h);
+      if (it === 0) size = measureSize(sep.grid, rec.w, rec.h, W, H);
+      const last = it === plan.length;
+      const bs = blockShifts(
+        sep.grid,
+        rec.w,
+        rec.h,
+        W,
+        H,
+        ...(last ? [0.5, [1, 1, 1], 0.5] : plan[it]),
+      );
+      const good = bs.res.filter((r) => r.ok);
+      if (last || good.length < 8) {
+        const e = good.map((r) => Math.hypot(r.dx, r.dy));
+        return {
+          m,
+          rec,
+          sep,
+          size,
+          err: e.length ? quantile(e, 0.8) : 9,
+          cover: good.length / bs.res.length,
+        };
+      }
+      let pairs = good.map((r) => [[r.x, r.y], mapPoint(m, r.x + r.dx, r.y + r.dy)]);
+      let Hm = fitHomography(
+        pairs.map((p) => p[0]),
+        pairs.map((p) => p[1]),
+      );
+      for (let k = 0; k < 3; k++) {
+        const e = pairs.map((p) => {
+          const q = applyH(Hm, ...p[0]);
+          return Math.hypot(q[0] - p[1][0], q[1] - p[1][1]);
+        });
+        const lim = Math.max(2.5 * median(e), 1.5),
+          keep = pairs.filter((_, i) => e[i] <= lim);
+        if (keep.length < 8) break;
+        Hm = fitHomography(
+          keep.map((p) => p[0]),
+          keep.map((p) => p[1]),
+        );
+      }
+      const next = { H: Hm };
+      if (it >= 1) {
+        const n = bs.nx * bs.ny,
+          dx = new Float64Array(n).fill(NaN),
+          dy = new Float64Array(n).fill(NaN);
+        const rx = [],
+          ry = [];
+        bs.res.forEach((r, i) => {
+          if (!r.ok) return;
+          const t = mapPoint(m, r.x + r.dx, r.y + r.dy),
+            q = applyH(Hm, r.x, r.y);
+          rx[i] = t[0] - q[0];
+          ry[i] = t[1] - q[1];
+        });
+        for (let j = 0; j < bs.ny; j++)
+          for (let i = 0; i < bs.nx; i++) {
+            const a = [],
+              b = [];
+            for (let v = Math.max(0, j - 1); v <= Math.min(bs.ny - 1, j + 1); v++)
+              for (let u = Math.max(0, i - 1); u <= Math.min(bs.nx - 1, i + 1); u++) {
+                const k = v * bs.nx + u;
+                if (rx[k] !== undefined) {
+                  a.push(rx[k]);
+                  b.push(ry[k]);
+                }
+              }
+            const k = j * bs.nx + i,
+              mx = a.length ? median(a) : 0,
+              my = a.length ? median(b) : 0;
+            // Trust the block unless it disagrees with its neighbours.
+            const far = rx[k] === undefined || Math.hypot(rx[k] - mx, ry[k] - my) > 4;
+            dx[k] = far ? mx : rx[k];
+            dy[k] = far ? my : ry[k];
+          }
+        next.D = { nx: bs.nx, ny: bs.ny, bw: bs.bw, bh: bs.bh, dx, dy };
+      }
+      m = next;
+    }
+  }
+
+  // ---------- 4. pencil mask ----------
+  function pencilMask(pen, w, h, coloured) {
+    // What the ruling leaves behind repeats along whole rows and columns; pencil does not.
+    const base = (vert) => {
+      const n = vert ? h : w,
+        o = vert ? w : h,
+        b = new Float32Array(n),
+        v = [];
+      for (let i = 0; i < n; i++) {
+        v.length = 0;
+        for (let k = 0; k < o; k += 7) v.push(vert ? pen[i * w + k] : pen[k * w + i]);
+        b[i] = quantile(v, 0.5);
+      }
+      const cls = (i) => {
+        const r = i % (10 * S);
+        return r > 5 * S ? 10 * S - r : r;
+      };
+      const groups = new Map();
+      b.forEach((x, i) => {
+        const k = cls(i);
+        (groups.get(k) || groups.set(k, []).get(k)).push(x);
+      });
+      groups.forEach((x, k) => groups.set(k, median(x)));
+      return b.map((x, i) => Math.min(x, groups.get(cls(i)) * 1.3 + 0.015));
+    };
+    const bx = base(false),
+      by = base(true),
+      P = new Float32Array(w * h),
+      smp = [];
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        P[y * w + x] = Math.max(0, pen[y * w + x] - Math.max(bx[x], by[y]) * (coloured ? 1 : 1.12));
+    const Q = box(P, w, h, 1);
+    for (let i = 0; i < Q.length; i += 5) smp.push(Q[i]);
+    const level = quantile(smp, 0.997),
+      noise = quantile(smp, 0.8);
+    const t = Math.max(clamp(0.27 * level, 0.07, 0.16), noise * 2.5);
+    const clean = (thr) => {
+      const M = new Uint8Array(w * h);
+      for (let i = 0; i < Q.length; i++) M[i] = Q[i] > thr ? 1 : 0;
+      const c = components(M, w, h),
+        min = 0.6 * S * S;
+      for (let i = 0; i < M.length; i++) if (M[i] && c.sizes[c.id[i] - 1] < min) M[i] = 0;
+      return M;
+    };
+    return { P: Q, M: clean(t), F: clean(t * 0.55), t, level, noise };
+  }
+
+  // ---------- 5. matching the answer's lines ----------
+  const DS = 0.25;
+  function frame(l) {
+    const L = Math.hypot(l.x2 - l.x1, l.y2 - l.y1),
+      ux = (l.x2 - l.x1) / L,
+      uy = (l.y2 - l.y1) / L;
+    return { x: l.x1, y: l.y1, L, ux, uy, nx: -uy, ny: ux };
+  }
+  // Ink in a strip along the line: rows are steps along it, columns are sideways pixels.
+  function strip(M, w, h, f, s0, s1, R) {
+    const ns = Math.max(1, Math.floor((s1 - s0) / DS) + 1),
+      r = Math.round(R * S),
+      nd = 2 * r + 1,
+      a = new Uint8Array(ns * nd),
+      b = new Uint8Array(ns * nd);
+    for (let i = 0; i < ns; i++) {
+      const s = s0 + i * DS,
+        px = f.x + f.ux * s,
+        py = f.y + f.uy * s;
+      for (let k = 0; k < nd; k++) {
+        const d = (k - r) / S,
+          x = Math.round((px + f.nx * d) * S),
+          y = Math.round((py + f.ny * d) * S);
+        if (x >= 0 && y >= 0 && x < w && y < h && M[y * w + x]) a[i * nd + k] = 1;
+      }
+      for (let k = 0; k < nd; k++) {
+        let v = 0;
+        for (let j = Math.max(0, k - 3); j <= Math.min(nd - 1, k + 3); j++)
+          if (a[i * nd + j]) {
+            v = 1;
+            break;
+          }
+        b[i * nd + k] = v;
+      }
+    }
+    return { ns, nd, r, s0, a, b };
+  }
+  function hits(T, f, d0, d1) {
+    const o = new Uint8Array(T.ns);
+    for (let i = 0; i < T.ns; i++) {
+      const s = T.s0 + i * DS,
+        k = Math.round((d0 + ((d1 - d0) * s) / f.L) * S) + T.r;
+      o[i] = k >= 0 && k < T.nd ? T.b[i * T.nd + k] : 0;
+    }
+    return o;
+  }
+  function closeGaps(o, mm) {
+    const g = Math.round(mm / DS),
+      r = Uint8Array.from(o);
+    let last = -1;
+    for (let i = 0; i < r.length; i++)
+      if (o[i]) {
+        if (last >= 0 && i - last - 1 <= g) r.fill(1, last, i);
+        last = i;
+      }
+    return r;
+  }
+  const mean = (o, a = 0, b = o.length) => {
+    let s = 0;
+    for (let i = a; i < b; i++) s += o[i];
+    return b > a ? s / (b - a) : 0;
+  };
+
+  function search(M, w, h, f, R, dashed, slide) {
+    const T = strip(M, w, h, f, -slide, f.L + slide, R + 0.5),
+      trim = f.L > 6 ? 1 : 0;
+    const need = dashed ? 0.62 : 1,
+      st = 0.5,
+      tilt = Math.min(5, R * 1.2),
+      nS = Math.round((f.L - 2 * trim) / DS);
+    let best = { score: -1, cov: 0, d0: 0, d1: 0, t: 0 };
+    const test = (d0, d1, t) => {
+      let c = 0;
+      const i0 = Math.round((t + trim - T.s0) / DS);
+      for (let i = 0; i <= nS; i++) {
+        const s = t + trim + i * DS,
+          k = Math.round((d0 + ((d1 - d0) * (s - t)) / f.L) * S) + T.r,
+          q = (i0 + i) * T.nd + k;
+        if (i0 + i >= 0 && i0 + i < T.ns && k >= 0 && k < T.nd) c += T.b[q];
+      }
+      const cov = Math.min(1, c / (nS + 1) / need),
+        score =
+          cov - 0.018 * Math.abs((d0 + d1) / 2) - 0.02 * Math.abs(d1 - d0) - 0.012 * Math.abs(t);
+      if (score > best.score) best = { score, cov, d0, d1, t };
+    };
+    for (let t = -slide; t <= slide; t += 1)
+      for (let d0 = -R; d0 <= R; d0 += st)
+        for (let d1 = Math.max(-R, d0 - tilt); d1 <= Math.min(R, d0 + tilt); d1 += st)
+          test(d0, d1, t);
+    const b = { ...best };
+    for (let i = -3; i <= 3; i++)
+      for (let j = -3; j <= 3; j++) test(b.d0 + i / S, b.d1 + j / S, b.t);
+    return best;
+  }
+  // Sub-pixel position from the stroke's centre, plus how dark it is.
+  function measure(P, M, w, h, f, fit) {
+    const X = [],
+      ink = [],
+      win = 6;
+    for (let s = 1; s < f.L - 1; s += DS) {
+      const d = fit.d0 + ((fit.d1 - fit.d0) * s) / f.L;
+      let sw = 0,
+        sd = 0,
+        mx = 0;
+      for (let k = -win; k <= win; k++) {
+        const e = d + k / S,
+          x = Math.round((f.x + f.ux * (s + fit.t) + f.nx * e) * S),
+          y = Math.round((f.y + f.uy * (s + fit.t) + f.ny * e) * S);
+        if (x < 0 || y < 0 || x >= w || y >= h || !M[y * w + x]) continue;
+        const v = P[y * w + x];
+        sw += v;
+        sd += v * e;
+        mx = Math.max(mx, v);
+      }
+      if (sw) {
+        X.push([s, sd / sw]);
+        ink.push(mx);
+      }
+    }
+    if (X.length < 6) return { d0: fit.d0, d1: fit.d1, ink: median(ink), wob: 0.5 };
+    let keep = X,
+      a = 0,
+      b = 0;
+    for (let it = 0; it < 3; it++) {
+      const n = keep.length,
+        ms = keep.reduce((q, p) => q + p[0], 0) / n,
+        md = keep.reduce((q, p) => q + p[1], 0) / n;
+      let sxx = 0,
+        sxy = 0;
+      for (const p of keep) {
+        sxx += (p[0] - ms) ** 2;
+        sxy += (p[0] - ms) * (p[1] - md);
+      }
+      b = sxx ? sxy / sxx : 0;
+      a = md - b * ms;
+      const e = X.map((p) => Math.abs(p[1] - a - b * p[0])),
+        lim = Math.max(0.15, 2 * median(e));
+      keep = X.filter((_, i) => e[i] <= lim);
+      if (keep.length < 6) break;
+    }
+    return {
+      d0: a,
+      d1: a + b * f.L,
+      ink: median(ink),
+      wob: median(X.map((p) => Math.abs(p[1] - a - b * p[0]))),
+    };
+  }
+  function erase(M, w, h, x1, y1, x2, y2, half) {
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1e-6,
+      ux = (x2 - x1) / L,
+      uy = (y2 - y1) / L;
+    const a = Math.max(0, Math.floor((Math.min(x1, x2) - half - 1) * S)),
+      b = Math.min(w - 1, Math.ceil((Math.max(x1, x2) + half + 1) * S));
+    const c = Math.max(0, Math.floor((Math.min(y1, y2) - half - 1) * S)),
+      d = Math.min(h - 1, Math.ceil((Math.max(y1, y2) + half + 1) * S));
+    for (let y = c; y <= d; y++)
+      for (let x = a; x <= b; x++) {
+        const px = x / S - x1,
+          py = y / S - y1,
+          s = px * ux + py * uy;
+        if (s > -half && s < L + half && Math.abs(-px * uy + py * ux) <= half) M[y * w + x] = 0;
+      }
+  }
+  const drawn = (f, r) => {
+    const at = (s, d) => [f.x + f.ux * s + f.nx * d, f.y + f.uy * s + f.ny * d],
+      a = at(r.t + r.s0, r.d0 + ((r.d1 - r.d0) * r.s0) / f.L),
+      b = at(r.t + r.s1, r.d0 + ((r.d1 - r.d0) * r.s1) / f.L);
+    return { x1: a[0], y1: a[1], x2: b[0], y2: b[1] };
+  };
+
+  // One vector that moves the whole answer onto the drawing (the drawing placed elsewhere).
+  function globalOffset(M, w, h, frames) {
+    const q = 2,
+      cw = Math.ceil(w / q),
+      ch = Math.ceil(h / q),
+      D = new Uint8Array(cw * ch);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) if (M[y * w + x]) D[((y / q) | 0) * cw + ((x / q) | 0)] = 1;
+    const E = box(Float32Array.from(D), cw, ch, 2),
+      pts = [];
+    frames.forEach((f) => {
+      for (let s = 1; s < f.L - 1; s += 1) pts.push([f.x + f.ux * s, f.y + f.uy * s]);
+    });
+    const at = (dx, dy) => {
+      let c = 0;
+      for (const p of pts) {
+        const x = (((p[0] + dx) * S) / q) | 0,
+          y = (((p[1] + dy) * S) / q) | 0;
+        if (x >= 0 && y >= 0 && x < cw && y < ch && E[y * cw + x] > 0) c++;
+      }
+      return pts.length ? c / pts.length : 0;
+    };
+    const zero = at(0, 0);
+    let b = { v: zero, dx: 0, dy: 0 };
+    for (let dy = -30; dy <= 30; dy++)
+      for (let dx = -30; dx <= 30; dx++) {
+        const v = at(dx, dy) - 0.001 * Math.hypot(dx, dy);
+        if (v > b.v) b = { v, dx, dy };
+      }
+    return { ...b, zero };
+  }
+
+  // ---------- 6. lines nobody asked for ----------
+  function extraLines(R, P, w, h, minLen) {
+    const q = 2,
+      cw = Math.ceil(w / q),
+      ch = Math.ceil(h / q),
+      D = new Uint8Array(cw * ch),
+      mm = S / q;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) if (R[y * w + x]) D[((y / q) | 0) * cw + ((x / q) | 0)] = 1;
+    const NA = 90,
+      diag = Math.ceil(Math.hypot(cw, ch)),
+      nr = diag + 2,
+      acc = new Int32Array(NA * nr),
+      cs = [],
+      sn = [];
+    for (let a = 0; a < NA; a++) {
+      cs.push(Math.cos((a * Math.PI) / NA));
+      sn.push(Math.sin((a * Math.PI) / NA));
+    }
+    const vote = (x, y, v) => {
+      for (let a = 0; a < NA; a++) acc[a * nr + ((x * cs[a] + y * sn[a] + diag) >> 1)] += v;
+    };
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (D[y * cw + x]) vote(x, y, 1);
+    const out = [];
+    for (let it = 0; it < 90 && out.length < 25; it++) {
+      let b = 0;
+      for (let i = 1; i < acc.length; i++) if (acc[i] > acc[b]) b = i;
+      if (acc[b] < minLen * mm * 0.75) break;
+      const a0 = Math.floor(b / nr),
+        r0 = (b % nr) * 2 - diag + 1;
+      let bestRun = null;
+      for (let da = -2; da <= 2; da += 0.5)
+        for (let dr = -3; dr <= 3; dr++) {
+          const th = ((a0 + da) * Math.PI) / NA,
+            c = Math.cos(th),
+            s = Math.sin(th),
+            r = r0 + dr;
+          let st = -1,
+            last = -1,
+            cnt = 0;
+          const end = () => {
+            if (st >= 0) {
+              const len = (last - st) / mm;
+              if (len > 0 && (!bestRun || cnt > bestRun.cnt))
+                bestRun = {
+                  cnt,
+                  st: st - diag,
+                  en: last - diag,
+                  c,
+                  s,
+                  r,
+                  len,
+                  fill: cnt / (last - st + 1),
+                };
+            }
+            st = -1;
+            cnt = 0;
+          };
+          for (let k = 0; k < 2 * diag; k++) {
+            const x = Math.round(c * r - s * (k - diag)),
+              y = Math.round(s * r + c * (k - diag));
+            const on = x >= 0 && y >= 0 && x < cw && y < ch && D[y * cw + x];
+            if (on) {
+              if (st < 0) st = k;
+              last = k;
+              cnt++;
+            } else if (st >= 0 && k - last > 2 * mm) end();
+          }
+          end();
+        }
+      if (!bestRun || bestRun.len < minLen * 0.6) {
+        acc[b] = 0;
+        continue;
+      }
+      const g = bestRun,
+        pt = (k) => [(g.c * g.r - g.s * k) / mm, (g.s * g.r + g.c * k) / mm],
+        A = pt(g.st),
+        B = pt(g.en);
+      let side = 0,
+        on = 0;
+      const ink = [],
+        fr = frame({ x1: A[0], y1: A[1], x2: B[0], y2: B[1] });
+      for (let s = 0; s <= fr.L; s += DS)
+        for (let d = -2; d <= 2; d += 0.25) {
+          const x = Math.round((fr.x + fr.ux * s + fr.nx * d) * S),
+            y = Math.round((fr.y + fr.uy * s + fr.ny * d) * S);
+          if (x < 0 || y < 0 || x >= w || y >= h) continue;
+          if (R[y * w + x]) {
+            if (Math.abs(d) <= 0.5) on++;
+            else if (Math.abs(d) >= 1) side++;
+          }
+          if (d === 0) ink.push(P[y * w + x]);
+        }
+      if (g.len >= minLen && g.fill > 0.6)
+        out.push({
+          x1: A[0],
+          y1: A[1],
+          x2: B[0],
+          y2: B[1],
+          len: g.len,
+          fill: g.fill,
+          ink: median(ink),
+          clutter: side / (on || 1),
+        });
+      const hw = 0.8 * mm;
+      for (let k = g.st - 2; k <= g.en + 2; k++)
+        for (let d = -hw; d <= hw; d += 0.5) {
+          const x = Math.round(g.c * (g.r + d) - g.s * k),
+            y = Math.round(g.s * (g.r + d) + g.c * k);
+          if (x >= 0 && y >= 0 && x < cw && y < ch && D[y * cw + x]) {
+            D[y * cw + x] = 0;
+            vote(x, y, -1);
+          }
+        }
+    }
+    return out;
+  }
+
+  // ---------- comparison ----------
+  function compare(mask, w, h, tpl, opt, calib) {
+    const { P, M, F } = mask,
+      tol = opt.tol,
+      reach = opt.search,
+      sigma = Math.hypot(calib.err, 0.15);
+    const lines = tpl.lines.map((l) => ({ ...l, f: frame(l) })),
+      full = Uint8Array.from(M);
+    const inMask = (l) => {
+      let c = 0;
+      for (let i = 0; i <= 20; i++) {
+        const x = l.x1 + ((l.x2 - l.x1) * i) / 20,
+          y = l.y1 + ((l.y2 - l.y1) * i) / 20;
+        if (tpl.masks.some((m) => x > m.x && x < m.x + m.w && y > m.y && y < m.y + m.h)) c++;
+      }
+      return c / 21;
+    };
+    const res = lines.map((l) => ({ line: l, hidden: inMask(l) > 0.3, state: null }));
+    const F1 = (r, fit, moved) => {
+      const f = r.line.f,
+        m = measure(P, full, w, h, f, fit);
+      Object.assign(r, {
+        state: 'found',
+        moved,
+        cov: fit.cov,
+        d0: m.d0,
+        d1: m.d1,
+        t: moved ? fit.t : 0,
+        ink: m.ink,
+        wob: m.wob,
+        s0: 0,
+        s1: f.L,
+      });
+      const g = drawn(f, r);
+      erase(R, w, h, g.x1, g.y1, g.x2, g.y2, 0.8);
+    };
+    const R = Uint8Array.from(M);
+    // First the lines that sit where they should, so that they cannot be taken for a neighbour's.
+    for (const r of res) {
+      if (r.hidden) continue;
+      r.near = search(full, w, h, r.line.f, tol + 0.6, r.line.dashed, 0);
+      if (r.near.cov >= 0.72) F1(r, r.near, false);
+    }
+    // Then the rest look further away, in the ink that is still unexplained. Best match first.
+    for (;;) {
+      let b = null;
+      for (const r of res) {
+        if (r.state || r.hidden) continue;
+        const L = r.line.f.L,
+          c = search(R, w, h, r.line.f, reach, r.line.dashed, Math.min(reach, 8));
+        if (c.cov >= (L < 12 ? 0.85 : 0.75) && (!b || c.score > b.c.score)) b = { r, c };
+      }
+      if (!b) break;
+      if (b.c.score <= (b.r.near ? b.r.near.cov + 0.1 : 0)) {
+        b.r.state = 'weak';
+        continue;
+      }
+      F1(b.r, b.c, true);
+    }
+    // Half drawn lines keep their own place.
+    for (const r of res) {
+      if (r.hidden || r.state === 'found') continue;
+      r.state = r.near.cov >= 0.3 ? 'part' : 'none';
+      if (r.state === 'part') {
+        const m = measure(P, full, w, h, r.line.f, { ...r.near, t: 0 });
+        Object.assign(r, {
+          d0: r.near.d0,
+          d1: r.near.d1,
+          t: 0,
+          ink: m.ink,
+          wob: m.wob,
+          cov: r.near.cov,
+          s0: 0,
+          s1: r.line.f.L,
+        });
+        const g = drawn(r.line.f, r);
+        erase(R, w, h, g.x1, g.y1, g.x2, g.y2, 0.8);
+      }
+      r.faint = search(F, w, h, r.line.f, tol + 0.6, r.line.dashed, 0).cov;
+    }
+    // Where each found line really starts and stops.
+    for (const r of res) {
+      if (r.hidden || (r.state !== 'found' && r.state !== 'part')) continue;
+      const f = r.line.f,
+        ext = 25,
+        ff = { ...f, x: f.x + f.ux * r.t, y: f.y + f.uy * r.t };
+      const T = strip(full, w, h, ff, 0, f.L, 12),
+        H = closeGaps(hits(T, ff, r.d0, r.d1), r.line.dashed ? 3.5 : 2),
+        n = H.length,
+        k = Math.round(3 / DS);
+      let a = 0,
+        b = n;
+      while (a < n - k && mean(H, a, a + k) < 0.85) a++;
+      while (b > a + k && mean(H, b - k, b) < 0.85) b--;
+      r.short0 = a * DS;
+      r.short1 = (n - b) * DS;
+      r.hole = 0;
+      for (let i = a, z = 0; i < b; i++) {
+        z = H[i] ? 0 : z + 1;
+        r.hole = Math.max(r.hole, z * DS);
+      }
+      const U = strip(R, w, h, ff, -ext, f.L + ext, 12),
+        G = closeGaps(hits(U, ff, r.d0, r.d1), 1),
+        z = Math.round(ext / DS),
+        e = z + Math.round(f.L / DS);
+      const run = (from, dir) => {
+        let c = 0,
+          miss = 0;
+        for (let i = from + dir * 4; i >= 0 && i < G.length; i += dir) {
+          if (G[i]) {
+            c = Math.abs(i - from);
+            miss = 0;
+          } else if (++miss > 4) break;
+        }
+        return c * DS;
+      };
+      r.long0 = run(z, -1);
+      r.long1 = run(e, 1);
+    }
+    // ---- findings ----
+    const out = [],
+      lead = median(res.filter((r) => r.state === 'found').map((r) => r.ink)) || mask.level;
+    const push = (o) => out.push({ why: [], ...o });
+    const shiftVec = (r) => {
+      const d = (r.d0 + r.d1) / 2,
+        f = r.line.f;
+      return [f.nx * d + f.ux * r.t, f.ny * d + f.uy * r.t];
+    };
+    const isShift = (r) => r.state === 'found' && Math.max(Math.abs(r.d0), Math.abs(r.d1)) > tol;
+    for (const r of res) {
+      const id = r.line.id,
+        a = r.line;
+      if (r.hidden) continue;
+      if (r.state === 'none') {
+        const why = [];
+        let c = 0.96 - 0.9 * r.near.cov;
+        if (r.faint > 0.45) {
+          c -= 0.9 * (r.faint - 0.3);
+          why.push('silik');
+        }
+        if (r.line.f.L < 8) {
+          c -= 0.15;
+          why.push('kisa');
+        }
+        push({ kind: 'eksik', id, line: a, conf: c, why, mm: r.line.f.L });
+      } else if (isShift(r)) {
+        const mm = Math.max(Math.abs(r.d0), Math.abs(r.d1)),
+          why = [];
+        let c = phi((mm - tol) / sigma) * clamp(0.55 + 0.45 * ((r.cov - 0.6) / 0.35), 0.4, 1);
+        if (mm - tol < 1.5 * sigma) why.push('sinirda');
+        if (r.moved && mm > 5) {
+          c -= 0.03 * (mm - 5);
+          if (mm > 7) why.push('uzak');
+        }
+        if (r.cov < 0.85) why.push('kopuk');
+        if (r.ink < 0.45 * lead) {
+          c -= 0.2;
+          why.push('silik');
+        }
+        r.finding = push({
+          kind: 'kaymis',
+          id,
+          line: a,
+          drawn: drawn(r.line.f, r),
+          conf: c,
+          why,
+          mm,
+          tilt: Math.abs(r.d1 - r.d0) > tol,
+          vec: shiftVec(r),
+        });
+      }
+    }
+    const shifted = res.filter(isShift);
+    for (const r of res) {
+      if (r.hidden || (r.state !== 'found' && r.state !== 'part')) continue;
+      const f = r.line.f,
+        lim = Math.max(tol + 0.8, 1.8);
+      for (const end of [0, 1]) {
+        const ex = end ? f.x + f.ux * f.L : f.x,
+          ey = end ? f.y + f.uy * f.L : f.y;
+        const sh = r['short' + end],
+          lo = r['long' + end],
+          v = sh > lim ? -sh : lo > lim ? lo : 0;
+        if (!v) continue;
+        // A neighbour that moved drags this line's end with it: that is one mistake, not two.
+        const along = (q) => {
+          const s = shiftVec(q);
+          return (s[0] * f.ux + s[1] * f.uy) * (end ? 1 : -1);
+        };
+        const by = shifted.find((q) => {
+          if (q === r) return false;
+          const g = q.line.f,
+            px = ex - g.x,
+            py = ey - g.y,
+            s = px * g.ux + py * g.uy,
+            d = Math.abs(px * g.nx + py * g.ny);
+          return d < 1.5 && s > -1.5 && s < g.L + 1.5 && Math.abs(along(q) - v) < 2;
+        });
+        const g = drawn(f, r),
+          at = end ? [g.x2, g.y2] : [g.x1, g.y1],
+          dir = end ? 1 : -1;
+        const tip = [at[0] + f.ux * v * dir, at[1] + f.uy * v * dir];
+        if (v > 0) erase(R, w, h, at[0], at[1], tip[0], tip[1], 0.8);
+        if (by) {
+          const o = out.find((q) => q.id === by.line.id);
+          if (o) (o.linked = o.linked || []).push(r.line.id);
+          continue;
+        }
+        r.endHit = true;
+        const mm = Math.abs(v),
+          why = [];
+        let c = phi((mm - lim) / 0.6) * 0.9;
+        if (mm - lim < 0.9) why.push('sinirda');
+        if (v < 0 && r.faint > r.cov + 0.2) {
+          c -= 0.25;
+          why.push('silik');
+        }
+        const big = v < 0 && mm > Math.max(8, 0.3 * f.L);
+        push({
+          kind: big ? 'eksik' : v > 10 ? 'fazla' : 'kaymis',
+          part: v < 0 ? 'kisa' : 'uzun',
+          id: r.line.id,
+          line: r.line,
+          drawn: { x1: at[0], y1: at[1], x2: tip[0], y2: tip[1] },
+          conf: c,
+          why,
+          mm,
+        });
+      }
+      if (!r.endHit && ((r.state === 'part' && !r.line.dashed) || r.hole > 5)) {
+        const why = ['kopuk'];
+        if (r.faint > r.cov + 0.2) why.push('silik');
+        push({
+          kind: 'eksik',
+          part: 'kopuk',
+          id: r.line.id,
+          line: r.line,
+          conf: clamp(0.35 + r.hole / 40, 0.35, 0.68),
+          why,
+          mm: Math.max(r.hole, (1 - r.cov) * f.L),
+        });
+      }
+    }
+    for (const e of extraLines(R, P, w, h, opt.minExtra)) {
+      const why = [],
+        rel = e.ink / lead;
+      let c = 0.92;
+      if (rel < 0.6) {
+        c -= 0.55 * clamp((0.75 - rel) / 0.45, 0.2, 1);
+        why.push('yardimci');
+      }
+      if (e.len < 12) {
+        c -= 0.04 * (12 - e.len);
+        why.push('kisa');
+      }
+      if (e.clutter > 0.3) {
+        c -= 0.35;
+        why.push('yazi');
+      }
+      if (e.fill < 0.85) {
+        c -= 0.2;
+        why.push('kopuk');
+      }
+      // Going over a line twice leaves a second trace beside it, wherever that line was drawn.
+      const g = frame(e),
+        beside = [
+          ...lines.map((l) => l.f),
+          ...res.filter((r) => r.state === 'found').map((r) => frame(drawn(r.line.f, r))),
+        ].map((f) => {
+          const cr = Math.abs(f.ux * g.uy - f.uy * g.ux),
+            mx = (e.x1 + e.x2) / 2 - f.x,
+            my = (e.y1 + e.y2) / 2 - f.y,
+            s = mx * f.ux + my * f.uy;
+          return cr < 0.12 && s > 0 && s < f.L ? Math.abs(mx * f.nx + my * f.ny) : 99;
+        });
+      const twin = Math.min(...beside);
+      if (twin < 2.5) {
+        c -= twin < 1.6 ? 0.6 : 0.35;
+        why.push('cift');
+      }
+      push({
+        kind: 'fazla',
+        line: { x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2 },
+        conf: c,
+        why,
+        mm: e.len,
+      });
+    }
+    return { out, res };
+  }
+
+  // ---------- whole paper ----------
+  function analyze(img, tpl, options) {
+    const t0 = Date.now(),
+      opt = {
+        tol: 1,
+        search: 10,
+        minExtra: 6,
+        sure: 0.7,
+        hide: 0.35,
+        autoRotate: true,
+        ...options,
+      };
+    const { W, H } = tpl,
+      warn = [];
+    const manual = !!opt.corners;
+    let corners = null,
+      cal = null,
+      calib = null,
+      off = false,
+      locked = false;
+    // A second and third guess at the outline are tried only when the ruling does not lock.
+    const guesses = manual ? [opt.corners] : detectQuads(img);
+    for (let v = 0; v < guesses.length && !locked; v++) {
+      let q = guesses[v];
+      if (!manual) {
+        const d = (a, b) => Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]);
+        if (d(0, 1) + d(2, 3) > d(1, 2) + d(3, 0) !== W > H && W !== H)
+          q = [q[3], q[0], q[1], q[2]];
+      }
+      q = refineSides(img, q, W, H);
+      const c = calibrate(img, q, W, H);
+      if (cal && c.cover - c.err <= cal.cover - cal.err) continue;
+      cal = c;
+      corners = q;
+      const z = c.size;
+      off = z.sure && (Math.abs(z.W - W) > 0.025 * W || Math.abs(z.H - H) > 0.025 * H);
+      calib = {
+        err: c.err,
+        cover: c.cover,
+        coloured: c.sep.coloured,
+        size: { W: Math.round(z.W), H: Math.round(z.H) },
+      };
+      locked = c.cover >= 0.7 && c.err <= 0.15;
+    }
+    const fail = (reason, extra) => ({ ok: false, reason, corners, ms: Date.now() - t0, ...extra });
+    if (!cal) return fail('kose');
+    if (!locked && off) return fail('boyut', { calib });
+    if (!locked && !manual) return fail('kare', { calib });
+    const { rec, sep } = cal,
+      { w, h } = rec;
+    if (!locked) warn.push('kalibrasyon');
+    if (!sep.coloured) warn.push('renksiz');
+    corners = [
+      [0, 0],
+      [W, 0],
+      [W, H],
+      [0, H],
+    ].map((p) => mapPoint(cal.m, ...p));
+    const ppm = Math.hypot(corners[1][0] - corners[0][0], corners[1][1] - corners[0][1]) / W;
+    calib.pxPerMm = ppm;
+    if (ppm < 5) warn.push('cozunurluk');
+
+    let mask = pencilMask(sep.pen, w, h, sep.coloured);
+    const frames = tpl.lines.map(frame);
+    let go = globalOffset(mask.M, w, h, frames);
+    if (opt.autoRotate) {
+      const g2 = globalOffset(Uint8Array.from(mask.M).reverse(), w, h, frames);
+      if (g2.v > go.v + 0.12) {
+        go = g2;
+        for (const k of ['P', 'M', 'F']) mask[k].reverse();
+        rec.c.forEach((c) => c.reverse());
+        corners = [corners[2], corners[3], corners[0], corners[1]];
+      }
+    }
+    // Private areas are painted over before anything is compared or shown.
+    for (const m of tpl.masks)
+      for (let y = Math.max(0, Math.round(m.y * S)); y < Math.min(h, (m.y + m.h) * S); y++)
+        for (let x = Math.max(0, Math.round(m.x * S)); x < Math.min(w, (m.x + m.w) * S); x++) {
+          const i = y * w + x;
+          mask.M[i] = mask.F[i] = 0;
+          mask.P[i] = 0;
+          rec.c[0][i] = rec.c[1][i] = rec.c[2][i] = 40;
+        }
+    if (go.v < 0.25) warn.push('eslesme');
+    let offset = null,
+      T = { ...tpl };
+    const dist = Math.hypot(go.dx, go.dy);
+    if (dist > opt.tol + 0.5 && go.v > 0.6 && go.v - go.zero > 0.25 && tpl.lines.length >= 4) {
+      offset = [go.dx, go.dy];
+      T = {
+        ...tpl,
+        lines: tpl.lines.map((l) => ({
+          ...l,
+          x1: l.x1 + go.dx,
+          x2: l.x2 + go.dx,
+          y1: l.y1 + go.dy,
+          y2: l.y2 + go.dy,
+        })),
+      };
+    }
+    const cmp = compare(mask, w, h, T, opt, calib),
+      f = cmp.out;
+    // Most of the answer is not where it should be: wrong way up or another question, so be sure of nothing.
+    const seen = cmp.res.filter((r) => r.state && r.state !== 'none'),
+      home = cmp.res.filter((r) => r.state === 'found' && !r.moved);
+    if (seen.length && home.length < 0.4 * cmp.res.length && !warn.includes('eslesme'))
+      warn.push('eslesme');
+    const cap =
+      warn.includes('kalibrasyon') || warn.includes('eslesme')
+        ? 0.5
+        : warn.includes('renksiz')
+          ? 0.85
+          : 0.98;
+    for (const x of f) x.conf = clamp(x.conf, 0.05, cap);
+    const quiet = f.filter((x) => x.kind === 'fazla' && x.conf < opt.hide).length;
+    for (let i = f.length - 1; i >= 0; i--)
+      if (f[i].kind === 'fazla' && f[i].conf < opt.hide) f.splice(i, 1);
+    if (offset)
+      f.push({
+        kind: 'yerlesim',
+        conf: clamp(go.v, 0.3, cap),
+        why: [],
+        mm: dist,
+        vec: offset,
+        line: {
+          x1: tpl.lines[0].x1,
+          y1: tpl.lines[0].y1,
+          x2: tpl.lines[0].x1 + offset[0],
+          y2: tpl.lines[0].y1 + offset[1],
+        },
+      });
+    f.sort(
+      (a, b) =>
+        (a.kind === 'yerlesim' ? -1 : b.kind === 'yerlesim' ? 1 : 0) ||
+        Math.round((a.line.y1 + a.line.y2 - b.line.y1 - b.line.y2) / 30) ||
+        a.line.x1 + a.line.x2 - b.line.x1 - b.line.x2,
+    );
+    f.forEach((x, i) => {
+      x.no = i + 1;
+      x.ask = x.conf < opt.sure;
+    });
+    const rgba = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      rgba[i * 4] = rec.c[0][i];
+      rgba[i * 4 + 1] = rec.c[1][i];
+      rgba[i * 4 + 2] = rec.c[2][i];
+      rgba[i * 4 + 3] = 255;
+    }
+    return {
+      ok: true,
+      quiet,
+      corners,
+      calib,
+      warn,
+      offset,
+      findings: f,
+      S,
+      rect: { w, h, rgba },
+      ms: Date.now() - t0,
+      lines: cmp.res.map((r) => ({
+        id: r.line.id,
+        state: r.hidden ? 'kapali' : r.state,
+        mm: r.state === 'found' ? Math.max(Math.abs(r.d0), Math.abs(r.d1)) : null,
+      })),
+    };
+  }
+
+  root.TR = { analyze, detectQuads, S };
+  if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope)
+    root.onmessage = (e) => {
+      const { id, img, tpl, opt } = e.data;
+      try {
+        const r = analyze(img, tpl, opt);
+        root.postMessage({ id, r }, r.rect ? [r.rect.rgba.buffer] : []);
+      } catch (err) {
+        root.postMessage({
+          id,
+          r: { ok: false, reason: 'hata', detail: String(err && err.message) },
+        });
+      }
+    };
+})(typeof self !== 'undefined' ? self : globalThis);

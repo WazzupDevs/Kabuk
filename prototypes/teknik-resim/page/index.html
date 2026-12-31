@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Teknik resim kontrol</title>
+    <meta
+      name="claude:search"
+      content="Milimetrik kağıda elle çizilmiş teknik resim sınavını doğru çizimle karşılaştıran öğretmen aracı. Kağıt fotoğrafı yüklenir, eksik, kaymış ve fazla çizgiler kağıdın üstünde numarayla ve güven derecesiyle gösterilir. Cevap koordinatları ve puanlama maddeleri girilir, 20 kağıtlık ölçüm tutulur. Not vermez. Turuncu milimetrik kağıt görünümlü, tek ekranlık bir uygulama."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #17120f);
+        --ink: light-dark(#1d1714, #f6ece5);
+        --soft: light-dark(#6a5a50, #bda99c);
+        --line: light-dark(#ecd3c4, #46362c);
+        --grid: light-dark(#fbe3d5, #271c16);
+        --field: light-dark(#fff4ec, #221914);
+        --main: light-dark(#b8410c, #ff9a63);
+        --on: light-dark(#fff, #23120a);
+        --eksik: #d0112b;
+        --kaymis: #0b5bd3;
+        --fazla: #7a2aa8;
+        --yerlesim: #0b5bd3;
+        --t-eksik: light-dark(#b80f26, #ff8d99);
+        --t-kaymis: light-dark(#0b4fb6, #8fbcff);
+        --t-fazla: light-dark(#6a2193, #d7a6f5);
+        --t-yerlesim: var(--t-kaymis);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 Barlow,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        overflow-x: clip;
+      }
+      header {
+        background: var(--grid);
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 20px 20px;
+        padding: 16px max(16px, 3vw) 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 36px);
+        line-height: 1.05;
+        margin: 0 0 14px;
+        font-weight: 700;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 1.2;
+        margin: 0 0 8px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 0;
+      }
+      p {
+        margin: 0 0 10px;
+        max-width: 68ch;
+      }
+      .soft {
+        color: var(--soft);
+        font-size: 15px;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+      }
+      nav button {
+        border: 0;
+        border-radius: 8px 8px 0 0;
+        background: transparent;
+        padding: 0 14px;
+      }
+      nav button[aria-selected='true'] {
+        background: var(--bg);
+        font-weight: 700;
+      }
+      button,
+      .file {
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: inherit;
+        min-height: 44px;
+        padding: 8px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .go {
+        background: var(--main);
+        border-color: var(--main);
+        color: var(--on);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      :focus-visible {
+        outline: 3px solid var(--main);
+        outline-offset: 2px;
+      }
+      input[type='file'] {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .file:focus-within {
+        outline: 3px solid var(--main);
+        outline-offset: 2px;
+      }
+      main {
+        padding: 16px max(16px, 3vw) 48px;
+        max-width: 1400px;
+        margin: auto;
+      }
+      section[hidden],
+      [hidden] {
+        display: none !important;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .papers {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 3px;
+      }
+      .papers button {
+        flex: none;
+      }
+      .work {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      @media (min-width: 900px) {
+        .work {
+          grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.9fr);
+        }
+        .stick {
+          position: sticky;
+          top: 12px;
+          align-self: start;
+        }
+      }
+      #view {
+        overflow: auto;
+        max-height: 82vh;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        position: relative;
+        touch-action: pan-x pan-y;
+      }
+      #sheet {
+        position: relative;
+      }
+      #sheet canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      #sheet svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #cornerBox {
+        position: relative;
+        touch-action: none;
+      }
+      #cornerBox canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+      #loupe {
+        position: absolute;
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 2px #1d1714;
+        pointer-events: none;
+      }
+      .msg {
+        background: var(--field);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      ol,
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      #finds li {
+        border-bottom: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      .f {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        padding: 0;
+        min-height: 0;
+        background: none;
+        font-weight: 400;
+        align-items: start;
+      }
+      .no {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        color: #fff;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      .f span {
+        display: block;
+        font-size: 16px;
+        line-height: 1.4;
+      }
+      .f b {
+        font-size: 17px;
+      }
+      .f .soft,
+      .f .conf {
+        font-size: 15px;
+      }
+      .f .no {
+        display: grid;
+      }
+      .conf {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+        font-size: 15px;
+      }
+      .bar {
+        flex: 0 0 90px;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+      }
+      .ask {
+        display: inline-block !important;
+        background: #ffd84a;
+        color: #1d1714;
+        font-weight: 700;
+        border-radius: 5px;
+        padding: 1px 8px;
+        margin-top: 6px;
+      }
+      .verdict {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 8px 0 0 52px;
+        align-items: center;
+      }
+      .sel {
+        background: var(--field);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px 8px 0;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+        color: var(--soft);
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      input:not([type='file']),
+      textarea {
+        font:
+          16px/1.45 Barlow,
+          sans-serif;
+        color: inherit;
+        background: var(--field);
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 11px;
+        width: 100%;
+        min-height: 44px;
+      }
+      textarea {
+        resize: vertical;
+        font-variant-numeric: tabular-nums;
+      }
+      .g {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .fld {
+        margin-bottom: 14px;
+      }
+      .err {
+        color: var(--t-eksik);
+        font-weight: 600;
+      }
+      .big {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 18px 24px;
+        margin: 0 0 22px;
+      }
+      .big b {
+        display: block;
+        font-size: 38px;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      #prev svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        border: 1.5px solid var(--line);
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 14px;
+        }
+        nav button {
+          padding: 0 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Teknik resim kontrol</h1>
+      <nav role="tablist" id="tabs">
+        <button role="tab" data-v="kagit">Kağıtlar</button>
+        <button role="tab" data-v="cevap">Cevap ve maddeler</button>
+        <button role="tab" data-v="olcum">Ölçüm</button>
+      </nav>
+    </header>
+    <main>
+      <section id="v-kagit">
+        <div class="row">
+          <label class="file go" style="margin: 0"
+            >Fotoğraf ekle<input type="file" id="file" accept="image/*" multiple
+          /></label>
+          <div class="papers" id="papers"></div>
+        </div>
+        <div id="note" class="msg" role="status" hidden></div>
+        <div class="work">
+          <div class="stick">
+            <div id="cornerPane" hidden>
+              <p id="cornerMsg"></p>
+              <div id="cornerBox">
+                <canvas id="cornerCanvas"></canvas
+                ><canvas id="loupe" width="264" height="264" hidden></canvas>
+              </div>
+              <div class="row" style="margin-top: 12px">
+                <button class="go" id="cornerGo">Bu köşelerle çöz</button
+                ><button id="cornerCancel">Vazgeç</button>
+              </div>
+              <p class="soft">
+                Fotoğraf bilerek bulanık gösterilir ki ad ve numara okunmasın. Büyüteç yalnız
+                tuttuğunuz köşeyi netleştirir.
+              </p>
+            </div>
+            <div id="sheetPane">
+              <div class="row" id="tools">
+                <button id="zo" aria-label="Uzaklaştır">Uzak</button
+                ><button id="zi" aria-label="Yakınlaştır">Yakın</button>
+                <button id="turn">Ters çevir</button><button id="fix">Köşeleri düzelt</button>
+              </div>
+              <div id="view" tabindex="0" aria-label="Düzleştirilmiş kağıt">
+                <div id="sheet"><canvas id="cv"></canvas><svg id="ov"></svg></div>
+              </div>
+            </div>
+          </div>
+          <div id="side"></div>
+        </div>
+      </section>
+
+      <section id="v-cevap" hidden>
+        <div class="work">
+          <div>
+            <h2>Doğru çizim</h2>
+            <p class="soft">
+              Koordinatlar mm. Sıfır noktası kareli alanın sol alt köşesi; x sağa, y yukarı artar.
+              Şimdilik yalnız düz çizgiler okunur.
+            </p>
+            <div class="g">
+              <div>
+                <label for="W">Kareli alan eni (mm)</label><input id="W" inputmode="numeric" />
+              </div>
+              <div>
+                <label for="H">Kareli alan boyu (mm)</label><input id="H" inputmode="numeric" />
+              </div>
+              <div>
+                <label for="tol">Kabul edilen kayma (mm)</label
+                ><input id="tol" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="fld">
+              <label for="lines">Çizgiler: her satıra x1 y1 x2 y2</label
+              ><textarea id="lines" rows="16" spellcheck="false"></textarea>
+              <span class="soft"
+                >Satır sırası çizgi numarasıdır. Görünmeyen kenar için satırın sonuna kesik
+                yazın.</span
+              >
+            </div>
+            <div class="fld">
+              <label for="items">Puanlama maddeleri: puan | madde | çizgi numaraları</label
+              ><textarea id="items" rows="6" spellcheck="false"></textarea>
+            </div>
+            <div class="fld">
+              <label for="masks">Kareli alanın içinde kapatılacak yerler: x y en boy</label
+              ><textarea
+                id="masks"
+                rows="2"
+                spellcheck="false"
+                placeholder="Örnek: antet için 100 0 80 25"
+              ></textarea>
+              <span class="soft"
+                >Kareli alanın dışı zaten hiç gösterilmez. Ad alanı antetin içindeyse buraya
+                yazın.</span
+              >
+            </div>
+            <p id="tplErr" class="err" role="alert"></p>
+            <div class="row">
+              <button class="go" id="apply">Kaydet ve kağıtları yeniden çöz</button
+              ><button id="sampleTpl">Örnek cevaba dön</button>
+            </div>
+          </div>
+          <div class="stick" id="prev"></div>
+        </div>
+      </section>
+
+      <section id="v-olcum" hidden>
+        <div id="score"></div>
+        <div class="row">
+          <button class="go" id="copy">Tabloyu kopyala</button
+          ><button id="save" hidden>CSV kaydet</button><button id="wipe">Ölçümü sıfırla</button
+          ><span id="copied" role="status"></span>
+        </div>
+      </section>
+    </main>
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
