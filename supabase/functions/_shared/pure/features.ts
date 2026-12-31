@@ -15,6 +15,7 @@ export const FEATURES = [
   'shared_kanki',
   'venue_buddy',
   'phone_to_phone',
+  'site_kanki',
   'time_capsule',
 ] as const;
 

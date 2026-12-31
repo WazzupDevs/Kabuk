@@ -58,7 +58,8 @@ var KT = (function () {
       return s;
     }
     if (t === 'hale') return '<ellipse cx="60" cy="16" rx="27" ry="7" fill="none" stroke="#FFB547" stroke-width="5.4"/><circle cx="96" cy="12" r="2.6" fill="#FFE21E"/><circle cx="25" cy="22" r="2" fill="#FFE21E"/>';
-    if (t === 'bere') return '<path d="M22 54A38 38 0 0 1 98 54Z" fill="#20CDA5"/><rect x="20" y="47" width="80" height="9" rx="4.5" fill="#17A98A"/><circle cx="60" cy="22" r="8" fill="#FFF3D6"/>';
+    // uygulamadaki Fransız beresi (ponponlu bere uygulamada hediye paketinden çıkar, kodla gelemez)
+    if (t === 'bere') return '<g transform="rotate(-10 56 31)"><rect x="53" y="13" width="6" height="8" rx="2.6" fill="#7A2A9E"/><ellipse cx="56" cy="31" rx="35" ry="12.6" fill="#7A2A9E"/><ellipse cx="56" cy="28.8" rx="29.6" ry="8.4" fill="#9440BE"/></g>';
     return '';
   }
   // s: seçim, o: {id, vb (viewBox), sinif}
@@ -93,6 +94,25 @@ var KT = (function () {
     for (var i = 0; i < KAT.length; i++) h += '<button class="kt-sekme" type="button" role="tab" data-kat="' + KAT[i].id + '" aria-selected="' + (KAT[i].id === kat) + '">' + KAT[i].ad + '</button>';
     return h;
   }
-  return { svg: svg, secenekler: secenekler, sekmeler: sekmeler, KAT: KAT, RENK: RENK, PARCA: PARCA, VARSAYILAN: VARSAYILAN };
+  // kankinin beş karakterlik kodu (K4M7T): seçimlerin kendisi, hiçbir yere kaydedilmez. Uygulama aynı kodu
+  // supabase/functions/_shared/pure/siteKanki.ts ile okur; ikisini scripts/site/kankiCode.test.ts bir tutar.
+  // Verilmiş kod anlamını korusun: listelere yeni seçenek yalnız sona eklenir (en çok 8), sıra değişmez.
+  var KOD_HARF = 'BCDFGHJKLMNPRSTVWXYZ', KOD_RAKAM = '23456789';
+  function kod(s) {
+    var deger = 0;
+    ['renk', 'goz', 'bas', 'yuz', 'boyun'].forEach(function (k) {
+      var liste = k === 'renk' ? RENK : PARCA[k], yer = 0;
+      for (var i = 0; i < liste.length; i++) if (liste[i].id === s[k]) yer = i;
+      deger = deger * 8 + yer;
+    });
+    var kalan = ((deger * 13 + deger % 13) * 196613) % 512000, c = '';
+    for (var i = 4; i >= 0; i--) {
+      var abc = i % 2 ? KOD_RAKAM : KOD_HARF;
+      c = abc.charAt(kalan % abc.length) + c;
+      kalan = Math.floor(kalan / abc.length);
+    }
+    return c;
+  }
+  return { kod: kod, svg: svg, secenekler: secenekler, sekmeler: sekmeler, KAT: KAT, RENK: RENK, PARCA: PARCA, VARSAYILAN: VARSAYILAN };
 })();
 if (typeof module !== 'undefined') module.exports = KT;
