@@ -4086,7 +4086,11 @@ export type Database = {
         }[];
       };
       friends_request_lobby: {
-        Args: { daily_max: number; target_room_id: string; target_user_id: string };
+        Args: {
+          daily_max: number;
+          target_room_id: string;
+          target_user_id: string;
+        };
         Returns: {
           other_user_id: string;
           outcome: string;
