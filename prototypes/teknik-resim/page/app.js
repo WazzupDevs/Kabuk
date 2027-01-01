@@ -88,7 +88,9 @@
     cur = null,
     zoom = 1,
     sel = null,
-    pen = 'eksik';
+    pen = 'eksik',
+    // The teacher's own paper, while its lines are being read and corrected.
+    ans = null;
   const keep = () => store.set({ form, records, nextNo, blind });
   window.claude?.hot?.snapshot?.(() => ({ kept: { form, records, nextNo, blind } }));
 
@@ -120,7 +122,16 @@
       l.y1 + (l.y2 - l.y1) * t + ((l.x2 - l.x1) / L) * side * gap,
     ];
   };
-  const noun = (l) => (!l.arc ? 'çizgi' : l.full ? 'daire' : 'yay');
+  const noun = (l) =>
+    l.axis
+      ? 'eksen çizgisi'
+      : l.cut
+        ? 'kesme çizgisi'
+        : !l.arc
+          ? 'çizgi'
+          : l.full
+            ? 'daire'
+            : 'yay';
 
   // ---------- answer ----------
   const range = (t) =>
@@ -143,7 +154,7 @@
     if (!(tol >= 0.3 && tol <= 5)) err.push('Kabul edilen kayma 0,3 ile 5 mm arasında olmalı.');
     const nums = (l) =>
       l
-        .replace(/kesik|daire|yay/gi, '')
+        .replace(/kesik|eksen|kesme|daire|yay/gi, '')
         .replace(/(\d),(\d)/g, '$1.$2')
         .split(/[\s;,]+/)
         .filter(Boolean)
@@ -157,7 +168,10 @@
       .filter(Boolean)
       .forEach((l, i) => {
         const n = nums(l),
-          dashed = /kesik/i.test(l),
+          // A centre line counts by place alone; a cutting line is checked like any other.
+          axis = /eksen/i.test(l),
+          cut = /kesme/i.test(l),
+          dashed = axis || cut || /kesik/i.test(l),
           round = /yay/i.test(l) ? 5 : /daire/i.test(l) ? 3 : 0;
         if (n.length !== (round || 4) || n.some((v) => !isFinite(v)))
           return err.push(
@@ -180,8 +194,9 @@
         if (Math.hypot(x2 - x1, y2 - y1) < 3) return err.push(`${i + 1}. çizgi 3 mm'den kısa.`);
         if ([x1, x2].some((v) => v < 0 || v > W) || [y1, y2].some((v) => v < 0 || v > H))
           return err.push(`${i + 1}. çizgi kareli alanın dışına taşıyor.`);
-        lines.push({ id: i + 1, x1, y1: H - y1, x2, y2: H - y2, dashed });
+        lines.push({ id: i + 1, x1, y1: H - y1, x2, y2: H - y2, dashed, axis, cut });
       });
+    const lineErr = err.length > 0;
     if (!lines.length) err.push('En az bir çizgi, daire ya da yay girin.');
     f.items
       .split('\n')
@@ -205,31 +220,31 @@
           return err.push(`${i + 1}. kapatma alanı okunamadı.`);
         masks.push({ x: n[0], y: H - n[1] - n[3], w: n[2], h: n[3] });
       });
-    return { err, tpl: { W, H, tol, lines, items, masks } };
+    return { err, lineErr, tpl: { W, H, tol, lines, items, masks } };
   }
   let tpl = parse(form).tpl;
   if (parse(form).err.length) tpl = parse((form = { ...SAMPLE })).tpl;
   const FIELDS = ['W', 'H', 'tol', 'lines', 'items', 'masks'];
   const readForm = () => Object.fromEntries(FIELDS.map((k) => [k, $(k).value]));
   const fillForm = (f) => FIELDS.forEach((k) => ($(k).value = f[k]));
+  const editor = answerEditor({
+    $,
+    get: readForm,
+    set: (f) => {
+      fillForm({ ...readForm(), ...f });
+      preview();
+    },
+    parse,
+    path,
+    spots,
+    beside,
+  });
   function preview() {
     const { err, tpl: t } = parse(readForm());
     $('tplErr').textContent = err.slice(0, 3).join(' ');
-    $('apply').disabled = err.length > 0;
+    $('apply').disabled = $('ansSave').disabled = err.length > 0;
     if (!(t.W >= 40 && t.H >= 40 && t.W <= 420 && t.H <= 420)) return;
-    const g = (s) => {
-      let d = '';
-      for (let x = 0; x <= t.W; x += s) d += `M${x} 0V${t.H}`;
-      for (let y = t.H; y >= 0; y -= s) d += `M0 ${y}H${t.W}`;
-      return d;
-    };
-    $('prev').innerHTML =
-      `<svg viewBox="0 0 ${t.W} ${t.H}" role="img" aria-label="Doğru çizim önizlemesi" style="background:#fffaf6"><path d="${g(5)}" stroke="#f3c5a8" stroke-width=".25"/><path d="${g(10)}" stroke="#e79a6c" stroke-width=".35"/>${t.masks.map((m) => `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="#282828"/>`).join('')}${t.lines
-        .map((l) => {
-          const [x, y] = l.full ? [l.cx, l.cy] : beside(l, 0.5, 1, 4);
-          return `<path d="${path(l)}" fill="none" stroke="#1d1714" stroke-width=".9" ${l.dashed ? 'stroke-dasharray="3 1.2"' : ''}/><text x="${x}" y="${y}" font-size="6" font-weight="700" fill="#b8410c" text-anchor="middle" dominant-baseline="central">${l.id}</text>`;
-        })
-        .join('')}</svg>`;
+    editor.render(t);
   }
 
   // ---------- engine ----------
@@ -250,17 +265,17 @@
   } catch {
     worker = null;
   }
-  const inline = (img, opt) =>
+  const inline = (img, opt, read) =>
     new Promise((ok) =>
       setTimeout(() => {
         try {
-          ok(TR.analyze(img, tpl, opt));
+          ok(read ? TR.read(img, read.W, read.H, opt) : TR.analyze(img, tpl, opt));
         } catch (e) {
           ok({ ok: false, reason: 'hata' });
         }
       }, 30),
     );
-  async function analyze(img, opt) {
+  async function analyze(img, opt, read) {
     if (worker) {
       const r = await new Promise((ok) => {
         const id = ++seq;
@@ -268,13 +283,14 @@
         worker.postMessage({
           id,
           img: { data: img.data, width: img.width, height: img.height },
-          tpl,
+          tpl: read || tpl,
+          read: !!read,
           opt,
         });
       });
       if (r) return r;
     }
-    return inline(img, opt);
+    return inline(img, opt, read);
   }
   const pixels = (p) => {
     const c = p.photo;
@@ -745,9 +761,11 @@
   };
 
   // ---------- corners by hand ----------
+  // The same pane serves a student's paper and the teacher's own one.
+  const subject = () => (ans?.state === 'kose' && !$('v-cevap').hidden ? ans : cur);
   let hold = -1;
   function drawCorners(at) {
-    const p = cur,
+    const p = subject(),
       src = p.photo,
       box = $('cornerBox'),
       c = $('cornerCanvas'),
@@ -802,7 +820,7 @@
   }
   const where = (e) => {
     const b = $('cornerCanvas').getBoundingClientRect(),
-      s = cur.photo;
+      s = subject().photo;
     return [
       Math.max(0, Math.min(s.width - 1, ((e.clientX - b.left) / b.width) * s.width)),
       Math.max(0, Math.min(s.height - 1, ((e.clientY - b.top) / b.height) * s.height)),
@@ -811,6 +829,7 @@
   let grab = [0, 0];
   $('cornerBox').onpointerdown = (e) => {
     const q = where(e),
+      cur = subject(),
       d = cur.handles.map((h) => Math.hypot(h[0] - q[0], h[1] - q[1]));
     hold = d.indexOf(Math.min(...d));
     grab = [cur.handles[hold][0] - q[0], cur.handles[hold][1] - q[1]];
@@ -823,7 +842,8 @@
   };
   $('cornerBox').onpointermove = (e) => {
     if (hold < 0) return;
-    const q = where(e);
+    const q = where(e),
+      cur = subject();
     cur.handles[hold] = [
       Math.max(0, Math.min(cur.photo.width - 1, q[0] + grab[0])),
       Math.max(0, Math.min(cur.photo.height - 1, q[1] + grab[1])),
@@ -834,17 +854,119 @@
     hold = -1;
     drawCorners();
   };
-  $('cornerGo').onclick = () =>
-    redo(
-      cur,
-      cur.handles.map((h) => h.slice()),
-      !cur.editing,
-    );
+  $('cornerGo').onclick = () => {
+    const p = subject(),
+      corners = p.handles.map((h) => h.slice());
+    if (p === ans) readAnswer({ corners });
+    else redo(p, corners, !p.editing);
+  };
   $('cornerCancel').onclick = () => {
+    if (subject() === ans) {
+      ans = ans.kept || null;
+      return showAnswer('');
+    }
     if (cur.editing) {
       cur.editing = false;
       draw();
     } else unread(cur);
+  };
+
+  // ---------- answer from the teacher's own paper ----------
+  // The sheet and its drawing live in memory only; what is kept is the text the teacher approves.
+  function showAnswer(msg) {
+    const corner = ans?.state === 'kose';
+    $(corner ? 'ansCorner' : 'cornerHome').prepend($('cornerPane'));
+    $('ansNote').hidden = !msg;
+    $('ansNote').textContent = msg;
+    $('ansEdit').hidden = corner || ans?.state === 'calisiyor';
+    $('ansFix').hidden = ans?.state !== 'hazir';
+    $('ansFile').disabled = ans?.state === 'calisiyor';
+    if (corner) {
+      $('cornerPane').hidden = false;
+      $('cornerMsg').textContent = ans.why;
+      $('cornerCancel').hidden = false;
+      $('cornerCancel').textContent = 'Vazgeç';
+      drawCorners();
+    } else if (!$('v-cevap').hidden) preview();
+  }
+  async function readAnswer(opt = {}) {
+    const p = ans,
+      f = readForm(),
+      size = (v, d) => {
+        const n = +String(v).replace(',', '.');
+        return n >= 40 && n <= 420 ? n : d;
+      };
+    p.state = 'calisiyor';
+    showAnswer('Çizgiler çıkarılıyor. Telefonda yarım dakika sürebilir.');
+    let r = null;
+    try {
+      r = await analyze(pixels(p), opt, { W: size(f.W, 270), H: size(f.H, 190) });
+    } catch {
+      /* handled below */
+    }
+    if (ans !== p) return;
+    if (!r?.ok) {
+      p.state = 'kose';
+      p.handles = (r?.corners || guess(p)).map((c) => c.slice());
+      p.why = FAIL[r?.reason] || FAIL.hata;
+      return showAnswer('');
+    }
+    p.state = 'hazir';
+    p.corners = r.corners;
+    const c = document.createElement('canvas');
+    c.width = r.rect.w;
+    c.height = r.rect.h;
+    c.getContext('2d').putImageData(new ImageData(r.rect.rgba, r.rect.w, r.rect.h), 0, 0);
+    const list = editor.load(r, c),
+      now = readForm(),
+      own = now.items.trim() && now.items !== SAMPLE.items,
+      // Row numbers belong to the old drawing.
+      bare = own
+        ? now.items
+            .split('\n')
+            .map(
+              (l) => l.split('|').slice(0, 2).join('|').trimEnd() + (l.includes('|') ? ' |' : ''),
+            )
+            .join('\n')
+        : '';
+    fillForm({
+      ...now,
+      W: String(r.W),
+      H: String(r.H),
+      lines: list.join('\n'),
+      items: bare,
+    });
+    const round = list.filter((l) => /daire|yay/.test(l)).length;
+    showAnswer(
+      `${list.length - round} çizgi, ${round} daire ve yay çıkarıldı. Yanlış olana dokunup silin, eksik olanı ekleyin. Kağıt yan ya da ters duruyorsa Çevir düğmesine basın.${own ? ' Puanlama maddelerindeki satır numaraları silindi, yeni numaralarla yeniden yazın.' : ''} Bitince kaydedin.`,
+    );
+  }
+  $('ansFile').onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const photo = await load(f);
+      ans = { photo, state: 'calisiyor' };
+      readAnswer();
+    } catch {
+      $('ansNote').hidden = false;
+      $('ansNote').textContent = 'Fotoğraf açılamadı. JPEG ya da PNG olarak yeniden deneyin.';
+    }
+  };
+  $('ansFix').onclick = () => {
+    const { width: w, height: h } = ans.photo;
+    ans = {
+      photo: ans.photo,
+      kept: ans,
+      state: 'kose',
+      why: 'Dört köşeyi sürükleyip kareli alanın köşelerine oturtun. Çözünce çizgiler baştan çıkarılır.',
+      handles: ans.corners.map(([x, y]) => [
+        Math.max(0, Math.min(w - 1, x)),
+        Math.max(0, Math.min(h - 1, y)),
+      ]),
+    };
+    showAnswer('');
   };
 
   // ---------- measurement ----------
@@ -968,8 +1090,11 @@
     for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.v === v);
     for (const k of ['kagit', 'cevap', 'olcum']) $('v-' + k).hidden = k !== v;
     if (v !== 'kagit' && cur) clock(cur);
-    if (v === 'kagit') draw();
-    if (v === 'cevap') preview();
+    if (v === 'kagit') {
+      $('cornerHome').prepend($('cornerPane'));
+      draw();
+    }
+    if (v === 'cevap') showAnswer($('ansNote').textContent);
     if (v === 'olcum') score();
   }
   $('tabs').onclick = (e) => {
@@ -980,8 +1105,11 @@
   FIELDS.forEach((k) => ($(k).oninput = preview));
   $('sampleTpl').onclick = () => {
     fillForm(SAMPLE);
-    preview();
+    ans = null;
+    editor.forget();
+    showAnswer('');
   };
+  $('ansSave').onclick = () => $('apply').click();
   $('apply').onclick = () => {
     const f = readForm(),
       r = parse(f);
@@ -1025,10 +1153,13 @@
     cancelAnimationFrame(rs);
     rs = requestAnimationFrame(() => {
       if (!$('v-kagit').hidden) draw();
+      else if (!$('v-cevap').hidden && ans?.state === 'kose') drawCorners();
+      else if (!$('v-cevap').hidden) preview();
     });
   });
 
   fillForm(form);
+  $('typed').open = innerWidth >= 900;
   tab();
   if (form.lines === SAMPLE.lines && String(form.W) === String(SAMPLE.W))
     fetch('ornek.jpg')

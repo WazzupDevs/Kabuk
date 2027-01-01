@@ -1180,7 +1180,7 @@
     return { d, hit, L };
   }
   // Walks on past the end of a stroke for as long as there is ink; returns the length walked.
-  function follow(M, w, h, road, s0, d0, dir, max, clear) {
+  function follow(M, w, h, road, s0, d0, dir, max, clear, rest = 5) {
     let d = d0,
       got = 0,
       miss = 0;
@@ -1195,7 +1195,7 @@
           if (best === null || Math.abs(k) < Math.abs(best)) best = k;
       }
       if (best === null) {
-        if (++miss > 5) break;
+        if (++miss > rest) break;
       } else {
         miss = 0;
         got = s;
@@ -1454,15 +1454,66 @@
     return { short0: i0 * DS, short1: (n - i1) * DS, long0, long1, hole };
   }
   // Circles and arcs nobody asked for. Has to run before the line finder, which would report chords.
-  function extraArcs(R, P, w, h, free) {
+  // For every quarter millimetre cell with ink, the directions (16 of them, as bits) in which the ink runs
+  // straight on. Tells an arc from straight lines it merely crosses.
+  function runMap(M, w, h) {
+    const cw = Math.ceil(w / 2),
+      ch = Math.ceil(h / 2),
+      D = new Uint8Array(cw * ch),
+      E = new Uint8Array(cw * ch),
+      B = new Uint16Array(cw * ch),
+      N = 16,
+      reach = 7;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) if (M[y * w + x]) D[(y >> 1) * cw + (x >> 1)] = 1;
+    for (let y = 1; y < ch - 1; y++)
+      for (let x = 1; x < cw - 1; x++) {
+        const i = y * cw + x;
+        E[i] = D[i] | D[i - 1] | D[i + 1] | D[i - cw] | D[i + cw];
+      }
+    const step = Array.from({ length: N }, (_, a) => {
+      const c = Math.cos((a * Math.PI) / N),
+        s = Math.sin((a * Math.PI) / N);
+      return Array.from({ length: 2 * reach + 1 }, (_, k) => [
+        Math.round((k - reach) * c),
+        Math.round((k - reach) * s),
+      ]);
+    });
+    for (let y = reach; y < ch - reach; y++)
+      for (let x = reach; x < cw - reach; x++) {
+        if (!E[y * cw + x]) continue;
+        for (let a = 0; a < N; a++) {
+          let c = 0;
+          for (const [u, v] of step[a]) c += E[(y + v) * cw + x + u];
+          if (c >= 2 * reach - 1) B[y * cw + x] |= 1 << a;
+        }
+      }
+    return (x, y, t) => {
+      const u = Math.round(x * 4 - 0.25),
+        v = Math.round(y * 4 - 0.25),
+        a = ((Math.round((t / Math.PI) * N) % N) + N) % N,
+        bits = (1 << a) | (1 << ((a + 1) % N)) | (1 << ((a + N - 1) % N));
+      for (let j = -2; j <= 2; j++)
+        for (let i = -2; i <= 2; i++) {
+          const p = u + i,
+            q = v + j;
+          if (p >= 0 && q >= 0 && p < cw && q < ch && B[q * cw + p] & bits) return 1;
+        }
+      return 0;
+    };
+  }
+  // deep: the whole drawing is still there, so look harder and close to each sampled point.
+  function extraArcs(R, P, w, h, free, deep) {
     const q = 2,
       cw = Math.ceil(w / q),
       ch = Math.ceil(h / q),
       out = [];
     let seed = 7;
-    const failed = [];
+    const failed = [],
+      runs = deep && runMap(deep, w, h),
+      whole = deep && inkMap(deep, w, h, 3);
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let round = 0; round < 8; round++) {
+    for (let round = 0; round < (deep ? 40 : 8); round++) {
       const D = new Uint8Array(cw * ch);
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) if (R[y * w + x]) D[(y >> 1) * cw + (x >> 1)] = 1;
@@ -1477,7 +1528,11 @@
       const judge = (map, c) => {
         const n = 90,
           o = new Uint8Array(n * 2);
-        for (let i = 0; i < n; i++) o[i] = o[i + n] = map(...arcAt(c, (i * TAU) / n));
+        for (let i = 0; i < n; i++) {
+          const t = (i * TAU) / n,
+            p = arcAt(c, t);
+          o[i] = o[i + n] = map(...p) && (!runs || runs(...p, t + Math.PI / 2));
+        }
         let b = { len: 0, at: 0, on: 0 };
         for (let i = 0, st = -1, last = -1, on = 0; i <= 2 * n; i++) {
           if (i < 2 * n && o[i]) {
@@ -1496,11 +1551,23 @@
       const fits = (c, j) =>
         j.fill >= 0.8 &&
         (j.span > 1.9 * Math.PI ||
-          (j.span > 1.3 && c.r * j.span > 12 && c.r * (1 - Math.cos(j.span / 2)) > 2.5));
+          (j.span > 1.3 &&
+            c.r * j.span > (deep ? 8 : 12) &&
+            c.r * (1 - Math.cos(j.span / 2)) > (deep ? 1.4 : 2.5)));
       for (const p of pts) {
         if (p.length < 45) continue;
-        for (let i = 0; i < 500; i++) {
-          const [A, B, C] = [0, 1, 2].map(() => p[Math.floor(rnd() * p.length)]),
+        const tries = deep ? clamp(p.length, 500, 6000) : 500;
+        for (let i = 0; i < tries; i++) {
+          const pick = () => p[Math.floor(rnd() * p.length)],
+            A = pick(),
+            close = () => {
+              let q = pick();
+              for (let n = 0; deep && n < 30 && Math.hypot(q[0] - A[0], q[1] - A[1]) > 24; n++)
+                q = pick();
+              return q;
+            },
+            B = close(),
+            C = close(),
             d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
           if (Math.abs(d) < 4) continue;
           const [a2, b2, c2] = [A, B, C].map((v) => v[0] ** 2 + v[1] ** 2),
@@ -1508,6 +1575,11 @@
             cy = (a2 * (C[0] - B[0]) + b2 * (A[0] - C[0]) + c2 * (B[0] - A[0])) / d,
             r = Math.hypot(A[0] - cx, A[1] - cy);
           if (r < 2.5 || r > 60) continue;
+          if (
+            runs &&
+            [A, B, C].some((v) => !runs(...v, Math.atan2(v[1] - cy, v[0] - cx) + Math.PI / 2))
+          )
+            continue;
           const c = { cx, cy, r },
             j = judge(wide, c);
           if (failed.some((o) => Math.hypot(o.cx - cx, o.cy - cy, o.r - r) < 2)) continue;
@@ -1520,7 +1592,7 @@
         a = { arc: true, ...c, a0: j.a0, a1: j.a0 + j.span },
         m = arcMeasure(P, R, w, h, a, { dx: 0, dy: 0, dr: 0 }, free ? 10 : 6),
         g = { arc: true, cx: c.cx + m.dx, cy: c.cy + m.dy, r: c.r + m.dr },
-        k = judge(fine, g);
+        k = judge(whole || fine, g);
       const full = k.span > (free ? 1.65 : 1.9) * Math.PI,
         e = { ...g, full, a0: full ? 0 : k.a0, a1: full ? TAU : k.a0 + k.span };
       let ok = fits(g, k),
@@ -1529,14 +1601,31 @@
         // A swaying straight stroke also fits some shallow arc; only a real bend counts.
         const road = arcRoad(e),
           L = arcLen(e);
-        tr = trace(R, w, h, road, L, () => 0, 1.6);
+        tr = trace(deep || R, w, h, road, L, () => 0, 1.6);
         const n = tr.d.length,
           at = (i) => road(((i + 0.5) * L) / n, tr.d[i]),
           c = frame({ x1: at(0)[0], y1: at(0)[1], x2: at(n - 1)[0], y2: at(n - 1)[1] });
         let bend = 0;
         for (let i = 0; i < n; i++)
           bend = Math.max(bend, Math.abs((at(i)[0] - c.x) * c.nx + (at(i)[1] - c.y) * c.ny));
-        ok = L > 8 && e.r > 2.5 && mean(tr.hit) > 0.8 && (full || (bend > 2.5 && bend > 0.2 * c.L));
+        ok =
+          L > 8 &&
+          e.r > 2.5 &&
+          mean(tr.hit) > (deep ? 0.9 : 0.8) &&
+          (full || (bend > (deep ? 2.1 : 2.5) && bend > (deep ? 0.15 : 0.2) * c.L));
+        if (ok && deep) {
+          // An arc turns evenly; a square corner turns all at once.
+          const pts = Array.from({ length: n }, (_, i) => at(i)),
+            win = clamp(Math.round(n / 7), 4, 10),
+            way = (i) =>
+              Math.atan2(pts[i + win][1] - pts[i - win][1], pts[i + win][0] - pts[i - win][0]);
+          const off = [];
+          for (let i = win; i < n - win; i += 2) {
+            const want = e.a0 + ((i + 0.5) * L) / n / e.r + Math.PI / 2;
+            off.push(Math.abs(Math.atan2(Math.sin(way(i) - want), Math.cos(way(i) - want))));
+          }
+          ok = quantile(off, 0.85) < 0.42;
+        }
       }
       // A guess that does not hold up is not proposed again; its ink is left to the line finder.
       if (!ok) {
@@ -1737,7 +1826,7 @@
   // ---------- 7. hatching, dimensions and writing ----------
   // None of these belong to the answer's outline, so they are recognised by their shape and taken out of
   // the unexplained ink before anything is called extra. Returns how many of each were set aside.
-  function setAside(R, P, w, h, free) {
+  function setAside(R, P, w, h, free, whole) {
     const count = { tarama: 0, olcu: 0, yazi: 0 },
       left = Uint8Array.from(R);
     // The frame of the ruled area itself.
@@ -1746,7 +1835,7 @@
       for (let x = 0; x < w; x++)
         if (x < rim || y < rim || x >= w - rim || y >= h - rim) R[y * w + x] = left[y * w + x] = 0;
     const arcs = extraArcs(left, P, w, h, free).filter((a) => a.r >= 4),
-      all = extraStrokes(left, P, w, h, 3.5, 90).map((l) => ({ ...l, f: frame(l) }));
+      all = extraStrokes(left, P, w, h, 3.5, whole ? 260 : 90).map((l) => ({ ...l, f: frame(l) }));
     const turn = (a, b) => Math.abs(a.ux * b.uy - a.uy * b.ux),
       mid = (l) => [(l.x1 + l.x2) / 2, (l.y1 + l.y2) / 2],
       side = (f, p) => (p[0] - f.x) * f.nx + (p[1] - f.y) * f.ny,
@@ -1807,15 +1896,27 @@
     const rest = all.filter((l) => !hatch.has(l));
 
     // Small connected marks. Anything held together by a long straight stroke or a real arc is drawing.
-    const marks = () => {
+    const apart = (a, b) =>
+      Math.hypot(Math.max(0, a.x0 - b.x1, b.x0 - a.x1), Math.max(0, a.y0 - b.y1, b.y0 - a.y1));
+    const marks = (strokes) => {
       const c = components(morphFast(R, w, h, 3), w, h),
-        m = c.sizes.map(() => ({ x0: 1e9, y0: 1e9, x1: -1, y1: -1, ink: 0, held: 0, on: false }));
+        m = c.sizes.map(() => ({
+          x0: 1e9,
+          y0: 1e9,
+          x1: -1,
+          y1: -1,
+          ink: 0,
+          held: 0,
+          px: [],
+          on: [],
+        }));
       for (let i = 0; i < R.length; i++) {
         if (!R[i]) continue;
         const q = m[c.id[i] - 1],
           x = (i % w) / S,
           y = Math.floor(i / w) / S;
         q.ink++;
+        if (q.px.length < 6000) q.px.push(i);
         if (x < q.x0) q.x0 = x;
         if (x > q.x1) q.x1 = x;
         if (y < q.y0) q.y0 = y;
@@ -1826,37 +1927,57 @@
           v = Math.round(y * S);
         return u >= 0 && v >= 0 && u < w && v < h ? c.id[v * w + u] : 0;
       };
-      return { c, m, at };
+      // Ink that lies along a stroke. A real line or arc is most of its mark; digits and letters in a row
+      // only happen to have one running through them.
+      const claim = (pts, off) => {
+        const len = new Map();
+        for (const p of pts) {
+          const id = at(...p);
+          if (id) len.set(id, (len.get(id) || 0) + 0.5);
+        }
+        len.forEach((v, id) => {
+          const q = m[id - 1];
+          q.held += v;
+          q.px.forEach((i, k) => {
+            if (off((i % w) / S, Math.floor(i / w) / S) < 0.75) q.on[k] = 1;
+          });
+        });
+      };
+      for (const l of strokes)
+        if (l.len >= 6.5 && l.fill >= 0.75 && l.clutter <= 0.35)
+          claim(shapePoints(l, 0.5), (x, y) => Math.abs(side(l.f, [x, y])));
+      for (const a of arcs)
+        claim(shapePoints(a, 0.5), (x, y) => Math.abs(Math.hypot(x - a.cx, y - a.cy) - a.r));
+      m.forEach((q) => {
+        const share = q.on.reduce((a) => a + 1, 0) / q.px.length;
+        q.px = q.on = null;
+        q.big = Math.max(q.x1 - q.x0, q.y1 - q.y0);
+        q.small = Math.min(q.x1 - q.x0, q.y1 - q.y0);
+        // A word can hold one straight run along its foot, but it carries far more ink than that run.
+        q.held =
+          q.held > 0.5 * q.big &&
+          !(q.small < 7 && q.ink > 105 * q.held) &&
+          !(q.small > 2.5 && q.small < 9 && share < (q.ink > 75 * q.held ? 0.78 : 0.6));
+        // A glyph fills both directions; a lone dash does not.
+        q.text = !q.held && q.small > (whole ? 2.5 : 1.3) && q.small < 9 && q.big < 32 && q.big > 2;
+      });
+      // Dots, dashes and little arrows that stand next to writing go with it.
+      for (let round = 0; round < 2; round++)
+        for (const q of m)
+          if (!q.text && q.big < 9 && m.some((o) => o.text && o !== q && apart(o, q) < 4))
+            q.near = true;
+      return { c, m };
     };
-    const { c, m, at } = marks();
-    for (const l of rest) {
-      if (l.len < 6.5 || l.fill < 0.75 || l.clutter > 0.35) continue;
-      for (let k = 0; k < l.f.L; k += 0.5) {
-        const id = at(l.f.x + l.f.ux * k, l.f.y + l.f.uy * k);
-        if (id) m[id - 1].held += 0.5;
-      }
-    }
-    for (const a of arcs)
-      for (const p of shapePoints(a, 0.5)) {
-        const id = at(...p);
-        if (id) m[id - 1].held += 0.5;
-      }
-    m.forEach((q) => {
-      q.big = Math.max(q.x1 - q.x0, q.y1 - q.y0);
-      q.small = Math.min(q.x1 - q.x0, q.y1 - q.y0);
-      // A word can hold one straight run along its foot, but it carries far more ink than that run.
-      q.held = q.held > 0.5 * q.big && !(q.small < 7 && q.ink > 105 * q.held);
-      // A glyph fills both directions; a lone dash does not.
-      q.text = !q.held && q.small > 1.3 && q.small < 9 && q.big < 32 && q.big > 2;
-    });
-    const apart = (a, b) =>
-      Math.hypot(Math.max(0, a.x0 - b.x1, b.x0 - a.x1), Math.max(0, a.y0 - b.y1, b.y0 - a.y1));
-    // Dots, dashes and little arrows that stand next to writing go with it.
-    for (let round = 0; round < 2; round++)
-      for (const q of m)
-        if (!q.text && q.big < 9 && m.some((o) => o.text && o !== q && apart(o, q) < 4))
-          q.near = true;
-    const words = m.filter((q) => q.text && !inField([(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2], 1));
+    const centre = (q) => [(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2];
+    const sweep = ({ c, m }) => {
+      // Crumbs of hatching: short bits left between its strokes.
+      m.forEach(
+        (q) => (q.go = q.text || q.near || (!q.held && q.big < 9 && inField(centre(q), 3))),
+      );
+      for (let i = 0; i < R.length; i++) if (R[i] && m[c.id[i] - 1].go) R[i] = 0;
+    };
+    const first = marks(rest),
+      words = first.m.filter((q) => q.text && !inField(centre(q), 1));
 
     // Dimension lines: level or upright, with a tick or arrowhead at both ends, or at one end plus a figure.
     const level = rest
@@ -1909,6 +2030,20 @@
             up += ink(k, d0 + d);
             down += ink(k, d0 - d);
           }
+          // With the whole drawing still there, edges also end on edges; a tick is short on both sides.
+          const arm = (dir) => {
+            let n = 0;
+            for (let d = 0.9, miss = 0; d < 9 && miss < 4; d += 0.25)
+              if (ink(k, d0 + dir * d)) {
+                n = d;
+                miss = 0;
+              } else miss++;
+            return n;
+          };
+          if (whole && up + down >= 2 && Math.max(arm(1), arm(-1)) > 4.5) {
+            best = 0;
+            break;
+          }
           best = Math.max(best, (up >= 2) + (down >= 2));
         }
         return best;
@@ -1921,7 +2056,7 @@
               reach = (Math.abs(l.f.nx) * (q.x1 - q.x0) + Math.abs(l.f.ny) * (q.y1 - q.y0)) / 2;
             return k > lo && k < hi && Math.abs(side(l.f, p)) - reach < 9;
           });
-      if (tick[1] === 2 && (tick[0] > 0 || figure())) {
+      if (tick[1] === 2 && (whole ? tick[0] > 0 && figure() : tick[0] > 0 || figure())) {
         set.forEach((o) => used.add(o));
         count.olcu++;
         for (const o of set) rub(o, 1);
@@ -1935,13 +2070,23 @@
             }
       }
     }
+    sweep(first);
+    // Writing that touched a dimension line stands alone only now.
+    const second = marks(rest.filter((l) => !used.has(l)));
+    words.push(...second.m.filter((q) => q.text && !inField(centre(q), 1)));
+    sweep(second);
     count.yazi = words.length;
-    m.forEach((q) => {
-      const p = [(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2];
-      // Crumbs of hatching: short bits left between its strokes.
-      q.go = q.text || q.near || (!q.held && q.big < 9 && inField(p, 3));
-    });
-    for (let i = 0; i < R.length; i++) if (R[i] && m[c.id[i] - 1].go) R[i] = 0;
+    count.words = words.map(({ x0, y0, x1, y1 }) => ({ x0, y0, x1, y1 }));
+    // Edges inside hatching, for whoever reads the whole drawing.
+    if (whole)
+      count.level = level.filter(
+        (l) =>
+          !used.has(l) &&
+          !words.some((q) => {
+            const [x, y] = mid(l);
+            return x > q.x0 - 1 && x < q.x1 + 1 && y > q.y0 - 1 && y < q.y1 + 1;
+          }),
+      );
     return count;
   }
   // Grows ink by r pixels; two running passes.
@@ -2053,9 +2198,46 @@
         for (const q of [R, FR]) wipeTrace(q, w, h, road, tr, 0.9);
       } else for (const q of [R, FR]) eraseArc(q, w, h, r.now, 0.8);
     };
+    // A centre line is judged by where it runs, not by how long it is: any good stretch of it will do.
+    const stretch = (r, M1, reachTo) => {
+      const q = r.whole;
+      let b = null;
+      for (const [a, z] of [
+        [0, 1],
+        [0.15, 0.85],
+        [0, 0.6],
+        [0.4, 1],
+        [0.28, 0.72],
+        [0, 0.35],
+        [0.65, 1],
+      ]) {
+        // Far from its place a short stretch could be anybody's line.
+        if (z - a < 1 && ((z - a) * q.L < 8 || (reachTo > tol + 1 && z - a < 0.59))) continue;
+        const at = (t) => [q.x + q.ux * t * q.L, q.y + q.uy * t * q.L],
+          f = frame({ x1: at(a)[0], y1: at(a)[1], x2: at(z)[0], y2: at(z)[1] }),
+          c = find(M1, w, h, f, reachTo, true, 0);
+        if (!b || c.cov >= 0.72 || c.cov > b.c.cov) b = { f, c };
+        if (c.cov >= 0.72) break;
+      }
+      return b;
+    };
+    for (const r of res) if (r.line.axis) r.whole = r.line.f;
+    const use = (r, b) => (r.line = { ...r.line, f: b.f });
     // First the lines that sit where they should, so that they cannot be taken for a neighbour's.
     for (const r of res) {
       if (r.hidden) continue;
+      if (r.whole) {
+        for (const q of [full, F]) {
+          const b = stretch(r, q, tol + 0.6);
+          if (!r.near || b.c.cov >= 0.72) {
+            r.near = b.c;
+            use(r, b);
+          }
+          if (r.near.cov >= 0.72) break;
+        }
+        if (r.near.cov >= 0.72) F1(r, r.near, false);
+        continue;
+      }
       r.near = find(full, w, h, r.line.f, tol + 0.6, r.line.dashed, 0);
       if (r.near.cov >= 0.72) F1(r, r.near, false);
       else if (r.line.dashed) {
@@ -2117,8 +2299,10 @@
       let b = null;
       for (const r of res) {
         if (r.state || r.hidden) continue;
+        const far = r.whole && stretch(r, R, reach);
+        if (far) use(r, far);
         const L = r.line.f.L,
-          c = find(R, w, h, r.line.f, reach, r.line.dashed, Math.min(reach, 8));
+          c = far ? far.c : find(R, w, h, r.line.f, reach, r.line.dashed, Math.min(reach, 8));
         if (c.cov >= (L < 12 ? 0.85 : 0.75) && (!b || c.score > b.c.score)) b = { r, c };
       }
       if (!b) break;
@@ -2131,7 +2315,7 @@
     // Half drawn lines keep their own place.
     for (const r of res) {
       if (r.hidden || r.state === 'found') continue;
-      r.state = r.near.cov >= 0.3 ? 'part' : 'none';
+      r.state = r.near.cov >= (r.whole ? 0.5 : 0.3) ? 'part' : 'none';
       if (r.state === 'part') {
         const m = measure(P, full, w, h, r.line.f, { ...r.near, t: 0 });
         Object.assign(r, {
@@ -2148,10 +2332,19 @@
       }
       r.faint = find(F, w, h, r.line.f, tol + 0.6, r.line.dashed, 0).cov;
     }
+    // The rest of a centre line, and whatever it runs on for, is explained as well.
+    for (const r of res) {
+      if (!r.whole || r.hidden || (r.state !== 'found' && r.state !== 'part')) continue;
+      const f = r.line.f,
+        before = (f.x - r.whole.x) * f.ux + (f.y - r.whole.y) * f.uy,
+        after = r.whole.L - before - f.L;
+      follow(R, w, h, lineRoad(f), 0, r.d0, -1, before + 30, true, 18);
+      follow(R, w, h, lineRoad(f), f.L, r.d1, 1, after + 30, true, 18);
+    }
     const aside = setAside(R, P, w, h, free);
     // Where each found line really starts and stops.
     for (const r of res) {
-      if (r.hidden || (r.state !== 'found' && r.state !== 'part')) continue;
+      if (r.hidden || r.whole || (r.state !== 'found' && r.state !== 'part')) continue;
       const f = r.line.f,
         ext = 25,
         ff = { ...f, x: f.x + f.ux * r.t, y: f.y + f.uy * r.t };
@@ -2234,7 +2427,14 @@
           c -= 0.15;
           why.push('kisa');
         }
-        push({ kind: 'eksik', id, line: a, conf: c, why, mm: r.line.f.L });
+        push({
+          kind: 'eksik',
+          id,
+          line: a,
+          conf: c,
+          why,
+          mm: Math.hypot(a.x2 - a.x1, a.y2 - a.y1),
+        });
       } else if (isShift(r)) {
         const mm = Math.max(Math.abs(r.d0), Math.abs(r.d1)),
           why = [];
@@ -2360,7 +2560,7 @@
       }
     }
     for (const r of res) {
-      if (r.hidden || (r.state !== 'found' && r.state !== 'part')) continue;
+      if (r.hidden || r.whole || (r.state !== 'found' && r.state !== 'part')) continue;
       const f = r.line.f,
         lim = Math.max(tol + 0.8, 1.8);
       for (const end of [0, 1]) {
@@ -2536,6 +2736,471 @@
   }
 
   // ---------- whole paper ----------
+  // ---------- 8. reading an answer off a correct drawing ----------
+  // Turns the strokes of a whole drawing into clean lines, circles and arcs on round millimetres. It is a
+  // draft for the teacher to correct, so it prefers leaving something out to inventing it.
+  function vectorise(mask, w, h) {
+    const { P, M, F, R, aside } = mask,
+      T = Uint8Array.from(M),
+      W = w / S,
+      H = h / S;
+    const grid = (v) => {
+      const five = Math.round(v / 5) * 5;
+      return Math.abs(v - five) < 1.1 ? five : Math.round(v);
+    };
+    for (const q of aside.words)
+      for (let y = Math.floor(q.y0 * S); y <= q.y1 * S && y < h; y++)
+        T.fill(0, y * w + Math.floor(q.x0 * S), y * w + Math.min(w, Math.ceil(q.x1 * S) + 1));
+    const runs = runMap(T, w, h);
+    // Long straight runs go first: no arc worth reading is that flat for that long.
+    const long = extraLines(R, P, w, h, 13, false, 200).filter((l) => l.fill > 0.9);
+    for (const l of long) {
+      const f = frame(l),
+        road = lineRoad(f, 0.8),
+        tr = trace(R, w, h, road, f.L - 1.6, () => 0, 0.9);
+      wipe(
+        R,
+        w,
+        h,
+        road,
+        Array.from(tr.d, (d, i) => [((i + 0.5) * tr.L) / tr.d.length, d]),
+        0.75,
+      );
+    }
+    let arcs = extraArcs(R, P, w, h, true, M).map((a) => {
+      const q = { ...a, cx: grid(a.cx), cy: H - grid(H - a.cy), r: Math.round(a.r * 2) / 2 };
+      if (Math.abs(q.r - Math.round(q.r / 5) * 5) < 0.8 && q.r > 4) q.r = Math.round(q.r / 5) * 5;
+      if (!q.full)
+        for (const k of ['a0', 'a1']) {
+          const t = Math.round(q[k] / (Math.PI / 2)) * (Math.PI / 2);
+          q[k] = Math.abs(t - q[k]) * q.r < 3.2 ? t : q[k];
+        }
+      return q;
+    });
+    // Straight strokes, with pieces on one line joined up again.
+    const bits = [...long, ...aside.level, ...extraStrokes(R, P, w, h, 1.6, 320)]
+        .filter((l) => l.fill > 0.6)
+        .map((l) => ({ ...l, f: frame(l) }))
+        .sort((a, b) => b.len - a.len),
+      used = new Set(),
+      raw = [];
+    for (const l of bits) {
+      if (used.has(l)) continue;
+      used.add(l);
+      let f = l.f;
+      if (l.len >= 4) {
+        if (Math.abs(f.uy) < 0.09)
+          f = frame({ x1: l.x1, y1: (l.y1 + l.y2) / 2, x2: l.x2, y2: (l.y1 + l.y2) / 2 });
+        else if (Math.abs(f.ux) < 0.09)
+          f = frame({ x1: (l.x1 + l.x2) / 2, y1: l.y1, x2: (l.x1 + l.x2) / 2, y2: l.y2 });
+      }
+      let lo = 0,
+        hi = f.L;
+      for (let again = true; again;) {
+        again = false;
+        for (const o of bits) {
+          if (used.has(o)) continue;
+          const d = [o.x1, o.x2].map((x, i) => {
+            const y = i ? o.y2 : o.y1;
+            return [(x - f.x) * f.ux + (y - f.y) * f.uy, (x - f.x) * f.nx + (y - f.y) * f.ny];
+          });
+          if (Math.max(Math.abs(d[0][1]), Math.abs(d[1][1])) > 1.5) continue;
+          const a = Math.min(d[0][0], d[1][0]),
+            b = Math.max(d[0][0], d[1][0]);
+          if (a > hi + 4.5 || b < lo - 4.5) continue;
+          // Crossing strokes leave specks; they must not stretch a line.
+          used.add(o);
+          lo = Math.min(lo, a);
+          hi = Math.max(hi, b);
+          again = true;
+        }
+      }
+      // Solid, dashed, or two separate lines that happen to be in a row: read it off the ink itself, and
+      // look past both ends, since hatching and writing may have taken a piece of the line with them.
+      const room = 70,
+        g = { ...f, x: f.x + f.ux * (lo - room), y: f.y + f.uy * (lo - room) },
+        L = hi - lo + 2 * room,
+        road = lineRoad(g),
+        tr = trace(T, w, h, road, L, () => 0, 1.1),
+        step = 0.125,
+        N = Math.floor(L / step),
+        way = Math.atan2(f.uy, f.ux),
+        part = [];
+      if (hi - lo < 4) continue;
+      const swing = (s) => tr.d[clamp(Math.floor((s / L) * tr.d.length), 0, tr.d.length - 1)];
+      const hit = (i, free) => {
+        const s = (i + 0.5) * step,
+          d = swing(s);
+        let on = 0;
+        for (let k = -3; k <= 3 && !on; k++) {
+          const p = road(s, d + k / S),
+            x = Math.round(p[0] * S),
+            y = Math.round(p[1] * S);
+          on = x >= 0 && y >= 0 && x < w && y < h && T[y * w + x];
+        }
+        // Beyond the stroke that was found, hatching and crossing lines are no continuation.
+        return on && (free || (s > room - 1 && s < room + hi - lo + 1) || runs(...road(s, d), way));
+      };
+      const inside = (r) => Math.min(r[1], room + hi - lo) - Math.max(r[0], room) > 0.5;
+      let DASH = false,
+        core = [];
+      for (const free of [true, false]) {
+        part.length = 0;
+        for (let i = 0, st = -1; i <= N; i++)
+          if (i < N && hit(i, free)) {
+            if (st < 0) st = i;
+          } else if (st >= 0) {
+            const q = part[part.length - 1],
+              r = [st * step, i * step];
+            if (q && r[0] - q[1] < 0.2) q[1] = r[1];
+            else if (r[1] - r[0] > 0.5) part.push(r);
+            st = -1;
+          }
+        core = part.filter(inside);
+        const size = core.map((r) => r[1] - r[0]),
+          holes = core.slice(1).map((r, i) => r[0] - core[i][1]);
+        if (!free) break;
+        DASH =
+          holes.length > 0 &&
+          median(holes) > 0.2 &&
+          (core.length >= 3
+            ? median(size) < 10.5 && (hi - lo) / core.length < 10.5
+            : Math.max(...size) < 4.5);
+        if (DASH) break;
+      }
+      if (!core.length) continue;
+      const keep = [];
+      let prev = null;
+      for (const r of part) {
+        // A line that merely crosses the next gap is no dash.
+        if (DASH && r[1] - r[0] < 1.1 && !inside(r)) continue;
+        const lim = DASH ? 4.5 : 2.2;
+        if (prev && r[0] - prev[1] < lim && (!DASH || r[1] - r[0] < 14)) prev[1] = r[1];
+        else keep.push((prev = r.slice()));
+      }
+      for (const [a, b] of keep) {
+        if (!inside([a, b]) || b - a < (DASH ? 6 : 4)) continue;
+        const k = (v) => clamp(Math.floor((v / L) * tr.d.length), 0, tr.d.length - 1),
+          // Keep the sway out of it: the middle of each half decides where the line is.
+          half = (u, v) => median(Array.from(tr.d.slice(k(u), k(v) + 1))),
+          d0 = half(a, (a + b) / 2),
+          d1 = half((a + b) / 2, b),
+          p = road(a, d0 - (d1 - d0) / 2),
+          q = road(b, d1 + (d1 - d0) / 2),
+          straight = Math.abs(f.uy) < 1e-6 || Math.abs(f.ux) < 1e-6,
+          m = (d0 + d1) / 2,
+          e = straight ? [road(a, m), road(b, m)] : [p, q];
+        const n = { x1: e[0][0], y1: e[0][1], x2: e[1][0], y2: e[1][1], dashed: DASH, len: b - a };
+        raw.push({ ...n, f: frame(n) });
+      }
+    }
+    // Same line found twice.
+    const lines = [];
+    for (const l of raw.sort((a, b) => b.len - a.len)) {
+      const twin = lines.some((o) => {
+        const f = o.f,
+          side = (x, y) => Math.abs((x - f.x) * f.nx + (y - f.y) * f.ny),
+          on = (x, y) => (x - o.x1) * f.ux + (y - o.y1) * f.uy;
+        const s = [on(l.x1, l.y1), on(l.x2, l.y2)];
+        return (
+          Math.max(side(l.x1, l.y1), side(l.x2, l.y2)) < 2 &&
+          Math.min(...s) > -2 &&
+          Math.max(...s) < o.len + 2
+        );
+      });
+      const lone = arcs.some((a) =>
+        [0, 0.5, 1].every((t) => {
+          const x = l.x1 + (l.x2 - l.x1) * t,
+            y = l.y1 + (l.y2 - l.y1) * t;
+          return Math.abs(Math.hypot(x - a.cx, y - a.cy) - a.r) < 1.6;
+        }),
+      );
+      // Dashes read off the far side of a circle, or off a few stray marks.
+      const chord =
+        l.dashed &&
+        ((Math.min(Math.abs(l.f.ux), Math.abs(l.f.uy)) > 0.09 && l.len < 14) ||
+          arcs.some(
+            (a) =>
+              a.full &&
+              [
+                [l.x1, l.y1],
+                [l.x2, l.y2],
+              ].every(([x, y]) => Math.abs(Math.hypot(x - a.cx, y - a.cy) - a.r) < 2.5) &&
+              Math.abs((a.cx - l.x1) * l.f.nx + (a.cy - l.y1) * l.f.ny) > 3,
+          ));
+      if (!twin && !lone && !chord) lines.push(l);
+    }
+    // Round positions, then let ends meet the lines and arcs they run into.
+    const flat = (l) => Math.abs(l.f.uy) < 0.09,
+      up = (l) => Math.abs(l.f.ux) < 0.09;
+    for (const l of lines) {
+      if (flat(l)) l.y1 = l.y2 = H - grid(H - (l.y1 + l.y2) / 2);
+      if (up(l)) l.x1 = l.x2 = grid((l.x1 + l.x2) / 2);
+    }
+    // Rounded corners: two edges that stop short of where they would meet, with a quarter circle between.
+    const all = Uint8Array.from(T);
+    for (let i = 0; i < all.length; i++) if (F[i]) all[i] = 1;
+    const bend = inkMap(all, w, h, 7),
+      sharp = inkMap(T, w, h, 3),
+      round = [];
+    for (const a of lines)
+      for (const b of lines) {
+        if (!flat(a) || !up(b) || a.dashed || b.dashed) continue;
+        const X = b.x1,
+          Y = a.y1;
+        for (const sx of [1, -1])
+          for (const sy of [1, -1]) {
+            const near = (u, v, c, s) => {
+                const p = [(u - c) * s, (v - c) * s].sort((m, n) => m - n);
+                return { a: p[0], b: p[1] };
+              },
+              A = near(a.x1, a.x2, X, sx),
+              B = near(b.y1, b.y2, Y, sy),
+              tried = [];
+            if (A.a < -1 || B.a < -1 || A.a > 32 || B.a > 32) continue;
+            for (let r = 3; r <= 30; r += 0.5) {
+              if (A.a > r + 3 || B.a > r + 3 || A.b < r - 1 || B.b < r - 1) continue;
+              const n = Math.max(8, Math.round(r * 2));
+              let on = 0,
+                leg = 0;
+              for (let i = 0; i < n; i++) {
+                const t = ((i + 0.5) / n) * (Math.PI / 2),
+                  p = [X + sx * r * (1 - Math.cos(t)), Y + sy * r * (1 - Math.sin(t))];
+                on +=
+                  bend(...p) &&
+                  (runs(...p, Math.atan2(-sy * Math.cos(t), sx * Math.sin(t))) ||
+                    i < 2 ||
+                    i > n - 3)
+                    ? 1
+                    : 0;
+                const k = (i / n) * 0.45 * r;
+                leg += sharp(X + sx * k, Y) + sharp(X, Y + sy * k);
+              }
+              if (leg < 0.9 * n) tried.push({ r, v: on / n });
+            }
+            const top = Math.max(0, ...tried.map((q) => q.v));
+            if (top < 0.55) continue;
+            // A long slanted edge across the corner is a bevel.
+            const inner = (l) => {
+              const f = frame(l),
+                d = Math.abs((X - f.x) * f.nx + (Y - f.y) * f.ny),
+                [x, y] = [f.x + (f.ux * f.L) / 2 - X, f.y + (f.uy * f.L) / 2 - Y];
+              return !flat(l) && !up(l) && f.L > 16 && d < 14 && x * sx > 0 && y * sy > 0;
+            };
+            if (lines.some((l) => inner(l) && l.len < 60)) continue;
+            const good = tried.filter((q) => q.v > top - 0.06).map((q) => q.r),
+              mid = median(good),
+              five = Math.round(mid / 5) * 5,
+              r = five && Math.abs(five - mid) < 1.7 ? five : Math.round(mid),
+              t0 = Math.atan2(-sy, 0),
+              t1 = Math.atan2(0, -sx),
+              turn = Math.atan2(Math.sin(t1 - t0), Math.cos(t1 - t0));
+            round.push({
+              v: top,
+              a,
+              b,
+              sx,
+              sy,
+              r,
+              arc: true,
+              full: false,
+              cx: X + sx * r,
+              cy: Y + sy * r,
+              a0: turn > 0 ? t0 : t1,
+              a1: (turn > 0 ? t0 : t1) + Math.PI / 2,
+            });
+          }
+      }
+    const corner = [];
+    for (const q of round.sort((a, b) => b.v - a.v)) {
+      if (
+        corner.some((o) => Math.hypot(o.cx - q.cx, o.cy - q.cy) < 6 || (o.a === q.a && o.b === q.b))
+      )
+        continue;
+      corner.push(q);
+      const cut = (l, k, c, s) => {
+        const e = (l[k + 1] - c) * s < (l[k + 2] - c) * s ? 1 : 2;
+        l[k + e] = c + s * q.r;
+      };
+      cut(q.a, 'x', q.b.x1, q.sx);
+      cut(q.b, 'y', q.a.y1, q.sy);
+    }
+    // An arc that only follows edges and corners already found is no arc of its own.
+    const told = (a) => {
+      const pts = shapePoints(a, 0.5),
+        on = ([x, y]) =>
+          corner.some((c) => Math.abs(Math.hypot(x - c.cx, y - c.cy) - c.r) < 1.4) ||
+          arcs.some((c) => c.full && Math.abs(Math.hypot(x - c.cx, y - c.cy) - c.r) < 1.6) ||
+          lines.some((l) => {
+            const f = frame(l),
+              s = (x - f.x) * f.ux + (y - f.y) * f.uy;
+            return s > -1 && s < f.L + 1 && Math.abs((x - f.x) * f.nx + (y - f.y) * f.ny) < 2;
+          });
+      return pts.filter(on).length > 0.62 * pts.length;
+    };
+    arcs = [...arcs.filter((a) => a.full || (a.r >= 4 && !told(a))), ...corner];
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const l = lines[i];
+      const along = (a) =>
+        [0, 0.25, 0.5, 0.75, 1].every((t) => {
+          const x = l.x1 + (l.x2 - l.x1) * t,
+            y = l.y1 + (l.y2 - l.y1) * t;
+          return Math.abs(Math.hypot(x - a.cx, y - a.cy) - a.r) < 1.8;
+        });
+      if (corner.some((c) => l !== c.a && l !== c.b && along(c))) lines.splice(i, 1);
+    }
+    const tips = arcs.filter((a) => !a.full).flatMap((a) => [arcAt(a, a.a0), arcAt(a, a.a1)]);
+    for (const l of lines)
+      for (const k of [1, 2]) {
+        const X = 'x' + k,
+          Y = 'y' + k,
+          x = l[X],
+          y = l[Y];
+        const tip = tips
+          .map((p) => [Math.hypot(p[0] - x, p[1] - y), p])
+          .sort((a, b) => a[0] - b[0])[0];
+        if (flat(l)) {
+          const to = lines
+            .filter(
+              (o) =>
+                up(o) &&
+                !o.dashed &&
+                Math.min(o.y1, o.y2) < y + 2.5 &&
+                Math.max(o.y1, o.y2) > y - 2.5,
+            )
+            .map((o) => o.x1)
+            .sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+          l[X] =
+            tip && tip[0] < 6.5 && Math.abs(tip[1][1] - y) < 2
+              ? grid(tip[1][0])
+              : Math.abs(to - x) < 2.6
+                ? to
+                : grid(x);
+        } else if (up(l)) {
+          const to = lines
+            .filter(
+              (o) =>
+                flat(o) &&
+                !o.dashed &&
+                Math.min(o.x1, o.x2) < x + 2.5 &&
+                Math.max(o.x1, o.x2) > x - 2.5,
+            )
+            .map((o) => o.y1)
+            .sort((a, b) => Math.abs(a - y) - Math.abs(b - y))[0];
+          l[Y] =
+            tip && tip[0] < 6.5 && Math.abs(tip[1][0] - x) < 2
+              ? H - grid(H - tip[1][1])
+              : Math.abs(to - y) < 2.6
+                ? to
+                : H - grid(H - y);
+        } else {
+          l[X] = grid(x);
+          l[Y] = H - grid(H - y);
+        }
+      }
+    const near = (p, room) =>
+      aside.words.some(
+        (q) =>
+          Math.hypot(Math.max(0, q.x0 - p[0], p[0] - q.x1), Math.max(0, q.y0 - p[1], p[1] - q.y1)) <
+          room,
+      );
+    const shapes = [
+      ...arcs.map((a) =>
+        ends({ arc: true, full: a.full, cx: a.cx, cy: a.cy, r: a.r, a0: a.a0, a1: a.a1, type: '' }),
+      ),
+      ...lines
+        .filter((l) => Math.hypot(l.x2 - l.x1, l.y2 - l.y1) >= 4)
+        .map((l) => {
+          const f = frame(l);
+          const round = arcs.some((a) => {
+            const s = (a.cx - f.x) * f.ux + (a.cy - f.y) * f.uy;
+            return (
+              Math.abs((a.cx - f.x) * f.nx + (a.cy - f.y) * f.ny) < 1.6 && s > -2 && s < f.L + 2
+            );
+          });
+          const type = !l.dashed
+            ? ''
+            : near([l.x1, l.y1], 8) && near([l.x2, l.y2], 8)
+              ? 'kesme'
+              : round
+                ? 'eksen'
+                : 'kesik';
+          return { x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, type };
+        }),
+    ];
+    // Top to bottom, left to right, in steps coarse enough to keep a view together.
+    const key = (q) => Math.round((q.y1 + q.y2) / 30) * 1000 + (q.x1 + q.x2) / 2;
+    delete aside.level;
+    return { shapes: shapes.sort((a, b) => key(a) - key(b)), aside, W, H };
+  }
+  function read(img, W, H, options) {
+    const t0 = Date.now(),
+      opt = { ...options };
+    let at = locate(img, W, H, opt.corners);
+    // The sheet says how big it is; what was typed before is only where to start.
+    const five = (v) =>
+      Math.abs(v - Math.round(v / 5) * 5) < 1.6 ? Math.round(v / 5) * 5 : Math.round(v);
+    for (let n = 0; n < 2 && at.cal; n++) {
+      const z = at.cal.size,
+        nw = five(z.W),
+        nh = five(z.H);
+      if ((at.locked && !at.off) || !(nw >= 40 && nh >= 40) || (nw === W && nh === H)) break;
+      const b = locate(img, nw, nh, opt.corners || at.corners);
+      if (!b.cal || b.calib.cover - b.calib.err <= at.calib.cover - at.calib.err) break;
+      at = b;
+      W = nw;
+      H = nh;
+    }
+    if (!at.cal || !at.locked)
+      return {
+        ok: false,
+        reason: at.cal ? 'kare' : 'kose',
+        corners: reachable(at.corners, at.guesses, img.width, img.height),
+        calib: at.calib,
+        ms: Date.now() - t0,
+      };
+    const draft = (q) => {
+      const { rec, sep } = q.cal,
+        mask = pencilMask(sep.pen, rec.w, rec.h, sep.coloured),
+        R = Uint8Array.from(mask.M);
+      return { ...mask, R, aside: setAside(R, mask.P, rec.w, rec.h, true, true) };
+    };
+    let mask = draft(at);
+    // Writing runs along the sheet. If nearly all of it stands on end, the sheet lies on its side.
+    const lean = mask.aside.words.reduce((a, q) => {
+      const x = q.x1 - q.x0,
+        y = q.y1 - q.y0;
+      return Math.max(x, y) > 8 && Math.max(x, y) > 1.6 * Math.min(x, y) ? a + x - y : a;
+    }, 0);
+    if (lean < -12 && W !== H) {
+      const b = locate(img, H, W, opt.corners || null);
+      if (b.cal && b.locked && !b.off) {
+        at = b;
+        [W, H] = [H, W];
+        mask = draft(at);
+      }
+    }
+    const { rec } = at.cal,
+      { w, h } = rec,
+      v = vectorise(mask, w, h),
+      rgba = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      for (let c = 0; c < 3; c++) rgba[i * 4 + c] = rec.c[c][i];
+      rgba[i * 4 + 3] = 255;
+    }
+    return {
+      ok: true,
+      W,
+      H,
+      shapes: v.shapes,
+      aside: v.aside,
+      corners: at.corners,
+      calib: at.calib,
+      rect: { w, h, rgba },
+      ms: Date.now() - t0,
+    };
+  }
+
   // Corners to start the editor with: all inside the photo and far enough apart to take hold of.
   function reachable(corners, guesses, w, h) {
     const edge = 0.04 * Math.min(w, h),
@@ -2556,22 +3221,9 @@
       [w * m, h * (1 - m)],
     ];
   }
-  function analyze(img, tpl, options) {
-    tpl = { ...tpl, lines: tpl.lines.map(ends) };
-    const t0 = Date.now(),
-      opt = {
-        tol: 1,
-        search: 10,
-        minExtra: 6,
-        sure: 0.7,
-        hide: 0.35,
-        autoRotate: true,
-        free: true,
-        ...options,
-      };
-    const { W, H } = tpl,
-      warn = [];
-    const manual = !!opt.corners;
+  // Finds the ruled area and locks it to the millimetre ruling.
+  function locate(img, W, H, given) {
+    const manual = !!given;
     let corners = null,
       cal = null,
       calib = null,
@@ -2579,7 +3231,7 @@
       locked = false,
       score = -1e9;
     // Further guesses at the outline are tried only when the ruling does not lock at the right size.
-    const guesses = manual ? [opt.corners] : detectQuads(img);
+    const guesses = manual ? [given] : detectQuads(img);
     for (let v = 0; v < guesses.length && !(locked && !off); v++) {
       let q = guesses[v];
       // A photo taken on its side: turn the corners so that long meets long.
@@ -2617,6 +3269,27 @@
       };
       locked = c.cover >= 0.7 && c.err <= 0.15;
     }
+    return { guesses, corners, cal, calib, off, locked };
+  }
+  function analyze(img, tpl, options) {
+    tpl = { ...tpl, lines: tpl.lines.map(ends) };
+    const t0 = Date.now(),
+      opt = {
+        tol: 1,
+        search: 10,
+        minExtra: 6,
+        sure: 0.7,
+        hide: 0.35,
+        autoRotate: true,
+        free: true,
+        ...options,
+      };
+    const { W, H } = tpl,
+      warn = [];
+    const manual = !!opt.corners,
+      found = locate(img, W, H, opt.corners),
+      { guesses, cal, calib, off, locked } = found;
+    let corners = found.corners;
     const fail = (reason, extra) => ({
       ok: false,
       reason,
@@ -2750,12 +3423,12 @@
     };
   }
 
-  root.TR = { analyze, detectQuads, S };
+  root.TR = { analyze, read, detectQuads, S };
   if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope)
     root.onmessage = (e) => {
       const { id, img, tpl, opt } = e.data;
       try {
-        const r = analyze(img, tpl, opt);
+        const r = e.data.read ? read(img, tpl.W, tpl.H, opt) : analyze(img, tpl, opt);
         root.postMessage({ id, r }, r.rect ? [r.rect.rgba.buffer] : []);
       } catch (err) {
         root.postMessage({

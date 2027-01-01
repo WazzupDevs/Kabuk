@@ -17,7 +17,7 @@ const read = (text, H) =>
           .split(/\s+/)
           .map(Number),
         rad = Math.PI / 180,
-        line = { id: i + 1, dashed: /kesik/.test(row) };
+        line = { id: i + 1, dashed: /kesik|eksen|kesme/.test(row), axis: /eksen/.test(row) };
       if (/daire|yay/.test(row)) {
         const full = /daire/.test(row);
         return {
@@ -101,6 +101,59 @@ const cases = {
       r.findings.some((f) => f.kind === 'eksik' && f.line.arc) &&
       r.findings.some((f) => f.kind === 'fazla' && Math.abs(f.line.x1 - 75) < 2),
   },
+  // Centre lines drawn longer or shorter than the answer's are fine; the cutting line's length still counts.
+  'eksen boyu sayılmaz': {
+    img: photo,
+    lines: answer
+      .replace('76 140 114 140 eksen', '68 140 122 140 eksen')
+      .replace('145 140 180 140 eksen', '151 140 172 140 eksen')
+      .replace('95 48 95 12 eksen', '95 48 95 2 eksen'),
+    ...A4,
+    ok: clean,
+  },
+  'eksen yeri ve kesme boyu sayılır': {
+    img: photo,
+    lines: answer
+      .replace('145 140 180 140 eksen', '145 145 180 145 eksen')
+      .replace('95 170 95 87 kesme', '95 170 95 74 kesme'),
+    ...A4,
+    ok: (r) =>
+      locked(r) &&
+      r.findings.length === 2 &&
+      r.findings.some((f) => f.line.axis && f.kind === 'kaymis' && Math.abs(f.mm - 5) < 1) &&
+      r.findings.some((f) => f.part === 'kisa'),
+  },
+  // A darker, grainier copy: here the figure "60mm" once passed for an arc nobody asked for.
+  'ölçü yazısı yay sayılmaz': { img: photo, lines: answer, ...A4, corners, grain: true, ok: clean },
+  // The teacher's own sheet turned into an answer, starting from the wrong size on purpose.
+  'fotoğraftan cevap çıkarılır': {
+    img: photo,
+    lines: answer,
+    W: 180,
+    H: 250,
+    draft: true,
+    ok: (r) => {
+      if (!r.ok || r.W !== 270 || r.H !== 190) return false;
+      const want = read(answer, 190),
+        left = new Set(r.shapes),
+        d = (a, b, c, e) => Math.hypot(a - c, b - e),
+        off = (a, b) =>
+          !!a.arc !== !!b.arc
+            ? 99
+            : a.arc
+              ? Math.max(d(a.cx, a.cy, b.cx, b.cy), Math.abs(a.r - b.r))
+              : Math.min(
+                  Math.max(d(a.x1, a.y1, b.x1, b.y1), d(a.x2, a.y2, b.x2, b.y2)),
+                  Math.max(d(a.x1, a.y1, b.x2, b.y2), d(a.x2, a.y2, b.x1, b.y1)),
+                );
+      for (const l of want) {
+        const hit = [...left].find((q) => off(l, q) < (l.dashed ? 6 : 3.1));
+        if (hit) left.delete(hit);
+      }
+      r.note = `${r.shapes.length - left.size} / ${want.length} doğru, ${left.size} fazla`;
+      return r.shapes.length - left.size >= 48 && left.size <= 8;
+    },
+  },
   'turuncu örnek': {
     img: jpg(path.join(page, 'ornek.jpg')),
     lines: sample,
@@ -119,7 +172,7 @@ const cases = {
     for (let name; (name = names.shift());) {
       const c = cases[name];
       const r = await tab.evaluate(
-        async ({ src, tpl, corners }) => {
+        async ({ src, tpl, corners, grain, draft }) => {
           const i = new Image();
           i.src = src;
           await i.decode();
@@ -128,13 +181,23 @@ const cases = {
           c.height = i.naturalHeight;
           const g = c.getContext('2d');
           g.drawImage(i, 0, 0);
-          const r = TR.analyze(g.getImageData(0, 0, c.width, c.height), tpl, { tol: 2, corners });
+          const img = g.getImageData(0, 0, c.width, c.height);
+          let x = 1;
+          const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+          for (let k = 0; grain && k < img.data.length; k++)
+            if (k % 4 < 3)
+              img.data[k] = img.data[k] * 0.92 + 8.65 * (rnd() + rnd() + rnd() + rnd() - 2);
+          const r = draft
+            ? TR.read(img, tpl.W, tpl.H, {})
+            : TR.analyze(img, tpl, { tol: 2, corners });
           delete r.rect;
           return { ...r, size: [c.width, c.height] };
         },
         {
           src: c.img,
           corners: c.corners,
+          grain: c.grain,
+          draft: c.draft,
           tpl: { W: c.W, H: c.H, masks: [], lines: read(c.lines, c.H) },
         },
       );
@@ -145,7 +208,7 @@ const cases = {
         name,
         `${r.ms} ms`,
         good
-          ? ''
+          ? r.note || ''
           : JSON.stringify([
               r.reason,
               r.warn,
