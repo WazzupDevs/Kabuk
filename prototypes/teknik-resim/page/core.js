@@ -155,7 +155,74 @@
   // ---------- 1. finding the ruled area ----------
   // The ruling is the one large region of the photo with dense fine texture in both directions.
   // Every threshold proposes an outline; the best one is textured inside and calm just outside.
-  // Returns up to three different outlines, best first.
+  // How regularly each cell repeats at the millimetre spacing, in both directions. Faint ruling still
+  // repeats; wood grain, cloth and handwriting do not.
+  function rhythm(lumAt, w, h, C, cw, ch) {
+    const N = 64,
+      top = 24,
+      half = 8,
+      all = N + top,
+      gw = Math.ceil(cw / 2),
+      gh = Math.ceil(ch / 2),
+      R = [0, 1].map(() => Array.from({ length: top + 1 }, () => new Float32Array(gw * gh))),
+      x = new Float32Array(all),
+      y = new Float32Array(all),
+      few = new Float32Array(all >> 2);
+    for (let v = 0; v < 2; v++)
+      for (let gy = 0; gy < gh; gy++)
+        for (let gx = 0; gx < gw; gx++) {
+          const mx = (gx * 2 + 1) * C,
+            my = (gy * 2 + 1) * C;
+          for (let k = -1; k <= 1; k++) {
+            const a = Math.round((v ? my : mx) - all / 2),
+              o = Math.round((v ? mx : my) + k * 7);
+            if (a < 0 || o < 0 || a + all >= (v ? h : w) || o >= (v ? w : h)) continue;
+            for (let i = 0; i < all; i++) x[i] = v ? lumAt(o, a + i) : lumAt(a + i, o);
+            // Take out shading and single dark strokes before comparing the row with itself.
+            for (let i = 0; i < all; i++) {
+              const p = Math.max(0, i - half),
+                q = Math.min(all - 1, i + half);
+              let run = 0;
+              for (let j = p; j <= q; j++) run += x[j];
+              y[i] = x[i] - run / (q - p + 1);
+            }
+            for (let i = 0; i < few.length; i++) few[i] = Math.abs(y[i * 4]);
+            few.sort();
+            const lim = 2.5 * few[few.length >> 1] + 0.3;
+            let e = N * 0.5;
+            for (let i = 0; i < all; i++) {
+              y[i] = clamp(y[i], -lim, lim);
+              if (i < N) e += y[i] * y[i];
+            }
+            for (let l = 2; l <= top; l++) {
+              let c = 0;
+              for (let i = 0; i < N; i++) c += y[i] * y[i + l];
+              R[v][l][gy * gw + gx] += c / e / 3;
+            }
+          }
+        }
+    for (const V of R) for (let l = 2; l <= top; l++) V[l] = box(V[l], gw, gh, 2);
+    // A repeat is a peak at the spacing with a trough half way there.
+    const beat = (V, i, l) => V[l][i] - (V[l >> 1][i] + V[(l + 1) >> 1][i]) / 2,
+      both = (i, l) => Math.min(beat(R[0], i, l), beat(R[1], i, l)),
+      vote = new Float64Array(top + 1);
+    for (let i = 0; i < gw * gh; i++)
+      for (let l = 4; l <= top; l++) vote[l] += Math.max(0, both(i, l) - 0.1);
+    let best = 4;
+    for (let l = 4; l <= top; l++) if (vote[l] > vote[best]) best = l;
+    const lo = Math.max(4, Math.floor(best * 0.72)),
+      hi = Math.min(top, Math.ceil(best * 1.4)),
+      T = new Float32Array(cw * ch);
+    for (let i = 0; i < T.length; i++) {
+      const g = ((Math.floor(i / cw) / 2) | 0) * gw + (((i % cw) / 2) | 0),
+        m = [0, 0];
+      for (let l = lo; l <= hi; l++)
+        for (let v = 0; v < 2; v++) m[v] = Math.max(m[v], beat(R[v], g, l));
+      T[i] = Math.min(m[0], m[1]);
+    }
+    return T;
+  }
+  // Returns up to four different outlines, best first.
   function detectQuads(img) {
     const { data: d, width: w, height: h } = img;
     const C = Math.max(6, Math.round(Math.max(w, h) / 260)),
@@ -184,21 +251,34 @@
       }
     // Relative texture, with a floor so that sensor noise on a dark desk does not read as ruling.
     const paper = quantile(A, 0.75),
-      T = box(
+      weave = box(
         E.map((e, i) => e / Math.max(A[i], 0.45 * paper)),
         cw,
         ch,
         1,
       );
+    const beat = box(
+      rhythm((x, y) => lum((y * w + x) * 4), w, h, C, cw, ch),
+      cw,
+      ch,
+      1,
+    );
+    return pick([...outlines(beat, cw, ch, C).slice(0, 2), ...outlines(weave, cw, ch, C)], C);
+  }
+  function pick(cand, C) {
+    const out = [];
+    for (const c of cand)
+      if (
+        out.length < 4 &&
+        !out.some((o) => o.every((p, i) => Math.hypot(p[0] - c.q[i][0], p[1] - c.q[i][1]) < 3 * C))
+      )
+        out.push(c.q);
+    return out;
+  }
+  function outlines(T, cw, ch, C) {
     const lo = quantile(T, 0.1),
       hi = quantile(T, 0.95),
-      I = new Float64Array((cw + 1) * (ch + 1)),
       cand = [];
-    for (let y = 0; y < ch; y++)
-      for (let x = 0, r = 0; x < cw; x++) {
-        r += T[y * cw + x];
-        I[(y + 1) * (cw + 1) + x + 1] = I[y * (cw + 1) + x + 1] + r;
-      }
     for (let k = 1; k < 12; k++) {
       const t = lo + ((hi - lo) * k) / 12;
       let M = Uint8Array.from(T, (v) => (v > t ? 1 : 0));
@@ -262,15 +342,7 @@
         s: score - 1.5 * Math.abs(1 - fill),
       });
     }
-    cand.sort((a, b) => b.s - a.s);
-    const out = [];
-    for (const c of cand)
-      if (
-        out.length < 3 &&
-        !out.some((o) => o.every((p, i) => Math.hypot(p[0] - c.q[i][0], p[1] - c.q[i][1]) < 3 * C))
-      )
-        out.push(c.q);
-    return out;
+    return cand.sort((a, b) => b.s - a.s);
   }
   function largestQuad(hull) {
     if (hull.length < 4) return null;
@@ -510,23 +582,26 @@
 
   // ---------- 3. locking onto the millimetre ruling ----------
   // Moves each side of the first guess to where the ruling really ends.
-  function refineSides(img, corners, W, H) {
-    const pad = 12,
-      m = {
-        H: fitHomography(
-          [
-            [0, 0],
-            [W, 0],
-            [W, H],
-            [0, H],
-          ],
-          corners,
-        ),
-      };
+  function refineSides(img, corners, W, H, pad = 12) {
+    const m = {
+      H: fitHomography(
+        [
+          [0, 0],
+          [W, 0],
+          [W, H],
+          [0, H],
+        ],
+        corners,
+      ),
+    };
     const rec = rectify(img, m, -pad, -pad, W + 2 * pad, H + 2 * pad),
       { w, h } = rec;
-    const g = unmix(density(rec), w, h).grid,
+    const od = density(rec),
+      g = new Float32Array(w * h),
       lines = [];
+    // Clipped, so that a pencil line counts no more than a ruled one.
+    for (let i = 0; i < g.length; i++) g[i] = Math.min(0.25, (od[0][i] + od[1][i] + od[2][i]) / 3);
+    const FQ = [0.9, 0.95, 1, 1.05, 1.1];
     for (let side = 0; side < 4; side++) {
       const vert = side % 2 === 1,
         len = vert ? H : W,
@@ -537,14 +612,34 @@
           b = Math.round((pad + (len * (k + 0.9)) / N) * S);
         const depth = 2 * pad * S,
           prof = new Float64Array(depth);
+        // Millimetre lines cross every row inside the ruled area and stop dead at its edge.
+        const n = b - a,
+          wave = FQ.map((f) =>
+            Float32Array.from({ length: n * 2 }, (_, i) => {
+              const t = (2 * Math.PI * f * (i >> 1)) / S,
+                win = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i >> 1)) / n);
+              return win * (i & 1 ? Math.sin(t) : Math.cos(t));
+            }),
+          ),
+          line = new Float32Array(n);
         for (let q = 0; q < depth; q++) {
-          let s = 0;
-          for (let p = a; p < b; p += 2) {
-            const x = side === 1 ? w - 1 - q : side === 3 ? q : p,
-              y = side === 0 ? q : side === 2 ? h - 1 - q : p;
-            s += g[y * w + x];
+          let mean = 0;
+          for (let p = 0; p < n; p++) {
+            const x = side === 1 ? w - 1 - q : side === 3 ? q : p + a,
+              y = side === 0 ? q : side === 2 ? h - 1 - q : p + a;
+            line[p] = g[y * w + x];
+            mean += line[p] / n;
           }
-          prof[q] = s / ((b - a) / 2);
+          for (const u of wave) {
+            let c = 0,
+              d = 0;
+            for (let p = 0; p < n; p++) {
+              const v = line[p] - mean;
+              c += v * u[p * 2];
+              d += v * u[p * 2 + 1];
+            }
+            prof[q] = Math.max(prof[q], Math.hypot(c, d) / n);
+          }
         }
         let ins = 0;
         for (let q = depth - 6 * S; q < depth; q++) ins += prof[q] / (6 * S);
@@ -598,7 +693,11 @@
       const out = [],
         len = vert ? h : w,
         oth = vert ? w : h,
-        seg = Math.min(60 * S, len);
+        seg = Math.min(60 * S, len),
+        win = Float64Array.from(
+          { length: seg },
+          (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / seg),
+        );
       for (let a = 0; a + seg <= len; a += seg)
         for (let o = 0; o + 20 * S <= oth; o += 40 * S) {
           const p = new Float64Array(seg);
@@ -607,22 +706,34 @@
               p[i] += vert ? grid[(a + i) * w + q] : grid[q * w + a + i];
           const mean = p.reduce((s, v) => s + v, 0) / seg;
           const amp = (f) => {
+            const t = (4 * Math.PI * f) / S,
+              ct = Math.cos(t),
+              st = Math.sin(t);
             let c = 0,
-              s = 0;
+              s = 0,
+              u = 1,
+              v = 0;
             for (let i = 0; i < seg; i += 2) {
-              const v = (p[i] - mean) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / seg)),
-                t = (2 * Math.PI * f * i) / S;
-              c += v * Math.cos(t);
-              s += v * Math.sin(t);
+              const e = (p[i] - mean) * win[i];
+              c += e * u;
+              s += e * v;
+              const n = u * ct - v * st;
+              v = v * ct + u * st;
+              u = n;
             }
             return Math.hypot(c, s);
           };
-          // The bold 5 and 10 mm lines have harmonics at 0.8 and 1.2; asking for all three spacings
-          // at once keeps those from passing as the millimetre line.
+          // Every line of the ruling, bold or faint, sits on a multiple of the 10 mm spacing. Adding
+          // up that whole family leaves nothing for a stray spacing to win with.
+          const STEP = 0.0025,
+            sp = new Float32Array(Math.ceil(1.42 / STEP));
+          for (let k = Math.floor(0.07 / STEP); k < sp.length; k++) sp[k] = amp(k * STEP);
+          const at = (f) => sp[Math.round(f / STEP)];
           let bf = 0,
             bp = 0;
-          for (let f = 0.72; f <= 1.4; f += 0.005) {
-            const e = amp(f) + amp(f / 5) + amp(f / 10);
+          for (let f = 0.72; f <= 1.4; f += STEP) {
+            let e = 2 * at(f) + at(f / 2);
+            for (const k of [1, 2, 3, 4, 6, 7, 8]) e += at((f * k) / 10);
             if (e > bp) {
               bp = e;
               bf = f;
@@ -1469,11 +1580,11 @@
 
   // ---------- 6. lines nobody asked for ----------
   // Freehand version: take the longest straight bit, then walk on from both of its ends.
-  function extraStrokes(R, P, w, h, minLen) {
+  function extraStrokes(R, P, w, h, minLen, most = 40) {
     const out = [],
       left = Uint8Array.from(R);
-    for (let it = 0; it < 40; it++) {
-      const seed = extraLines(left, P, w, h, 4, false, 1)[0];
+    for (let it = 0; it < most; it++) {
+      const seed = extraLines(left, P, w, h, Math.min(4, minLen), false, 1)[0];
       if (!seed) break;
       const f = frame(seed),
         road = lineRoad(f),
@@ -1623,7 +1734,256 @@
     return out;
   }
 
+  // ---------- 7. hatching, dimensions and writing ----------
+  // None of these belong to the answer's outline, so they are recognised by their shape and taken out of
+  // the unexplained ink before anything is called extra. Returns how many of each were set aside.
+  function setAside(R, P, w, h, free) {
+    const count = { tarama: 0, olcu: 0, yazi: 0 },
+      left = Uint8Array.from(R);
+    // The frame of the ruled area itself.
+    const rim = Math.round(1.2 * S);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        if (x < rim || y < rim || x >= w - rim || y >= h - rim) R[y * w + x] = left[y * w + x] = 0;
+    const arcs = extraArcs(left, P, w, h, free).filter((a) => a.r >= 4),
+      all = extraStrokes(left, P, w, h, 3.5, 90).map((l) => ({ ...l, f: frame(l) }));
+    const turn = (a, b) => Math.abs(a.ux * b.uy - a.uy * b.ux),
+      mid = (l) => [(l.x1 + l.x2) / 2, (l.y1 + l.y2) / 2],
+      side = (f, p) => (p[0] - f.x) * f.nx + (p[1] - f.y) * f.ny,
+      along = (f, p) => (p[0] - f.x) * f.ux + (p[1] - f.y) * f.uy;
+    const rub = (l, half) => {
+      const road = lineRoad(l.f),
+        tr = trace(R, w, h, road, l.f.L, () => 0, 1.6);
+      wipeTrace(R, w, h, road, tr, half);
+      follow(R, w, h, road, 0, tr.d[0], -1, 3, true);
+      follow(R, w, h, road, l.f.L, tr.d[tr.d.length - 1], 1, 3, true);
+    };
+
+    // Hatching: a run of slanted strokes, side by side and close together.
+    const slant = all.filter((l) => Math.min(Math.abs(l.f.ux), Math.abs(l.f.uy)) > 0.3),
+      group = slant.map((_, i) => i),
+      root = (i) => (group[i] === i ? i : (group[i] = root(group[i])));
+    slant.forEach((a, i) =>
+      slant.forEach((b, j) => {
+        if (j <= i || turn(a.f, b.f) > 0.27) return;
+        const gap = Math.abs(side(a.f, mid(b))),
+          p = [along(a.f, [b.x1, b.y1]), along(a.f, [b.x2, b.y2])],
+          both = Math.min(a.f.L, Math.max(...p)) - Math.max(0, Math.min(...p));
+        if (gap > 0.8 && gap < 8 && both > 0.25 * Math.min(a.f.L, b.f.L)) group[root(j)] = root(i);
+      }),
+    );
+    const hatch = new Set(),
+      fields = [];
+    slant.forEach((_, i) => {
+      if (root(i) !== i) return;
+      const set = slant.filter((_, j) => root(j) === i);
+      if (set.length < 4) return;
+      fields.push({
+        hull: convexHull(
+          set.flatMap((l) => [
+            [l.x1, l.y1],
+            [l.x2, l.y2],
+          ]),
+        ),
+      });
+      set.forEach((l) => hatch.add(l));
+      count.tarama++;
+    });
+    // Distance outside a hull, zero within it.
+    const outside = (hull, p) => {
+      let inn = true,
+        d = 1e9;
+      hull.forEach((a, i) => {
+        const b = hull[(i + 1) % hull.length],
+          f = frame({ x1: a[0], y1: a[1], x2: b[0], y2: b[1] }),
+          t = clamp(along(f, p), 0, f.L);
+        if (side(f, p) < 0) inn = false;
+        d = Math.min(d, Math.hypot(p[0] - f.x - f.ux * t, p[1] - f.y - f.uy * t));
+      });
+      return inn ? 0 : d;
+    };
+    const inField = (p, room) => fields.some((q) => outside(q.hull, p) <= room);
+    hatch.forEach((l) => rub(l, 1));
+    const rest = all.filter((l) => !hatch.has(l));
+
+    // Small connected marks. Anything held together by a long straight stroke or a real arc is drawing.
+    const marks = () => {
+      const c = components(morphFast(R, w, h, 3), w, h),
+        m = c.sizes.map(() => ({ x0: 1e9, y0: 1e9, x1: -1, y1: -1, ink: 0, held: 0, on: false }));
+      for (let i = 0; i < R.length; i++) {
+        if (!R[i]) continue;
+        const q = m[c.id[i] - 1],
+          x = (i % w) / S,
+          y = Math.floor(i / w) / S;
+        q.ink++;
+        if (x < q.x0) q.x0 = x;
+        if (x > q.x1) q.x1 = x;
+        if (y < q.y0) q.y0 = y;
+        if (y > q.y1) q.y1 = y;
+      }
+      const at = (x, y) => {
+        const u = Math.round(x * S),
+          v = Math.round(y * S);
+        return u >= 0 && v >= 0 && u < w && v < h ? c.id[v * w + u] : 0;
+      };
+      return { c, m, at };
+    };
+    const { c, m, at } = marks();
+    for (const l of rest) {
+      if (l.len < 6.5 || l.fill < 0.75 || l.clutter > 0.35) continue;
+      for (let k = 0; k < l.f.L; k += 0.5) {
+        const id = at(l.f.x + l.f.ux * k, l.f.y + l.f.uy * k);
+        if (id) m[id - 1].held += 0.5;
+      }
+    }
+    for (const a of arcs)
+      for (const p of shapePoints(a, 0.5)) {
+        const id = at(...p);
+        if (id) m[id - 1].held += 0.5;
+      }
+    m.forEach((q) => {
+      q.big = Math.max(q.x1 - q.x0, q.y1 - q.y0);
+      q.small = Math.min(q.x1 - q.x0, q.y1 - q.y0);
+      // A word can hold one straight run along its foot, but it carries far more ink than that run.
+      q.held = q.held > 0.5 * q.big && !(q.small < 7 && q.ink > 105 * q.held);
+      // A glyph fills both directions; a lone dash does not.
+      q.text = !q.held && q.small > 1.3 && q.small < 9 && q.big < 32 && q.big > 2;
+    });
+    const apart = (a, b) =>
+      Math.hypot(Math.max(0, a.x0 - b.x1, b.x0 - a.x1), Math.max(0, a.y0 - b.y1, b.y0 - a.y1));
+    // Dots, dashes and little arrows that stand next to writing go with it.
+    for (let round = 0; round < 2; round++)
+      for (const q of m)
+        if (!q.text && q.big < 9 && m.some((o) => o.text && o !== q && apart(o, q) < 4))
+          q.near = true;
+    const words = m.filter((q) => q.text && !inField([(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2], 1));
+
+    // Dimension lines: level or upright, with a tick or arrowhead at both ends, or at one end plus a figure.
+    const level = rest
+      .filter((l) => l.len >= 4 && Math.min(Math.abs(l.f.ux), Math.abs(l.f.uy)) < 0.12)
+      .sort((a, b) => b.len - a.len);
+    const used = new Set();
+    for (const l of level) {
+      if (used.has(l)) continue;
+      const set = [l];
+      let lo = 0,
+        hi = l.f.L;
+      for (let again = true; again;) {
+        again = false;
+        for (const o of level) {
+          if (used.has(o) || set.includes(o) || turn(l.f, o.f) > 0.15) continue;
+          if (Math.abs(side(l.f, mid(o))) > 2) continue;
+          const p = [along(l.f, [o.x1, o.y1]), along(l.f, [o.x2, o.y2])].sort((a, b) => a - b);
+          if (p[0] > hi + 14 || p[1] < lo - 14) continue;
+          set.push(o);
+          lo = Math.min(lo, p[0]);
+          hi = Math.max(hi, p[1]);
+          again = true;
+        }
+      }
+      if (hi - lo < 8) continue;
+      const ink = (k, d) => {
+        const x = Math.round((l.f.x + l.f.ux * k + l.f.nx * d) * S),
+          y = Math.round((l.f.y + l.f.uy * k + l.f.ny * d) * S);
+        for (let j = -1; j <= 1; j++)
+          for (let i = -1; i <= 1; i++)
+            if (x + i >= 0 && y + j >= 0 && x + i < w && y + j < h && R[(y + j) * w + x + i])
+              return 1;
+        return 0;
+      };
+      // Follow the line's own drift at each end before looking to its sides.
+      const head = (end) => {
+        const o = set.reduce((a, b) =>
+            Math.abs(along(l.f, mid(a)) - end) < Math.abs(along(l.f, mid(b)) - end) ? a : b,
+          ),
+          q = [
+            [o.x1, o.y1],
+            [o.x2, o.y2],
+          ].sort((a, b) => Math.abs(along(l.f, a) - end) - Math.abs(along(l.f, b) - end))[0],
+          d0 = side(l.f, q);
+        let best = 0;
+        for (let k = end - 4; k <= end + 4; k += 0.125) {
+          let up = 0,
+            down = 0;
+          for (const d of [0.9, 1.15, 1.4]) {
+            up += ink(k, d0 + d);
+            down += ink(k, d0 - d);
+          }
+          best = Math.max(best, (up >= 2) + (down >= 2));
+        }
+        return best;
+      };
+      const tick = [head(lo), head(hi)].sort(),
+        figure = () =>
+          words.some((q) => {
+            const p = [(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2],
+              k = along(l.f, p),
+              reach = (Math.abs(l.f.nx) * (q.x1 - q.x0) + Math.abs(l.f.ny) * (q.y1 - q.y0)) / 2;
+            return k > lo && k < hi && Math.abs(side(l.f, p)) - reach < 9;
+          });
+      if (tick[1] === 2 && (tick[0] > 0 || figure())) {
+        set.forEach((o) => used.add(o));
+        count.olcu++;
+        for (const o of set) rub(o, 1);
+        // Ticks and heads that hang on the two ends.
+        for (const end of [lo, hi])
+          for (let k = end - 4; k <= end + 4; k += 0.1)
+            for (let d = -3.5; d <= 3.5; d += 0.1) {
+              const x = Math.round((l.f.x + l.f.ux * k + l.f.nx * d) * S),
+                y = Math.round((l.f.y + l.f.uy * k + l.f.ny * d) * S);
+              if (x >= 0 && y >= 0 && x < w && y < h) R[y * w + x] = 0;
+            }
+      }
+    }
+    count.yazi = words.length;
+    m.forEach((q) => {
+      const p = [(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2];
+      // Crumbs of hatching: short bits left between its strokes.
+      q.go = q.text || q.near || (!q.held && q.big < 9 && inField(p, 3));
+    });
+    for (let i = 0; i < R.length; i++) if (R[i] && m[c.id[i] - 1].go) R[i] = 0;
+    return count;
+  }
+  // Grows ink by r pixels; two running passes.
+  function morphFast(M, w, h, r) {
+    const pass = (a, n, o, at) => {
+      const b = new Uint8Array(a.length);
+      for (let j = 0; j < o; j++)
+        for (let i = 0, last = -1e9; i < n + r; i++) {
+          if (i < n && a[at(i, j)]) last = i;
+          if (i >= r && i - r < n && last >= i - 2 * r) b[at(i - r, j)] = 1;
+        }
+      return b;
+    };
+    return pass(
+      pass(M, w, h, (i, j) => j * w + i),
+      h,
+      w,
+      (i, j) => i * w + j,
+    );
+  }
+
   // ---------- comparison ----------
+  // How much darker a stretch is than the paper beside it, where the ink mask saw nothing. 1 is the
+  // mask's own threshold.
+  function ghost(mask, w, h, l) {
+    const f = frame(l),
+      dark = (k, d) => {
+        let b = 0;
+        for (let e = d - 0.75; e <= d + 0.75; e += 0.125) {
+          const x = Math.round((f.x + f.ux * k + f.nx * e) * S),
+            y = Math.round((f.y + f.uy * k + f.ny * e) * S);
+          if (x >= 0 && y >= 0 && x < w && y < h) b = Math.max(b, mask.P[y * w + x]);
+        }
+        return b;
+      };
+    const line = (d) => {
+      const v = [];
+      for (let k = 0.5; k <= f.L - 0.5; k += 0.25) v.push(dark(k, d));
+      return median(v) || 0;
+    };
+    return (line(0) - median([-3.6, -2.4, 2.4, 3.6].map(line))) / mask.t;
+  }
   function compare(mask, w, h, tpl, opt, calib) {
     const { P, M, F } = mask,
       tol = opt.tol,
@@ -1698,6 +2058,11 @@
       if (r.hidden) continue;
       r.near = find(full, w, h, r.line.f, tol + 0.6, r.line.dashed, 0);
       if (r.near.cov >= 0.72) F1(r, r.near, false);
+      else if (r.line.dashed) {
+        // A lightly dashed line in its place must not go looking for a solid neighbour.
+        const pale = find(F, w, h, r.line.f, tol + 0.6, true, 0);
+        if (pale.cov >= 0.72) F1(r, pale, false);
+      }
     }
     // Circles and arcs next, near and then far: their shape is too particular to be mistaken for a line's.
     // A rounded corner shares ink with the lines it joins, so it is matched on all ink but must also
@@ -1783,6 +2148,7 @@
       }
       r.faint = find(F, w, h, r.line.f, tol + 0.6, r.line.dashed, 0).cov;
     }
+    const aside = setAside(R, P, w, h, free);
     // Where each found line really starts and stops.
     for (const r of res) {
       if (r.hidden || (r.state !== 'found' && r.state !== 'part')) continue;
@@ -2056,10 +2422,13 @@
         }
         r.endHit = true;
         const mm = Math.abs(v),
-          why = [];
+          why = [],
+          pale = v < 0 ? ghost(mask, w, h, { x1: at[0], y1: at[1], x2: tip[0], y2: tip[1] }) : 0;
+        // The line does go on, only too lightly for the ink mask.
+        if (pale > 0.5) continue;
         let c = phi((mm - lim) / 0.6) * 0.9;
         if (mm - lim < 0.9) why.push('sinirda');
-        if (v < 0 && r.faint > r.cov + 0.2) {
+        if (v < 0 && (pale > 0.25 || r.faint > r.cov + 0.2)) {
           c -= 0.25;
           why.push('silik');
         }
@@ -2163,10 +2532,30 @@
       });
     }
     for (const r of round) if (r.state === 'found') r.d0 = r.d1 = arcOff(r);
-    return { out, res: [...res, ...round] };
+    return { out, res: [...res, ...round], aside };
   }
 
   // ---------- whole paper ----------
+  // Corners to start the editor with: all inside the photo and far enough apart to take hold of.
+  function reachable(corners, guesses, w, h) {
+    const edge = 0.04 * Math.min(w, h),
+      inside = (q) => q.every(([x, y]) => x >= 0 && y >= 0 && x <= w && y <= h),
+      area = (q) =>
+        Math.abs(
+          q.reduce((s, a, i) => s + a[0] * q[(i + 1) % 4][1] - a[1] * q[(i + 1) % 4][0], 0) / 2,
+        ),
+      pull = (q) => q.map(([x, y]) => [clamp(x, edge, w - edge), clamp(y, edge, h - edge)]);
+    const q = [corners, ...guesses].find((c) => c && inside(c)) || corners;
+    const at = q && pull(q);
+    if (at && area(at) > 0.15 * w * h) return at;
+    const m = 0.12;
+    return [
+      [w * m, h * m],
+      [w * (1 - m), h * m],
+      [w * (1 - m), h * (1 - m)],
+      [w * m, h * (1 - m)],
+    ];
+  }
   function analyze(img, tpl, options) {
     tpl = { ...tpl, lines: tpl.lines.map(ends) };
     const t0 = Date.now(),
@@ -2187,23 +2576,39 @@
       cal = null,
       calib = null,
       off = false,
-      locked = false;
-    // A second and third guess at the outline are tried only when the ruling does not lock.
+      locked = false,
+      score = -1e9;
+    // Further guesses at the outline are tried only when the ruling does not lock at the right size.
     const guesses = manual ? [opt.corners] : detectQuads(img);
-    for (let v = 0; v < guesses.length && !locked; v++) {
+    for (let v = 0; v < guesses.length && !(locked && !off); v++) {
       let q = guesses[v];
-      if (!manual) {
-        const d = (a, b) => Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]);
-        if (d(0, 1) + d(2, 3) > d(1, 2) + d(3, 0) !== W > H && W !== H)
-          q = [q[3], q[0], q[1], q[2]];
+      // A photo taken on its side: turn the corners so that long meets long.
+      const d = (a, b) => Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]);
+      if (d(0, 1) + d(2, 3) > d(1, 2) + d(3, 0) !== W > H && W !== H) q = [q[3], q[0], q[1], q[2]];
+      // Corners set by hand are close already; a wide search there could only do harm.
+      const start = q;
+      q = refineSides(img, q, W, H, manual ? 5 : 22);
+      const moved = Math.max(
+        ...q.map((p, i) => Math.hypot(p[0] - start[i][0], p[1] - start[i][1])),
+      );
+      const mm = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) / W;
+      if (!manual && moved > 10 * mm) q = refineSides(img, q, W, H, 8);
+      let c = calibrate(img, q, W, H);
+      if (manual && !(c.cover >= 0.7 && c.err <= 0.15)) {
+        const d = calibrate(img, start, W, H);
+        if (d.cover - d.err > c.cover - c.err) {
+          c = d;
+          q = start;
+        }
       }
-      q = refineSides(img, q, W, H);
-      const c = calibrate(img, q, W, H);
-      if (cal && c.cover - c.err <= cal.cover - cal.err) continue;
+      const z = c.size,
+        far = z.sure && (Math.abs(z.W - W) > 0.025 * W || Math.abs(z.H - H) > 0.025 * H),
+        sc = c.cover - c.err - (far ? 0.5 : 0);
+      if (sc <= score) continue;
+      score = sc;
       cal = c;
       corners = q;
-      const z = c.size;
-      off = z.sure && (Math.abs(z.W - W) > 0.025 * W || Math.abs(z.H - H) > 0.025 * H);
+      off = far;
       calib = {
         err: c.err,
         cover: c.cover,
@@ -2212,13 +2617,21 @@
       };
       locked = c.cover >= 0.7 && c.err <= 0.15;
     }
-    const fail = (reason, extra) => ({ ok: false, reason, corners, ms: Date.now() - t0, ...extra });
+    const fail = (reason, extra) => ({
+      ok: false,
+      reason,
+      corners: reachable(corners, guesses, img.width, img.height),
+      ms: Date.now() - t0,
+      ...extra,
+    });
     if (!cal) return fail('kose');
-    if (!locked && off) return fail('boyut', { calib });
+    // Measured and entered size disagree. Corners set by hand still go through, with a warning.
+    if (off && !manual && calib.cover < 0.9) return fail('boyut', { calib });
     if (!locked && !manual) return fail('kare', { calib });
     const { rec, sep } = cal,
       { w, h } = rec;
     if (!locked) warn.push('kalibrasyon');
+    if (off) warn.push('boyut');
     if (!sep.coloured) warn.push('renksiz');
     corners = [
       [0, 0],
@@ -2277,7 +2690,7 @@
     if (seen.length && home.length < 0.4 * cmp.res.length && !warn.includes('eslesme'))
       warn.push('eslesme');
     const cap =
-      warn.includes('kalibrasyon') || warn.includes('eslesme')
+      warn.includes('kalibrasyon') || warn.includes('eslesme') || warn.includes('boyut')
         ? 0.5
         : warn.includes('renksiz')
           ? 0.85
@@ -2320,6 +2733,7 @@
     return {
       ok: true,
       quiet,
+      aside: cmp.aside,
       corners,
       calib,
       warn,

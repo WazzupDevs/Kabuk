@@ -23,7 +23,9 @@
   const WARN = {
     kalibrasyon:
       'Kareler kağıdın bir bölümünde okunamadı. Ölçülere güvenmeyin, fotoğrafı yeniden çekin.',
-    renksiz: 'Kareler renksiz. Kalem ile kareyi ayırmak zorlaştığı için güven düşürüldü.',
+    boyut: 'Kareli alanın ölçüsü cevapta yazandan farklı görünüyor.',
+    renksiz:
+      'Kareler renksiz ya da çok soluk. Kalem ile kareyi ayırmak zorlaştığı için güven düşürüldü.',
     cozunurluk:
       'Fotoğraf düşük çözünürlüklü. Daha yakından çekilmiş bir fotoğraf daha iyi sonuç verir.',
     eslesme:
@@ -549,7 +551,19 @@
     if (p.state !== 'hazir') return '';
     const r = p.r,
       F = r.findings;
-    const warn = r.warn.map((w) => `<p class="msg">${WARN[w]}</p>`).join('');
+    const s = r.calib.size;
+    const warn = r.warn
+      .map(
+        (w) =>
+          `<p class="msg">${w === 'boyut' ? `${WARN.boyut} Ölçülen yaklaşık ${s.W} x ${s.H} mm, cevapta ${tpl.W} x ${tpl.H} mm yazıyor. Köşeleri ve boyutu kontrol edin.` : WARN[w]}</p>`,
+      )
+      .join('');
+    const a = r.aside || {},
+      kept = [
+        a.tarama && `${a.tarama} taralı bölge`,
+        a.olcu && `${a.olcu} ölçü çizgisi`,
+        a.yazi && `${a.yazi} yazı parçası`,
+      ].filter(Boolean);
     if (!p.shown)
       return `${warn}<h2>Önce siz işaretleyin</h2><p>Hata türünü seçin, sonra kağıtta hatanın üstüne dokunun. Aracın bulduklarını bitince göreceksiniz; böylece ölçüm sizi etkilemez.</p>${pens()}<ul>${marksList(p)}</ul>
       <div class="row"><button class="go" data-a="show">Bitti, aracın sonucunu göster</button><button data-a="skip">Ölçüme katma, hemen göster</button></div>`;
@@ -566,6 +580,7 @@
       .join('');
     return `${p.sample ? '<p class="soft">Bu, bilgisayarda üretilmiş örnek bir kağıttır; ölçüme girmez.</p>' : ''}${warn}
       <h2>${F.length ? `${F.length} bulgu` : 'Hata bulunmadı'}</h2><ol id="finds">${F.map((f) => card(p, f)).join('')}</ol>
+      ${kept.length ? `<p class="soft" style="margin-top:10px">Fazla çizgi sayılmayanlar: yaklaşık ${kept.join(', ')}.</p>` : ''}
       ${r.quiet ? `<p class="soft" style="margin-top:10px">${r.quiet} çok soluk iz listeye alınmadı.</p>` : ''}
       ${
         p.sample || p.free
@@ -707,13 +722,13 @@
   };
   $('zi').onclick = () => setZoom(zoom * 1.5);
   $('zo').onclick = () => setZoom(zoom / 1.5);
-  const redo = (p, corners) => {
+  const redo = (p, corners, autoRotate = false) => {
     p.manual = true;
     p.editing = false;
     p.marks = [];
     p.done = false;
     p.shown = p.sample || p.free;
-    run(p, { corners, autoRotate: false });
+    run(p, { corners, autoRotate });
   };
   $('turn').onclick = () => {
     const c = cur.corners;
@@ -721,7 +736,11 @@
   };
   $('fix').onclick = () => {
     cur.editing = true;
-    cur.handles = cur.corners.map((c) => c.slice());
+    const { width: w, height: h } = cur.photo;
+    cur.handles = cur.corners.map(([x, y]) => [
+      Math.max(0, Math.min(w - 1, x)),
+      Math.max(0, Math.min(h - 1, y)),
+    ]);
     draw();
   };
 
@@ -819,6 +838,7 @@
     redo(
       cur,
       cur.handles.map((h) => h.slice()),
+      !cur.editing,
     );
   $('cornerCancel').onclick = () => {
     if (cur.editing) {
