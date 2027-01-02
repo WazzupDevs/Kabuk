@@ -57,9 +57,13 @@ export type GiftCatalog = {
     retired?: boolean;
     replacesPart?: string;
   }[];
+  // The kanki's 3D pieces (kankiPieces.ts, §4.AP): what the packs give since 2 Ocak 2027. Worn as
+  // "k:<id>" in the look, never as an accessory.
+  pieces: readonly { id: string; name: string; tier: string; weight: number }[];
 };
 
 export type GiftAccessory = GiftCatalog['accessories'][number];
+export type GiftPiece = GiftCatalog['pieces'][number];
 
 export type TierOdds = Record<GiftTier, number>;
 
@@ -77,10 +81,13 @@ function packOf(pack: GiftPack, catalog: GiftCatalog) {
   return found;
 }
 
-// What a pack can give: every accessory in the catalog, a set piece too; never a retired one.
-export function poolOf(pack: GiftPack, catalog: GiftCatalog = GIFT_CATALOG): GiftAccessory[] {
+// What a pack can give: every 3D piece and every accessory that is not retired, a set piece too.
+export function poolOf(
+  pack: GiftPack,
+  catalog: GiftCatalog = GIFT_CATALOG,
+): (GiftAccessory | GiftPiece)[] {
   packOf(pack, catalog);
-  return catalog.accessories.filter((a) => !a.retired);
+  return [...catalog.accessories.filter((a) => !a.retired), ...catalog.pieces];
 }
 
 function unownedIn(
@@ -220,12 +227,19 @@ export function accessoryById(
   return catalog.accessories.find((a) => a.id === id);
 }
 
+// The 3D piece the packs give under this id.
+export function pieceById(id: string, catalog: GiftCatalog = GIFT_CATALOG): GiftPiece | undefined {
+  return catalog.pieces.find((p) => p.id === id);
+}
+
 export function slotsOf(id: string, catalog: GiftCatalog = GIFT_CATALOG): readonly string[] {
   return accessoryById(id, catalog)?.slots ?? [];
 }
 
-// Two accessories in one slot (or one listed twice): not a set that can be worn.
+// Two accessories in one slot, one listed twice, or a 3D piece (it takes none of these slots): not a
+// set that can be worn.
 export function slotConflict(ids: readonly string[], catalog: GiftCatalog = GIFT_CATALOG): boolean {
+  if (ids.some((id) => pieceById(id, catalog))) return true;
   const taken = new Set<string>();
   for (const id of new Set(ids)) {
     for (const slot of slotsOf(id, catalog)) {

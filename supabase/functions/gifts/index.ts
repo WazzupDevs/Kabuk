@@ -22,10 +22,12 @@ import {
   isGiftPack,
   isGiftTier,
   ownsAll,
+  pieceById,
   slotConflict,
   tierOdds,
   uniformInt,
 } from '../_shared/pure/gifts.ts';
+import { piecesOf, withPieces } from '../_shared/pure/kankiPieces.ts';
 
 const Body: z.ZodType<GiftsRequest> = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('state') }),
@@ -35,7 +37,7 @@ const Body: z.ZodType<GiftsRequest> = z.discriminatedUnion('action', [
     action: z.literal('equip'),
     accessoryId: z
       .string()
-      .regex(/^[a-z0-9]+$/)
+      .regex(/^[a-z0-9-]+$/)
       .max(64)
       .nullable(),
   }),
@@ -209,6 +211,30 @@ async function open(userId: string, pack: GiftPack) {
   throw new Error('gifts_open kept meeting owned accessories');
 }
 
+// A 3D piece goes on in place of the one in its slot (§4.AP); the accessories stay. The database asks
+// that it is owned (profile_save_look) and takes only the look read here: one that changed meanwhile
+// is read again.
+async function wearPiece(userId: string, pieceId: string): Promise<string | null> {
+  for (let attempt = 0; attempt < MAX_DRAWS; attempt++) {
+    const row = await db.from('profiles').select('capsule_look').eq('id', userId).maybeSingle();
+    if (row.error) throw dbError('profiles', row.error);
+    const look = row.data?.capsule_look;
+    if (!look) return null;
+    const { data, error } = await db.rpc('profile_save_look', {
+      target_user_id: userId,
+      new_look: withPieces(look, [pieceId, ...piecesOf(look)]),
+      read_look: look,
+      target_accessory_ids: accessoriesOf(look),
+    });
+    if (error?.code === 'P0001' && error.message === 'not_owned') {
+      throw new AppError('not_owned', 'Not an accessory of yours.');
+    }
+    if (error) throw dbError('profile_save_look', error);
+    if (data !== null) return data;
+  }
+  throw new Error('profile_save_look: the look kept changing');
+}
+
 function worn(look: string) {
   return { capsuleLook: look, worn: accessoriesOf(look), equipped: accessoryOf(look) };
 }
@@ -244,6 +270,12 @@ Deno.serve(
         return open(user.id, body.pack);
 
       case 'equip': {
+        if (body.accessoryId !== null && pieceById(body.accessoryId)) {
+          const look = await wearPiece(user.id, body.accessoryId);
+          if (look === null)
+            throw new AppError('onboarding_required', 'Complete onboarding first.');
+          return worn(look);
+        }
         const { data, error } =
           body.accessoryId === null
             ? await db.rpc('gifts_unequip', { target_user_id: user.id })

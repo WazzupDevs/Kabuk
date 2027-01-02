@@ -1,4 +1,4 @@
-import type { GiftTier } from '@shared/gifts.ts';
+import { type GiftTier, pieceById } from '@shared/gifts.ts';
 import { upperTr } from '@shared/trText.ts';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -73,7 +73,7 @@ export function OpenedCard({
   const [worn, setWorn] = useState(false);
   const { s } = stage;
   const tier = accessory.tier;
-  const name = accessoryById(accessory.id)?.name ?? accessory.id;
+  const name = (accessoryById(accessory.id) ?? pieceById(accessory.id))?.name ?? accessory.id;
   const w = CARD.w * s;
   const h = w / CARD_RATIO;
   const C: Rect = { x: CARD.left * s, y: stage.top(CARD.top), w, h };
