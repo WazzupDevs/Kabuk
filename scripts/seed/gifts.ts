@@ -10,6 +10,7 @@ import { format, resolveConfig } from 'prettier';
 import { parseCapsuleCatalog } from './capsule.ts';
 import { sqlLiteral } from './sql.ts';
 import { LOOK_SLOTS } from '../../supabase/functions/_shared/pure/capsule.ts';
+import { KANKI_PIECES } from '../../supabase/functions/_shared/pure/kankiPieces.ts';
 import {
   GIFT_PACKS,
   GIFT_SETS,
@@ -54,6 +55,8 @@ function list(value: unknown, field: string): Record<string, unknown>[] {
   }
   return value;
 }
+
+const KANKI_IDS: ReadonlySet<string> = new Set(Object.values(KANKI_PIECES).flat());
 
 // `capsuleParts` are the capsule catalog's "slot:id" tokens: a replaced part must be one of them.
 export function parseGiftCatalog(json: unknown, capsuleParts: ReadonlySet<string>): GiftCatalog {
@@ -146,7 +149,6 @@ export function parseGiftCatalog(json: unknown, capsuleParts: ReadonlySet<string
     }
     if (a.retired !== undefined) {
       if (a.retired !== true) throw new Error(`accessories[${i}].retired is true or left out`);
-      if (entry.set !== undefined) throw new Error(`accessories[${i}]: a retired one has no set`);
       entry = { ...entry, retired: true };
     }
     if (a.replacesPart !== undefined) {
@@ -158,7 +160,24 @@ export function parseGiftCatalog(json: unknown, capsuleParts: ReadonlySet<string
     }
     return entry;
   });
-  const catalog: GiftCatalog = { loginsPerPack, tiers, packs, sets, accessories };
+  // The 3D pieces the packs give (§4.AP), each one the app draws and the look can carry.
+  const pieces = list(json.pieces, 'pieces').map((p, i) => {
+    const pieceId = text(p.id, `pieces[${i}].id`);
+    if (!KANKI_IDS.has(pieceId)) throw new Error(`pieces: no 3D piece ${pieceId}`);
+    if (seen.has(pieceId)) throw new Error(`pieces: ${pieceId} appears twice`);
+    seen.add(pieceId);
+    const tier = text(p.tier, `pieces[${i}].tier`);
+    if (!(GIFT_TIERS as readonly string[]).includes(tier)) {
+      throw new Error(`pieces[${i}]: no tier ${tier}`);
+    }
+    return {
+      id: pieceId,
+      name: text(p.name, `pieces[${i}].name`),
+      tier,
+      weight: whole(p.weight, `pieces[${i}].weight`, 1),
+    };
+  });
+  const catalog: GiftCatalog = { loginsPerPack, tiers, packs, sets, accessories, pieces };
   for (const pack of GIFT_PACKS) {
     const pool = poolOf(pack, catalog);
     if (pool.length === 0) throw new Error(`packs: ${pack} gives no accessory`);
@@ -174,11 +193,7 @@ export function parseGiftCatalog(json: unknown, capsuleParts: ReadonlySet<string
   for (const set of sets) {
     for (const region of SET_REGION_ORDER) {
       const slots = SET_REGIONS[region] as readonly string[];
-      if (
-        !accessories.some(
-          (a) => a.set === set.id && !a.retired && a.slots.some((s) => slots.includes(s)),
-        )
-      ) {
+      if (!accessories.some((a) => a.set === set.id && a.slots.some((s) => slots.includes(s)))) {
         throw new Error(`sets: ${set.id} has no piece for the region ${region}`);
       }
     }
@@ -202,12 +217,14 @@ export function readGiftCatalog(root: string): GiftCatalog {
 
 // Upserted by id. A retired accessory, or one left out of the JSON, stays (people own it) but no pack
 // gives it again (in_packs = false); the draw itself reads giftCatalog.ts, so the two agree after a
-// seed. The `pack` column names the skin set it belongs to (null: none); every tier pack gives it.
-export function giftsSql({ accessories }: GiftCatalog): string {
-  const rows = accessories.map(
-    (a) =>
-      `(${[a.id, a.tier, a.weight, !a.retired, [...a.slots], a.set ?? null].map(sqlLiteral).join(', ')})`,
-  );
+// seed. The `pack` column names the skin set it belongs to (null: none); every tier pack gives it. A
+// 3D piece is a row with none of the capsule's slots.
+export function giftsSql({ accessories, pieces }: GiftCatalog): string {
+  const all = [
+    ...accessories.map((a) => [a.id, a.tier, a.weight, !a.retired, [...a.slots], a.set ?? null]),
+    ...pieces.map((p) => [p.id, p.tier, p.weight, true, [] as string[], null]),
+  ];
+  const rows = all.map((row) => `(${row.map(sqlLiteral).join(', ')})`);
   return [
     '-- content/gift-packs.json',
     'insert into public.gift_accessories (id, tier, weight, in_packs, slots, pack) values',
@@ -215,7 +232,7 @@ export function giftsSql({ accessories }: GiftCatalog): string {
     'on conflict (id) do update set',
     '  tier = excluded.tier, weight = excluded.weight, in_packs = excluded.in_packs,',
     '  slots = excluded.slots, pack = excluded.pack;',
-    `update public.gift_accessories set in_packs = false where in_packs and id <> all (${sqlLiteral(accessories.map((a) => a.id))});`,
+    `update public.gift_accessories set in_packs = false where in_packs and id <> all (${sqlLiteral([...accessories, ...pieces].map((a) => a.id))});`,
     '',
   ].join('\n');
 }

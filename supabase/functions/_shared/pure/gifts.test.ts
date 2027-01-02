@@ -26,6 +26,7 @@ import {
   withAccessory,
   withoutNewRetiredParts,
 } from './gifts.ts';
+import { KANKI_PIECES } from './kankiPieces.ts';
 
 const CATALOG: GiftCatalog = {
   loginsPerPack: 3,
@@ -56,6 +57,7 @@ const CATALOG: GiftCatalog = {
     { id: 'j3', name: 'J3', tier: 'efsanevi', slots: ['n'], weight: 1, set: 'ninja' },
     { id: 'old', name: 'Old', tier: 'efsanevi', slots: ['h'], weight: 1, retired: true },
   ],
+  pieces: [],
 };
 
 const TIER_POOL = ['s1', 's2', 'n1', 'd1', 'e1', 'e2', 'l1', 'l2', 'l3', 'j1', 'l4', 'j2', 'j3'];
@@ -199,6 +201,8 @@ describe('the worn accessories in the look code', () => {
     expect(slotConflict(['s1', 'n1', 'e1'], CATALOG)).toBe(false);
     expect(slotConflict(['s1', 'd1'], CATALOG)).toBe(true);
     expect(slotConflict(['n1', 'n1'], CATALOG)).toBe(true);
+    // A 3D piece is no accessory: it is a "k:" token.
+    expect(slotConflict(['crown'])).toBe(true);
     // A two-slot set takes off whatever is worn in either slot.
     expect(wearOne(['s1', 'n1', 'e1'], 'd1', CATALOG)).toEqual(['n1', 'e1', 'd1']);
     expect(wearOne(['d1', 'n1'], 's1', CATALOG)).toEqual(['n1', 's1']);
@@ -263,7 +267,7 @@ describe('capsule parts that became pack accessories (7 Kasım)', () => {
 });
 
 describe('content/gift-packs.json', () => {
-  it('holds the four packs, only Bronz open, the 40 + 20 accessories and the two skin sets of §4.U', () => {
+  it('holds the four packs, only Bronz open, and gives the 3D pieces alone (§4.AP)', () => {
     expect(GIFT_CATALOG.packs.map((p) => [p.id, p.locked])).toEqual([
       ['bronz', false],
       ['gumus', true],
@@ -278,29 +282,19 @@ describe('content/gift-packs.json', () => {
     });
     expect(GIFT_CATALOG.loginsPerPack).toBe(3);
     const pool = poolOf('bronz');
-    for (const tier of GIFT_TIERS) {
-      expect(pool.filter((a) => a.tier === tier)).toHaveLength(tier === 'efsanevi' ? 30 : 10);
-    }
-    for (const a of pool) expect(a.slots).toHaveLength(a.tier === 'destansi' ? 2 : 1);
-    // Elf and Ninja are skin sets (the owner's call, 7 Kasım): Efsanevi pieces every pack gives,
-    // each as likely as every other Efsanevi one.
-    const efsanevi = pool.filter((a) => a.tier === 'efsanevi');
-    for (const a of efsanevi) expect(a.weight).toBe(1);
+    expect(pool).toEqual(GIFT_CATALOG.pieces);
+    expect(GIFT_TIERS.map((t) => pool.filter((p) => p.tier === t).length)).toEqual([27, 25, 16, 7]);
+    for (const p of pool) expect(p.weight).toBe(1);
+    // Every piece the kanki wears comes from the packs.
+    expect(pool.map((p) => p.id).sort()).toEqual(Object.values(KANKI_PIECES).flat().sort());
+    // The 2D accessories left the packs (the owner's call, 2 Ocak 2027); whoever owns one keeps it,
+    // and a set's balloon with it.
+    expect(GIFT_CATALOG.accessories).toHaveLength(67);
+    expect(GIFT_CATALOG.accessories.every((a) => a.retired)).toBe(true);
     expect(GIFT_CATALOG.sets.map((t) => t.id)).toEqual(['elf', 'ninja']);
-    for (const set of GIFT_CATALOG.sets) {
-      expect(efsanevi.filter((a) => a.set === set.id)).toHaveLength(10);
-    }
-    // The first eight but Ejder boynuzu left the catalog; whoever owns one keeps it.
-    expect(GIFT_CATALOG.accessories.filter((a) => a.retired).map((a) => a.name)).toEqual([
-      'Bere',
-      'Yuvarlak gözlük',
-      'Kasket',
-      'Kulaklık',
-      'Büyücü şapkası',
-      'Yıldız gözlük',
-      'Taç',
-    ]);
-    expect(pool.some((a) => a.id === 'ejderboynuzu')).toBe(true);
+    expect(setBalloonOf('c:mor e:klasik x:golgebasligi x:tilkimaskesi x:gecepelerini')).toBe(
+      'ninja',
+    );
     expect(retiredParts()).toEqual(['h:bere', 'h:kasket', 'h:kulaklik', 'h:tac']);
   });
 });

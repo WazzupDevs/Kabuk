@@ -1,5 +1,5 @@
 {
-  "source": "docs/SPEC_V4.md §4.U (K-89, \"Genişleyen katalog ve yuvalar\"); Aura panoları PaketOranlar, AksesuarSiradan, AksesuarNadir, AksesuarDestansi, AksesuarEfsanevi, BalonElf, BalonNinja. Ağırlıklar tamsayı: paket başına kademe ağırlıklarının toplamı 100000 (%0,001 hassasiyet). Bronz oranları tuvaldeki değerler, pilot için geçici; kilitli paketlerin oranları açılmadan önce proje sahibine sorulur. Aksesuarın ağırlığı kendi kademesi (ve paketi) içindeki payıdır. slots: aksesuarın takıldığı yuvalar (kapsülün yuva kodları: c Renk, e Göz, h Baş, f Yüz, m Ağız, n Boyun); Destansı takımlar iki yuvalı. set: aksesuarın ait olduğu skin seti (Elf, Ninja); set parçaları Efsanevi'dir, dört paketten öteki Efsanevi parçalarla aynı ağırlıkta çıkar; sets: skin setleri; bir setin kapsülün üç bölgesine (Baş: baş; Yüz: göz, yüz, ağız; Gövde: boyun, renk) birer parçası takılınca anonim yazılan her yerde setin balonu (proje sahibinin kararı, 8 Kasım; tam set kuralının yerine). Sonra gelecek skin setleri de böyle gelir (proje sahibinin kararı, 7 Kasım). retired: yeni katalogda yok, paketten çıkmaz, sahibi olan takmaya devam eder (7 Kasım). replacesPart: bu aksesuar olan kapsül parçası Kapsülünü süsle'den kalktı (7 Kasım); takmış olan kalır, yeniden seçilemez.",
+  "source": "docs/SPEC_V4.md §4.U (K-89, \"Genişleyen katalog ve yuvalar\"); Aura panoları PaketOranlar, AksesuarSiradan, AksesuarNadir, AksesuarDestansi, AksesuarEfsanevi, BalonElf, BalonNinja. Ağırlıklar tamsayı: paket başına kademe ağırlıklarının toplamı 100000 (%0,001 hassasiyet). Bronz oranları tuvaldeki değerler, pilot için geçici; kilitli paketlerin oranları açılmadan önce proje sahibine sorulur. Aksesuarın ağırlığı kendi kademesi (ve paketi) içindeki payıdır. slots: aksesuarın takıldığı yuvalar (kapsülün yuva kodları: c Renk, e Göz, h Baş, f Yüz, m Ağız, n Boyun); Destansı takımlar iki yuvalı. set: aksesuarın ait olduğu skin seti (Elf, Ninja); set parçaları Efsanevi'dir, dört paketten öteki Efsanevi parçalarla aynı ağırlıkta çıkar; sets: skin setleri; bir setin kapsülün üç bölgesine (Baş: baş; Yüz: göz, yüz, ağız; Gövde: boyun, renk) birer parçası takılınca anonim yazılan her yerde setin balonu (proje sahibinin kararı, 8 Kasım; tam set kuralının yerine). Sonra gelecek skin setleri de böyle gelir (proje sahibinin kararı, 7 Kasım). retired: yeni katalogda yok, paketten çıkmaz, sahibi olan takmaya devam eder (7 Kasım). replacesPart: bu aksesuar olan kapsül parçası Kapsülünü süsle'den kalktı (7 Kasım); takmış olan kalır, yeniden seçilemez. pieces: kankinin 3B parçaları (docs/SPEC_V4.md §4.AP, kankiPieces.ts); paketlerden 2 Ocak 2027'den beri bunlar çıkar, 2B aksesuarların hepsi retired (sahibi takmayı sürdürür). Nadirliği parçanın basılı kartınınkidir.",
   "loginsPerPack": 3,
   "tiers": [
     {
@@ -81,280 +81,320 @@
       "name": "Filiz",
       "tier": "siradan",
       "slots": ["h"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "percem",
       "name": "Perçem",
       "tier": "siradan",
       "slots": ["h"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "altigengozluk",
       "name": "Altıgen gözlük",
       "tier": "siradan",
       "slots": ["f"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "baklagoz",
       "name": "Bakla göz",
       "tier": "siradan",
       "slots": ["e"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "artigoz",
       "name": "Artı göz",
       "tier": "siradan",
       "slots": ["e"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "yarabandi",
       "name": "Yara bandı",
       "tier": "siradan",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "kurdan",
       "name": "Kürdan",
       "tier": "siradan",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "guzellikbeni",
       "name": "Güzellik beni",
       "tier": "siradan",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "anahtarkolye",
       "name": "Anahtar kolye",
       "tier": "siradan",
       "slots": ["n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "ipkravat",
       "name": "İp kravat",
       "tier": "siradan",
       "slots": ["n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "pervanelisapka",
       "name": "Pervaneli şapka",
       "tier": "nadir",
       "slots": ["h"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "balikcisapkasi",
       "name": "Balıkçı şapkası",
       "tier": "nadir",
       "slots": ["h"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "cilekgozluk",
       "name": "Çilek gözlük",
       "tier": "nadir",
       "slots": ["f"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "panjurgozluk",
       "name": "Panjur gözlük",
       "tier": "nadir",
       "slots": ["f"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "sarmalgoz",
       "name": "Sarmal göz",
       "tier": "nadir",
       "slots": ["e"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "kedibiyiklari",
       "name": "Kedi bıyıkları",
       "tier": "nadir",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "distegul",
       "name": "Dişte gül",
       "tier": "nadir",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "yildizcikartma",
       "name": "Yıldız çıkartma",
       "tier": "nadir",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "pusulakolye",
       "name": "Pusula kolye",
       "tier": "nadir",
       "slots": ["n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "kopekbaligidisi",
       "name": "Köpekbalığı dişi",
       "tier": "nadir",
       "slots": ["n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "kistakimi",
       "name": "Kış takımı",
       "tier": "destansi",
       "slots": ["h", "n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "buyucutakimi",
       "name": "Büyücü takımı",
       "tier": "destansi",
       "slots": ["h", "n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "yildiztakimi",
       "name": "Yıldız takımı",
       "tier": "destansi",
       "slots": ["f", "m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "korsantakimi",
       "name": "Korsan takımı",
       "tier": "destansi",
       "slots": ["h", "f"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "dalgictakimi",
       "name": "Dalgıç takımı",
       "tier": "destansi",
       "slots": ["f", "m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "seftakimi",
       "name": "Şef takımı",
       "tier": "destansi",
       "slots": ["h", "m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "doktortakimi",
       "name": "Doktor takımı",
       "tier": "destansi",
       "slots": ["h", "n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "rocktakimi",
       "name": "Rock takımı",
       "tier": "destansi",
       "slots": ["f", "n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "astronottakimi",
       "name": "Astronot takımı",
       "tier": "destansi",
       "slots": ["h", "f"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "hawaiitakimi",
       "name": "Hawaii takımı",
       "tier": "destansi",
       "slots": ["h", "n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "kuzeyisigi",
       "name": "Kuzey ışığı",
       "tier": "efsanevi",
       "slots": ["h"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "ejderboynuzu",
       "name": "Ejder boynuzu",
       "tier": "efsanevi",
       "slots": ["h"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "ejdernefesi",
       "name": "Ejder nefesi",
       "tier": "efsanevi",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "alevsac",
       "name": "Alev saç",
       "tier": "efsanevi",
       "slots": ["h"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "simsekbulutu",
       "name": "Şimşek bulutu",
       "tier": "efsanevi",
       "slots": ["h"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "kelebekgozluk",
       "name": "Kelebek gözlük",
       "tier": "efsanevi",
       "slots": ["f"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "gokkusagiatki",
       "name": "Gökkuşağı atkı",
       "tier": "efsanevi",
       "slots": ["n"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "yildiztozu",
       "name": "Yıldız tozu",
       "tier": "efsanevi",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "neongozluk",
       "name": "Neon gözlük",
       "tier": "efsanevi",
       "slots": ["f"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "kalpbaloncuk",
       "name": "Kalp baloncukları",
       "tier": "efsanevi",
       "slots": ["m"],
-      "weight": 1
+      "weight": 1,
+      "retired": true
     },
     {
       "id": "yapraktaci",
@@ -362,7 +402,8 @@
       "tier": "efsanevi",
       "slots": ["h"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "aydiademi",
@@ -370,7 +411,8 @@
       "tier": "efsanevi",
       "slots": ["h"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "elfkulaklari",
@@ -378,7 +420,8 @@
       "tier": "efsanevi",
       "slots": ["h"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "ormanrunleri",
@@ -386,7 +429,8 @@
       "tier": "efsanevi",
       "slots": ["m"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "yaprakmaske",
@@ -394,7 +438,8 @@
       "tier": "efsanevi",
       "slots": ["f"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "ayisigigozleri",
@@ -402,7 +447,8 @@
       "tier": "efsanevi",
       "slots": ["e"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "sihirliflut",
@@ -410,7 +456,8 @@
       "tier": "efsanevi",
       "slots": ["m"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "yaprakyakasi",
@@ -418,7 +465,8 @@
       "tier": "efsanevi",
       "slots": ["n"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "hayatagaci",
@@ -426,7 +474,8 @@
       "tier": "efsanevi",
       "slots": ["n"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "ormanteni",
@@ -434,7 +483,8 @@
       "tier": "efsanevi",
       "slots": ["c"],
       "weight": 1,
-      "set": "elf"
+      "set": "elf",
+      "retired": true
     },
     {
       "id": "golgebasligi",
@@ -442,7 +492,8 @@
       "tier": "efsanevi",
       "slots": ["h"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "shurikentokasi",
@@ -450,7 +501,8 @@
       "tier": "efsanevi",
       "slots": ["h"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "tilkimaskesi",
@@ -458,7 +510,8 @@
       "tier": "efsanevi",
       "slots": ["f"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "simsekgozler",
@@ -466,7 +519,8 @@
       "tier": "efsanevi",
       "slots": ["e"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "dumanpecesi",
@@ -474,7 +528,8 @@
       "tier": "efsanevi",
       "slots": ["m"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "klanisareti",
@@ -482,7 +537,8 @@
       "tier": "efsanevi",
       "slots": ["m"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "gecepelerini",
@@ -490,7 +546,8 @@
       "tier": "efsanevi",
       "slots": ["n"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "sirtkatanasi",
@@ -498,7 +555,8 @@
       "tier": "efsanevi",
       "slots": ["n"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "kunaikolyesi",
@@ -506,7 +564,8 @@
       "tier": "efsanevi",
       "slots": ["n"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "geceteni",
@@ -514,7 +573,8 @@
       "tier": "efsanevi",
       "slots": ["c"],
       "weight": 1,
-      "set": "ninja"
+      "set": "ninja",
+      "retired": true
     },
     {
       "id": "bere",
@@ -575,6 +635,458 @@
       "weight": 1,
       "retired": true,
       "replacesPart": "h:tac"
+    }
+  ],
+  "pieces": [
+    {
+      "id": "cap",
+      "name": "Beyzbol şapkası",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "bucket",
+      "name": "Kova şapka",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "flower-crown",
+      "name": "Çiçek tacı",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "frog",
+      "name": "Kurbağa bere",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "helmet",
+      "name": "Retro kask",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "fedora",
+      "name": "Fötr şapka",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "top-hat",
+      "name": "Silindir şapka",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "cowboy",
+      "name": "Kovboy şapkası",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "pirate",
+      "name": "Korsan şapkası",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "beanie",
+      "name": "Bere",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "santa",
+      "name": "Noel şapkası",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "party",
+      "name": "Parti şapkası",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "chef",
+      "name": "Aşçı şapkası",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "crown",
+      "name": "Kral tacı",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "witch",
+      "name": "Cadı şapkası",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "graduate",
+      "name": "Mezuniyet kepi",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "straw",
+      "name": "Hasır şapka",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "cat-ears",
+      "name": "Kedi kulağı",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "headphones",
+      "name": "Kulaklık",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "bow",
+      "name": "Kurdele toka",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "unicorn",
+      "name": "Unicorn boynuzu",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "crystal-crown",
+      "name": "Kristal taç",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "fish-bowl",
+      "name": "Akvaryum",
+      "tier": "efsanevi",
+      "weight": 1
+    },
+    {
+      "id": "fairy-crown",
+      "name": "Peri tacı",
+      "tier": "efsanevi",
+      "weight": 1
+    },
+    {
+      "id": "cat-eye",
+      "name": "Kedi göz gözlük",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "monocle",
+      "name": "Monokl",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "pixel",
+      "name": "Piksel gözlük",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "neon-visor",
+      "name": "Neon vizör",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "snorkel",
+      "name": "Şnorkel",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "sunglasses",
+      "name": "Güneş gözlüğü",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "round",
+      "name": "Yuvarlak gözlük",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "hearts",
+      "name": "Kalp gözlük",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "stars",
+      "name": "Yıldız gözlük",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "aviator",
+      "name": "Havacı gözlüğü",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "ski",
+      "name": "Kayak gözlüğü",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "eye-patch",
+      "name": "Göz bandı",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "anaglyph",
+      "name": "3D gözlük",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "cherry",
+      "name": "Kiraz gözlük",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "sakura",
+      "name": "Sakura gözlük",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "flame",
+      "name": "Alev gözlük",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "butterfly",
+      "name": "Kelebek gözlük",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "fairy-glasses",
+      "name": "Kelebek gözlük",
+      "tier": "efsanevi",
+      "weight": 1
+    },
+    {
+      "id": "earmuffs",
+      "name": "Pelüş kulaklık",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "elf-ears",
+      "name": "Elf kulağı",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "bandana",
+      "name": "Bandana",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "heart-chain",
+      "name": "Kalp kolye",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "diamond",
+      "name": "Elmas kolye",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "tie",
+      "name": "Kravat",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "medal",
+      "name": "Madalya",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "scarf",
+      "name": "Atkı",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "bow-tie",
+      "name": "Papyon",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "pearls",
+      "name": "İnci kolye",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "chain",
+      "name": "Zincir",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "bell",
+      "name": "Çıngıraklı tasma",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "evil-eye",
+      "name": "Nazar boncuğu",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "drops",
+      "name": "Damla gerdanlık",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "fairy-necklace",
+      "name": "Kelebek kolye",
+      "tier": "efsanevi",
+      "weight": 1
+    },
+    {
+      "id": "puffer",
+      "name": "Şişme mont",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "leather-jacket",
+      "name": "Deri ceket",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "raincoat",
+      "name": "Yağmurluk",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "hoodie",
+      "name": "Kapüşonlu",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "overalls",
+      "name": "Kot tulum",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "fairy-wings",
+      "name": "Peri kanadı",
+      "tier": "efsanevi",
+      "weight": 1
+    },
+    {
+      "id": "ocean",
+      "name": "Okyanus mavisi",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "amber",
+      "name": "Kehribar",
+      "tier": "siradan",
+      "weight": 1
+    },
+    {
+      "id": "cat-pupils",
+      "name": "Kedi gözü",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "heart-pupils",
+      "name": "Kalp göz",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "galaxy-eyes",
+      "name": "Galaksi göz",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "fairy-eyes",
+      "name": "Yıldız göz",
+      "tier": "efsanevi",
+      "weight": 1
+    },
+    {
+      "id": "sunset",
+      "name": "Gün batımı",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "cotton-candy",
+      "name": "Pamuk şeker",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "aurora",
+      "name": "Kuzey ışığı",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "galaxy",
+      "name": "Galaksi",
+      "tier": "destansi",
+      "weight": 1
+    },
+    {
+      "id": "pearl",
+      "name": "Sedef",
+      "tier": "nadir",
+      "weight": 1
+    },
+    {
+      "id": "fairy-skin",
+      "name": "Sedef ten",
+      "tier": "efsanevi",
+      "weight": 1
     }
   ]
 }

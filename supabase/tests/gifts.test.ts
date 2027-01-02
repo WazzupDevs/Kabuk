@@ -5,7 +5,7 @@ import postgres from 'postgres';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { GiftOpenResponse, GiftState } from '../functions/_shared/pure/api/gifts.ts';
-import { accessoryById, poolOf } from '../functions/_shared/pure/gifts.ts';
+import { poolOf } from '../functions/_shared/pure/gifts.ts';
 import { deleteFixtureVenues, insertFixtureVenues } from './fixtures/venues.ts';
 import {
   checkInAt,
@@ -313,7 +313,7 @@ describe('profile/save-look', () => {
   // §4.AP: the 3D pieces go with the look.
   it('wears 3D pieces, keeps them on a save without them and takes them off', async () => {
     const a = await onboarded(PHONES[0]);
-    await own(a, ['yildiztakimi']);
+    await own(a, ['yildiztakimi', 'top-hat', 'galaxy']);
     const save = async (body: Record<string, unknown>) => {
       const res = await invoke(a, 'profile', {
         action: 'save-look',
@@ -343,17 +343,16 @@ describe('profile/save-look', () => {
     const a = await onboarded(PHONES[0]);
     const userId = await userIdOf(a);
     const before = (await lookOf(a)) ?? '';
-    // No 3D piece is in the packs yet: an accessory's id stands for one.
     const save = (look: string, read: string) =>
       sql`select public.profile_save_look(${userId}, ${look}, ${read}, ${sql.array([] as string[])}) as look`;
-    const look = 'c:mor e:klasik k:crown k:filiz';
+    const look = 'c:mor e:klasik k:crown';
     await expect(save(look, before)).rejects.toThrow(/not_owned/);
     expect(await lookOf(a)).toBe(before);
-    await own(a, ['filiz']);
+    await own(a, ['crown']);
     expect(await save(look, before)).toEqual([{ look }]);
     await sql`delete from public.user_accessories where user_id = ${userId}`;
-    expect(await save('c:limon e:klasik k:filiz', look)).toEqual([
-      { look: 'c:limon e:klasik k:filiz' },
+    expect(await save('c:limon e:klasik k:crown', look)).toEqual([
+      { look: 'c:limon e:klasik k:crown' },
     ]);
   });
 
@@ -391,8 +390,8 @@ describe('profile/save-look', () => {
   });
 });
 
-describe('Elf and Ninja skin sets (§4.U, 7 Kasım)', () => {
-  it('are Efsanevi pieces every tier pack gives; no Elf or Ninja pack opens', async () => {
+describe('what the packs give (§4.AP, 2 Ocak 2027)', () => {
+  it('is the 3D pieces, from every tier pack; no 2D accessory and no Elf or Ninja pack', async () => {
     const a = await onboarded(PHONES[0]);
     const userId = await userIdOf(a);
     await givePacks(a, 3);
@@ -400,27 +399,40 @@ describe('Elf and Ninja skin sets (§4.U, 7 Kasım)', () => {
       const [row] = await sql`select public.gifts_open(${userId}, ${pack}, ${id}) as r`;
       return row?.r as string;
     };
-    expect(await open('elf', 'yapraktaci')).toBe('stale');
-    expect(await open('ninja', 'golgebasligi')).toBe('stale');
-    // A retired accessory comes from no pack.
+    expect(await open('elf', 'crown')).toBe('stale');
+    expect(await open('bronz', 'yapraktaci')).toBe('stale');
     expect(await open('bronz', 'tac')).toBe('stale');
-    expect(await open('bronz', 'yapraktaci')).toBe('ok');
-    expect(await open('elmas', 'golgebasligi')).toBe('ok');
+    expect(await open('bronz', 'flower-crown')).toBe('ok');
+    expect(await open('elmas', 'fairy-wings')).toBe('ok');
     expect((await stateOf(a)).owned).toEqual([
-      { id: 'yapraktaci', tier: 'efsanevi', pack: 'bronz' },
-      { id: 'golgebasligi', tier: 'efsanevi', pack: 'elmas' },
+      { id: 'flower-crown', tier: 'nadir', pack: 'bronz' },
+      { id: 'fairy-wings', tier: 'efsanevi', pack: 'elmas' },
     ]);
   });
 
-  it('count among what Bronz gives: the count stops only when they are owned too', async () => {
+  it('is worn in its own slot by equip, and never as an accessory', async () => {
     const a = await onboarded(PHONES[0]);
-    const pieces = ALL.filter((id) => accessoryById(id)?.set !== undefined);
-    expect(pieces).toHaveLength(20);
-    await own(
-      a,
-      ALL.filter((id) => !pieces.includes(id)),
-    );
-    expect(await login(a)).toMatchObject({ logins: 1, allOwned: false });
+    expect(await gifts(a, { action: 'equip', accessoryId: 'flower-crown' })).toEqual({
+      status: 409,
+      body: errorBody('not_owned'),
+    });
+    await own(a, ['flower-crown', 'witch', 'tie', 'kedibiyiklari']);
+    await gifts(a, { action: 'equip', accessoryId: 'kedibiyiklari' });
+    await gifts(a, { action: 'equip', accessoryId: 'tie' });
+    const before = (await lookOf(a)) ?? '';
+    await gifts(a, { action: 'equip', accessoryId: 'witch' });
+    const res = await gifts(a, { action: 'equip', accessoryId: 'flower-crown' });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(res.body).toMatchObject({ worn: ['kedibiyiklari'] });
+    const look = (await lookOf(a)) ?? '';
+    expect(look.split(' ').sort()).toEqual([...before.split(' '), 'k:flower-crown'].sort());
+    // Sent twice, the same look (apiRetry.ts).
+    expect(await gifts(a, { action: 'equip', accessoryId: 'flower-crown' })).toEqual(res);
+    expect(await lookOf(a)).toBe(look);
+    expect(await gifts(a, { action: 'wear', accessoryIds: ['witch'] })).toEqual({
+      status: 409,
+      body: errorBody('slot_conflict'),
+    });
   });
 });
 

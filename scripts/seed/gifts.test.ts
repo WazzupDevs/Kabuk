@@ -18,7 +18,8 @@ describe(GIFT_MODULE, () => {
 
   it('is the list the seed loads into public.gift_accessories', () => {
     const sql = buildSeed(root).sql;
-    for (const a of readGiftCatalog(root).accessories) expect(sql).toContain(`('${a.id}', `);
+    const { accessories, pieces } = readGiftCatalog(root);
+    for (const a of [...accessories, ...pieces]) expect(sql).toContain(`('${a.id}', `);
   });
 });
 
@@ -37,7 +38,16 @@ describe('parseGiftCatalog', () => {
   };
 
   it('reads the content', () => {
-    expect(parseGiftCatalog(content, parts).accessories).toHaveLength(67);
+    const catalog = parseGiftCatalog(content, parts);
+    expect(catalog.accessories).toHaveLength(67);
+    expect(catalog.pieces).toHaveLength(75);
+  });
+
+  it('refuses a piece the kanki does not wear, one listed twice and an unknown tier', () => {
+    const pieces = (c: Record<string, unknown>) => c.pieces as Record<string, unknown>[];
+    expect(broken((c) => (at(pieces(c), 0).id = 'yok'))).toThrow(/no 3D piece/);
+    expect(broken((c) => pieces(c).push({ ...at(pieces(c), 0) }))).toThrow(/twice/);
+    expect(broken((c) => (at(pieces(c), 0).tier = 'cok'))).toThrow(/no tier/);
   });
 
   it('refuses weights that do not add up to 100000', () => {
@@ -65,7 +75,13 @@ describe('parseGiftCatalog', () => {
   it('refuses an unknown slot, a Destansı of one slot, an unknown set and a set piece below Efsanevi', () => {
     expect(broken((c) => (at(accessories(c), 0).slots = ['z']))).toThrow(/no slot/);
     expect(broken((c) => (at(accessories(c), 0).slots = []))).toThrow(/one or two/);
-    expect(broken((c) => (at(accessories(c), 20).slots = ['h']))).toThrow(/two slots/);
+    expect(
+      broken((c) => {
+        const a = at(accessories(c), 20);
+        a.slots = ['h'];
+        delete a.retired;
+      }),
+    ).toThrow(/two slots/);
     expect(broken((c) => (at(accessories(c), 0).set = 'bronz'))).toThrow(/no skin set/);
     expect(broken((c) => (at(accessories(c), 0).set = 'elf'))).toThrow(/Efsanevi/);
     expect(broken((c) => (at(accessories(c), 0).pack = 'elf'))).toThrow(/now set/);
