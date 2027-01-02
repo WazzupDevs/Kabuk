@@ -218,8 +218,8 @@ async function wearPiece(userId: string, pieceId: string): Promise<string | null
   for (let attempt = 0; attempt < MAX_DRAWS; attempt++) {
     const row = await db.from('profiles').select('capsule_look').eq('id', userId).maybeSingle();
     if (row.error) throw dbError('profiles', row.error);
-    if (!row.data) return null;
-    const look = row.data.capsule_look ?? '';
+    const look = row.data?.capsule_look;
+    if (!look) return null;
     const { data, error } = await db.rpc('profile_save_look', {
       target_user_id: userId,
       new_look: withPieces(look, [pieceId, ...piecesOf(look)]),

@@ -506,7 +506,7 @@ describe('locks', () => {
       let opened: Promise<unknown> = Promise.resolve();
       await holder.begin(async (tx) => {
         await tx`select user_id from public.gift_progress where user_id = ${userId} for update`;
-        opened = opening`select public.gifts_open(${userId}, 'bronz', 'kuzeyisigi') as result`
+        opened = opening`select public.gifts_open(${userId}, 'bronz', 'crown') as result`
           .execute()
           .catch((err: unknown) => err);
         await waitUntilBlocked('gifts_open');

@@ -218,12 +218,18 @@ function RegionSheet({
   const { colors } = useTheme();
   const equip = useEquip();
   const groups = region
-    ? GIFT_CATALOG.sets.map((set) => ({
-        set,
-        items: GIFT_CATALOG.accessories.filter(
-          (a) => a.set === set.id && !a.retired && a.slots.some((s) => regionOf(s) === region),
-        ),
-      }))
+    ? GIFT_CATALOG.sets
+        .map((set) => ({
+          set,
+          items: GIFT_CATALOG.accessories.filter(
+            (a) =>
+              a.set === set.id &&
+              // No pack gives a retired one: only whoever has it sees it.
+              (!a.retired || owned.has(a.id)) &&
+              a.slots.some((s) => regionOf(s) === region),
+          ),
+        }))
+        .filter((g) => g.items.length > 0)
     : [];
   return (
     <Sheet
